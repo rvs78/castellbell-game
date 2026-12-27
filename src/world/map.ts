@@ -47,8 +47,10 @@ export class WorldMap implements Level {
   private solids = new Map<number, Solid[]>()
   private decks = new Map<number, Deck[]>()
 
+  serra: any
   async init() {
-    const [m, h, c, f] = await Promise.all(['map.dat', 'height.dat', 'class.dat', 'far.dat'].map(load))
+    const [m, h, c, f, s] = await Promise.all(['map.dat', 'height.dat', 'class.dat', 'far.dat', 'serra.dat'].map(load))
+    this.serra = JSON.parse(new TextDecoder().decode(s))
     this.build(JSON.parse(new TextDecoder().decode(m)), new Uint16Array(h), new Uint8Array(c), new Uint16Array(f))
   }
 

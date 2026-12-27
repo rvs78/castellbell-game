@@ -1,0 +1,83 @@
+/** Lo que rodea y cierra el juego: Montserrat, las vallas de obra del límite y los contenedores del Borràs. */
+import * as THREE from 'three'
+import { WorldMap, boxRing, rnd } from './map'
+import { Geo } from './geo'
+import { surfaceMaterial, solid, METAL } from './surface'
+
+interface SerraData { s: number; x: number; z: number; nx: number; nz: number; h: number[]; n: number[] }
+/** Macizo de Montserrat con su relieve real y agujas redondeadas sobre las cumbres. */
+export function buildSerra(d: SerraData, haze: THREE.Color) {
+  const root = new THREE.Group(), W = d.nx + 1, pos: number[] = [], nor: number[] = [], idx: number[] = [], H = (i: number, j: number) => d.h[Math.min(d.nz, Math.max(0, j)) * W + Math.min(d.nx, Math.max(0, i))]
+  const mat = surfaceMaterial({
+    params: { vertexColors: false, fog: false }, uniforms: { uHaze: { value: haze } }, head: 'uniform vec3 uHaze;',
+    body: `vec3 N=normalize(vWn),T=vec3(1.,0.,0.),B=vec3(0.,0.,-1.);float ds=length(cameraPosition-vWp),h=vWp.y;
+      vec2 q=vec2(vWp.x+vWp.z,h);float a=texture(uCol,vec3(vWp.xz/190.,8.)).g/.2832,b=texture(uCol,vec3(q.x/70.,h/420.,8.)).g/.2832,st=sin(h*.11+a*2.5)*.5+.5;
+      vec3 rock=mix(vec3(.40,.33,.29),vec3(.60,.52,.46),clamp(a*.5+b*.35-.25,0.,1.))*(.80+.28*b)*(.92+.12*st);
+      float wood=smoothstep(.62,.80,N.y+(a-1.)*.22-smoothstep(650.,1150.,h)*.10);wood*=1.-.5*smoothstep(700.,900.,h);wood=max(wood,smoothstep(560.,430.,h+(a-1.)*90.));
+      diffuseColor.rgb=mix(rock,mix(vec3(.055,.085,.04),vec3(.12,.15,.07),clamp(a*.7-.2,0.,1.)),wood); gRough=.95;
+      float z=max(1.-exp(-ds*.000085),smoothstep(470.,250.,h)*.97);diffuseColor.rgb*=1.-z;gEmit=uHaze*z;`
+  })
+  for (let j = 0; j <= d.nz; j++) for (let i = 0; i <= d.nx; i++) { const nx = H(i - 1, j) - H(i + 1, j), nz = H(i, j - 1) - H(i, j + 1), l = Math.hypot(nx, 2 * d.s, nz); pos.push(d.x + i * d.s, H(i, j), d.z + j * d.s); nor.push(nx / l, 2 * d.s / l, nz / l) }
+  for (let j = 0; j < d.nz; j++) for (let i = 0; i < d.nx; i++) { const a = j * W + i; if (Math.max(d.h[a], d.h[a + 1], d.h[a + W], d.h[a + W + 1]) < 230) continue; idx.push(a, a + W, a + 1, a + 1, a + W, a + W + 1) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); root.add(new THREE.Mesh(g, mat))
+  // aguja: columna de conglomerado de punta redonda
+  const p = new THREE.LatheGeometry([[.62, -.9], [.56, -.2], [.5, .25], [.42, .6], [.27, .87], [0, 1]].map(q => new THREE.Vector2(q[0], q[1])), 7), M: THREE.Matrix4[] = [], q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0)
+  for (let k = 0; k < d.n.length; k += 4) for (let e = 0; e < 4; e++) {
+    const [x, z, y, pr] = d.n.slice(k, k + 4), r = rnd(k + e * 7.1), a = rnd(k * 1.7 + e) * 6.28, o = e ? 28 + r * 60 : 0, X = x + Math.cos(a) * o, Z = z + Math.sin(a) * o, i = (X - d.x) / d.s, j = (Z - d.z) / d.s, gy = H(Math.round(i), Math.round(j)), hi = (55 + Math.min(80, pr * 2.4)) * (e ? .4 + r * .6 : 1)
+    if (gy < 600) continue; M.push(new THREE.Matrix4().compose(new THREE.Vector3(X, (e ? gy : Math.max(gy, y - 20)) + hi * .15, Z), q.setFromAxisAngle(up, a), new THREE.Vector3(66 + r * 62, hi * .9, 52 + r * 52)).clone())
+  }
+  const I = new THREE.InstancedMesh(p, mat, M.length); M.forEach((m, i) => I.setMatrixAt(i, m)); root.add(I); root.traverse(o => { o.frustumCulled = false; o.matrixAutoUpdate = false }); return root
+}
+
+export const LIMIT = 16
+const PANEL = 3.5
+/** Cierre del mapa: vallas móviles de obra en todo el perímetro y corte señalizado en cada calle. */
+export class Limits {
+  group = new THREE.Group(); lamp = new THREE.MeshBasicMaterial({ color: '#ff9a1f' }); private at: THREE.Matrix4[] = []; private pts: number[] = []; private fence: THREE.InstancedMesh; private x = 1e9; private z = 1e9
+  constructor(map: WorldMap) {
+    const x0 = map.x0 + LIMIT, z0 = map.z0 + LIMIT, x1 = map.x0 + map.nx * map.s - LIMIT, z1 = map.z0 + map.nz * map.s - LIMIT
+    const lv = (x: number, z: number) => Math.max(map.terrain(x, z), map.water(x, z) ?? -1e9), rails: number[][] = []
+    for (const r of map.roads) if (/rail|train|fgc/.test(r.k)) for (let i = 0; i < r.p.length; i += 3) if (!map.inside(r.p[i], r.p[i + 2], 40)) rails.push([r.p[i], r.p[i + 2]])
+    const side = (ax: number, az: number, bx: number, bz: number) => { const l = Math.hypot(bx - ax, bz - az), n = Math.floor(l / PANEL), dx = (bx - ax) / l, dz = (bz - az) / l
+      for (let i = 0; i < n; i++) { const s = i * PANEL, ax1 = ax + dx * s, az1 = az + dz * s, bx1 = ax1 + dx * PANEL, bz1 = az1 + dz * PANEL, ya = lv(ax1, az1), yb = lv(bx1, bz1), mx = (ax1 + bx1) / 2, mz = (az1 + bz1) / 2; if (rails.some(q => Math.hypot(q[0] - mx, q[1] - mz) < 5)) continue
+        this.at.push(new THREE.Matrix4().makeBasis(new THREE.Vector3(dx, (yb - ya) / PANEL, dz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-dz, 0, dx)).setPosition(mx, (ya + yb) / 2, mz)); this.pts.push(mx, mz) } }
+    side(x0, z0, x1, z0); side(x1, z0, x1, z1); side(x1, z1, x0, z1); side(x0, z1, x0, z0)
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const k = c.getContext('2d')!; k.strokeStyle = '#b9bec2'; k.lineWidth = 1.6; for (let i = 0; i <= 256; i += 10) { k.beginPath(); k.moveTo(i, 0); k.lineTo(i, 128); k.stroke() } for (let i = 0; i <= 128; i += 21) { k.beginPath(); k.moveTo(0, i); k.lineTo(256, i); k.stroke() } k.lineWidth = 9; k.strokeRect(2, 2, 252, 124)
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
+    this.fence = new THREE.InstancedMesh(new THREE.PlaneGeometry(PANEL, 1.95).translate(0, 1.05, 0), new THREE.MeshStandardMaterial({ map: t, alphaTest: .3, alphaToCoverage: true, side: THREE.DoubleSide, roughness: .45, metalness: .5 }), 180); this.fence.frustumCulled = false; this.fence.count = 0; this.group.add(this.fence)
+    // cortes de calle
+    const g = new Geo(), b = new Geo(), done: number[][] = [], sg = new THREE.Group()
+    const s = document.createElement('canvas'); s.width = 512; s.height = 256; const w = s.getContext('2d')!; w.fillStyle = '#f6c21c'; w.fillRect(0, 0, 512, 256); w.strokeStyle = '#17181a'; w.lineWidth = 14; w.strokeRect(14, 14, 484, 228); w.fillStyle = '#17181a'; w.textAlign = 'center'; w.font = '700 92px "Barlow Semi Condensed", sans-serif'; w.fillText('OBRES', 256, 112); w.font = '700 58px "Barlow Semi Condensed", sans-serif'; w.fillText('Carrer tallat', 256, 194)
+    const st = new THREE.CanvasTexture(s); st.colorSpace = THREE.SRGBColorSpace; const sm = new THREE.MeshStandardMaterial({ map: st, roughness: .5, emissive: '#ffffff', emissiveMap: st, emissiveIntensity: .12 })
+    for (const r of map.roads) { if (/rail|train|fgc|path|steps/.test(r.k)) continue; for (let i = 0; i + 5 < r.p.length; i += 3) {
+      const A = map.inside(r.p[i], r.p[i + 2], LIMIT + 5), B = map.inside(r.p[i + 3], r.p[i + 5], LIMIT + 5); if (A === B) continue; const [x, y, z] = A ? [r.p[i], r.p[i + 1], r.p[i + 2]] : [r.p[i + 3], r.p[i + 4], r.p[i + 5]]; if (done.some(q => Math.hypot(q[0] - x, q[1] - z) < 7)) continue; done.push([x, z])
+      let dx = r.p[i + 3] - r.p[i], dz = r.p[i + 5] - r.p[i + 2]; const l = Math.hypot(dx, dz) || 1; dx *= (A ? 1 : -1) / l; dz *= (A ? 1 : -1) / l; const a = Math.atan2(dx, dz), hw = r.w / 2 + .6, n = Math.max(2, Math.round(hw * 2 / 1.55))
+      for (let j = 0; j < n; j++) { const u = -hw + (j + .5) * hw * 2 / n, X = x + dz * u, Z = z - dx * u, Y = map.ground(X, Z, y + 1), cl = j % 2 ? '#e9e6df' : '#c5301f'; g.layer = 0; g.box(1.48, .3, .5, X, Y + .15, Z, cl, a); g.box(1.48, .55, .24, X, Y + .55, Z, cl, a); if (j % 2) b.ball(.09, X, Y + .95, Z, '#ffffff', 1, 1, 1, 0, 0) }
+      map.addSolid({ r: boxRing(x, z, hw, .4, a), bottom: y - 4, top: y + 1.6 })
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .85), sm), X = x - dx * .7, Z = z - dz * .7, Y = map.ground(X, Z, y + 1); m.position.set(X, Y + 1.45, Z); m.rotation.y = a + Math.PI; sg.add(m); g.layer = METAL; for (const e of [-.6, .6]) g.box(.05, 1.9, .05, X + dz * e + dx * .04, Y + .95, Z - dx * e + dz * .04, '#6d7278', a); g.box(1.72, .87, .02, X + dx * .02, Y + 1.45, Z + dz * .02, '#6d7278', a)
+    } }
+    if (g.n) { const m = new THREE.Mesh(g.build(), solid); m.castShadow = m.receiveShadow = true; this.group.add(m, new THREE.Mesh(b.build(), this.lamp)) } this.group.add(sg)
+  }
+  update(x: number, z: number, t: number) {
+    this.lamp.color.set(Math.sin(t * 6) > 0 ? '#ffb02e' : '#5a3410'); if (Math.hypot(x - this.x, z - this.z) < 10) return; this.x = x; this.z = z; let n = 0
+    const near: number[][] = []; for (let i = 0; i < this.at.length; i++) { const d = Math.hypot(this.pts[i * 2] - x, this.pts[i * 2 + 1] - z); if (d < 260) near.push([d, i]) } near.sort((a, b) => a[0] - b[0]); for (const [, i] of near.slice(0, 180)) this.fence.setMatrixAt(n++, this.at[i]); this.fence.count = n; this.fence.instanceMatrix.needsUpdate = true
+  }
+}
+
+/** Islas de contenedores de recogida selectiva. Las posiciones son provisionales: se corrigen en CONTAINERS. */
+export const CONTAINERS: [number, number][] = [[-150, -28], [28, 18], [160, 42], [248, 22], [330, 88], [60, -92]]
+const BINS: [string, string][] = [['#5c6166', '#3b3f43'], ['#6b4526', '#4d3019'], ['#e0b21c', '#a98410'], ['#2462a8', '#184679'], ['#2f7d4b', '#1f5733']]
+export function buildContainers(map: WorldMap, taken: { x: number; z: number }[]) {
+  const g = new Geo(), sites: { x: number; z: number; nx: number; nz: number }[] = []
+  for (const [tx, tz] of CONTAINERS) {
+    let best: { x: number; z: number; a: number; d: number; fx: number; fz: number } | null = null
+    for (const r of map.roads) { if (r.b || !['residential', 'tertiary', 'living_street', 'unclassified', 'secondary'].includes(r.k)) continue; for (let i = 0; i + 5 < r.p.length; i += 3) { const x = r.p[i], z = r.p[i + 2], D = Math.hypot(x - tx, z - tz); if (D > 60 || best && D > best.d) continue; const l = Math.hypot(r.p[i + 3] - x, r.p[i + 5] - z) || 1, dx = (r.p[i + 3] - x) / l, dz = (r.p[i + 5] - z) / l
+      for (const s of [1, -1]) { const o = r.w / 2 + .95, cx = x - dz * s * o, cz = z + dx * s * o; let ok = true; for (let u = -4.2; u <= 4.2; u += .7) { const X = cx + dx * u, Z = cz + dz * u; if (map.blocked(X, Z, .72, map.terrain(X, Z) + .5) || map.nearestRoad(X, Z).d < r.w / 2 + .4 || map.slope(X, Z) > .22) { ok = false; break } }
+        if (!ok || taken.some(q => Math.hypot(q.x - cx, q.z - cz) < 7)) continue; best = { x: cx, z: cz, a: Math.atan2(-dz, dx), d: D, fx: dz * s, fz: -dx * s } } } }
+    if (!best) continue; const b = best, c = Math.cos(b.a), s = -Math.sin(b.a); sites.push({ x: b.x + b.fx, z: b.z + b.fz, nx: b.fx, nz: b.fz })
+    BINS.forEach(([col, dk], i) => { const u = (i - 2) * 1.62, x = b.x + c * u, z = b.z + s * u, y = map.terrain(x, z) + .05, F = (o: number, h: number, w: number, hh: number, dp: number, k: string) => g.box(w, hh, dp, x + b.fx * o, y + h, z + b.fz * o, k, b.a)
+      g.layer = 0; F(0, .72, 1.46, 1.16, 1.02, col); F(0, 1.36, 1.5, .14, 1.08, dk); F(-.12, 1.48, 1.44, .14, .8, dk); F(.54, 1.12, 1.1, .2, .05, '#17181a'); F(.53, .72, .5, .36, .04, '#e9e6df'); for (const e of [-.55, .55]) g.cyl(.09, .09, .1, x + c * e, y + .08, z + s * e, '#17181a', 8) })
+    map.addSolid({ r: boxRing(b.x, b.z, 4.1, .55, b.a), bottom: -1e4, top: map.terrain(b.x, b.z) + 1.5 })
+  }
+  const m = new THREE.Mesh(g.build(), solid); m.name = 'contenedores'; m.castShadow = m.receiveShadow = true; return { mesh: m, sites }
+}

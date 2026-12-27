@@ -21,7 +21,7 @@ export async function loadSurfaces() {
 }
 
 const HEAD_V = '#include <common>\nvarying vec3 vWp; varying vec3 vWn;'
-const BODY_V = '#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz; vWn=normalize(mat3(modelMatrix)*objectNormal);'
+const BODY_V = '#include <begin_vertex>\n\n#ifdef USE_INSTANCING\nmat4 iM=modelMatrix*instanceMatrix;\n#else\nmat4 iM=modelMatrix;\n#endif\nvWp=(iM*vec4(transformed,1.)).xyz; vWn=normalize(mat3(iM)*objectNormal);'
 const HEAD_F = `#include <common>
 precision highp sampler2DArray;
 varying vec3 vWp; varying vec3 vWn; uniform sampler2DArray uCol,uNor; uniform float uDet;

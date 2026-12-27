@@ -9,7 +9,7 @@ import type { Seat } from '../places/exterior'
 export const NAMES = ['Josep', 'Maria', 'Jordi', 'Montserrat', 'Antonio', 'Núria', 'Fatima', 'Marc', 'Carme', 'Mohamed', 'Laia', 'Paquita', 'Xavi', 'Dolors', 'Pol', 'Encarna', 'Arnau', 'Rosa', 'Pep', 'Aina']
 export interface Ped { a: Avatar; name: string; road: Road; i: number; dir: 1 | -1; side: number; x: number; y: number; z: number; yaw: number; stop: number; v: number; seat?: Seat }
 export class Graph {
-  adj: { to: number; w: number; hw: number }[][]; constructor(public map: WorldMap) { this.adj = map.raw.nodes.map(() => []); for (const [a, b, o, w] of map.raw.edges) { const l = Math.hypot(map.raw.nodes[a][0] - map.raw.nodes[b][0], map.raw.nodes[a][1] - map.raw.nodes[b][1]); if (o >= 0) this.adj[a].push({ to: b, w: l, hw: w }); if (o <= 0) this.adj[b].push({ to: a, w: l, hw: w }) } }
+  adj: { to: number; w: number; hw: number }[][]; constructor(public map: WorldMap) { this.adj = map.raw.nodes.map(() => []); for (const [a, b, o, w] of map.raw.edges) { if (![a, b].every(i => map.inside(map.raw.nodes[i][0], map.raw.nodes[i][1], 34))) continue; const l = Math.hypot(map.raw.nodes[a][0] - map.raw.nodes[b][0], map.raw.nodes[a][1] - map.raw.nodes[b][1]); if (o >= 0) this.adj[a].push({ to: b, w: l, hw: w }); if (o <= 0) this.adj[b].push({ to: a, w: l, hw: w }) } }
   pos(i: number) { return this.map.raw.nodes[i] }
   nearest(x: number, z: number, out = true) { let b = 1e12, r = 0; this.map.raw.nodes.forEach((n, i) => { if (out && !this.adj[i].length) return; const d = (n[0] - x) ** 2 + (n[1] - z) ** 2; if (d < b) { b = d; r = i } }); return r }
   /** A* sobre la red viaria. */

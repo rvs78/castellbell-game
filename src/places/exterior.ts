@@ -69,6 +69,8 @@ export class Exterior {
   private terrace(g: Geo, p: Place) {
     const n = p.id === 'lacova' ? 7 : p.star ? 5 : p.terrace ? 3 : 0, map = this.map, got: number[][] = [], tries: number[][] = []
     for (let u = -18; u <= 18; u += .8) for (let v = 1; v <= 16; v += .8) { const x = p.x + p.nz * u + p.nx * v, z = p.z - p.nx * u + p.nz * v; if (Math.abs(u) < 1.2 && v < 4) continue; tries.push([x, z, Math.hypot(u, v * 1.3)]) }
+    // La Cova tiene la terraza en la acera de enfrente
+    if (p.id === 'lacova') { const r = map.nearestRoad(p.x, p.z), vr = (r.x - p.x) * p.nx + (r.z - p.z) * p.nz, k = vr + r.w / 2; tries.length = 0; for (let u = -20; u <= 20; u += .5) for (let v = k + .7; v <= k + 6; v += .35) { const x = p.x + p.nz * u + p.nx * v, z = p.z - p.nx * u + p.nz * v; if (map.nearestRoad(x, z).d > r.w / 2 + .5) tries.push([x, z, Math.abs(u) + (v - k) * .5]) } }
     tries.sort((a, b) => a[2] - b[2])
     const nearRoad = (x: number, z: number) => { for (const [a, b] of [[0, 0], [1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]]) { const c = map.classAt(x + a, z + b); if (c === 7 || c === 4) return true } return false }
     for (const hard of [true, false]) for (const [x, z, d] of tries) { if (got.length >= n) break; if (!hard && d > 9) break; if (hard && nearRoad(x, z)) continue; if (map.blocked(x, z, hard ? 1.05 : .8, map.terrain(x, z) + .5) || map.slope(x, z) > .3 || got.some(q => Math.hypot(q[0] - x, q[1] - z) < 2.5)) continue; if (!hard && map.nearestRoad(x, z).d < 2.1) continue; got.push([x, z]) }

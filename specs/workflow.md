@@ -1,0 +1,80 @@
+# Plan de trabajo: del prototipo a un Borràs realista
+
+Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de un juego de mundo abierto de hace varias generaciones que funcione en un móvil actual. Cada fase termina jugable, con pruebas y capturas de antes y después.
+
+## 1. Fuentes
+
+| Necesidad | Fuente | Estado |
+|---|---|---|
+| Edificios, plantas y calles | Catastro y OpenStreetMap | En uso |
+| Relieve y Montserrat | Terrain Tiles | En uso |
+| Aceras, tejados, árboles, aparcamientos | Ortofoto del ICGC (CC BY 4.0) | Falta permitir el acceso |
+| Alturas y cubiertas reales | LiDAR del ICGC (CC BY 4.0) | Falta permitir el acceso |
+| Colores, rótulos, contenedores y decoración | Fotografías propias | Las aporta el autor del juego |
+| Personas | Microsoft Rocketbox (MIT), 115 personajes y más de 600 animaciones | Localizado, pendiente de integrar |
+| Materiales | Poly Haven (CC0) | En uso |
+
+**Google Maps.** `mapstools.googleapis.com/mcp` ofrece búsqueda de lugares, rutas y tiempo; no da fotografías ni geometría, y necesita una clave. Sus condiciones (apartado 3.2.3 c) prohíben crear modelos 3D o calcar elementos a partir de su contenido. No se usa para modelar.
+
+## 2. Fases
+
+### A. Cierre del mapa y entorno
+- [x] Vallas de obra en todo el perímetro y cortes señalizados en las calles
+- [x] Tráfico limitado al interior
+- [x] Montserrat con relieve real y agujas
+- [ ] Ajustar el perímetro al término municipal
+
+### B. El Borràs, calle a calle
+- [x] Terraza de La Cova en la acera de enfrente
+- [x] Islas de contenedores (posiciones provisionales)
+- [ ] Ficha por edificio en `src/places/borras.json`: color, zócalo, material, huecos, balcones, rótulo y toldo
+- [ ] Mobiliario: papeleras, bancos, farolas, señales, pasos de peatones, bolardos, cables, árboles de alineación, macetas
+- [ ] Orden: Joaquim Borràs, av. Catalunya, pl. Barcelona, Sant Geroni y calles interiores
+- Aceptación: el autor reconoce cada tramo sin leer los rótulos
+
+### C. Personas realistas
+- [ ] Sustituir los muñecos por personajes de Rocketbox, con carga progresiva y dos niveles de detalle
+- [ ] Animaciones que faltan: correr, nadar, conducir, pedalear, bailar, llevar bolsas, lanzar
+- [ ] Protagonista realista: elegir personaje y variar tono, ropa y complementos
+- Aceptación: 14 personas a la vez en calidad media sin superar el presupuesto
+
+### D. Tráfico
+- [ ] Coches y furgonetas con carrocería curva, cristales, interior y conductor visible
+- [ ] Motos y ciclistas con su propia física y prioridad de paso
+- [ ] Coche de la policía local con rotativos y patrulla
+- [ ] Ceda el paso, pasos de peatones y aparcamiento
+
+### E. Vida cotidiana
+Cada vecino sigue una rutina con horario: origen, destino, tarea y objeto en la mano.
+
+| Escena | Lugar | Horario |
+|---|---|---|
+| Comprar y salir con bolsas | bonÀrea, farmacia | 9–14 y 17–20 h |
+| Tirar la basura | Contenedores | 8–10 y 20–23 h |
+| Charlar o fumar en la puerta | Bares | 10–24 h |
+| Terraza servida por camareros que cruzan la calle | La Cova | 10–23 h |
+| Petanca | Pista | 17–20 h |
+| Niños con su madre o su padre | Parque junto a la piscina | 17–20 h y fines de semana |
+| Pasear al perro, barrer, regar | Calles interiores | Todo el día |
+
+- Aceptación: observando 3 minutos cada lugar se ven sus escenas, y nadie atraviesa paredes ni coches
+
+### F. Imagen
+- [ ] Sombras en cascada, texturas de 1K cerca, suciedad y grietas, charcos tras la lluvia
+- [ ] Suavizado temporal y luz rebotada precalculada en el Borràs
+- [ ] Interiores visibles tras los cristales
+
+### G. Rendimiento, sonido y publicación
+- [ ] Medición en teléfonos reales, música de Suno, repositorio y GitHub Pages
+- [ ] Objetivo del juego: se pregunta al autor cuando todo lo anterior esté terminado
+
+## 3. Requisitos nuevos
+
+| | Antes | Ahora |
+|---|---|---|
+| Carga inicial | 15 MB | 15 MB, y hasta 60 MB más mientras se juega |
+| Calidad media | 150 llamadas, 300 000 triángulos | 220 llamadas, 500 000 triángulos |
+| Calidad alta | sin definir | 350 llamadas, 1 000 000 triángulos |
+| Móvil recomendado | cualquiera | gama media de los últimos 4 años; el resto, calidad baja |
+
+El motor sigue siendo Three.js: permite todo lo anterior y se publica gratis como web.

@@ -77,7 +77,7 @@ export class Terrain {
     const c = new THREE.Color(), rock = new THREE.Color('#b99c8c'), wood = new THREE.Color('#55644a')
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = far.x + i * far.s, z = far.z + j * far.s; let y = f[j * n + i]
-      if (y > 700) y += (rnd(i * 5.3 + j * 11.9) - .35) * (y - 700) * .55 // agujas de Montserrat
+      const S = this.map.serra; if (S && x > S.x + 200 && z > S.z + 200 && x < S.x + S.nx * S.s - 200 && z < S.z + S.nz * S.s - 200 && y > 430) y = 400 // ahí va el relieve fino
       if (this.map.inside(x, z, -120)) y = Math.min(y, this.map.terrain(x, z)) - 90
       pos.push(x, y, z); c.copy(wood).lerp(rock, Math.min(1, Math.max(0, (y - 560) / 260))).multiplyScalar(.92 + rnd(i + j * 91) * .14); col.push(c.r, c.g, c.b)
     }

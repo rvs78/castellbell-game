@@ -77,7 +77,7 @@ export class Vehicle {
         for (const oo of [v.m.len * .3, -v.m.len * .3]) { const ax = px - v.x - Math.sin(v.yaw) * oo, az = pz - v.z - Math.cos(v.yaw) * oo, l = Math.hypot(ax, az) || .01, R = r + v.m.wid * .5; if (l < R) { nx += (ax / l) * (R - l); nz += (az / l) * (R - l); hit = Math.max(hit, Math.abs(this.v - v.v * Math.cos(v.yaw - this.yaw)) * .7); this.v *= .55 } }
       }
     }
-    if (!map.inside(nx, nz, 12)) { nx = this.x; nz = this.z; this.v = 0 }
+    if (!map.inside(nx, nz, 19)) { nx = this.x; nz = this.z; this.v = 0 }
     // pendientes imposibles: el coche no trepa por los taludes
     const ny = map.ground(nx, nz, this.y); if (ny - this.y > .55 + sp * dt) { hit = Math.max(hit, sp * .6); this.v *= -.2; nx = this.x; nz = this.z }
     this.x = nx; this.z = nz; const g = map.ground(nx, nz, this.y)
