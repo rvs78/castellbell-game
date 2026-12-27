@@ -1,6 +1,7 @@
 /** Portada y creador de avatar. */
 import * as THREE from 'three'
 import { Avatar, Look, OPT, PRESETS } from './avatar'
+import { HEROES, heroLook } from './people'
 import { el, $, esc, UI } from '../ui/ui'
 import { CREDITS } from '../places/content'
 
@@ -23,7 +24,7 @@ export function home(ui: UI, saved: boolean): Promise<'new' | 'continue'> {
 /** Devuelve el aspecto elegido. `show` actualiza el modelo 3D en vivo. */
 export function maker(show: (l: Look) => void, start?: Look): Promise<Look> {
   return new Promise(res => {
-    let k: Look = { ...(start ?? PRESETS[0]) }, tab = start ? 'cara' : 'presets'; cache ??= thumbs(); const pics = cache
+    let k: Look = { ...(start ?? heroLook(0)) }, tab = start && !start.real ? 'cara' : 'presets'; cache ??= thumbs(); const pics = cache
     const s = el('div', 'screen', `<div class="panel"><h2>¿Quién eres?</h2><input type="text" maxlength="14" aria-label="Nombre" autocomplete="off"><div class="tabs" role="tablist"></div><div class="body"></div><button class="big">${start ? 'Guardar cambios' : 'Salir a la calle'}</button></div>`); s.id = 'maker'; $('#screens').append(s)
     const name = $<HTMLInputElement>('input', s), tabs = $('.tabs', s), body = $('.body', s); name.value = k.name; name.oninput = () => { k.name = name.value }
     const T: Record<string, string> = { presets: 'Personajes', cuerpo: 'Cuerpo', cara: 'Cara', ropa: 'Ropa', extra: 'Extras' }
@@ -33,7 +34,7 @@ export function maker(show: (l: Look) => void, start?: Look): Promise<Look> {
     const range = (label: string, key: 'body' | 'height') => `<label class="field"><span>${label}</span><input type="range" min="0" max="1" step=".05" value="${k[key]}" data-key="${key}"></label>`
     const draw = () => {
       tabs.innerHTML = Object.entries(T).map(([i, t]) => `<button role="tab" data-tab="${i}" aria-selected="${i === tab}">${t}</button>`).join('')
-      body.innerHTML = tab === 'presets' ? `<div class="presets">${PRESETS.map((p, i) => `<button data-p="${i}" aria-pressed="${p.name === k.name}"><img src="${pics[i]}" alt="">${esc(p.name)}</button>`).join('')}</div>`
+      body.innerHTML = tab === 'presets' ? [['Realistas', HEROES.map((_, i) => heroLook(i)), 0], ['Ilustrados, para personalizar', PRESETS, HEROES.length]].map(([t, l, o]) => `<h3>${t}</h3><div class="presets">${(l as Look[]).map((p, i) => `<button data-p="${i + (o as number)}" aria-pressed="${p.real ? p.real === k.real : !k.real && p.name === k.name}">${p.real ? `<i class="cara" style="background-image:url(./people/retratos.webp);background-position-x:${i / (HEROES.length - 1) * 100}%"></i>` : `<img src="${pics[i]}" alt="">`}${esc(p.name)}</button>`).join('')}</div>`).join('')
         : tab === 'cuerpo' ? range('Complexión', 'body') + range('Altura', 'height') + sw('Tono de piel', 'skin', OPT.skin)
         : tab === 'cara' ? chips('Pelo', 'hair', OPT.hair) + sw('Color de pelo', 'hairColor', OPT.hairColor) + chips('Barba', 'beard', OPT.beard) + chips('Gafas', 'glasses', OPT.glasses)
         : tab === 'ropa' ? chips('Arriba', 'top', OPT.top) + sw('Color de arriba', 'topColor', OPT.color) + chips('Abajo', 'bottom', OPT.bottom) + sw('Color de abajo', 'bottomColor', OPT.color) + sw('Zapatos', 'shoes', OPT.color.slice(0, 6))
@@ -43,11 +44,11 @@ export function maker(show: (l: Look) => void, start?: Look): Promise<Look> {
     s.onclick = e => {
       const b = (e.target as HTMLElement).closest('button'); if (!b) return; const d = b.dataset
       if (b.classList.contains('big')) { k.name = name.value.trim() || 'Forastero'; s.remove(); res(k); return }
-      if (d.tab) tab = d.tab; else if (d.p) { k = { ...PRESETS[+d.p] }; name.value = k.name } else if (d.key) (k as unknown as Record<string, unknown>)[d.key] = d.s ?? +d.v!
+      if (d.tab) tab = d.tab; else if (d.p) { k = { ...(+d.p < HEROES.length ? heroLook(+d.p) : PRESETS[+d.p - HEROES.length]) }; name.value = k.name } else if (d.key) { delete k.real; (k as unknown as Record<string, unknown>)[d.key] = d.s ?? +d.v! }
       const y = d.tab ? 0 : body.scrollTop; draw(); body.scrollTop = y
       const sel = d.tab ? `[data-tab="${d.tab}"]` : d.p ? `[data-p="${d.p}"]` : `[data-key="${d.key}"][data-${d.s ? 's' : 'v'}="${d.s ?? d.v}"]`; ($(sel, s) as HTMLElement | null)?.focus({ preventScroll: true })
     }
-    body.oninput = e => { const t = e.target as HTMLInputElement; if (t.type === 'range') { (k as unknown as Record<string, unknown>)[t.dataset.key!] = +t.value; show(k) } }
+    body.oninput = e => { const t = e.target as HTMLInputElement; if (t.type === 'range') { delete k.real; (k as unknown as Record<string, unknown>)[t.dataset.key!] = +t.value; show(k) } }
     draw()
   })
 }

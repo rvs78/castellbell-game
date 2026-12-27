@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { Geo, flat } from '../world/geo'
 
-export interface Look { name: string; body: number; height: number; skin: string; hair: number; hairColor: string; beard: number; glasses: number; top: number; topColor: string; bottom: number; bottomColor: string; shoes: string; hat: number; hatColor: string; bag: number }
+export interface Look { name: string; body: number; height: number; skin: string; hair: number; hairColor: string; beard: number; glasses: number; top: number; topColor: string; bottom: number; bottomColor: string; shoes: string; hat: number; hatColor: string; bag: number; real?: string }
 export const OPT = {
   skin: ['#f3d0b1', '#e8b893', '#d49a6e', '#b57a4f', '#8a5a3a', '#5e3b28'],
   hairColor: ['#1d1a1a', '#4a2f20', '#7a4b2a', '#c0853f', '#e4c578', '#9a9a9a', '#e9e6df', '#b0392e', '#3f6fae'],
@@ -78,19 +78,12 @@ function geometry(k: Look) {
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return geo
 }
 export type Pose = 'idle' | 'walk' | 'run' | 'swim' | 'sit' | 'drive' | 'jump' | 'wave' | 'talk' | 'throw' | 'fish' | 'dance' | 'drink' | 'knock' | 'cycle' | 'moto'
-export class Avatar {
-  root = new THREE.Group(); mesh: THREE.SkinnedMesh; bones: THREE.Bone[] = []; phase = 0; t = Math.random() * 9; pose: Pose = 'idle'; tilt = 0; private goal = new Float32Array(33)
-  constructor(public look: Look) {
-    J.forEach((p, i) => { const b = new THREE.Bone(), q = PARENT[i] < 0 ? [0, 0, 0] : J[PARENT[i]]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); this.bones.push(b); if (i) this.bones[PARENT[i]].add(b) })
-    this.mesh = new THREE.SkinnedMesh(geometry(look), flat); this.mesh.castShadow = true; this.mesh.frustumCulled = false
-    this.mesh.add(this.bones[0]); this.mesh.bind(new THREE.Skeleton(this.bones)); this.root.add(this.mesh); this.fit()
-  }
-  private fit() { const s = .92 + this.look.height * .17; this.mesh.scale.setScalar(s) }
-  setLook(l: Look) { this.look = l; this.mesh.geometry.dispose(); this.mesh.geometry = geometry(l); this.fit() }
-  dispose() { this.mesh.geometry.dispose(); this.mesh.skeleton.dispose(); this.root.removeFromParent() }
-  update(dt: number, speed = 0) {
-    this.t += dt; const b = this.bones, t = this.t, R = (i: number, x: number, y = 0, z = 0) => { this.goal[i * 3] = x; this.goal[i * 3 + 1] = y; this.goal[i * 3 + 2] = z }
-    let hy = .92, p = this.pose; if (p === 'walk' && speed > 4) p = 'run'
+/** Ángulos de cada articulación según la pose; sirven tanto al muñeco como a las personas realistas. */
+export class Rig {
+  phase = 0; t = Math.random() * 9; tilt = 0; hy = .92; snap = true; cur = new Float32Array(33); private goal = new Float32Array(33)
+  step(dt: number, p: Pose, speed: number) {
+    this.t += dt; const t = this.t, R = (i: number, x: number, y = 0, z = 0) => { this.goal[i * 3] = x; this.goal[i * 3 + 1] = y; this.goal[i * 3 + 2] = z }
+    let hy = .92; if (p === 'walk' && speed > 4) p = 'run'
     this.phase += dt * (p === 'run' ? 9.5 : 4.2 + speed * 1.7); const s = Math.sin(this.phase), c = Math.cos(this.phase)
     R(0, 0); R(1, Math.sin(t * 1.6) * .015); R(2, 0, Math.sin(t * .5) * .15); R(3, s * 0, 0, .09); R(4, -.12); R(5, 0, 0, -.09); R(6, -.12); R(7, 0); R(8, 0); R(9, 0); R(10, 0)
     if (p === 'walk') { R(7, -s * .55); R(9, s * .55); R(8, Math.max(0, -c) * .8 + .05); R(10, Math.max(0, c) * .8 + .05); R(3, s * .45, 0, .1); R(5, -s * .45, 0, -.1); R(4, -.3); R(6, -.3); hy += Math.abs(c) * .02 - .01 }
@@ -107,8 +100,23 @@ export class Avatar {
     if (p === 'fish') { R(3, -1); R(4, -.7); R(5, -1.1); R(6, -.6) }
     if (p === 'knock') { R(5, -1.35); R(6, -.9 + Math.sin(t * 22) * .35) }
     if (p === 'dance') { const q = Math.sin(t * 7.5); R(1, 0, q * .3, q * .12); R(3, -1.6 + q * .8, 0, .5); R(5, -1.6 - q * .8, 0, -.5); R(4, -.7); R(6, -.7); R(7, -Math.max(0, q) * .5); R(8, Math.max(0, q) * .8); R(9, -Math.max(0, -q) * .5); R(10, Math.max(0, -q) * .8); hy += Math.abs(q) * .05 }
-    const k = 1 - Math.exp(-dt * 18), G = this.goal; b.forEach((q, i) => { const r = q.rotation; r.x += (G[i * 3] - r.x) * k; r.y += (G[i * 3 + 1] - r.y) * k; r.z += (G[i * 3 + 2] - r.z) * k })
-    if (this.tilt) { b[1].rotation.z += Math.sin(t * 1.7) * this.tilt * .02; b[2].rotation.z = Math.sin(t * 1.3) * this.tilt * .2 }
-    b[0].position.y += (hy - b[0].position.y) * Math.min(1, dt * 12)
+    const k = this.snap ? 1 : 1 - Math.exp(-dt * 18), G = this.goal, C = this.cur; for (let i = 0; i < 33; i++) C[i] += (G[i] - C[i]) * k
+    if (this.tilt) { C[5] += Math.sin(t * 1.7) * this.tilt * .02; C[8] = Math.sin(t * 1.3) * this.tilt * .2 }
+    this.hy += (hy - this.hy) * (this.snap ? 1 : Math.min(1, dt * 12)); this.snap = false
+  }
+}
+export class Avatar {
+  root = new THREE.Group(); mesh: THREE.SkinnedMesh; bones: THREE.Bone[] = []; pose: Pose = 'idle'; tilt = 0; private rig = new Rig(); private item: THREE.Object3D | null = null
+  constructor(public look: Look) {
+    J.forEach((p, i) => { const b = new THREE.Bone(), q = PARENT[i] < 0 ? [0, 0, 0] : J[PARENT[i]]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); this.bones.push(b); if (i) this.bones[PARENT[i]].add(b) })
+    this.mesh = new THREE.SkinnedMesh(geometry(look), flat); this.mesh.castShadow = true; this.mesh.frustumCulled = false
+    this.mesh.add(this.bones[0]); this.mesh.bind(new THREE.Skeleton(this.bones)); this.root.add(this.mesh); this.fit()
+  }
+  private fit() { const s = .92 + this.look.height * .17; this.mesh.scale.setScalar(s) }
+  setLook(l: Look) { this.look = l; this.mesh.geometry.dispose(); this.mesh.geometry = geometry(l); this.fit() }
+  hold(o: THREE.Object3D | null) { this.item?.removeFromParent(); this.item = o; if (o) this.bones[6].add(o) }
+  dispose() { this.mesh.geometry.dispose(); this.mesh.skeleton.dispose(); this.root.removeFromParent() }
+  update(dt: number, speed = 0) {
+    const r = this.rig; r.tilt = this.tilt; r.step(dt, this.pose, speed); this.bones.forEach((q, i) => q.rotation.set(r.cur[i * 3], r.cur[i * 3 + 1], r.cur[i * 3 + 2])); this.bones[0].position.y = r.hy
   }
 }

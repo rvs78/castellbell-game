@@ -2,7 +2,7 @@
 import type { Game } from '../game'
 import { Room } from '../places/interior'
 import { SQUARES, Seat } from '../places/exterior'
-import { Avatar, randomLook } from '../player/avatar'
+import { human } from '../player/people'
 import { maker } from '../player/creator'
 import { MODELS, CAR_COLORS, Vehicle } from '../vehicles/vehicle'
 import { Place, Door } from '../world/map'
@@ -96,7 +96,7 @@ export class Actions {
   private async knock(d: Door) {
     const g = this.g, t = this.knocked.get(d) ?? -999; g.mode = 'busy'; g.me.pose = 'knock'; g.yaw = Math.atan2(-d.nx, -d.nz); g.audio.play('knock'); await wait(1100); g.me.pose = 'idle'; g.camYaw = g.yaw + .75; g.camPitch = .14; this.s.emit({ type: 'knock' }); const again = g.time - t < 60; this.knocked.set(d, g.time); const r = again ? .4 : Math.random(), late = this.s.d.hour < 8 || this.s.d.hour > 22.5
     if (!again && r < .28) { this.ui.toast(pick(DOOR.none)); g.mode = 'walk'; return }
-    g.audio.play('door'); const a = new Avatar(randomLook(Math.random)), n = pick(NAMES); a.root.position.set(d.x + d.nx * .12, d.y, d.z + d.nz * .12); a.root.rotation.y = Math.atan2(d.nx, d.nz); a.pose = 'talk'; g.scene.add(a.root); let on = true; const tick = () => { a.update(.016); if (on) requestAnimationFrame(tick) }; tick(); g.mode = 'walk'
+    g.audio.play('door'); const a = human('adult', Math.random), n = pick(NAMES); a.root.position.set(d.x + d.nx * .12, d.y, d.z + d.nz * .12); a.root.rotation.y = Math.atan2(d.nx, d.nz); a.pose = 'talk'; g.scene.add(a.root); let on = true; const tick = () => { a.update(.016); if (on) requestAnimationFrame(tick) }; tick(); g.mode = 'walk'
     if (again || late || r < .5) this.ui.say(n, late ? '¿Tú has visto qué hora es?' : again ? pick(DOOR.angry.slice(2, 3)) : pick(DOOR.angry)); else if (r < .72 || this.job) this.ui.say(n, pick(DOOR.chat)); else if (r < .82) { const m = 2 + Math.floor(Math.random() * 5); this.s.earn(m); g.audio.play('coin'); this.ui.say(n, pick(DOOR.gift)); this.ui.toast(`+${m} €`, 'good') } else {
       const it = pick(Object.values(SHOP).flatMap(s => s.items)), pay = Math.ceil(it.price * 1.6 + 9), i = await this.ui.card(n, pick(DOOR.favor).replace('{i}', it.name.toLowerCase()), [{ t: 'Voy para allá', price: `+${pay} €`, main: true }], { close: 'Ahora no puedo' }); if (i === 0) { const b = g.map.place('bonarea'); this.job = { from: 'vei', title: `${it.name} para ${n}`, stops: [{ x: b.x + b.nx, z: b.z + b.nz, name: `Compra: ${it.name.toLowerCase()}`, need: it.id }, { x: d.x + d.nx * .7, z: d.z + d.nz * .7, name: `Casa de ${n}`, door: d }], i: 0, left: 0, total: 0, dist: 0, pay, done: '¡Qué rapidez! Quédate el cambio.' }; if (this.s.d.bag[it.id]) this.advance() }
     }

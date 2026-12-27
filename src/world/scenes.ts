@@ -3,14 +3,15 @@ import * as THREE from 'three'
 import { WorldMap, rnd, boxRing } from './map'
 import { Geo, flat } from './geo'
 import { solid, METAL } from './surface'
-import { Avatar, Pose, randomLook } from '../player/avatar'
+import type { Pose } from '../player/avatar'
+import { human, Figure } from '../player/people'
 import { SQUARES, petancaY, Seat } from '../places/exterior'
 import type { Place } from './map'
 
 type Prop = 'bolsa' | 'basura' | 'bandeja'
 interface Step { x: number; z: number; t?: number; pose?: Pose; face?: [number, number]; hide?: boolean; prop?: Prop | null; v?: number; y?: number }
 interface Scene { id: string; x: number; z: number; from: number; to: number; steps: Step[]; kid?: boolean; swing?: number; thrower?: boolean; seed: number; until?: number }
-export interface Actor { a: Avatar; s: Scene; name: string; i: number; wait: number; stop: number; x: number; y: number; z: number; yaw: number; prop: THREE.Mesh | null }
+export interface Actor { a: Figure; s: Scene; name: string; i: number; wait: number; stop: number; x: number; y: number; z: number; yaw: number; prop: THREE.Mesh | null }
 const NAMES = ['Ramon', 'Teresa', 'Joan', 'Hassan', 'Roser', 'Miquel', 'Sílvia', 'Quim', 'Ona', 'Lluís', 'Yasmina', 'Enric', 'Berta', 'Biel', 'Pilar', 'Oriol']
 export const open = (h: number, a: number, b: number) => a <= b ? h >= a && h < b : h >= a || h < b
 const props = new Map<Prop, THREE.BufferGeometry>()
@@ -48,12 +49,11 @@ export class Scenes {
     m.addSolid({ r: boxRing(X, z - .3, .6, 1.4, 0), bottom: -1e4, top: y + 2 }); m.platform(x, z, 6.2, 5.2, y); return { x, z, y }
   }
   private spawn(s: Scene) {
-    let n = s.seed; const L = randomLook(() => rnd(n += 1.7)); if (s.kid) { L.beard = 0; L.body = .15; L.height = 0; if (L.hair === 8) L.hair = 1 } if (s.id === 'camarero') Object.assign(L, { top: 1, topColor: '#23272e', bottom: 0, bottomColor: '#23272e', hat: 0, bag: 0 })
-    const a = new Avatar(L), i = Math.floor(Math.random() * s.steps.length), p = s.steps[(i + s.steps.length - 1) % s.steps.length]; if (s.kid) a.root.scale.setScalar(.66); const o: Actor = { a, s, name: NAMES[Math.floor(rnd(s.seed + 5) * NAMES.length)], i, wait: 0, stop: 0, x: p.x, y: p.y ?? this.map.terrain(p.x, p.z), z: p.z, yaw: 0, prop: null }
+    let n = s.seed; const a = human(s.kid ? 'kid' : s.id === 'camarero' ? 'waiter' : 'adult', () => rnd(n += 1.7), s.id === 'camarero' ? { top: 1, topColor: '#23272e', bottom: 0, bottomColor: '#23272e', hat: 0, bag: 0 } : {}), i = Math.floor(Math.random() * s.steps.length), p = s.steps[(i + s.steps.length - 1) % s.steps.length]; const o: Actor = { a, s, name: NAMES[Math.floor(rnd(s.seed + 5) * NAMES.length)], i, wait: 0, stop: 0, x: p.x, y: p.y ?? this.map.terrain(p.x, p.z), z: p.z, yaw: 0, prop: null }
     for (let k = i - 1; k > i - 1 - s.steps.length; k--) { const q = s.steps[(k + s.steps.length) % s.steps.length].prop; if (q !== undefined) { this.hold(o, q); break } }
     if (s.swing !== undefined) { this.swings[s.swing].add(a.root); a.root.position.set(0, -2.02, 0) } else this.group.add(a.root); this.actors.push(o)
   }
-  private hold(o: Actor, k: Prop | null) { o.prop?.removeFromParent(); o.prop = k ? prop(k) : null; if (o.prop) o.a.bones[6].add(o.prop) }
+  private hold(o: Actor, k: Prop | null) { o.prop = k ? prop(k) : null; o.a.hold(o.prop) }
   private drop(o: Actor) { o.a.dispose(); this.actors = this.actors.filter(q => q !== o) }
   update(dt: number, x: number, z: number, quality: number, hour: number, busy: boolean) {
     this.t += dt; this.tick -= dt; const max = [5, 9, 14][quality] ?? 9

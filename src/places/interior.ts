@@ -2,11 +2,13 @@ import * as THREE from 'three'
 import { Geo } from '../world/geo'
 import { solid, L, GLASS, METAL } from '../world/surface'
 import { Level, Place, Solid, boxRing, pushOut, rnd } from '../world/map'
-import { Avatar, Pose, randomLook } from '../player/avatar'
+import type { Pose } from '../player/avatar'
+import { human, Figure, Kind } from '../player/people'
 
 export interface RoomSpot { x: number; z: number; r: number; label: string; id: string }
-export interface Guest { a: Avatar; name: string }
+export interface Guest { a: Figure; name: string }
 /** Interior pequeño con su propia escena y colisiones. */
+const ROLE: Record<string, Kind> = { bar: 'waiter', pharmacy: 'pharm', garage: 'worker', police: 'police' }
 export class Room implements Level {
   scene = new THREE.Scene(); solids: Solid[] = []; spots: RoomSpot[] = []; guests: Guest[] = []; w = 11; d = 9; start = { x: 0, z: 3.4, yaw: Math.PI }; items: Record<string, THREE.Object3D> = {}
   constructor(public place: Place, public kind: string) {
@@ -21,7 +23,7 @@ export class Room implements Level {
     const m = new THREE.Mesh(g.build(), solid); this.scene.add(m)
   }
   private solid(x: number, z: number, hx: number, hz: number, top = 1.2) { this.solids.push({ r: boxRing(x, z, hx, hz), bottom: -1, top }) }
-  private npc(name: string, x: number, z: number, yaw: number, pose: Pose, seed: number) { let n = seed; const a = new Avatar(randomLook(() => rnd(n += 1.7))); a.root.position.set(x, 0, z); a.root.rotation.y = yaw; a.pose = pose; this.scene.add(a.root); this.guests.push({ a, name }); return a }
+  private npc(name: string, x: number, z: number, yaw: number, pose: Pose, seed: number) { let n = seed; const a = human(this.guests.length ? 'adult' : ROLE[this.place.kind] ?? 'adult', () => rnd(n += 1.7)); a.root.position.set(x, 0, z); a.root.rotation.y = yaw; a.pose = pose; this.scene.add(a.root); this.guests.push({ a, name }); return a }
   private bar(g: Geo) {
     const p = this.place, w = this.w, d = this.d, big = !!p.star
     const cova = p.id === 'lacova'; g.layer = L.wood + 1; g.box(6.6, 1.05, .8, -1.6, .52, -2.6, cova ? '#4a2a1a' : '#6b4630'); g.box(6.8, .08, 1, -1.6, 1.08, -2.6, cova ? '#7a4a2a' : '#3a2a20'); g.layer = 0; if (cova) for (let i = 0; i < 8; i++) g.box(.62, .7, .04, -4.5 + i * .83, .55, -2.19, '#3a2014'); this.solid(-1.6, -2.6, 3.4, .5); this.solid(-1.6, -d / 2 + .3, 3.4, .3, 3)

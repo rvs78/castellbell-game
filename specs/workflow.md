@@ -11,7 +11,7 @@ Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de
 | Aceras, tejados, árboles, aparcamientos | Ortofoto del ICGC (CC BY 4.0) | En uso: tejados y árboles |
 | Alturas y cubiertas reales | LiDAR del ICGC (CC BY 4.0) | Acceso permitido, sin usar todavía |
 | Colores, rótulos, contenedores y decoración | Fotografías propias | Las aporta el autor del juego |
-| Personas | Microsoft Rocketbox (MIT), 115 personajes y más de 600 animaciones | Localizado, pendiente de integrar |
+| Personas | Microsoft Rocketbox (MIT), 115 personajes y más de 600 animaciones | En uso: 40 personajes y 25 animaciones |
 | Materiales | Poly Haven (CC0) | En uso |
 
 **Google Maps.** `mapstools.googleapis.com/mcp` ofrece búsqueda de lugares, rutas y tiempo; no da fotografías ni geometría, y necesita una clave. Sus condiciones (apartado 3.2.3 c) prohíben crear modelos 3D o calcar elementos a partir de su contenido. No se usa para modelar.
@@ -34,9 +34,11 @@ Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de
 - Aceptación: el autor reconoce cada tramo sin leer los rótulos
 
 ### C. Personas realistas
-- [ ] Sustituir los muñecos por personajes de Rocketbox, con carga progresiva y dos niveles de detalle
-- [ ] Animaciones que faltan: correr, nadar, conducir, pedalear, bailar, llevar bolsas, lanzar
-- [ ] Protagonista realista: elegir personaje y variar tono, ropa y complementos
+- [x] Vecinos, camareros, niños y policía con personajes de Rocketbox y carga progresiva
+- [x] Animaciones propias: correr, nadar, conducir, pedalear, bailar, llevar bolsas, lanzar
+- [x] Protagonista realista a elegir entre 8, además del ilustrado a medida
+- [ ] Segundo nivel de detalle para personas lejanas
+- [ ] Variar tono, ropa y complementos del protagonista realista
 - Aceptación: 14 personas a la vez en calidad media sin superar el presupuesto
 
 ### D. Tráfico
@@ -47,8 +49,6 @@ Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de
 - [ ] Ceda el paso, pasos de peatones y aparcamiento
 
 ### E. Vida cotidiana
-Las rutinas ya funcionan con los personajes actuales; en la fase C solo cambia su aspecto.
-
 Cada vecino sigue una rutina con horario: origen, destino, tarea y objeto en la mano.
 
 | Escena | Lugar | Horario |

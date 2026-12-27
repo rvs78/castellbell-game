@@ -1,0 +1,89 @@
+/** Personas realistas (Microsoft Rocketbox, MIT): carga, animaciones capturadas y poses propias trasladadas a su esqueleto. */
+import * as THREE from 'three'
+import { loadAvatar, loadClipSet, clipSetUrl, clipSkeletonFor, clipInfo, attachToHand, AvatarAnimator, type Avatar as Rocket, type ClipSet, type ClipSkeleton } from 'rocketbox-threejs'
+import { Avatar, Look, Pose, PRESETS, Rig, randomLook } from './avatar'
+import { Geo, flat } from '../world/geo'
+
+export type Kind = 'adult' | 'kid' | 'police' | 'waiter' | 'cook' | 'pharm' | 'worker' | 'courier' | 'gardener'
+const n2 = (p: string, l: number[]) => l.map(i => `${p}_${String(i).padStart(2, '0')}`)
+const CAST: Record<Kind, string[]> = {
+  adult: [...n2('Female_Adult', [1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 14, 15, 17]), ...n2('Male_Adult', [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17])],
+  kid: ['Female_Child_01', 'Male_Child_01', 'Male_Child_02'], police: ['Police_Male_03', 'Security_Male_01'], waiter: ['Business_Male_07'], cook: ['Chef_Female_01'], pharm: ['Medical_Female_02'], worker: ['Construction_Male_07', 'Construction_Male_08'], courier: ['Delivery_Male_01'], gardener: ['Gardener_Male_01'],
+}
+/** Protagonistas realistas que ofrece el creador. */
+export const HEROES: [string, string][] = [['Jordi', 'Male_Adult_05'], ['Montse', 'Female_Adult_08'], ['Paco', 'Male_Adult_03'], ['Aina', 'Female_Adult_12'], ['Youssef', 'Male_Adult_17'], ['Mercè', 'Female_Adult_09'], ['Moussa', 'Male_Adult_12'], ['Laia', 'Female_Adult_03']]
+export const heroLook = (i: number): Look => ({ ...PRESETS[i], name: HEROES[i][0], real: HEROES[i][1] })
+const BASE = './people/', pool = new Map<string, Rocket>(), sets = new Map<ClipSkeleton, ClipSet>(), use = new Map<string, number>()
+export const eye = new THREE.Vector3()
+async function one(id: string) { if (pool.has(id)) return; const a = await loadAvatar({ id, lod: 'low', baseUrl: BASE }, { castShadow: true, receiveShadow: true }); pool.set(id, a) }
+/** Primero, lo imprescindible para empezar; el resto del reparto llega después, de uno en uno. */
+export async function loadPeople() {
+  try { await Promise.all([...(['female', 'male'] as ClipSkeleton[]).map(async s => { sets.set(s, await loadClipSet(clipSetUrl(s, BASE))) }), ...HEROES.map(h => one(h[1]))]) } catch (e) { console.warn('Personas realistas no disponibles', e); sets.clear(); return }
+  void (async () => { for (const id of [...CAST.kid, ...CAST.police, ...CAST.waiter, ...CAST.adult, ...CAST.cook, ...CAST.pharm, ...CAST.worker, ...CAST.courier, ...CAST.gardener]) { try { await one(id) } catch { /* se queda con los ya cargados */ } await new Promise(r => setTimeout(r, 120)) } })()
+}
+export const loaded = () => pool.size
+const PROC = new Set<Pose>(['run', 'swim', 'drive', 'jump', 'throw', 'fish', 'dance', 'cycle', 'moto'])
+// hueso, articulación del muñeco que lo guía y dirección que debe quedar vertical en reposo
+const MAP: [string, number, string?][] = [['Pelvis', 0], ['Spine', 1], ['Head', 2], ['L_UpperArm', 3, 'L_Forearm'], ['L_Forearm', 4, 'L_Hand'], ['R_UpperArm', 5, 'R_Forearm'], ['R_Forearm', 6, 'R_Hand'], ['L_Thigh', 7], ['L_Calf', 8], ['R_Thigh', 9], ['R_Calf', 10]]
+const PARENT = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9], Q = () => new THREE.Quaternion(), tq = Q(), te = new THREE.Euler(), W = PARENT.map(Q), DOWN = new THREE.Vector3(0, -1, 0)
+const short = (n: string) => n.replace(/^Bip01[ _]?/, '').replace(/ /g, '_')
+let cupG: THREE.BufferGeometry, phoneG: THREE.BufferGeometry
+const cup = () => { if (!cupG) { const g = new Geo(); g.cyl(.035, .028, .11, 0, 0, 0, '#d9a441', 10); g.cyl(.036, .036, .02, 0, .06, 0, '#f4efe2', 10); cupG = g.build() } return new THREE.Mesh(cupG, flat) }
+const phone = () => { if (!phoneG) { const g = new Geo(); g.box(.07, .145, .009, 0, 0, 0, '#17181a'); phoneG = g.build() } return new THREE.Mesh(phoneG, flat) }
+
+export class Person {
+  root = new THREE.Group(); pose: Pose = 'idle'; tilt = 0; private a: Rocket; private an: AvatarAnimator; private set: ClipSet; private bones = new Map<string, THREE.Object3D>(); private order: { b: THREE.Object3D; j: number; world: THREE.Quaternion; local: THREE.Quaternion; fix: THREE.Quaternion }[] = []; private all: [THREE.Object3D, THREE.Quaternion][] = []
+  private rig = new Rig(); private hip = 0; private hipY = 0; private now = ''; private proc = false; private t = Math.random() * 60; private carry: THREE.Object3D | null = null; private off: (() => void) | null = null; private skip = 0; private v = new THREE.Vector3(); private base = Q()
+  constructor(private id: string, public seed = Math.random(), scale = 1, private hero = false) {
+    use.set(id, (use.get(id) ?? 0) + (hero ? 3 : 1)); const src = pool.get(id)!; this.a = src.clone(); this.root.add(this.a.scene); this.a.scene.scale.multiplyScalar(scale); this.set = sets.get(clipSkeletonFor(this.a) ?? (/Female/.test(id) ? 'female' : 'male'))!; this.an = new AvatarAnimator(this.a, { inPlace: true, fade: .25, warnUnmatched: false })
+    this.root.updateMatrixWorld(true); this.root.traverse(o => { if ((o as THREE.Bone).isBone) { this.bones.set(short(o.name), o); this.all.push([o, o.quaternion.clone()]) } }); const world = (o: THREE.Object3D) => { o.getWorldQuaternion(tq); return tq.clone() }
+    const guide = new Map(MAP.map(m => [m[0], m])), walk = (o: THREE.Object3D) => { const k = short(o.name), m = guide.get(k); if (/^(Pelvis|Spine\d?|Neck|Head|[LR]_(Clavicle|UpperArm|Forearm|Thigh|Calf))$/.test(k)) { const w = world(o), fix = Q(); if (m?.[2]) { const c = this.bones.get(m[2]); if (c) fix.setFromUnitVectors(c.getWorldPosition(new THREE.Vector3()).sub(o.getWorldPosition(new THREE.Vector3())).normalize(), DOWN) } this.order.push({ b: o, j: m ? m[1] : -1, world: w, local: o.quaternion.clone(), fix }) } for (const c of o.children) walk(c) }
+    walk(this.a.scene); const p = this.bones.get('Pelvis')!; this.hip = p.getWorldPosition(this.v).y / scale; this.hipY = p.position.y; p.parent!.getWorldQuaternion(this.base); this.play('idle', 0)
+  }
+  /** Lleva un objeto en la mano derecha, siempre vertical. */
+  hold(o: THREE.Object3D | null) { this.carry?.removeFromParent(); this.carry = o; if (o) this.root.add(o) }
+  helmet(color: string) { const b = this.bones.get('Head'); if (!b) return; const g = new Geo(); g.ball(.155, 0, .1, .015, color, 1, .95, 1.12, 2); g.box(.2, .07, .03, 0, .09, .17, '#22262a'); const m = new THREE.Mesh(g.build(), flat), w = this.order.find(o => o.b === b)!.world; m.quaternion.copy(w).invert(); m.castShadow = true; b.add(m) }
+  dispose() { use.set(this.id, use.get(this.id)! - (this.hero ? 3 : 1)); this.off?.(); this.an.dispose(); this.a.dispose(); this.root.removeFromParent() }
+  private play(name: string, fade = .25) {
+    if (this.now === name && !this.proc) return; const c = this.set.clipFor(name, this.a); if (!c) return; this.now = name; this.proc = false; this.off?.(); this.off = null
+    const act = this.an.play(c, { fade, inPlace: true, loop: true }); if (!['walk', 'wave', 'knock_door'].includes(name)) act.time = this.rnd() * c.duration; const h = name === 'drink' ? cup() : name === 'phone_text' ? phone() : null; if (h) this.off = attachToHand(this.a, h, 'right', name === 'drink' ? 'cup' : 'phone_screen')
+  }
+  private rnd() { return (this.seed * 7919 + this.t) % 1 }
+  update(dt: number, speed = 0) {
+    this.t += dt; const e = this.root.matrixWorld.elements, d = Math.hypot(e[12] - eye.x, e[14] - eye.z); this.skip += dt; if (!this.hero && d > 28 && this.skip < (d > 55 ? .09 : .045)) return; dt = this.skip; this.skip = 0
+    const near = this.hero || d < 26; for (const m of this.a.skinnedMeshes) m.castShadow = near
+    let p = this.pose; if (p === 'walk' && speed > 2.35) p = 'run'
+    if (PROC.has(p)) this.pro(dt, p, speed)
+    else {
+      if (this.proc) { this.proc = false; this.now = ''; for (const [b, q] of this.all) b.quaternion.copy(q); this.bones.get('Pelvis')!.position.y = this.hipY; for (const m of this.a.skinnedMeshes) m.frustumCulled = true }
+      const k = p === 'walk' ? 'walk' : p === 'sit' ? 'sit_chair_idle' : p === 'talk' ? (Math.floor(this.t / 9 + this.seed * 2) % 2 && !this.hero ? 'listen' : 'talk') : p === 'drink' ? 'drink' : p === 'wave' ? 'wave' : p === 'knock' ? 'knock_door' : this.hero ? 'idle' : ['idle', 'idle_look_around', 'phone_text', 'idle_breathe'][Math.floor(this.seed * 97) % 4]
+      this.play(k); const c = this.an.current; if (c) c.timeScale = p === 'walk' ? Math.max(.4, speed) / (clipInfo(this.set.get('walk')!)?.speed ?? 1.1) / this.a.scene.scale.x : p === 'knock' ? 2 : 1; this.an.update(dt)
+      if (this.tilt) this.a.scene.rotation.z = Math.sin(this.t * 1.7) * this.tilt * .09; else this.a.scene.rotation.z = 0
+    }
+    if (this.carry) { const h = this.bones.get('R_Hand')!; this.root.updateWorldMatrix(true, false); h.updateWorldMatrix(true, false); this.root.worldToLocal(h.getWorldPosition(this.v)); this.carry.position.set(this.v.x, this.v.y + .28, this.v.z) }
+  }
+  /** Traslada los ángulos del muñeco a los huesos: orientación global = guía × corrección × reposo. */
+  private pro(dt: number, p: Pose, speed: number) {
+    if (!this.proc) { this.proc = true; this.now = ''; this.off?.(); this.off = null; this.an.stop(0); for (const [b, q] of this.all) b.quaternion.copy(q); this.a.scene.rotation.z = 0; for (const m of this.a.skinnedMeshes) m.frustumCulled = false; this.rig.snap = true }
+    const r = this.rig; r.tilt = this.tilt; r.step(dt, p, speed); for (let i = 0; i < 11; i++) { W[i].setFromEuler(te.set(r.cur[i * 3], r.cur[i * 3 + 1], r.cur[i * 3 + 2])); if (PARENT[i] >= 0) W[i].premultiply(W[PARENT[i]]) }
+    const acc = new Map<THREE.Object3D, THREE.Quaternion>()
+    for (const o of this.order) { const par = acc.get(o.b.parent!) ?? (o.b.parent ? this.up(o.b.parent, acc) : this.base), w = Q(); if (o.j >= 0) { w.copy(W[o.j]).multiply(o.fix).multiply(o.world); o.b.quaternion.copy(par).invert().multiply(w) } else { o.b.quaternion.copy(o.local); w.copy(par).multiply(o.local) } acc.set(o.b, w) }
+    const b = this.bones.get('Pelvis')!; b.position.y = this.hipY * r.hy / .92
+  }
+  private up(o: THREE.Object3D, acc: Map<THREE.Object3D, THREE.Quaternion>): THREE.Quaternion { if (!(o as THREE.Bone).isBone || short(o.name) === 'Bip01' || o.name === 'Bip01') return this.base; const w = this.up(o.parent!, acc).clone().multiply(o.quaternion); acc.set(o, w); return w }
+}
+export type Figure = Avatar | Person
+/** Crea un vecino del tipo pedido, eligiendo entre quienes menos se repiten en ese momento. Si la persona realista aún no ha llegado, usa otra ya cargada. */
+export function human(kind: Kind, r: () => number, look: Partial<Look> = {}): Figure {
+  if (sets.size) { const L = CAST[kind].filter(i => pool.has(i)), A = L.length ? L : kind === 'kid' ? [] : CAST.adult.filter(i => pool.has(i)); if (A.length) { const m = Math.min(...A.map(i => use.get(i) ?? 0)), B = A.filter(i => (use.get(i) ?? 0) === m), p = new Person(B[Math.floor(r() * B.length) % B.length], r(), kind === 'kid' ? 1 : .95 + r() * .08); if (look.hat === 4) p.helmet(look.hatColor ?? '#f2efe6'); return p } }
+  const a = new Avatar({ ...randomLook(r), ...look, ...(kind === 'kid' ? { beard: 0, body: .15, height: 0 } : {}) }); if (kind === 'kid') a.root.scale.setScalar(.66); return a
+}
+/** Protagonista: cambia entre la persona realista y el personaje a medida. */
+export class Hero {
+  root = new THREE.Group(); body!: Figure; private key = ''
+  constructor(l: Look) { this.setLook(l) }
+  setLook(l: Look) { const real = l.real && pool.has(l.real) && sets.size ? l.real : ''; if (this.body && real && real === this.key) return; if (this.body instanceof Avatar && !real) { this.body.setLook(l); return } const p = this.body?.pose ?? 'idle', t = this.body?.tilt ?? 0; this.body?.dispose(); this.key = real; this.body = real ? new Person(real, .1, 1, true) : new Avatar(l); this.body.pose = p; this.body.tilt = t; this.root.add(this.body.root) }
+  get pose() { return this.body.pose } set pose(p: Pose) { this.body.pose = p }
+  get tilt() { return this.body.tilt } set tilt(t: number) { this.body.tilt = t }
+  update(dt: number, speed = 0) { this.body.update(dt, speed) }
+}

@@ -32,6 +32,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - `src/places/content.ts`: cartas de los bares, diálogos, fichas de patrimonio y misiones.
 - `public/music/`: canciones de la radio; instrucciones en `LEEME.md`.
 - `tools/bake-map/`: generación del mapa a partir de datos abiertos.
+- `src/player/people.ts`: personas realistas, reparto y poses propias.
 - `src/world/scenes.ts`: rutinas de los vecinos con su horario y parque infantil.
 - `src/world/surround.ts`: Montserrat, vallas del límite y contenedores (posiciones en `CONTAINERS`).
 - `src/world/surface.ts`, `detail.ts` y `post.ts`: materiales, detalle cercano y efectos de imagen.
@@ -44,5 +45,6 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - Relieve: Terrain Tiles, AWS Open Data (Mapzen).
 - Tejados y arbolado urbano: ortofoto de l'Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0), con `tools/bake-map/tejados.py`.
 - Montserrat: Terrain Tiles, con `tools/bake-map/serra.py`; las agujas se añaden sobre las cumbres reales.
+- Personas y animaciones: Microsoft Rocketbox (MIT), reducidas con `tools/people/strip.mjs`; licencia en `public/people/`.
 - Texturas: [Poly Haven](https://polyhaven.com), dominio público (CC0). Se empaquetan con `tools/textures/bake.py`.
 - Tipografías: Bowlby One y Barlow Semi Condensed (SIL Open Font License).
