@@ -130,6 +130,8 @@ export class WorldMap implements Level {
       const k = key(i + 512, j + 512); let l = this.solids.get(k); if (!l) this.solids.set(k, l = []); l.push(s)
     }
   }
+  /** Superficie plana elevada sobre el terreno. */
+  platform(x: number, z: number, hx: number, hz: number, y: number) { const d: Deck = { ax: x - hx, ay: y, az: z, bx: x + hx, by: y, bz: z, hw: hz }; for (let u = Math.floor((x - hx) / 32); u <= Math.floor((x + hx) / 32); u++) for (let v = Math.floor((z - hz) / 32); v <= Math.floor((z + hz) / 32); v++) { const k = key(u + 200, v + 200); let l = this.decks.get(k); if (!l) this.decks.set(k, l = []); l.push(d) } }
   private addDeck(r: Road) {
     const p = r.p
     for (let i = 0; i + 5 < p.length; i += 3) {

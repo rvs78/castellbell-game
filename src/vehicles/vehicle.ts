@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { Geo, flat } from '../world/geo'
 import { Level, WorldMap } from '../world/map'
 
-export interface Model { id: string; name: string; len: number; wid: number; h: number; max: number; acc: number; wheel: number; van?: boolean; fem?: boolean; seat: [number, number]; build: (g: Geo, c: string) => void }
+export interface Model { id: string; name: string; len: number; wid: number; h: number; max: number; acc: number; wheel: number; van?: boolean; fem?: boolean; two?: boolean; seat: [number, number]; build: (g: Geo, c: string) => void }
 const taper = (w: number, h: number, d: number, tw: number, td: number, oz = 0) => { const g = new THREE.BoxGeometry(w, h, d), p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setX(i, p.getX(i) * tw / w); p.setZ(i, p.getZ(i) * td / d + oz) } g.computeVertexNormals(); return g }
 const T = (x: number, y: number, z: number) => new THREE.Matrix4().makeTranslation(x, y, z)
 const GL = '#263440', DK = '#23262b'
@@ -25,6 +25,13 @@ export const MODELS: Model[] = [
   { id: 'furgo', name: 'Furgoneta', len: 4.6, wid: 1.85, h: 1.95, max: 28, acc: 5.4, wheel: .33, van: true, fem: true, seat: [.42, .95], build: (g, c) => { car(g, c, { w: 1.85, l: 4.6, y: .3, bh: .75, cab: [.75, 1.9, .75, 1.55, 1.05] }); g.add(taper(1.83, .85, 2.7, 1.66, 2.68), c, T(0, 1.46, -.92)) } },
   { id: 'llarga', name: 'Furgoneta grande', len: 5.8, wid: 2.05, h: 2.5, max: 25, acc: 4.6, wheel: .36, van: true, fem: true, seat: [.5, 1.7], build: (g, c) => { car(g, c, { w: 2.05, l: 5.8, y: .33, bh: .85, cab: [1.5, 1.9, .85, 1.75, 1] }); g.add(taper(2.04, 1.35, 3.9, 1.9, 3.88), c, T(0, 1.83, -.92)); g.box(.03, 1.2, .03, 0, 1.7, -2.88, DK) } },
 ]
+const bar = (g: Geo, r: number, a: number[], b: number[], c: string) => { const dy = b[1] - a[1], dz = b[2] - a[2]; g.cyl(r, r, Math.hypot(dy, dz), a[0], (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, c, 7, 0, Math.atan2(dz, dy)) }
+const ring = (g: Geo, r: number, t: number, z: number) => { g.add(new THREE.TorusGeometry(r - t, t, 6, 18), '#191a1c', new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(0, r, z)); g.cyl(.045, .045, .09, 0, r, z, '#a9adb1', 8, 0, 0, Math.PI / 2); for (let k = 0; k < 4; k++) g.add(new THREE.BoxGeometry(.008, (r - t) * 2, .012), '#a9adb1', new THREE.Matrix4().makeRotationX(k * .785).setPosition(0, r, z)) }
+/** Dos ruedas: circulan siempre con su conductor. */
+export const BIKES: Model[] = [
+  { id: 'moto', name: 'Moto', fem: true, two: true, len: 2, wid: .7, h: 1.2, max: 12, acc: 9, wheel: .31, seat: [0, -.2], build: (g, c) => { for (const z of [.7, -.68]) ring(g, .31, .07, z); g.add(taper(.3, .26, .62, .22, .5), c, T(0, .82, .12)); g.box(.26, .1, .66, 0, .82, -.42, DK); g.add(taper(.2, .16, .34, .1, .2, -.06), c, T(0, .92, -.76)); g.box(.3, .34, .5, 0, .5, .05, '#4b5056'); bar(g, .035, [.1, .34, .7], [.1, 1.02, .42], '#a9adb1'); bar(g, .035, [-.1, .34, .7], [-.1, 1.02, .42], '#a9adb1'); g.cyl(.02, .02, .68, 0, 1.06, .38, DK, 6, 0, 0, Math.PI / 2); g.ball(.1, 0, .9, .58, '#fff3cf'); g.box(.12, .06, .04, 0, .9, -.93, '#c1272d'); bar(g, .05, [.2, .34, .1], [.2, .42, -.8], '#a9adb1'); g.add(taper(.14, .05, .5, .12, .4), c, T(0, .66, .72)) } },
+  { id: 'bici', name: 'Bicicleta', fem: true, two: true, len: 1.75, wid: .5, h: 1.1, max: 6.2, acc: 3, wheel: .34, seat: [0, -.2], build: (g, c) => { for (const z of [.52, -.5]) ring(g, .34, .022, z); const s = [0, .86, -.24], b = [0, .3, -.06], h = [0, .84, .36]; bar(g, .02, b, s, c); bar(g, .022, b, h, c); bar(g, .02, [0, .8, -.22], h, c); bar(g, .013, [0, .34, -.5], [0, .8, -.22], c); bar(g, .013, [0, .34, -.5], b, c); bar(g, .016, [0, .34, .52], [0, .98, .32], c); g.box(.13, .05, .25, 0, .9, -.25, DK); g.cyl(.014, .014, .42, 0, .99, .36, DK, 6, 0, 0, Math.PI / 2); g.cyl(.09, .09, .02, .05, .3, -.06, '#8f969c', 12, 0, 0, Math.PI / 2) } },
+]
 export const CAR_COLORS = ['#b3262e', '#1d3f8f', '#e9e6df', '#2b2f36', '#8f969c', '#f2b632', '#2f7d5b', '#7ab8cf', '#d9772f']
 const cache = new Map<string, THREE.BufferGeometry>()
 function wheelGeo(g: Geo, r: number, x: number, z: number) { g.cyl(r, r, .2, x, r, z, '#191a1c', 10, 0, 0, Math.PI / 2); g.cyl(r * .55, r * .55, .215, x, r, z, '#a9adb1', 7, 0, 0, Math.PI / 2) }
@@ -32,7 +39,7 @@ const wpos = (m: Model) => [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([a, b]) => 
 export function carGeo(m: Model, color: string, wheels: boolean, livery = '') {
   const k = m.id + color + wheels + livery; let q = cache.get(k)
   if (!q) {
-    const g = new Geo(); m.build(g, color); if (wheels) for (const [x, z] of wpos(m)) wheelGeo(g, m.wheel, x, z)
+    const g = new Geo(); m.build(g, color); if (wheels && !m.two) for (const [x, z] of wpos(m)) wheelGeo(g, m.wheel, x, z)
     if (livery === 'police') { g.box(m.wid * 1.015, .2, m.len * .8, 0, .62, 0, '#1d3f8f'); g.box(1.1, .12, .26, 0, m.h + .1, -.15, '#2b62ff'); g.box(.3, .13, .27, 0, m.h + .1, -.15, '#f4f4ee') }
     cache.set(k, q = g.build())
   }

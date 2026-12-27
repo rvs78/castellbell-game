@@ -1,10 +1,11 @@
 /** Vecinos, tráfico, coches aparcados, policía y tren. Todo vive solo cerca del jugador. */
 import * as THREE from 'three'
-import { WorldMap, Road, rnd, DRIVE } from './map'
+import { WorldMap, Road, rnd } from './map'
 import { Avatar, randomLook } from '../player/avatar'
-import { Vehicle, MODELS, CAR_COLORS } from '../vehicles/vehicle'
+import { Vehicle, MODELS, BIKES, CAR_COLORS } from '../vehicles/vehicle'
 import { Geo, flat } from './geo'
 import type { Seat } from '../places/exterior'
+import { Scenes } from './scenes'
 
 export const NAMES = ['Josep', 'Maria', 'Jordi', 'Montserrat', 'Antonio', 'Núria', 'Fatima', 'Marc', 'Carme', 'Mohamed', 'Laia', 'Paquita', 'Xavi', 'Dolors', 'Pol', 'Encarna', 'Arnau', 'Rosa', 'Pep', 'Aina']
 export interface Ped { a: Avatar; name: string; road: Road; i: number; dir: 1 | -1; side: number; x: number; y: number; z: number; yaw: number; stop: number; v: number; seat?: Seat }
@@ -21,11 +22,12 @@ export class Graph {
     } return [from]
   }
 }
-interface Driver { v: Vehicle; from: number; to: number; hw: number; route: number[]; stuck: number; cop: boolean; re: number; honk: number }
+interface Driver { v: Vehicle; from: number; to: number; hw: number; route: number[]; stuck: number; cop: boolean; re: number; honk: number; rider?: Avatar }
 export class Life {
   group = new THREE.Group(); peds: Ped[] = []; cars: Driver[] = []; parked: Vehicle[] = []; cops: Driver[] = []; graph: Graph; officers: { a: Avatar; x: number; y: number; z: number; yaw: number; home: Driver }[] = []; sitters: { a: Avatar; s: Seat; name: string }[] = []
-  private walk: Road[]; private slots: { x: number; z: number; yaw: number; id: number; used: Vehicle | null; gone: boolean }[] = []; private tick = 0; train: Train; onHonk: () => void = () => {}
-  constructor(private map: WorldMap, private seats: Seat[]) {
+  private walk: Road[]; private slots: { x: number; z: number; yaw: number; id: number; used: Vehicle | null; gone: boolean }[] = []; private tick = 0; train: Train; scenes: Scenes; onHonk: () => void = () => {}
+  constructor(private map: WorldMap, private seats: Seat[], bins: { x: number; z: number; nx: number; nz: number }[] = []) {
+    this.scenes = new Scenes(map, bins, seats); this.group.add(this.scenes.group)
     this.graph = new Graph(map); this.walk = map.roads.filter(r => !r.b && ['residential', 'living_street', 'pedestrian', 'tertiary', 'footway', 'unclassified'].includes(r.k) && r.p.length > 9); this.train = new Train(map); this.group.add(this.train.group); this.makeSlots()
   }
   private makeSlots() {
@@ -35,17 +37,18 @@ export class Life {
   /** Un coche robado o comprado deja de pertenecer a su plaza. */
   release(v: Vehicle) { for (const s of this.slots) if (s.used === v) { s.used = null; s.gone = true } this.parked = this.parked.filter(q => q !== v); const c = this.cars.find(q => q.v === v); if (c) this.cars = this.cars.filter(q => q !== c); return !!c }
   all(): Vehicle[] { return [...this.parked, ...this.cars.map(c => c.v), ...this.cops.map(c => c.v)] }
-  update(dt: number, x: number, z: number, y: number, extra: Vehicle[], quality: number, hour: number) {
+  update(dt: number, x: number, z: number, y: number, extra: Vehicle[], quality: number, hour: number, busy = false) {
+    this.scenes.update(dt, x, z, quality, hour, busy)
     this.tick -= dt; if (this.tick <= 0) { this.tick = .4; this.population(x, z, quality, hour) }
     const all = [...this.all(), ...extra]; for (const p of this.peds) this.ped(p, dt, x, z, all); for (const s of this.sitters) s.a.update(dt); for (const c of this.cars) this.drive(c, dt, x, z, all); this.train.update(dt, x, z); void y
   }
   private population(x: number, z: number, quality: number, hour: number) {
-    const night = hour < 6 || hour > 23, nP = night ? 3 : quality > 1 ? 12 : quality > 0 ? 9 : 5, nC = night ? 2 : quality > 1 ? 9 : quality > 0 ? 6 : 4
+    const night = hour < 6 || hour > 23, nP = night ? 3 : quality > 1 ? 10 : quality > 0 ? 7 : 4, nC = night ? 2 : quality > 1 ? 9 : quality > 0 ? 6 : 4
     this.peds = this.peds.filter(p => { if (Math.hypot(p.x - x, p.z - z) < 120) return true; p.a.dispose(); return false })
     for (let t = 0; t < 6 && this.peds.length < nP; t++) { const r = this.walk[Math.floor(Math.random() * this.walk.length)], i = Math.floor(Math.random() * (r.p.length / 3 - 1)), px = r.p[i * 3], pz = r.p[i * 3 + 2], d = Math.hypot(px - x, pz - z); if (d > 110 || (d < 38 && this.peds.length > 2)) { let q = 0; for (const w of this.walk) { const k = Math.floor(rnd(performance.now() + q++) * (w.p.length / 3 - 1)), D = Math.hypot(w.p[k * 3] - x, w.p[k * 3 + 2] - z); if (D > 35 && D < 105 && Math.random() < .3) { this.addPed(w, k); break } } } else this.addPed(r, i) }
     for (const s of this.slots) { const d = Math.hypot(s.x - x, s.z - z); if (d < 105 && !s.used && !s.gone && rnd(s.id * 3.7) < .62) { const m = MODELS[[0, 0, 1, 1, 2, 3, 4, 5][Math.floor(rnd(s.id * 9.1) * 8)]], v = new Vehicle(m, CAR_COLORS[Math.floor(rnd(s.id * 5.3) * CAR_COLORS.length)]); v.fuel = 15 + rnd(s.id) * 45; v.health = 70 + rnd(s.id + 9) * 30; v.set(s.x, s.z, s.yaw, this.map); s.used = v; this.parked.push(v); this.group.add(v.root) } else if (d > 135) { if (s.used) { s.used.root.removeFromParent(); this.parked = this.parked.filter(q => q !== s.used); s.used = null } if (d > 300) s.gone = false } }
-    this.cars = this.cars.filter(c => { if (Math.hypot(c.v.x - x, c.v.z - z) < 260 && c.stuck < 12) return true; c.v.root.removeFromParent(); return false })
-    if (this.cars.length < nC) { const n = this.map.raw.nodes; for (let t = 0; t < 40; t++) { const i = Math.floor(Math.random() * n.length), d = Math.hypot(n[i][0] - x, n[i][1] - z); if (d < 110 || d > 230 || !this.graph.adj[i].length) continue; const c = this.spawn(i, this.cars.length === 0 && Math.random() < .5); if (c) this.cars.push(c); break } }
+    this.cars = this.cars.filter(c => { if (Math.hypot(c.v.x - x, c.v.z - z) < 260 && c.stuck < 12) return true; c.rider?.dispose(); c.v.root.removeFromParent(); return false })
+    if (this.cars.length < nC) { const n = this.map.raw.nodes; for (let t = 0; t < 40; t++) { const i = Math.floor(Math.random() * n.length), d = Math.hypot(n[i][0] - x, n[i][1] - z); if (d < 110 || d > 230 || !this.graph.adj[i].length) continue; const c = this.spawn(i, !this.cars.some(c => c.cop) && Math.random() < .3, night ? .1 : .4); if (c) this.cars.push(c); break } }
     for (const s of this.sitters) if (Math.hypot(s.s.x - x, s.s.z - z) > 75) { s.a.dispose(); s.s.taken = false } this.sitters = this.sitters.filter(s => s.s.taken)
     if (!night) for (const [i, s] of this.seats.entries()) if (!s.taken && this.sitters.length < (quality > 0 ? 9 : 4) && rnd(i * 7.7) < .5 && Math.hypot(s.x - x, s.z - z) < 60) { let n = i * 13.1; const a = new Avatar(randomLook(() => rnd(n += 1.3))); a.pose = rnd(i) > .5 ? 'sit' : 'drink'; a.pose = 'sit'; a.root.position.set(s.x, s.y, s.z); a.root.rotation.y = s.yaw; this.group.add(a.root); s.taken = true; this.sitters.push({ a, s, name: NAMES[i % NAMES.length] }) }
   }
@@ -60,15 +63,15 @@ export class Life {
     }
     p.y = this.map.ground(p.x, p.z, p.y); p.a.root.position.set(p.x, p.y, p.z); p.a.root.rotation.y = p.yaw; if (d < 70) p.a.update(dt, sp)
   }
-  private spawn(node: number, cop: boolean): Driver | null { const e = this.graph.adj[node][0]; if (!e) return null; const a = this.graph.pos(node), b = this.graph.pos(e.to), v = new Vehicle(cop ? MODELS[1] : MODELS[Math.floor(Math.random() * MODELS.length)], cop ? '#f2efe6' : CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)], cop ? 'police' : ''); v.set(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1]), this.map); v.fuel = 45; this.group.add(v.root); return { v, from: node, to: e.to, hw: e.hw, route: [], stuck: 0, cop, re: 0, honk: 0 } }
+  private spawn(node: number, cop: boolean, two = 0): Driver | null { const e = this.graph.adj[node][0]; if (!e) return null; const a = this.graph.pos(node), b = this.graph.pos(e.to), bk = !cop && Math.random() < two ? BIKES[Math.random() < .5 ? 0 : 1] : null, v = new Vehicle(bk ? bk : cop ? MODELS[1] : MODELS[Math.floor(Math.random() * MODELS.length)], cop ? '#f2efe6' : CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)], cop ? 'police' : ''); v.set(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1]), this.map); v.fuel = 45; this.group.add(v.root); let rider: Avatar | undefined; if (bk) { rider = new Avatar({ ...randomLook(Math.random), hat: 4, hair: 0, bottom: 0, bag: bk.id === 'bici' ? 0 : 1, hatColor: CAR_COLORS[Math.floor(Math.random() * 9)] }); rider.pose = bk.id === 'bici' ? 'cycle' : 'moto'; rider.root.position.z = v.m.seat[1]; v.root.add(rider.root) } return { rider, v, from: node, to: e.to, hw: e.hw, route: [], stuck: 0, cop, re: 0, honk: 0 } }
   private drive(c: Driver, dt: number, px: number, pz: number, all: Vehicle[]) {
-    const g = this.graph, v = c.v, A = g.pos(c.from), B = g.pos(c.to), dx = B[0] - A[0], dz = B[1] - A[1], l = Math.hypot(dx, dz) || 1, off = Math.min(1.6, c.hw / 4), t = ((v.x - A[0]) * dx + (v.z - A[1]) * dz) / l, look = Math.min(l, Math.max(0, t) + 5), tx = A[0] + dx / l * look - dz / l * off, tz = A[1] + dz / l * look + dx / l * off
+    const g = this.graph, v = c.v, A = g.pos(c.from), B = g.pos(c.to), dx = B[0] - A[0], dz = B[1] - A[1], l = Math.hypot(dx, dz) || 1, off = c.v.m.id === 'bici' ? Math.max(.5, Math.min(2.4, c.hw / 2 - .7)) : Math.min(1.6, c.hw / 4), t = ((v.x - A[0]) * dx + (v.z - A[1]) * dz) / l, look = Math.min(l, Math.max(0, t) + 5), tx = A[0] + dx / l * look - dz / l * off, tz = A[1] + dz / l * look + dx / l * off
     if (t > l - 2.5) { const opt = g.adj[c.to].filter(e => e.to !== c.from); const o = opt.length ? opt : g.adj[c.to]; if (!o.length) { c.stuck = 99; return } const e = o[Math.floor(Math.random() * o.length)]; c.from = c.to; c.to = e.to; c.hw = e.hw }
     let a = Math.atan2(tx - v.x, tz - v.z) - v.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); v.yaw += a * Math.min(1, dt * 3.2)
-    let max = (DRIVE.size ? 9.5 : 9) * (1 - Math.min(.65, Math.abs(a) * .9)); const [ux, uz] = v.dir, ahead = (x: number, z: number, w: number) => { const f = (x - v.x) * ux + (z - v.z) * uz, s = Math.abs((x - v.x) * uz - (z - v.z) * ux); return f > 0 && f < 10 && s < w ? f : 99 }
-    let f = ahead(px, pz, 1.7); for (const o of all) if (o !== v) { const same = Math.cos(o.yaw - v.yaw); f = Math.min(f, ahead(o.x, o.z, same > .3 ? 1.6 : 1.05) - o.m.len * .3) } for (const p of this.peds) f = Math.min(f, ahead(p.x, p.z, 1.2))
+    let max = Math.min(9.5, v.m.max * .85) * (1 - Math.min(.65, Math.abs(a) * .9)); const [ux, uz] = v.dir, ahead = (x: number, z: number, w: number) => { const f = (x - v.x) * ux + (z - v.z) * uz, s = Math.abs((x - v.x) * uz - (z - v.z) * ux); return f > 0 && f < 10 && s < w ? f : 99 }
+    let f = ahead(px, pz, 1.7); for (const o of all) if (o !== v) { const same = Math.cos(o.yaw - v.yaw); f = Math.min(f, ahead(o.x, o.z, same > .3 ? 1.6 : 1.05) - o.m.len * .3) } for (const p of this.peds) f = Math.min(f, ahead(p.x, p.z, 1.2)); for (const p of this.scenes.actors) if (p.a.root.visible) f = Math.min(f, ahead(p.x, p.z, 1.1))
     if (f < 9) max = Math.max(0, (f - 4.2) * 1.4); v.v += Math.max(-11 * dt, Math.min(4.5 * dt, max - v.v)); if (v.v < .3) { c.stuck += dt; c.honk -= dt; if (c.stuck > 3 && c.honk < 0 && Math.hypot(px - v.x, pz - v.z) < 14) { c.honk = 5; this.onHonk() } } else c.stuck = 0
-    v.x += ux * v.v * dt; v.z += uz * v.v * dt; const y = this.map.ground(v.x, v.z, v.y); v.y += (y - v.y) * Math.min(1, dt * 12); v.place(this.map, Math.min(1, dt * 7))
+    v.x += ux * v.v * dt; v.z += uz * v.v * dt; const y = this.map.ground(v.x, v.z, v.y); v.y += (y - v.y) * Math.min(1, dt * 12); v.place(this.map, Math.min(1, dt * 7)); if (c.rider) { v.root.rotateZ(-Math.max(-.35, Math.min(.35, a * v.v * .12))); if (Math.hypot(v.x - px, v.z - pz) < 80) c.rider.update(dt, v.v) }
   }
   /** Persecución: rodean por la red de calles y rematan a la vista. */
   chase(dt: number, n: number, x: number, y: number, z: number, inCar: boolean, speed: number, lvl: number) {

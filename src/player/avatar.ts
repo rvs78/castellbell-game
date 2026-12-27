@@ -77,7 +77,7 @@ function geometry(k: Look) {
   g.skin.forEach((v, i) => { si[i * 4] = v; sw[i * 4] = 1 })
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return geo
 }
-export type Pose = 'idle' | 'walk' | 'run' | 'swim' | 'sit' | 'drive' | 'jump' | 'wave' | 'talk' | 'throw' | 'fish' | 'dance' | 'drink' | 'knock'
+export type Pose = 'idle' | 'walk' | 'run' | 'swim' | 'sit' | 'drive' | 'jump' | 'wave' | 'talk' | 'throw' | 'fish' | 'dance' | 'drink' | 'knock' | 'cycle' | 'moto'
 export class Avatar {
   root = new THREE.Group(); mesh: THREE.SkinnedMesh; bones: THREE.Bone[] = []; phase = 0; t = Math.random() * 9; pose: Pose = 'idle'; tilt = 0; private goal = new Float32Array(33)
   constructor(public look: Look) {
@@ -98,6 +98,8 @@ export class Avatar {
     if (p === 'jump') { R(3, -2.4, 0, .3); R(5, -2.4, 0, -.3); R(7, -.6); R(8, .9); R(9, .1); R(10, .5) }
     if (p === 'swim') { R(0, 1.35); R(2, -.9); R(3, -2.6 + s * .9, 0, .5 + c * .5); R(5, -2.6 - s * .9, 0, -.5 + c * .5); R(7, s * .35); R(9, -s * .35); hy = .95 }
     if (p === 'sit' || p === 'drive') { R(7, -1.5, 0, .1); R(9, -1.5, 0, -.1); R(8, 1.4); R(10, 1.4); hy = .5; if (p === 'drive') { R(3, -1.05, 0, .05); R(5, -1.05, 0, -.05); R(4, -.5); R(6, -.5) } else { R(3, -.35); R(5, -.35); R(4, -.9); R(6, -.9) } }
+    if (p === 'cycle') { const q = this.t * 7 * Math.min(1, speed / 3), u = Math.sin(q), v = Math.cos(q); R(1, .62); R(2, -.45); R(3, -1.35, 0, .02); R(5, -1.35, 0, -.02); R(4, -.12); R(6, -.12); R(7, -1.05 + u * .42); R(9, -1.05 - u * .42); R(8, 1.2 - v * .42 - u * .2); R(10, 1.2 + v * .42 + u * .2); hy = 1.02 }
+    if (p === 'moto') { R(1, .2); R(2, -.1); R(3, -1, 0, .12); R(5, -1, 0, -.12); R(4, -.55); R(6, -.55); R(7, -1.3, 0, .16); R(9, -1.3, 0, -.16); R(8, 1.45); R(10, 1.45); hy = .84 }
     if (p === 'drink') { R(5, -1.5 - Math.sin(t * 1.4) * .5, 0, -.1); R(6, -1.5) }
     if (p === 'wave') { R(5, -.2, 0, -2.5 + Math.sin(t * 9) * .3); R(6, 0, 0, -.4) }
     if (p === 'talk') { R(3, -.5 + Math.sin(t * 3.1) * .3, 0, .2); R(4, -1); R(5, -.4 + Math.sin(t * 2.3) * .3, 0, -.2); R(6, -1.1); R(2, Math.sin(t * 2.7) * .08, Math.sin(t * 1.3) * .12) }

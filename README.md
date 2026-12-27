@@ -32,6 +32,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - `src/places/content.ts`: cartas de los bares, diálogos, fichas de patrimonio y misiones.
 - `public/music/`: canciones de la radio; instrucciones en `LEEME.md`.
 - `tools/bake-map/`: generación del mapa a partir de datos abiertos.
+- `src/world/scenes.ts`: rutinas de los vecinos con su horario y parque infantil.
 - `src/world/surround.ts`: Montserrat, vallas del límite y contenedores (posiciones en `CONTAINERS`).
 - `src/world/surface.ts`, `detail.ts` y `post.ts`: materiales, detalle cercano y efectos de imagen.
 - `specs/`: constitución, especificación, plan y tareas.

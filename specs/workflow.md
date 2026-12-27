@@ -41,11 +41,14 @@ Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de
 
 ### D. Tráfico
 - [ ] Coches y furgonetas con carrocería curva, cristales, interior y conductor visible
-- [ ] Motos y ciclistas con su propia física y prioridad de paso
+- [x] Motos y ciclistas en circulación; los coches frenan ante quien cruza
+- [ ] Que el protagonista pueda conducir motos y bicicletas
 - [ ] Coche de la policía local con rotativos y patrulla
 - [ ] Ceda el paso, pasos de peatones y aparcamiento
 
 ### E. Vida cotidiana
+Las rutinas ya funcionan con los personajes actuales; en la fase C solo cambia su aspecto.
+
 Cada vecino sigue una rutina con horario: origen, destino, tarea y objeto en la mano.
 
 | Escena | Lugar | Horario |
@@ -56,8 +59,10 @@ Cada vecino sigue una rutina con horario: origen, destino, tarea y objeto en la 
 | Terraza servida por camareros que cruzan la calle | La Cova | 10–23 h |
 | Petanca | Pista | 17–20 h |
 | Niños con su madre o su padre | Parque junto a la piscina | 17–20 h y fines de semana |
-| Pasear al perro, barrer, regar | Calles interiores | Todo el día |
+| Pasear al perro, barrer, regar (pendiente) | Calles interiores | Todo el día |
 
+- [x] Compras, basura, puerta de los bares, camarero de La Cova, petanca y parque infantil
+- [ ] Pasear al perro, barrer y regar
 - Aceptación: observando 3 minutos cada lugar se ven sus escenas, y nadie atraviesa paredes ni coches
 
 ### F. Imagen

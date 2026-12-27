@@ -1,0 +1,83 @@
+/** Escenas cotidianas: cada vecino repite una rutina (comprar, tirar la basura, charlar, jugar) en su horario. */
+import * as THREE from 'three'
+import { WorldMap, rnd, boxRing } from './map'
+import { Geo, flat } from './geo'
+import { solid, METAL } from './surface'
+import { Avatar, Pose, randomLook } from '../player/avatar'
+import { SQUARES, petancaY, Seat } from '../places/exterior'
+import type { Place } from './map'
+
+type Prop = 'bolsa' | 'basura' | 'bandeja'
+interface Step { x: number; z: number; t?: number; pose?: Pose; face?: [number, number]; hide?: boolean; prop?: Prop | null; v?: number; y?: number }
+interface Scene { id: string; x: number; z: number; from: number; to: number; steps: Step[]; kid?: boolean; swing?: number; thrower?: boolean; seed: number; until?: number }
+export interface Actor { a: Avatar; s: Scene; name: string; i: number; wait: number; stop: number; x: number; y: number; z: number; yaw: number; prop: THREE.Mesh | null }
+const NAMES = ['Ramon', 'Teresa', 'Joan', 'Hassan', 'Roser', 'Miquel', 'Sílvia', 'Quim', 'Ona', 'Lluís', 'Yasmina', 'Enric', 'Berta', 'Biel', 'Pilar', 'Oriol']
+export const open = (h: number, a: number, b: number) => a <= b ? h >= a && h < b : h >= a || h < b
+const props = new Map<Prop, THREE.BufferGeometry>()
+function prop(k: Prop) {
+  let q = props.get(k); if (!q) { const g = new Geo(); if (k === 'bandeja') { g.cyl(.17, .17, .02, 0, -.32, .1, '#c9ced2', 12); g.cyl(.035, .03, .13, .06, -.24, .12, '#e8b34a', 8); g.cyl(.035, .03, .13, -.06, -.24, .07, '#7b1f2b', 8) } else { const c = k === 'bolsa' ? '#f1ede2' : '#22262a'; g.box(.3, .32, .16, 0, -.52, 0, c); if (k === 'bolsa') { g.box(.31, .07, .165, 0, -.5, 0, '#c0392b'); g.cyl(.035, .035, .3, .07, -.33, 0, '#d9a55e', 6) } else g.ball(.19, 0, -.55, 0, c, 1, 1, .8); g.box(.02, .1, .02, 0, -.33, 0, c) } props.set(k, q = g.build()) } return new THREE.Mesh(q, flat)
+}
+export class Scenes {
+  group = new THREE.Group(); actors: Actor[] = []; list: Scene[] = []; private swings: THREE.Group[] = []; private ball: THREE.Mesh; private still: THREE.InstancedMesh; private t = 0; private tick = 0; private park: { x: number; z: number; y: number }
+  constructor(private map: WorldMap, bins: { x: number; z: number; nx: number; nz: number }[], seats: Seat[]) {
+    this.park = this.playground(); let n = 0; const add = (s: Omit<Scene, 'seed'>) => this.list.push({ ...s, seed: ++n * 17.3 })
+    for (const id of ['bonarea', 'bonarea', 'bonarea', 'farmacia']) { const p = map.place(id), o = { x: p.x + p.nx * 1.3, z: p.z + p.nz * 1.3 }, h = this.home(o.x, o.z, n, 12, 60); if (!h) continue; for (const [a, b] of [[9, 14], [17, 20.5]]) add({ id: 'compra', x: p.x, z: p.z, from: a, to: b, steps: [{ ...h, hide: true, t: 9 + n % 5, prop: null }, { ...o }, { x: p.x + p.nx * .2, z: p.z + p.nz * .2, hide: true, t: 12 + n % 7, prop: 'bolsa' }, { ...o }] }) }
+    for (const b of bins) { const h = this.home(b.x, b.z, n, 4, 45); if (h) for (const [f, t] of [[8, 11], [19, 23.5]]) add({ id: 'basura', x: b.x, z: b.z, from: f, to: t, steps: [{ ...h, hide: true, t: 14 + n % 9, prop: 'basura' }, { x: b.x, z: b.z, face: [-b.nx, -b.nz], t: 1.6, pose: 'throw' }, { x: b.x, z: b.z, face: [-b.nx, -b.nz], t: .8, prop: null }] }) }
+    for (const p of map.places) if (p.kind === 'bar') { const c = this.porch(p); if (!c) continue; const k = .5; for (const e of [-1, 1]) add({ id: 'puerta', x: c.x, z: c.z, from: 10, to: 23.9, steps: [{ x: c.x + p.nz * k * e, z: c.z - p.nx * k * e, face: [-p.nz * e, p.nx * e], t: 9, pose: 'talk' }, { x: c.x + p.nz * k * e, z: c.z - p.nx * k * e, face: [-p.nz * e, p.nx * e], t: 6 + e, pose: e > 0 ? 'drink' : 'idle' }] }) }
+    const lc = map.place('lacova'), T = seats.filter(s => s.place === 'lacova'); if (T.length) { const L = [T[0], T[Math.floor(T.length / 2)], T[T.length - 1]], o = { x: lc.x + lc.nx * 1.2, z: lc.z + lc.nz * 1.2 }, steps: Step[] = []; for (const s of L) steps.push({ x: lc.x + lc.nx * .2, z: lc.z + lc.nz * .2, hide: true, t: 5, prop: 'bandeja' }, { ...o }, { x: s.x - lc.nx * .9, z: s.z - lc.nz * .9, face: [lc.nx, lc.nz], t: 4, pose: 'talk' }, { x: s.x - lc.nx * .9, z: s.z - lc.nz * .9, face: [lc.nx, lc.nz], t: .5, prop: null }, { ...o }); add({ id: 'camarero', x: lc.x, z: lc.z, from: 10, to: 23.5, steps }) }
+    const { x, z, y } = this.park, at = (a: number, b: number) => ({ x: x + a, z: z + b })
+    for (const [a, b] of [[9.5, 13.5], [16.5, 20.5]]) { add({ id: 'parque', x, z, from: a, to: b, kid: true, swing: 0, steps: [{ ...at(-2.6, 0), t: 99, pose: 'sit' }] }); add({ id: 'parque', x, z, from: a, to: b, kid: true, steps: [{ ...at(3.4, 2.6), v: 2.6 }, { ...at(-1, 3.4), v: 2.6 }, { ...at(.4, 2.2), v: 2.4, t: 1.5, pose: 'wave' }] }); add({ id: 'parque', x, z, from: a, to: b, kid: true, steps: [{ ...at(-1.4, 2.9), v: 2.3 }, { ...at(3.8, 1.8), v: 2.3 }, { ...at(1.6, 3.8), v: 2.2, t: 2, pose: 'dance' }] }); add({ id: 'parque', x, z, from: a, to: b, steps: [{ ...at(-2.6, -1.7), face: [0, 1], t: 9, pose: 'talk' }] }); add({ id: 'parque', x, z, from: a, to: b, steps: [{ ...at(4.4, -1), face: [-1, .6], t: 7 }, { ...at(4.4, -1), face: [-1, .6], t: 5, pose: 'wave' }] }) }
+    const P = SQUARES.petanca, py = petancaY(map) + .08; add({ id: 'petanca', x: P.x, z: P.z, from: 17, to: 21, thrower: true, steps: [{ x: P.x, z: P.z - 6, y: py, face: [0, 1], t: 60, pose: 'throw' }] }); for (const [a, b, q] of [[-1.7, 1.5, 'talk'], [-1.7, 2.8, 'idle'], [1.8, 4.6, 'idle']] as [number, number, Pose][]) add({ id: 'petanca', x: P.x, z: P.z, from: 17, to: 21, steps: [{ x: P.x + a, z: P.z + b, y: py, face: [-Math.sign(a), .15], t: 60, pose: q }] })
+    const g = new Geo(); g.ball(.075, 0, 0, 0, '#a7adb3'); this.ball = new THREE.Mesh(g.build(), flat); this.still = new THREE.InstancedMesh(this.ball.geometry, flat, 5); for (let i = 0; i < 5; i++) this.still.setMatrixAt(i, new THREE.Matrix4().makeTranslation(P.x + (rnd(i) - .5) * 1.8, py + .07, P.z + 2.4 + rnd(i + 9) * 2)); this.still.computeBoundingSphere(); this.ball.visible = this.still.visible = false; this.group.add(this.ball, this.still); void y
+  }
+  private clear(ax: number, az: number, bx: number, bz: number) { const l = Math.hypot(bx - ax, bz - az); for (let s = 0; s <= l; s += .6) { const x = ax + (bx - ax) * s / l, z = az + (bz - az) * s / l; if (this.map.blocked(x, z, .38, this.map.terrain(x, z) + .5)) return false } return true }
+  /** Portal cercano al que se llega andando en línea recta. */
+  private home(x: number, z: number, seed: number, a: number, b: number) { const L = this.map.doors.map(d => ({ x: d.x + d.nx * .5, z: d.z + d.nz * .5, d: Math.hypot(d.x - x, d.z - z) })).filter(d => d.d > a && d.d < b && this.clear(x, z, d.x, d.z)).sort((p, q) => p.d - q.d); const d = L[Math.floor(rnd(seed + 3) * Math.min(5, L.length))]; return d && { x: d.x, z: d.z } }
+  private porch(p: Place) { for (const u of [2.4, -2.4, 3.2, -3.2, 4, -4]) for (const v of [1, 1.3]) { const x = p.x + p.nz * u + p.nx * v, z = p.z - p.nx * u + p.nz * v, r = this.map.nearestRoad(x, z); if (!this.map.blocked(x, z, .5, this.map.terrain(x, z) + .5) && r.d > r.w / 2 - .1) return { x, z } } return null }
+  private playground() {
+    const m = this.map; let b = { x: -450, z: -249 }, bs = 1e9
+    for (let i = -24; i <= 24; i += 2) for (let j = -24; j <= 24; j += 2) { const x = -450 + i, z = -249 + j; if (Math.hypot(x - SQUARES.petanca.x, z - SQUARES.petanca.z) < 14) continue; let lo = 1e9, hi = -1e9, ok = true; for (let u = -6; u <= 6 && ok; u += 2) for (let v = -5; v <= 5; v += 2) { const h = m.terrain(x + u, z + v), r = m.nearestRoad(x + u, z + v); lo = Math.min(lo, h); hi = Math.max(hi, h); if (r.d < r.w / 2 + 1 || m.blocked(x + u, z + v, .8, h + .5)) { ok = false; break } } const s = (hi - lo) * 12 + Math.hypot(i, j) * .3; if (ok && s < bs) { bs = s; b = { x, z } } }
+    const { x, z } = b; let y = -1e9, lo = 1e9; for (let u = -6; u <= 6; u += 2) for (let v = -5; v <= 5; v += 2) { const h = m.terrain(x + u, z + v); y = Math.max(y, h); lo = Math.min(lo, h) } y += .05
+    const g = new Geo(); g.layer = 0; g.box(12.4, y - lo + .6, 10.4, x, (y + lo - .6) / 2, z, '#b8b2a6'); g.box(5.4, .03, 3.4, x - 2.6, y + .015, z, '#8e3f33'); g.box(5.4, .03, 3.6, x + 2.8, y + .015, z - .6, '#3d6f58')
+    g.layer = METAL; const S = x - 2.6; for (const e of [-1.9, 1.9]) for (const f of [-1, 1]) g.cyl(.045, .045, 2.5, S + e, y + 1.15, z + f * .5, '#d9a21b', 8, 0, f * -.42); g.cyl(.05, .05, 3.9, S, y + 2.27, z, '#d9a21b', 8, 0, 0, Math.PI / 2)
+    const X = x + 2.8; for (const a of [-.45, .45]) for (const c of [-1.5, -.7]) g.cyl(.045, .045, 2.6, X + a, y + 1.3, z + c, '#2462a8', 8); g.layer = 0; g.box(1, .07, .9, X, y + 1.45, z - 1.1, '#6b4526'); g.box(1.2, .06, 1.2, X, y + 2.65, z - 1.1, '#c5301f'); for (let k = 0; k < 9; k++) { const t = k / 8; g.box(.52, .05, .36, X, y + 1.42 - t * 1.25, z - .5 + t * 2.1, '#e0b21c', 0) } for (let k = 0; k < 5; k++) g.box(.8, .05, .05, X, y + .28 + k * .28, z - 1.62, '#2462a8')
+    for (const [bx, bz] of [[-2.6, -3.6], [3.6, -4]]) { g.box(1.8, .06, .42, x + bx, y + .45, z + bz, '#8a5a2f'); g.box(1.8, .32, .05, x + bx, y + .76, z + bz - .22, '#8a5a2f'); for (const e of [-.75, .75]) g.box(.06, .45, .4, x + bx + e, y + .22, z + bz, '#3b3f43') }
+    for (let k = 0; k < 40; k++) { const t = k / 40 * 44.8, [px, pz] = t < 12 ? [-6 + t, -5] : t < 22 ? [6, -5 + t - 12] : t < 34 ? [6 - (t - 22), 5] : [-6, 5 - (t - 34)]; if (Math.abs(px) < 1.4 && pz > 4) continue; g.box(.09, .75, .09, x + px, y + .37, z + pz, k % 2 ? '#2f7d4b' : '#e0b21c') }
+    const M = new THREE.Mesh(g.build(), solid); M.castShadow = M.receiveShadow = true; this.group.add(M)
+    for (const e of [0, 1.1]) { const s = new THREE.Group(), q = new Geo(); q.box(.42, .04, .2, 0, -1.75, 0, '#23262b'); for (const f of [-.2, .2]) q.box(.015, 1.75, .015, f, -.88, 0, '#8f969c'); s.add(new THREE.Mesh(q.build(), flat)); s.position.set(S - .55 + e, y + 2.25, z); this.swings.push(s); this.group.add(s) }
+    m.addSolid({ r: boxRing(X, z - .3, .6, 1.4, 0), bottom: -1e4, top: y + 2 }); m.platform(x, z, 6.2, 5.2, y); return { x, z, y }
+  }
+  private spawn(s: Scene) {
+    let n = s.seed; const L = randomLook(() => rnd(n += 1.7)); if (s.kid) { L.beard = 0; L.body = .15; L.height = 0; if (L.hair === 8) L.hair = 1 } if (s.id === 'camarero') Object.assign(L, { top: 1, topColor: '#23272e', bottom: 0, bottomColor: '#23272e', hat: 0, bag: 0 })
+    const a = new Avatar(L), i = Math.floor(Math.random() * s.steps.length), p = s.steps[(i + s.steps.length - 1) % s.steps.length]; if (s.kid) a.root.scale.setScalar(.66); const o: Actor = { a, s, name: NAMES[Math.floor(rnd(s.seed + 5) * NAMES.length)], i, wait: 0, stop: 0, x: p.x, y: p.y ?? this.map.terrain(p.x, p.z), z: p.z, yaw: 0, prop: null }
+    for (let k = i - 1; k > i - 1 - s.steps.length; k--) { const q = s.steps[(k + s.steps.length) % s.steps.length].prop; if (q !== undefined) { this.hold(o, q); break } }
+    if (s.swing !== undefined) { this.swings[s.swing].add(a.root); a.root.position.set(0, -2.02, 0) } else this.group.add(a.root); this.actors.push(o)
+  }
+  private hold(o: Actor, k: Prop | null) { o.prop?.removeFromParent(); o.prop = k ? prop(k) : null; if (o.prop) o.a.bones[6].add(o.prop) }
+  private drop(o: Actor) { o.a.dispose(); this.actors = this.actors.filter(q => q !== o) }
+  update(dt: number, x: number, z: number, quality: number, hour: number, busy: boolean) {
+    this.t += dt; this.tick -= dt; const max = [5, 9, 14][quality] ?? 9
+    if (this.tick <= 0) {
+      this.tick = .6; for (const o of [...this.actors]) if (Math.hypot(o.s.x - x, o.s.z - z) > 85 || !open(hour, o.s.from, o.s.to)) this.drop(o)
+      const on = new Set(this.actors.map(o => o.s)), L = this.list.filter(s => !on.has(s) && open(hour, s.from, s.to) && Math.hypot(s.x - x, s.z - z) < 65).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)); if (L.length && this.actors.length < max) this.spawn(L[0])
+      this.still.visible = this.actors.some(o => o.s.id === 'petanca') && !busy
+    }
+    this.swings.forEach((s, i) => { const on = this.actors.some(o => o.s.swing === i); s.rotation.x = on ? Math.sin(this.t * 2.2) * .62 : Math.sin(this.t * 1.1 + i) * .03 })
+    this.ball.visible = false
+    for (const o of this.actors) {
+      const p = o.s.steps[o.i]; let sp = 0; o.a.pose = 'idle'
+      if (o.s.swing !== undefined) { o.a.pose = 'sit'; o.a.update(dt); o.x = p.x; o.z = p.z; continue }
+      if (o.stop > 0) { o.stop -= dt; o.a.root.visible = true; o.a.pose = 'talk'; o.yaw = Math.atan2(x - o.x, z - o.z) } else {
+        const dx = p.x - o.x, dz = p.z - o.z, l = Math.hypot(dx, dz)
+        if (l > .22) { o.a.root.visible = true; if (Math.hypot(x - o.x, z - o.z) > .75 || (x - o.x) * dx + (z - o.z) * dz < 0) { sp = p.v ?? 1.35; const k = Math.min(l, sp * dt); o.x += dx / l * k; o.z += dz / l * k } this.turn(o, Math.atan2(dx, dz), dt); o.a.pose = sp ? 'walk' : 'idle'; o.wait = 0 } else {
+          if (!o.wait) { o.wait = (p.t ?? .01) * (.8 + Math.random() * .4); if (p.prop !== undefined && !p.hide) this.hold(o, p.prop) } o.wait -= dt; if (p.face) this.turn(o, Math.atan2(p.face[0], p.face[1]), dt); o.a.pose = p.pose ?? 'idle'; if (p.hide) o.a.root.visible = false
+          if (o.wait <= 0) { o.wait = 0; if (p.hide && p.prop !== undefined) this.hold(o, p.prop); o.i = (o.i + 1) % o.s.steps.length }
+        }
+      }
+      if (o.s.id === 'petanca' && busy) o.a.root.visible = false; else if (o.s.id === 'petanca') o.a.root.visible = true
+      if (o.s.thrower && !busy) { const c = this.t % 7; if (c < 1.3) { const f = c / 1.3; this.ball.visible = true; this.ball.position.set(o.x + .25, o.y + 1 + f * (1 - f) * 7 - f * .93, o.z + .4 + f * 8.6) } }
+      const s = o.s.steps[o.i]; o.y = s.y ?? (o.s.id === 'parque' ? this.park.y : this.map.ground(o.x, o.z, o.y)); o.a.root.position.set(o.x, o.y, o.z); o.a.root.rotation.y = o.yaw; if (o.a.root.visible) o.a.update(dt, sp)
+    }
+  }
+  private turn(o: Actor, a: number, dt: number) { const e = a - o.yaw; o.yaw += Math.atan2(Math.sin(e), Math.cos(e)) * Math.min(1, dt * 7) }
+}
