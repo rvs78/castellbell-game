@@ -8,6 +8,9 @@
 - [x] Río, patrimonio, tren, fiesta mayor y petanca
 - [x] Efectos de sonido y emisoras de radio
 - [ ] Confirmar que el pueblo se reconoce
+- [x] Realismo estilizado: texturas CC0, luz del cielo, fachadas con relieve, vegetación y efectos de imagen
+- [ ] Aprobación del tramo de prueba (La Cova y Ajuntament) y revisión del resto del pueblo
+- [ ] Rendimiento en móvil real: objetivo 150 llamadas y 300 000 triángulos en calidad media
 - [ ] Ilustraciones definitivas (muestra pendiente de aprobación)
 - [ ] Canciones de Suno
 - [ ] Fotos de La Cova, Jackpot y Hostal Nou para afinar las fachadas

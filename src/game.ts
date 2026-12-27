@@ -15,6 +15,10 @@ import { Audio } from './audio/audio'
 import { UI, $ } from './ui/ui'
 import { MISSIONS } from './places/content'
 import { Actions } from './systems/actions'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { Post } from './world/post'
+import { Grass, Balconies } from './world/detail'
+import { surf, loadSurfaces } from './world/surface'
 import { Fireworks } from './world/fireworks'
 
 type Mode = 'home' | 'walk' | 'sit' | 'drive' | 'busy'
@@ -23,22 +27,23 @@ export class Game {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, .15, 12000); r: THREE.WebGLRenderer; sky: Sky; terrain!: Terrain; forest!: Forest; ext!: Exterior; life!: Life; input: Input; audio = new Audio(); state!: State; act!: Actions; me!: Avatar; fire!: Fireworks
   mode: Mode = 'home'; room: Room | null = null; x = 0; y = 0; z = 0; vy = 0; yaw = 0; swim = false; air = false; car: Vehicle | null = null; mine: Vehicle | null = null; extras: Vehicle[] = []; paid = false; quality = 2; fps = 60; time = 0
   camYaw = 0; camPitch = .22; camDist = 4.6; private eye = new V(); private look = 0; private stepT = 0; private tick = 0; private saveT = 0; private last = 0; private slow = 0; private radarT = 0; private drunkT = 0; private seen = false; private bellH = -1; private lamps = [new THREE.PointLight('#ffcf8a', 0, 17, 1.4), new THREE.PointLight('#ffcf8a', 0, 17, 1.4)]; private head = new THREE.SpotLight('#fff0cf', 0, 46, .55, .6, 1.1); private speed = 0; private home = 0; radio = -1; target: { x: number; z: number; name: string } | null = null
-  mapGroup = new THREE.Group(); private town!: THREE.Object3D; private roads!: THREE.Object3D; private dancers: Avatar[] = []
+  mapGroup = new THREE.Group(); private town!: THREE.Object3D; private roads!: THREE.Object3D; private dancers: Avatar[] = []; private post: Post; private roomEnv: THREE.Texture | null = null; private grass!: Grass; private balconies!: Balconies
   constructor(public map: WorldMap, public ui: UI, canvas: HTMLCanvasElement) {
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2.5, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.sky = new Sky(this.scene); this.input = new Input(canvas, $('#stick'), $('#knob'), $('#wheel'))
-    this.scene.add(...this.lamps, this.head, this.head.target); this.setQuality(2); addEventListener('resize', () => this.resize()); this.resize()
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2.5, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.02; this.post = new Post(this.r); this.sky = new Sky(this.scene, this.r); this.input = new Input(canvas, $('#stick'), $('#knob'), $('#wheel'))
+    this.scene.add(...this.lamps, this.head, this.head.target); this.setQuality(+(new URLSearchParams(location.search).get('calidad') ?? (matchMedia('(pointer:coarse)').matches ? 1 : 2))); addEventListener('resize', () => this.resize()); this.resize()
   }
   /** Construye el pueblo por pasos para que la barra de carga avance. */
   async build(progress: (n: number, t: string) => void) {
     const pause = () => new Promise(r => setTimeout(r)), m = this.map
-    progress(.35, 'Levantando el relieve…'); await pause(); this.terrain = new Terrain(m); this.ext = new Exterior(m); progress(.5, 'Construyendo las casas…'); await pause(); const town = this.town = buildTown(m, this.ext.skip)
+    progress(.2, 'Preparando los materiales…'); await loadSurfaces()
+    progress(.35, 'Levantando el relieve…'); await pause(); this.terrain = new Terrain(m); this.ext = new Exterior(m); progress(.5, 'Construyendo las casas…'); await pause(); const { root: town, balconies } = buildTown(m, this.ext.skip, new Set(m.places.filter(p => ['bar', 'shop', 'pharmacy', 'garage', 'police'].includes(p.kind)).map(p => p.g))); this.town = town; this.balconies = new Balconies(m, balconies); this.grass = new Grass(m)
     progress(.7, 'Asfaltando las calles…'); await pause(); const roads = this.roads = buildRoads(m), water = buildWater(m); progress(.82, 'Llamando a los vecinos…'); await pause()
     this.forest = new Forest(m); this.life = new Life(m, this.ext.seats); this.life.onHonk = () => this.audio.play('horn', .3); this.life.train.onArrive = () => { if (this.near('renfe') < 160) this.audio.play('whistle') }; this.fire = new Fireworks(this.scene)
-    this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group); this.scene.add(this.mapGroup, this.forest.group, this.life.group); this.ui.bake(m); this.me = new Avatar(PRESETS[0]); this.me.root.visible = false; this.scene.add(this.me.root)
+    this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group); this.scene.add(this.grass.mesh, this.balconies.group, this.mapGroup, this.forest.group, this.life.group); this.ui.bake(m); this.me = new Avatar(PRESETS[0]); this.me.root.visible = false; this.scene.add(this.me.root)
     const c = m.place('lacova'); for (let i = 0; i < 40; i++) { this.terrain.update(c.x, c.z, 2); this.forest.update(c.x, c.z, 2) } progress(.95, 'Abriendo los bares…'); await pause(); this.wire(); requestAnimationFrame(t => { this.last = t; this.loop(t) })
   }
   near(id: string) { const p = this.map.place(id); return Math.hypot(p.x - this.x, p.z - this.z) }
-  setQuality(q: number) { this.quality = q; this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q])); this.sky.sun.castShadow = q > 0; this.sky.fog.far = [2600, 3600, 4200][q] }
+  setQuality(q: number) { this.quality = q; this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q])); this.sky.sun.castShadow = q > 0; surf.uDet.value = q > 0 ? 1 : 0; const sh = this.sky.sun.shadow; if (sh.mapSize.x !== (q > 1 ? 2048 : 1024)) { sh.mapSize.setScalar(q > 1 ? 2048 : 1024); sh.map?.dispose(); sh.map = null } this.sky.fog.far = [2600, 3600, 4200][q] }
   private resize() { this.r.setSize(innerWidth, innerHeight, false); this.cam.aspect = innerWidth / innerHeight; this.cam.fov = innerWidth < innerHeight ? 74 : 60; this.cam.updateProjectionMatrix() }
   private wire() {
     const i = this.input, u = this.ui
@@ -138,11 +143,12 @@ export class Game {
   }
   private render(real: number) {
     const home = this.mode === 'home', d = this.state?.d; if (!home) this.camera(real)
-    if (this.room) { this.r.render(this.room.scene, this.cam) } else {
-      const cx = this.x, cz = this.z; this.terrain.update(cx, cz, this.quality); this.forest.update(cx, cz, this.quality); this.sky.update(home ? 18.6 : d.hour, home ? this.cam.position : new V(this.x, this.y, this.z)); if (home) { this.sky.sun.target.position.set(this.x, this.map.place('ajuntament').y, this.z); this.sky.sun.position.sub(this.cam.position).add(this.sky.sun.target.position) }
+    if (this.room) { if (!this.room.scene.environment) { this.roomEnv ??= new THREE.PMREMGenerator(this.r).fromScene(new RoomEnvironment(), .04).texture; this.room.scene.environment = this.roomEnv; this.room.scene.environmentIntensity = .55 } this.post.render(this.room.scene, this.cam, this.quality, 0, .3) } else {
+      const cx = this.x, cz = this.z; this.terrain.update(cx, cz, this.quality); this.forest.update(cx, cz, this.quality); this.grass.update(cx, cz, home ? 0 : this.quality); this.balconies.update(cx, cz, this.quality); this.sky.update(home ? 18.6 : d.hour, home ? this.cam.position : new V(this.x, this.y, this.z)); if (home) { this.sky.sun.target.position.set(this.x, this.map.place('ajuntament').y, this.z); this.sky.sun.position.sub(this.cam.position).add(this.sky.sun.target.position) }
       const n = night.value; this.head.intensity = this.car && n > .3 ? 90 * n : 0; if (this.car) { const [s, c] = this.car.dir; this.head.position.set(this.x + s * 1.9, this.y + 1, this.z + c * 1.9); this.head.target.position.set(this.x + s * 14, this.y - .4, this.z + c * 14) }
       if (n > .2 && this.quality > 0 && this.tick < .02) { const L = this.ext.lampPos.map(p => ({ p, d: (p.x - this.x) ** 2 + (p.z - this.z) ** 2 })).sort((a, b) => a.d - b.d); this.lamps.forEach((l, i) => { if (L[i]) l.position.copy(L[i].p) }); if (this.dancers.length) this.lamps[0].position.set(SQUARES.festa.x, this.map.terrain(SQUARES.festa.x, SQUARES.festa.z) + 5, SQUARES.festa.z) } for (const l of this.lamps) l.intensity = n * 26; if (this.dancers.length) this.lamps[0].intensity = 110 * n; this.lamps[0].distance = this.dancers.length ? 30 : 17
-      this.r.render(this.scene, this.cam)
+      if (!home) for (const v of this.life.all()) { const p = this.cam.position; v.root.visible = v === this.car || Math.hypot(v.x - p.x, v.z - p.z) > v.m.len * .5 + .5 || p.y > v.y + v.m.h + .4 }
+      this.post.render(this.scene, this.cam, this.quality, night.value, this.sky.warm)
     }
     if (home) return
     this.tick -= real; if (this.tick < 0) { this.tick = .5; this.half() } this.act.hud(); this.auto(real)

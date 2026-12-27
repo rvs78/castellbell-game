@@ -32,6 +32,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - `src/places/content.ts`: cartas de los bares, diálogos, fichas de patrimonio y misiones.
 - `public/music/`: canciones de la radio; instrucciones en `LEEME.md`.
 - `tools/bake-map/`: generación del mapa a partir de datos abiertos.
+- `src/world/surface.ts`, `detail.ts` y `post.ts`: materiales, detalle cercano y efectos de imagen.
 - `specs/`: constitución, especificación, plan y tareas.
 
 ## Datos y licencias
@@ -39,4 +40,5 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - Calles, río y puntos de interés: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
 - Edificios y número de plantas: Dirección General del Catastro.
 - Relieve: Terrain Tiles, AWS Open Data (Mapzen).
+- Texturas: [Poly Haven](https://polyhaven.com), dominio público (CC0). Se empaquetan con `tools/textures/bake.py`.
 - Tipografías: Bowlby One y Barlow Semi Condensed (SIL Open Font License).

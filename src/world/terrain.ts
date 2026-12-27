@@ -1,9 +1,23 @@
 import * as THREE from 'three'
 import { WorldMap, rnd } from './map'
+import { surfaceMaterial } from './surface'
 
 const N = 64
-const PAL = ['#5d7442', '#93a05a', '#b9ae9c', '#c29a78', '#6f6a4d', '#c6b06a', '#6f9a4c', '#8d8a86', '#b59a74'].map(c => new THREE.Color(c))
-const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })
+const PAL = ['#5a6846', '#7f8656', '#a89d8b', '#c29a78', '#6f6a4d', '#c6b06a', '#66834b', '#8d8a86', '#b59a74'].map(c => new THREE.Color(c))
+/** Pesos por clase: bosque, hierba, grava y pavimento; lo que falta hasta 1 es roca. */
+const WT = [[1, 0, 0, 0], [0, 1, 0, 0], [0, .12, .88, 0], [0, 0, 0, 0], [0, 0, 1, 0], [0, .75, .25, 0], [0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]]
+const mat = surfaceMaterial({
+  attrs: 'attribute vec4 cw; varying vec4 vC;', vars: 'vC=cw;', head: 'varying vec4 vC;',
+  body: `vec3 T=vec3(1.,0.,0.),B=vec3(0.,0.,-1.),N=normalize(vWn),c=vec3(0.),b=vec3(0.);vec2 p=vec2(vWp.x,-vWp.z);float ro=0.,mc=macro(p),ds=length(cameraPosition-vWp);
+  float n=texture(uCol,vec3(p*.13,8.)).g/.2832-1.; vec4 w=vC; w=max(w+(w*(1.-w))*n*3.,0.); float rk=max(1.-vC.x-vC.y-vC.z-vC.w,0.); rk=max(rk,smoothstep(.80,.66,N.y+n*.05)*(1.-vC.w)); w*=1.-rk; float sum=w.x+w.y+w.z+w.w+rk;
+  vec3 tint=diffuseColor.rgb;
+  if(w.x>.01){c+=w.x*lay(p,7,4.,1.,T,B)*vec3(.78,.98,.75);b+=w.x*gBump;ro+=w.x*gRough;}
+  if(w.y>.01){vec3 g=lay(p,6,2.6,1.2,T,B);c+=w.y*mix(g*vec3(1.05,.92,.95),g*vec3(.72,.90,.70),smoothstep(.75,1.15,mc));b+=w.y*gBump;ro+=w.y*gRough;}
+  if(w.z>.01){c+=w.z*lay(p,9,3.,1.,T,B);b+=w.z*gBump;ro+=w.z*gRough;}
+  if(w.w>.01){c+=w.w*lay(p,5,1.5,1.3,T,B)*.92;b+=w.w*gBump;ro+=w.w*gRough;}
+  if(rk>.01){vec2 q=abs(N.x)>abs(N.z)?vec2(vWp.z,vWp.y):vec2(vWp.x,vWp.y);if(N.y>.75)q=p;c+=rk*lay(q,8,9.,1.6,T,B);b+=rk*gBump;ro+=rk*gRough;}
+  c/=sum;gBump=b/sum;gRough=ro/sum; diffuseColor.rgb=tint*mix(c,vec3(1.),smoothstep(300.,1400.,ds)*.6)*mc;` })
+const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
 
 /** Terreno por sectores de 256 m con tres niveles de detalle. */
 export class Terrain {
@@ -19,7 +33,7 @@ export class Terrain {
   update(x: number, z: number, quality: number) {
     let made = 0
     for (const c of this.chunks) {
-      const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 128, q = [.25, .5, 1][quality]
+      const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 128, q = [.25, .4, 1][quality]
       const lod = d < 130 * q ? 1 : d < 520 * q ? 2 : 4
       if (lod === c.lod) continue
       const s = lod === 1 ? 0 : lod === 2 ? 1 : 2
@@ -27,6 +41,8 @@ export class Terrain {
       c.m.geometry = c.g[s]!; c.lod = lod
     }
   }
+  /** Suelo urbano pegado a una calle: acera. */
+  private kerb(i: number, j: number) { const { map } = this, W = map.nx + 1; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const u = i + a, v = j + b; if (u >= 0 && v >= 0 && u < W && v <= map.nz && map.cls[v * W + u] === 7) return true } return false }
   private color(o: number, i: number, j: number, y: number, slope: number, out: THREE.Color) {
     const k = this.map.cls[o], r = rnd(i * 3.1 + j * 7.7)
     out.copy(PAL[k])
@@ -34,12 +50,13 @@ export class Terrain {
     out.multiplyScalar(k === 7 ? .97 + r * .05 : .9 + r * .18)
   }
   private geo(ci: number, cj: number, st: number) {
-    const { map } = this, W = map.nx + 1, n = N / st, pos: number[] = [], col: number[] = [], idx: number[] = [], c = new THREE.Color()
+    const { map } = this, W = map.nx + 1, n = N / st, pos: number[] = [], col: number[] = [], idx: number[] = [], nor: number[] = [], cw: number[] = [], c = new THREE.Color()
     const at = (i: number, j: number) => map.h[Math.min(map.nz, Math.max(0, j)) * W + Math.min(map.nx, Math.max(0, i))]
     const push = (i: number, j: number, dy: number) => {
       const o = j * W + i, y = map.h[o]
       pos.push(map.x0 + i * 4, y - dy, map.z0 + j * 4)
       this.color(o, i, j, y, Math.hypot(at(i + 1, j) - at(i - 1, j), at(i, j + 1) - at(i, j - 1)) / 8, c); col.push(c.r, c.g, c.b)
+      const e = Math.max(1, st / 2), nx = (at(i - e, j) - at(i + e, j)) / (8 * e), nz = (at(i, j - e) - at(i, j + e)) / (8 * e), l = Math.hypot(nx, 1, nz); nor.push(nx / l, 1 / l, nz / l); cw.push(...(map.cls[o] === 2 && this.kerb(i, j) ? WT[7] : WT[map.cls[o]]))
     }
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) push(ci * N + i * st, cj * N + j * st, 0)
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, d = a + n + 1; idx.push(a, d, b, b, d, d + 1) }
@@ -51,13 +68,13 @@ export class Terrain {
     }
     edge(t => [t, 0], true); edge(t => [t, N], false); edge(t => [0, t], false); edge(t => [N, t], true)
     const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
-    g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere(); return g
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('cw', new THREE.Float32BufferAttribute(cw, 4))
+    g.setIndex(idx); g.computeBoundingSphere(); return g
   }
   /** Relieve lejano real: Montserrat, Sant Llorenç y las sierras vecinas. */
   private horizon() {
     const { far } = this.map.raw, f = this.map.far, n = far.n + 1, pos: number[] = [], col: number[] = [], idx: number[] = []
-    const c = new THREE.Color(), rock = new THREE.Color('#b99c8c'), wood = new THREE.Color('#66794d')
+    const c = new THREE.Color(), rock = new THREE.Color('#b99c8c'), wood = new THREE.Color('#55644a')
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = far.x + i * far.s, z = far.z + j * far.s; let y = f[j * n + i]
       if (y > 700) y += (rnd(i * 5.3 + j * 11.9) - .35) * (y - 700) * .55 // agujas de Montserrat
@@ -67,6 +84,6 @@ export class Terrain {
     for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1) }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals()
-    const m = new THREE.Mesh(g, mat); m.frustumCulled = false; return m
+    const m = new THREE.Mesh(g, farMat); m.frustumCulled = false; return m
   }
 }

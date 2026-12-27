@@ -52,4 +52,4 @@ export const MISSIONS: Mission[] = [
 ]
 /** Lugar al que apunta el minimapa en cada paso. */
 export const STEP_PLACE: Record<string, string> = { 'swim:': 'piscina', 'repair:taller': 'taller', 'job:hostalnou': 'hostalnou', 'enter:lacova': 'lacova', 'buy:': 'lacova', 'sit:': 'lacova', 'card:castell': 'castell', 'petanca:': '@petanca', 'drive:': '@car' }
-export const CREDITS = 'Juego sin ánimo de lucro ambientado en Castellbell i el Vilar. No es una obra oficial ni está vinculada al Ajuntament ni a los negocios que aparecen. Todos los personajes son ficticios.\nCalles, río y puntos de interés: © colaboradores de OpenStreetMap (ODbL). Edificios: Dirección General del Catastro. Relieve: Terrain Tiles, AWS Open Data (Mapzen).'
+export const CREDITS = 'Juego sin ánimo de lucro ambientado en Castellbell i el Vilar. No es una obra oficial ni está vinculada al Ajuntament ni a los negocios que aparecen. Todos los personajes son ficticios.\nCalles, río y puntos de interés: © colaboradores de OpenStreetMap (ODbL). Edificios: Dirección General del Catastro. Relieve: Terrain Tiles, AWS Open Data (Mapzen). Texturas: Poly Haven (CC0).'
