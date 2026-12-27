@@ -41,6 +41,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - Calles, río y puntos de interés: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
 - Edificios y número de plantas: Dirección General del Catastro.
 - Relieve: Terrain Tiles, AWS Open Data (Mapzen).
+- Tejados y arbolado urbano: ortofoto de l'Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0), con `tools/bake-map/tejados.py`.
 - Montserrat: Terrain Tiles, con `tools/bake-map/serra.py`; las agujas se añaden sobre las cumbres reales.
 - Texturas: [Poly Haven](https://polyhaven.com), dominio público (CC0). Se empaquetan con `tools/textures/bake.py`.
 - Tipografías: Bowlby One y Barlow Semi Condensed (SIL Open Font License).

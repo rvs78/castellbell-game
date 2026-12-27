@@ -8,8 +8,8 @@ Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de
 |---|---|---|
 | Edificios, plantas y calles | Catastro y OpenStreetMap | En uso |
 | Relieve y Montserrat | Terrain Tiles | En uso |
-| Aceras, tejados, árboles, aparcamientos | Ortofoto del ICGC (CC BY 4.0) | Falta permitir el acceso |
-| Alturas y cubiertas reales | LiDAR del ICGC (CC BY 4.0) | Falta permitir el acceso |
+| Aceras, tejados, árboles, aparcamientos | Ortofoto del ICGC (CC BY 4.0) | En uso: tejados y árboles |
+| Alturas y cubiertas reales | LiDAR del ICGC (CC BY 4.0) | Acceso permitido, sin usar todavía |
 | Colores, rótulos, contenedores y decoración | Fotografías propias | Las aporta el autor del juego |
 | Personas | Microsoft Rocketbox (MIT), 115 personajes y más de 600 animaciones | Localizado, pendiente de integrar |
 | Materiales | Poly Haven (CC0) | En uso |
@@ -27,6 +27,7 @@ Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de
 ### B. El Borràs, calle a calle
 - [x] Terraza de La Cova en la acera de enfrente
 - [x] Islas de contenedores (posiciones provisionales)
+- [x] Color de los 2290 tejados y arbolado urbano según la ortofoto
 - [ ] Ficha por edificio en `src/places/borras.json`: color, zócalo, material, huecos, balcones, rótulo y toldo
 - [ ] Mobiliario: papeleras, bancos, farolas, señales, pasos de peatones, bolardos, cables, árboles de alineación, macetas
 - [ ] Orden: Joaquim Borràs, av. Catalunya, pl. Barcelona, Sant Geroni y calles interiores

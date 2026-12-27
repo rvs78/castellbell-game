@@ -25,6 +25,8 @@ export class Forest {
       const s = .75 + rnd(n + 3) * .85
       m4.push(new THREE.Matrix4().compose(new THREE.Vector3(x, this.map.terrain(x, z) - .2, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd(n + 4) * 6.3), new THREE.Vector3(s, s * (.85 + rnd(n + 5) * .4), s)))
     }
+    const T = this.map.orto.trees // árboles del casco urbano, en su sitio
+    for (let i = 0; i < T.length; i += 3) { const x = T[i], z = T[i + 1]; if (Math.floor(x / S) !== ci || Math.floor(z / S) !== cj) continue; const k = this.map.classAt(x, z); if (k === 0 || k === 4 || this.map.slope(x, z) > .8 || this.map.blocked(x, z, .6, this.map.terrain(x, z) + .5)) continue; const s = T[i + 2] / 40 * (.75 + rnd(i) * .3); m4.push(new THREE.Matrix4().compose(new THREE.Vector3(x, this.map.terrain(x, z) - .1, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd(i + 4) * 6.3), new THREE.Vector3(s, s, s))) }
     if (!m4.length) return null
     const m = new THREE.InstancedMesh(this.low, flora.mat, m4.length); m4.forEach((q, i) => m.setMatrixAt(i, q)); m.computeBoundingSphere(); this.group.add(m); return m
   }

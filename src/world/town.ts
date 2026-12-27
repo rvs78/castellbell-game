@@ -73,11 +73,11 @@ export const facade = surfaceMaterial({
 const CH = 256
 export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) {
   const bal: number[] = [], root = new THREE.Group(), buckets = new Map<string, { g: Geo; aw: number[]; f: number[]; bal: number[] }>()
-  for (const b of map.buildings) {
+  for (const [i, b] of map.buildings.entries()) {
     if (skip.has(b.g)) continue
     const cx = b.r[0], cz = b.r[1], k = `${Math.floor(cx / CH)},${Math.floor(cz / CH)}`
     let q = buckets.get(k); if (!q) buckets.set(k, q = { g: new Geo(false), aw: [], f: [], bal })
-    building(q, b.r, b.y, b.lo, b.f, b.g, shops.has(b.g))
+    building(q, b.r, b.y, b.lo, b.f, b.g, shops.has(b.g), map.orto.roofs[i])
   }
   for (const { g, aw, f } of buckets.values()) {
     const geo = g.build(); geo.setAttribute('aw', new THREE.Float32BufferAttribute(aw, 3)); geo.setAttribute('fuv', new THREE.Float32BufferAttribute(f, 4))
@@ -85,7 +85,9 @@ export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) 
   }
   return { root, balconies: bal }
 }
-function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: number[], y: number, lo: number, fl: number, id: number, shop: boolean) {
+function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: number[], y: number, lo: number, fl: number, id: number, shop: boolean, hex = 0) {
+  // la foto aérea está a pleno sol: se baja la luminosidad hasta un color propio del material
+  const real = hex ? new THREE.Color(hex).multiplyScalar(.52) : null, tile = !real || (hex >> 16) - (hex & 255) > 34
   const { g } = q, n = r.length / 2; let area = 0, mx = 0, mz = 0
   for (let i = 0, j = n - 1; i < n; j = i++) { area += r[j * 2] * r[i * 2 + 1] - r[i * 2] * r[j * 2 + 1]; mx += r[i * 2] / n; mz += r[i * 2 + 1] / n }
   const ccw = area > 0; area = Math.abs(area) / 2
@@ -110,15 +112,15 @@ function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: nu
   }
   const P = (i: number, h: number, o = 1) => [mx + (r[i * 2] - mx) * o, h, mz + (r[i * 2 + 1] - mz) * o]
   const d = (i: number, j: number) => Math.hypot(r[i * 2] - r[j * 2], r[i * 2 + 1] - r[j * 2 + 1])
-  if (n === 4 && !ind && fl < 5 && area > 14) { // cubierta a dos aguas de teja
-    const c = ROOF[Math.floor(seed * 71) % 4], s = d(0, 1) + d(2, 3) < d(1, 2) + d(3, 0) ? 0 : 1, I = [0, 1, 2, 3].map(i => (i + s) % 4), w = Math.min(d(I[0], I[1]), 9), h = top + w * .24
+  if (tile && n === 4 && !ind && fl < 5 && area > 14) { // cubierta a dos aguas de teja
+    const c = real ? real.lerp(ROOF[Math.floor(seed * 71) % 4], .45) : ROOF[Math.floor(seed * 71) % 4], s = d(0, 1) + d(2, 3) < d(1, 2) + d(3, 0) ? 0 : 1, I = [0, 1, 2, 3].map(i => (i + s) % 4), w = Math.min(d(I[0], I[1]), 9), h = top + w * .24
     const E = I.map(i => P(i, top - .12, 1.05)), m = (a: number[], b: number[]) => [(a[0] + b[0]) / 2, h, (a[2] + b[2]) / 2], A = m(E[0], E[1]), B = m(E[2], E[3])
     const G = (a: number, b: number) => { const u = P(a, 0), v = P(b, 0); return [(u[0] + v[0]) / 2, h - .06, (u[2] + v[2]) / 2] }
     roofTri(E[1], E[2], B, c); roofTri(E[1], B, A, c); roofTri(E[3], E[0], A, c); roofTri(E[3], A, B, c)
     for (const [a, b, t] of [[P(I[0], top), P(I[1], top), G(I[0], I[1])], [P(I[2], top), P(I[3], top), G(I[2], I[3])]]) { const o = g.n; for (const p of [a, b, t]) { g.pos.push(...p); g.col.push(wall.r, wall.g, wall.b); q.aw.push(0, seed, fl); q.f.push(0, 0, 1, 1) } g.idx.push(o, o + 1, o + 2, o, o + 2, o + 1) }
     return
   }
-  const col = ind ? new THREE.Color('#a9a59c') : FLAT[Math.floor(seed * 53) % 3], pts = []
+  const col = real ?? (ind ? new THREE.Color('#a9a59c') : FLAT[Math.floor(seed * 53) % 3]), pts = []
   for (let i = 0; i < n; i++) pts.push(new THREE.Vector2(r[i * 2], r[i * 2 + 1]))
   for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts, [])) roofTri(P(a, top - (ind ? 0 : .02)), P(b, top - (ind ? 0 : .02)), P(c, top - (ind ? 0 : .02)), col, ind ? 0 : 4)
 }

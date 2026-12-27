@@ -48,8 +48,11 @@ export class WorldMap implements Level {
   private decks = new Map<number, Deck[]>()
 
   serra: any
+  /** Color de tejados y arbolado urbano según la ortofoto del ICGC. */
+  orto!: { roofs: number[]; trees: number[] }
   async init() {
-    const [m, h, c, f, s] = await Promise.all(['map.dat', 'height.dat', 'class.dat', 'far.dat', 'serra.dat'].map(load))
+    const [m, h, c, f, s, o] = await Promise.all(['map.dat', 'height.dat', 'class.dat', 'far.dat', 'serra.dat', 'orto.dat'].map(load))
+    this.orto = JSON.parse(new TextDecoder().decode(o))
     this.serra = JSON.parse(new TextDecoder().decode(s))
     this.build(JSON.parse(new TextDecoder().decode(m)), new Uint16Array(h), new Uint8Array(c), new Uint16Array(f))
   }
