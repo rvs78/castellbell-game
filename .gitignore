@@ -1,0 +1,5 @@
+node_modules
+dist
+tools/bake-map/raw/tiles
+__pycache__
+*.log

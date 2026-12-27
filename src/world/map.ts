@@ -1,0 +1,190 @@
+/** Datos del mapa real y consultas físicas (alturas, puentes, agua y colisiones). */
+import placesInfo from '../places/places.json'
+
+export type RoadKind = string
+export interface Road { k: RoadKind; w: number; n: string; b: boolean; g: string; p: Float32Array }
+export interface PlaceInfo { id: string; name: string; kind: string; lat: number; lon: number; terrace?: boolean; star?: boolean; color: string; open?: boolean }
+export interface Place extends PlaceInfo { x: number; z: number; y: number; nx: number; nz: number; g: number; len: number; off: number }
+export interface Building { g: number; f: number; y: number; lo: number; r: number[] }
+export interface Door { g: number; x: number; z: number; nx: number; nz: number; y: number }
+interface Deck { ax: number; ay: number; az: number; bx: number; by: number; bz: number; hw: number }
+export interface Solid { r: number[]; top: number; bottom: number }
+
+interface Raw {
+  x0: number; z0: number; nx: number; nz: number; s: number
+  far: { n: number; s: number; x: number; z: number }
+  roads: [string, number, string, number, string, number[]][]
+  buildings: number[][]; doors: number[][]
+  pools: { r: number[]; h: number; n: string }[]
+  water: { cells: number[][]; line: number[]; lev: number[] }
+  nodes: number[][]; edges: number[][]
+  places: { id: string; x: number; z: number; g: number; nx?: number; nz?: number; len?: number; off?: number }[]
+}
+
+async function load(name: string): Promise<ArrayBuffer> {
+  const res = await fetch(`${import.meta.env.BASE_URL}map/${name}`)
+  if (!res.ok) throw new Error(`No se pudo cargar ${name}`)
+  const buf = await res.arrayBuffer()
+  const b = new Uint8Array(buf)
+  if (b[0] !== 0x1f || b[1] !== 0x8b) return buf // el servidor ya lo ha descomprimido
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+
+const CELL = 16
+const key = (i: number, j: number) => i * 4096 + j
+
+export interface Level {
+  ground(x: number, z: number, y: number): number
+  water(x: number, z: number): number | null
+  collide(x: number, z: number, r: number, y: number): { x: number; z: number; hit: boolean }
+}
+
+export class WorldMap implements Level {
+  h!: Float32Array; cls!: Uint8Array; far!: Uint16Array
+  raw!: Raw
+  x0 = 0; z0 = 0; nx = 0; nz = 0; s = 4
+  roads: Road[] = []; buildings: Building[] = []; doors: Door[] = []; places: Place[] = []
+  private solids = new Map<number, Solid[]>()
+  private decks = new Map<number, Deck[]>()
+
+  async init() {
+    const [m, h, c, f] = await Promise.all(['map.dat', 'height.dat', 'class.dat', 'far.dat'].map(load))
+    this.build(JSON.parse(new TextDecoder().decode(m)), new Uint16Array(h), new Uint8Array(c), new Uint16Array(f))
+  }
+
+  build(raw: Raw, q: Uint16Array, cls: Uint8Array, far: Uint16Array) {
+    this.raw = raw; this.cls = cls; this.far = far
+    Object.assign(this, { x0: raw.x0, z0: raw.z0, nx: raw.nx, nz: raw.nz, s: raw.s })
+    const W = raw.nx + 1
+    this.h = new Float32Array(q.length)
+    for (let j = 0; j <= raw.nz; j++) {
+      let v = 0
+      for (let i = 0; i < W; i++) { v = (v + q[j * W + i]) & 0xffff; this.h[j * W + i] = v / 50 + 50 }
+    }
+    this.roads = raw.roads.map(([k, w, n, b, g, p]) => ({ k, w, n, b: !!b, g, p: new Float32Array(p) }))
+    for (const r of this.roads) if (r.b) this.addDeck(r)
+    this.buildings = raw.buildings.map(a => ({ g: a[0], f: a[1], y: a[2], lo: a[3], r: a.slice(4) }))
+    for (const b of this.buildings) this.addSolid({ r: b.r, bottom: b.lo - 5, top: b.y + b.f * 3 + 2 })
+    this.doors = raw.doors.map(d => ({ g: d[0], x: d[1], z: d[2], nx: d[3], nz: d[4], y: this.terrain(d[1] + d[3], d[2] + d[4]) }))
+    this.places = raw.places.map(p => {
+      const i = (placesInfo as PlaceInfo[]).find(q => q.id === p.id)!
+      const nx = p.nx ?? 0, nz = p.nz ?? 1
+      return { ...i, x: p.x, z: p.z, nx, nz, g: p.g, len: p.len ?? 0, off: p.off ?? 0, y: this.terrain(p.x + nx * 1.5, p.z + nz * 1.5) }
+    })
+  }
+
+  place(id: string) { return this.places.find(p => p.id === id)! }
+  inside(x: number, z: number, m = 0) { return x > this.x0 + m && z > this.z0 + m && x < this.x0 + this.nx * this.s - m && z < this.z0 + this.nz * this.s - m }
+
+  /** Altura del terreno, interpolada sobre los mismos triángulos que se dibujan. */
+  terrain(x: number, z: number) {
+    const W = this.nx + 1
+    const fx = Math.min(Math.max((x - this.x0) / this.s, 0), this.nx - 1e-3), fz = Math.min(Math.max((z - this.z0) / this.s, 0), this.nz - 1e-3)
+    const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, o = j * W + i, h = this.h
+    return u + v <= 1 ? h[o] + (h[o + 1] - h[o]) * u + (h[o + W] - h[o]) * v
+      : h[o + W + 1] + (h[o + W] - h[o + W + 1]) * (1 - u) + (h[o + 1] - h[o + W + 1]) * (1 - v)
+  }
+  classAt(x: number, z: number) {
+    const i = Math.round((x - this.x0) / this.s), j = Math.round((z - this.z0) / this.s)
+    return i < 0 || j < 0 || i > this.nx || j > this.nz ? 0 : this.cls[j * (this.nx + 1) + i]
+  }
+  slope(x: number, z: number) { return Math.hypot(this.terrain(x + 2, z) - this.terrain(x - 2, z), this.terrain(x, z + 2) - this.terrain(x, z - 2)) / 4 }
+
+  deckAt(x: number, z: number) {
+    let best = -1e9
+    for (const d of this.decks.get(key(Math.floor(x / 32) + 200, Math.floor(z / 32) + 200)) ?? []) {
+      const dx = d.bx - d.ax, dz = d.bz - d.az, l2 = dx * dx + dz * dz
+      const t = Math.min(1, Math.max(0, ((x - d.ax) * dx + (z - d.az) * dz) / l2))
+      if (Math.hypot(x - d.ax - dx * t, z - d.az - dz * t) < d.hw) best = Math.max(best, d.ay + (d.by - d.ay) * t)
+    }
+    return best
+  }
+  private poolAt(x: number, z: number) { for (const p of this.raw.pools) if (Math.abs(p.r[0] - x) < 60 && Math.abs(p.r[1] - z) < 60 && inPoly(p.r, x, z)) return p; return null }
+  ground(x: number, z: number, y: number) {
+    const pool = this.poolAt(x, z); if (pool) return pool.h - 1.7
+    const c = this.classAt(x, z), t = this.terrain(x, z) + (c === 7 ? 0.08 : 0), d = this.deckAt(x, z)
+    return d > t - 0.6 && d <= y + 1.3 ? Math.max(d, t) : t
+  }
+  private waterLevel(x: number, z: number) {
+    const { line, lev } = this.raw.water
+    let b = 1e9, l = 0
+    for (let i = 0; i < lev.length; i++) { const d = (line[i * 2] - x) ** 2 + (line[i * 2 + 1] - z) ** 2; if (d < b) { b = d; l = lev[i] } }
+    return b < 80 * 80 ? l : null
+  }
+  waterLevelAt = (x: number, z: number) => this.waterLevel(x, z)
+  water(x: number, z: number) {
+    const pool = this.poolAt(x, z); if (pool) return pool.h + 0.1
+    if (this.classAt(x, z) !== 4) return null
+    return this.waterLevel(x, z)
+  }
+
+  addSolid(s: Solid) {
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9
+    for (let i = 0; i < s.r.length; i += 2) { a = Math.min(a, s.r[i]); c = Math.max(c, s.r[i]); b = Math.min(b, s.r[i + 1]); d = Math.max(d, s.r[i + 1]) }
+    for (let i = Math.floor((a - 3) / CELL); i <= Math.floor((c + 3) / CELL); i++) for (let j = Math.floor((b - 3) / CELL); j <= Math.floor((d + 3) / CELL); j++) {
+      const k = key(i + 512, j + 512); let l = this.solids.get(k); if (!l) this.solids.set(k, l = []); l.push(s)
+    }
+  }
+  private addDeck(r: Road) {
+    const p = r.p
+    for (let i = 0; i + 5 < p.length; i += 3) {
+      const d: Deck = { ax: p[i], ay: p[i + 1], az: p[i + 2], bx: p[i + 3], by: p[i + 4], bz: p[i + 5], hw: r.w / 2 + 0.4 }
+      const a = Math.floor((Math.min(d.ax, d.bx) - d.hw) / 32), b = Math.floor((Math.max(d.ax, d.bx) + d.hw) / 32)
+      const c = Math.floor((Math.min(d.az, d.bz) - d.hw) / 32), e = Math.floor((Math.max(d.az, d.bz) + d.hw) / 32)
+      for (let u = a; u <= b; u++) for (let v = c; v <= e; v++) { const k = key(u + 200, v + 200); let l = this.decks.get(k); if (!l) this.decks.set(k, l = []); l.push(d) }
+    }
+  }
+  collide(x: number, z: number, r: number, y: number) {
+    let hit = false
+    for (let pass = 0; pass < 2; pass++) for (const s of this.solids.get(key(Math.floor(x / CELL) + 512, Math.floor(z / CELL) + 512)) ?? []) {
+      if (y > s.top - 0.25 || y < s.bottom) continue
+      const q = pushOut(s.r, x, z, r)
+      if (q) { x = q[0]; z = q[1]; hit = true }
+    }
+    return { x, z, hit }
+  }
+  blocked(x: number, z: number, r: number, y: number) { return this.collide(x, z, r, y).hit }
+  /** Punto de calzada más cercano para vehículos. */
+  nearestRoad(x: number, z: number, kinds = DRIVE) {
+    let b = 1e12, o = { x, z, y: 0, dir: 0, w: 6, n: '' }
+    for (const r of this.roads) {
+      if (r.b || !kinds.has(r.k)) continue
+      const p = r.p
+      for (let i = 0; i + 5 < p.length; i += 3) {
+        const d = (p[i] - x) ** 2 + (p[i + 2] - z) ** 2
+        if (d < b) { b = d; o = { x: p[i], y: p[i + 1], z: p[i + 2], dir: Math.atan2(p[i + 3] - p[i], p[i + 5] - p[i + 2]), w: r.w, n: r.n } }
+      }
+    }
+    return { ...o, d: Math.sqrt(b) }
+  }
+}
+
+export const DRIVE = new Set(['primary', 'tertiary', 'residential', 'unclassified', 'service', 'living_street', 'primary_link', 'tertiary_link'])
+
+export function inPoly(r: number[], x: number, z: number) {
+  let c = false
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2)
+    if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c
+  return c
+}
+/** Empuja un círculo fuera de un polígono; devuelve null si no se tocan. */
+export function pushOut(r: number[], x: number, z: number, rad: number): [number, number] | null {
+  let b = 1e12, bx = 0, bz = 0
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const dx = r[i] - r[j], dz = r[i + 1] - r[j + 1], l = dx * dx + dz * dz || 1e-9
+    const t = Math.min(1, Math.max(0, ((x - r[j]) * dx + (z - r[j + 1]) * dz) / l)), px = r[j] + dx * t, pz = r[j + 1] + dz * t
+    const d = (px - x) ** 2 + (pz - z) ** 2
+    if (d < b) { b = d; bx = px; bz = pz }
+  }
+  const ins = inPoly(r, x, z), d = Math.sqrt(b)
+  if (!ins && d >= rad) return null
+  if (d < 1e-5) return [x + rad, z]
+  const k = ins ? -(rad + d) / d : (rad - d) / d
+  return [x + (x - bx) * k, z + (z - bz) * k]
+}
+export const boxRing = (x: number, z: number, hx: number, hz: number, a = 0) => {
+  const c = Math.cos(a), s = Math.sin(a)
+  return [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].flatMap(([u, v]) => [x + u * c + v * s, z - u * s + v * c])
+}
+/** Pseudoaleatorio determinista: el mismo pueblo para todo el mundo. */
+export const rnd = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }

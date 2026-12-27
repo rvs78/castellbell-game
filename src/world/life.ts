@@ -1,0 +1,110 @@
+/** Vecinos, tráfico, coches aparcados, policía y tren. Todo vive solo cerca del jugador. */
+import * as THREE from 'three'
+import { WorldMap, Road, rnd, DRIVE } from './map'
+import { Avatar, randomLook } from '../player/avatar'
+import { Vehicle, MODELS, CAR_COLORS } from '../vehicles/vehicle'
+import { Geo, flat } from './geo'
+import type { Seat } from '../places/exterior'
+
+export const NAMES = ['Josep', 'Maria', 'Jordi', 'Montserrat', 'Antonio', 'Núria', 'Fatima', 'Marc', 'Carme', 'Mohamed', 'Laia', 'Paquita', 'Xavi', 'Dolors', 'Pol', 'Encarna', 'Arnau', 'Rosa', 'Pep', 'Aina']
+export interface Ped { a: Avatar; name: string; road: Road; i: number; dir: 1 | -1; side: number; x: number; y: number; z: number; yaw: number; stop: number; v: number; seat?: Seat }
+export class Graph {
+  adj: { to: number; w: number; hw: number }[][]; constructor(public map: WorldMap) { this.adj = map.raw.nodes.map(() => []); for (const [a, b, o, w] of map.raw.edges) { const l = Math.hypot(map.raw.nodes[a][0] - map.raw.nodes[b][0], map.raw.nodes[a][1] - map.raw.nodes[b][1]); if (o >= 0) this.adj[a].push({ to: b, w: l, hw: w }); if (o <= 0) this.adj[b].push({ to: a, w: l, hw: w }) } }
+  pos(i: number) { return this.map.raw.nodes[i] }
+  nearest(x: number, z: number, out = true) { let b = 1e12, r = 0; this.map.raw.nodes.forEach((n, i) => { if (out && !this.adj[i].length) return; const d = (n[0] - x) ** 2 + (n[1] - z) ** 2; if (d < b) { b = d; r = i } }); return r }
+  /** A* sobre la red viaria. */
+  path(from: number, to: number) {
+    const g = new Map([[from, 0]]), prev = new Map<number, number>(), open = [[0, from]], T = this.pos(to), closed = new Set<number>(); let n = 0
+    while (open.length && n++ < 2500) {
+      let k = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[k][0]) k = i; const [, c] = open.splice(k, 1)[0]; if (c === to) { const p = [c]; let q = c; while (prev.has(q)) p.unshift(q = prev.get(q)!); return p } if (closed.has(c)) continue; closed.add(c)
+      for (const e of this.adj[c]) { const d = g.get(c)! + e.w; if (d < (g.get(e.to) ?? 1e12)) { g.set(e.to, d); prev.set(e.to, c); const P = this.pos(e.to); open.push([d + Math.hypot(P[0] - T[0], P[1] - T[1]), e.to]) } }
+    } return [from]
+  }
+}
+interface Driver { v: Vehicle; from: number; to: number; hw: number; route: number[]; stuck: number; cop: boolean; re: number; honk: number }
+export class Life {
+  group = new THREE.Group(); peds: Ped[] = []; cars: Driver[] = []; parked: Vehicle[] = []; cops: Driver[] = []; graph: Graph; officers: { a: Avatar; x: number; y: number; z: number; yaw: number; home: Driver }[] = []; sitters: { a: Avatar; s: Seat; name: string }[] = []
+  private walk: Road[]; private slots: { x: number; z: number; yaw: number; id: number; used: Vehicle | null; gone: boolean }[] = []; private tick = 0; train: Train; onHonk: () => void = () => {}
+  constructor(private map: WorldMap, private seats: Seat[]) {
+    this.graph = new Graph(map); this.walk = map.roads.filter(r => !r.b && ['residential', 'living_street', 'pedestrian', 'tertiary', 'footway', 'unclassified'].includes(r.k) && r.p.length > 9); this.train = new Train(map); this.group.add(this.train.group); this.makeSlots()
+  }
+  private makeSlots() {
+    const m = this.map; for (const r of m.roads) { if (r.b || !['residential', 'tertiary', 'service', 'living_street', 'unclassified'].includes(r.k)) continue; let s = 0; for (let i = 3; i + 3 < r.p.length; i += 3) { s += 5; if (s < 17) continue; const x = r.p[i], z = r.p[i + 2], dx = r.p[i + 3] - x, dz = r.p[i + 5] - z, l = Math.hypot(dx, dz) || 1, id = this.slots.length, sd = rnd(id + 7) > .5 ? 1 : -1, o = r.w / 2 + .95, px = x - dz / l * sd * o, pz = z + dx / l * sd * o; if (m.classAt(px, pz) === 4 || m.slope(px, pz) > .35 || [2, 0, -2].some(t => m.blocked(px + dx / l * t, pz + dz / l * t, 1, m.terrain(px, pz) + .5)) || this.near(px, pz, 2.6)) continue; s = 0; this.slots.push({ x: px, z: pz, yaw: Math.atan2(dx, dz) + (sd > 0 ? 0 : Math.PI), id, used: null, gone: false }) } }
+  }
+  private near(x: number, z: number, d: number) { return this.map.places.some(p => Math.hypot(p.x - x, p.z - z) < d + 1.5) || this.seats.some(s => Math.hypot(s.x - x, s.z - z) < d) || this.slots.some(s => Math.abs(s.x - x) < 6 && Math.hypot(s.x - x, s.z - z) < 5.6) }
+  /** Un coche robado o comprado deja de pertenecer a su plaza. */
+  release(v: Vehicle) { for (const s of this.slots) if (s.used === v) { s.used = null; s.gone = true } this.parked = this.parked.filter(q => q !== v); const c = this.cars.find(q => q.v === v); if (c) this.cars = this.cars.filter(q => q !== c); return !!c }
+  all(): Vehicle[] { return [...this.parked, ...this.cars.map(c => c.v), ...this.cops.map(c => c.v)] }
+  update(dt: number, x: number, z: number, y: number, extra: Vehicle[], quality: number, hour: number) {
+    this.tick -= dt; if (this.tick <= 0) { this.tick = .4; this.population(x, z, quality, hour) }
+    const all = [...this.all(), ...extra]; for (const p of this.peds) this.ped(p, dt, x, z, all); for (const s of this.sitters) s.a.update(dt); for (const c of this.cars) this.drive(c, dt, x, z, all); this.train.update(dt, x, z); void y
+  }
+  private population(x: number, z: number, quality: number, hour: number) {
+    const night = hour < 6 || hour > 23, nP = night ? 3 : quality > 1 ? 12 : quality > 0 ? 9 : 5, nC = night ? 2 : quality > 1 ? 9 : quality > 0 ? 6 : 4
+    this.peds = this.peds.filter(p => { if (Math.hypot(p.x - x, p.z - z) < 120) return true; p.a.dispose(); return false })
+    for (let t = 0; t < 6 && this.peds.length < nP; t++) { const r = this.walk[Math.floor(Math.random() * this.walk.length)], i = Math.floor(Math.random() * (r.p.length / 3 - 1)), px = r.p[i * 3], pz = r.p[i * 3 + 2], d = Math.hypot(px - x, pz - z); if (d > 110 || (d < 38 && this.peds.length > 2)) { let q = 0; for (const w of this.walk) { const k = Math.floor(rnd(performance.now() + q++) * (w.p.length / 3 - 1)), D = Math.hypot(w.p[k * 3] - x, w.p[k * 3 + 2] - z); if (D > 35 && D < 105 && Math.random() < .3) { this.addPed(w, k); break } } } else this.addPed(r, i) }
+    for (const s of this.slots) { const d = Math.hypot(s.x - x, s.z - z); if (d < 105 && !s.used && !s.gone && rnd(s.id * 3.7) < .62) { const m = MODELS[[0, 0, 1, 1, 2, 3, 4, 5][Math.floor(rnd(s.id * 9.1) * 8)]], v = new Vehicle(m, CAR_COLORS[Math.floor(rnd(s.id * 5.3) * CAR_COLORS.length)]); v.fuel = 15 + rnd(s.id) * 45; v.health = 70 + rnd(s.id + 9) * 30; v.set(s.x, s.z, s.yaw, this.map); s.used = v; this.parked.push(v); this.group.add(v.root) } else if (d > 135) { if (s.used) { s.used.root.removeFromParent(); this.parked = this.parked.filter(q => q !== s.used); s.used = null } if (d > 300) s.gone = false } }
+    this.cars = this.cars.filter(c => { if (Math.hypot(c.v.x - x, c.v.z - z) < 260 && c.stuck < 12) return true; c.v.root.removeFromParent(); return false })
+    if (this.cars.length < nC) { const n = this.map.raw.nodes; for (let t = 0; t < 40; t++) { const i = Math.floor(Math.random() * n.length), d = Math.hypot(n[i][0] - x, n[i][1] - z); if (d < 110 || d > 230 || !this.graph.adj[i].length) continue; const c = this.spawn(i, this.cars.length === 0 && Math.random() < .5); if (c) this.cars.push(c); break } }
+    for (const s of this.sitters) if (Math.hypot(s.s.x - x, s.s.z - z) > 75) { s.a.dispose(); s.s.taken = false } this.sitters = this.sitters.filter(s => s.s.taken)
+    if (!night) for (const [i, s] of this.seats.entries()) if (!s.taken && this.sitters.length < (quality > 0 ? 9 : 4) && rnd(i * 7.7) < .5 && Math.hypot(s.x - x, s.z - z) < 60) { let n = i * 13.1; const a = new Avatar(randomLook(() => rnd(n += 1.3))); a.pose = rnd(i) > .5 ? 'sit' : 'drink'; a.pose = 'sit'; a.root.position.set(s.x, s.y, s.z); a.root.rotation.y = s.yaw; this.group.add(a.root); s.taken = true; this.sitters.push({ a, s, name: NAMES[i % NAMES.length] }) }
+  }
+  private addPed(road: Road, i: number) { const a = new Avatar(randomLook(Math.random)), side = road.w > 3 ? (Math.random() < .5 ? 1 : -1) * (road.w / 2 + .5) : 0; const p: Ped = { a, name: NAMES[Math.floor(Math.random() * NAMES.length)], road, i, dir: Math.random() < .5 ? 1 : -1, side, x: road.p[i * 3], y: 0, z: road.p[i * 3 + 2], yaw: 0, stop: 0, v: 1.1 + Math.random() * .5 }; const t = this.target(p); p.x = t[0]; p.z = t[1]; p.y = this.map.terrain(p.x, p.z); this.group.add(a.root); this.peds.push(p) }
+  private target(p: Ped) { const q = p.road.p, n = q.length / 3, i = Math.max(0, Math.min(n - 1, p.i)), a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = q[b * 3] - q[a * 3], dz = q[b * 3 + 2] - q[a * 3 + 2], l = Math.hypot(dx, dz) || 1; return [q[i * 3] - dz / l * p.side, q[i * 3 + 2] + dx / l * p.side] }
+  private ped(p: Ped, dt: number, x: number, z: number, cars: Vehicle[]) {
+    let sp = p.v; const d = Math.hypot(p.x - x, p.z - z)
+    if (p.stop > 0) { p.stop -= dt; sp = 0; p.a.pose = 'talk'; p.yaw = Math.atan2(x - p.x, z - p.z) } else {
+      const [tx, tz] = this.target(p); let dx = tx - p.x, dz = tz - p.z; const l = Math.hypot(dx, dz); if (l < .7) { p.i += p.dir; if (p.i < 0 || p.i >= p.road.p.length / 3) { p.dir = -p.dir as 1 | -1; p.i += p.dir * 2 } }
+      for (const c of cars) if (Math.abs(c.v) > 3 && Math.hypot(c.x - p.x, c.z - p.z) < 9) { const s = Math.sign((p.x - c.x) * c.dir[1] - (p.z - c.z) * c.dir[0]) || 1; dx = c.dir[1] * s * 5; dz = -c.dir[0] * s * 5; sp = 4.5 }
+      const a = Math.atan2(dx, dz); let e = a - p.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); p.yaw += e * Math.min(1, dt * 8); const nx = p.x + Math.sin(p.yaw) * sp * dt, nz = p.z + Math.cos(p.yaw) * sp * dt, q = this.map.collide(nx, nz, .3, p.y + .4); p.x = q.x; p.z = q.z; if (q.hit && Math.random() < dt * 1.5) { p.i = Math.max(0, Math.min(p.road.p.length / 3 - 1, p.i + p.dir)) } p.a.pose = 'walk'
+    }
+    p.y = this.map.ground(p.x, p.z, p.y); p.a.root.position.set(p.x, p.y, p.z); p.a.root.rotation.y = p.yaw; if (d < 70) p.a.update(dt, sp)
+  }
+  private spawn(node: number, cop: boolean): Driver | null { const e = this.graph.adj[node][0]; if (!e) return null; const a = this.graph.pos(node), b = this.graph.pos(e.to), v = new Vehicle(cop ? MODELS[1] : MODELS[Math.floor(Math.random() * MODELS.length)], cop ? '#f2efe6' : CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)], cop ? 'police' : ''); v.set(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1]), this.map); v.fuel = 45; this.group.add(v.root); return { v, from: node, to: e.to, hw: e.hw, route: [], stuck: 0, cop, re: 0, honk: 0 } }
+  private drive(c: Driver, dt: number, px: number, pz: number, all: Vehicle[]) {
+    const g = this.graph, v = c.v, A = g.pos(c.from), B = g.pos(c.to), dx = B[0] - A[0], dz = B[1] - A[1], l = Math.hypot(dx, dz) || 1, off = Math.min(1.6, c.hw / 4), t = ((v.x - A[0]) * dx + (v.z - A[1]) * dz) / l, look = Math.min(l, Math.max(0, t) + 5), tx = A[0] + dx / l * look - dz / l * off, tz = A[1] + dz / l * look + dx / l * off
+    if (t > l - 2.5) { const opt = g.adj[c.to].filter(e => e.to !== c.from); const o = opt.length ? opt : g.adj[c.to]; if (!o.length) { c.stuck = 99; return } const e = o[Math.floor(Math.random() * o.length)]; c.from = c.to; c.to = e.to; c.hw = e.hw }
+    let a = Math.atan2(tx - v.x, tz - v.z) - v.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); v.yaw += a * Math.min(1, dt * 3.2)
+    let max = (DRIVE.size ? 9.5 : 9) * (1 - Math.min(.65, Math.abs(a) * .9)); const [ux, uz] = v.dir, ahead = (x: number, z: number, w: number) => { const f = (x - v.x) * ux + (z - v.z) * uz, s = Math.abs((x - v.x) * uz - (z - v.z) * ux); return f > 0 && f < 10 && s < w ? f : 99 }
+    let f = ahead(px, pz, 1.7); for (const o of all) if (o !== v) { const same = Math.cos(o.yaw - v.yaw); f = Math.min(f, ahead(o.x, o.z, same > .3 ? 1.6 : 1.05) - o.m.len * .3) } for (const p of this.peds) f = Math.min(f, ahead(p.x, p.z, 1.2))
+    if (f < 9) max = Math.max(0, (f - 4.2) * 1.4); v.v += Math.max(-11 * dt, Math.min(4.5 * dt, max - v.v)); if (v.v < .3) { c.stuck += dt; c.honk -= dt; if (c.stuck > 3 && c.honk < 0 && Math.hypot(px - v.x, pz - v.z) < 14) { c.honk = 5; this.onHonk() } } else c.stuck = 0
+    v.x += ux * v.v * dt; v.z += uz * v.v * dt; const y = this.map.ground(v.x, v.z, v.y); v.y += (y - v.y) * Math.min(1, dt * 12); v.place(this.map, Math.min(1, dt * 7))
+  }
+  /** Persecución: rodean por la red de calles y rematan a la vista. */
+  chase(dt: number, n: number, x: number, y: number, z: number, inCar: boolean, speed: number, lvl: number) {
+    while (this.cops.length > n) { const c = this.cops.pop()!; c.v.root.removeFromParent(); for (const o of this.officers.filter(o => o.home === c)) o.a.dispose(); this.officers = this.officers.filter(o => o.home !== c) }
+    if (this.cops.length < n) { const N = this.map.raw.nodes, L = N.map((p, i) => ({ i, d: Math.hypot(p[0] - x, p[1] - z) })).filter(q => q.d > 85 && q.d < 190 && this.graph.adj[q.i].length); const q = L[Math.floor(Math.random() * L.length)], c = q && this.spawn(q.i, true); if (c) { c.v.activate(true); this.cops.push(c) } }
+    let seen = false, caught = false, close = 1e9; const others = this.all()
+    for (const c of this.cops) {
+      const v = c.v, d = Math.hypot(v.x - x, v.z - z); close = Math.min(close, d); if (d < 55) seen = true; const has = this.officers.some(o => o.home === c)
+      c.re -= dt; if (c.re < 0) { c.re = 1.1; c.route = this.graph.path(this.graph.nearest(v.x, v.z), this.graph.nearest(x, z, false)); if (c.route.length > 1) { const a = this.graph.pos(c.route[0]), b = this.graph.pos(c.route[1]); if ((b[0] - a[0]) * (v.x - a[0]) + (b[1] - a[1]) * (v.z - a[1]) > 0) c.route.shift() } }
+      while (c.route.length && Math.hypot(this.graph.pos(c.route[0])[0] - v.x, this.graph.pos(c.route[0])[1] - v.z) < 5) c.route.shift()
+      const T = d < 22 || !c.route.length ? [x, z] : this.graph.pos(c.route[0]); let a = Math.atan2(T[0] - v.x, T[1] - v.z) - v.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); const stop = has || (!inCar && d < 11), goal = stop ? 0 : (d < 14 ? Math.max(3, Math.abs(speed)) : 13 + lvl * 2.6) * (1 - Math.min(.7, Math.abs(a) * .6)), rev = c.stuck > 1.4
+      v.step(dt, { gas: rev ? -1 : Math.max(-1, Math.min(1, (goal - v.v) * .5)), steer: Math.max(-1, Math.min(1, -a * 2.2)) * (rev ? -1 : 1), brake: stop }, this.map, others); v.health = 100; v.fuel = 60; c.stuck = !stop && Math.abs(v.v) < 1 || rev ? c.stuck + dt : 0; if (c.stuck > 3) c.stuck = 0
+      if (d > 230 || v.sunk) { v.root.removeFromParent(); this.cops = this.cops.filter(q => q !== c); for (const o of this.officers.filter(o => o.home === c)) o.a.dispose(); this.officers = this.officers.filter(o => o.home !== c); continue }
+      if (!inCar && d < 12 && !has && Math.abs(v.v) < 3) { const A = new Avatar({ ...randomLook(Math.random), top: 1, topColor: '#1d3f8f', bottom: 0, bottomColor: '#16203a', hat: 2, hatColor: '#1d3f8f', bag: 0 }); this.group.add(A.root); this.officers.push({ a: A, x: v.x + v.dir[1] * 1.6, y: v.y, z: v.z - v.dir[0] * 1.6, yaw: v.yaw, home: c }) }
+      if (inCar && d < 6.5 && Math.abs(speed) < 1.6) caught = true
+    }
+    for (const o of [...this.officers]) {
+      const h = o.home.v, back = inCar || Math.hypot(o.x - x, o.z - z) > 45, X = back ? h.x : x, Z = back ? h.z : z, d = Math.hypot(X - o.x, Z - o.z); if (back && d < 2.2) { o.a.dispose(); this.officers = this.officers.filter(q => q !== o); continue } o.yaw = Math.atan2(X - o.x, Z - o.z); const s = 5.1 + lvl * .25, q = this.map.collide(o.x + Math.sin(o.yaw) * s * dt, o.z + Math.cos(o.yaw) * s * dt, .3, o.y + .4); o.x = q.x; o.z = q.z; o.y = this.map.ground(o.x, o.z, o.y); o.a.pose = 'walk'; o.a.root.position.set(o.x, o.y, o.z); o.a.root.rotation.y = o.yaw; o.a.update(dt, s); if (!back && d < 1.3 && Math.abs(o.y - y) < 1.6) caught = true; if (!back) seen = true
+    }
+    return { seen, caught, close }
+  }
+}
+/** Tren de cercanías sobre el trazado real de la línea de Manresa. */
+export class Train {
+  group = new THREE.Group(); s = 0; v = 0; wait = 0; stop = 0; len = 0; private pts: number[][] = []; private acc: number[] = []; private cars: THREE.Mesh[] = []; dist = 1e9; onArrive: () => void = () => {}; private dir = 1
+  constructor(map: WorldMap) {
+    const R = map.roads.filter(r => r.k === 'rail' && r.g === 'w').map(r => { const o: number[][] = []; for (let i = 0; i < r.p.length; i += 3) o.push([r.p[i], r.p[i + 1], r.p[i + 2]]); return o }), st = map.place('renfe'), d = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[2] - q[2]); if (!R.length) return
+    let chain = R.reduce((a, b) => (Math.min(...a.map(p => Math.hypot(p[0] - st.x, p[2] - st.z))) < Math.min(...b.map(p => Math.hypot(p[0] - st.x, p[2] - st.z))) ? a : b)); const left = new Set(R.filter(r => r !== chain))
+    for (let go = true; go;) { go = false; for (const r of left) { const e = chain[chain.length - 1], b = chain[0], r0 = r[0], r1 = r[r.length - 1]; const j = d(e, r0) < 3 ? [...chain, ...r.slice(1)] : d(e, r1) < 3 ? [...chain, ...[...r].reverse().slice(1)] : d(b, r1) < 3 ? [...r, ...chain.slice(1)] : d(b, r0) < 3 ? [...[...r].reverse(), ...chain.slice(1)] : null; if (j) { chain = j; left.delete(r); go = true; break } } }
+    this.pts = chain; let s = 0; this.acc = chain.map((p, i) => (s += i ? d(p, chain[i - 1]) : 0)); this.len = s; let b = 1e9; chain.forEach((p, i) => { const q = Math.hypot(p[0] - st.x, p[2] - st.z); if (q < b) { b = q; this.stop = this.acc[i] } })
+    for (let i = 0; i < 4; i++) { const g = new Geo(); g.box(2.7, 2.5, 17, 0, 2.3, 0, '#f2efe6'); g.box(2.74, .5, 17.02, 0, 1.4, 0, '#c22f2b'); g.box(2.73, .8, 15.6, 0, 2.65, 0, '#263440'); g.box(2.3, .3, 16, 0, 3.65, 0, '#8f969c'); for (const z of [-5.5, 5.5]) g.box(1.8, .7, 3, 0, .65, z, '#23262b'); if (i === 0 || i === 3) g.box(2.2, 1, .2, 0, 2.7, i ? -8.5 : 8.5, '#16203a'); const m = new THREE.Mesh(g.build(), flat); m.castShadow = true; this.cars.push(m); this.group.add(m) } this.s = -200
+  }
+  private at(s: number) { let i = 1; while (i < this.acc.length - 1 && this.acc[i] < s) i++; const a = this.pts[i - 1], b = this.pts[i], t = (s - this.acc[i - 1]) / (this.acc[i] - this.acc[i - 1] || 1); return a.map((v, k) => v + (b[k] - v) * t) }
+  get boarding() { return this.wait > 0 }
+  update(dt: number, x: number, z: number) {
+    if (!this.pts.length) return; if (this.wait > 0) { this.wait -= dt; this.v = 0 } else { const c = this.s - this.dir * 27, togo = (this.stop - c) * this.dir, goal = togo > 0 && togo < 140 ? Math.max(1.2, togo * .16) : 21; this.v += Math.max(-6 * dt, Math.min(2.4 * dt, goal - this.v)); const o = togo; this.s += this.v * dt * this.dir; const n = (this.stop - (this.s - this.dir * 27)) * this.dir; if (o > 0 && n <= .2) { this.wait = 18; this.onArrive() } if (this.s > this.len + 260 || this.s < -260) { this.dir = -this.dir; this.s = this.dir > 0 ? -150 : this.len + 150 } }
+    this.dist = 1e9; this.cars.forEach((m, i) => { const s = this.s - this.dir * (9 + i * 17.6); m.visible = s > 9 && s < this.len - 9; if (!m.visible) return; const a = this.at(s + 6), b = this.at(s - 6); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.rotation.set(-Math.atan2(a[1] - b[1], 12), Math.atan2(a[0] - b[0], a[2] - b[2]), 0, 'YXZ'); this.dist = Math.min(this.dist, Math.hypot(m.position.x - x, m.position.z - z)) })
+  }
+}

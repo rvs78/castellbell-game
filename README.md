@@ -1,0 +1,42 @@
+# Castellbell i el Vilar, el juego
+
+Mundo abierto en 3D para el navegador del móvil, ambientado en el pueblo real. Eliges o creas un personaje y te mueves libremente: conduces, llevas el coche al taller, nadas en la piscina, tomas algo en los bares, repartes encargos o descubres el patrimonio.
+
+**Obra no oficial y sin ánimo de lucro.** No está vinculada al Ajuntament ni a los negocios que aparecen. Todos los personajes son ficticios.
+
+## Ponerlo en marcha
+
+```bash
+npm install
+npm run dev      # desarrollo
+npm test         # pruebas de lógica y del mapa
+npm run build    # versión publicable en dist/
+```
+
+Se publica solo en GitHub Pages al subir cambios a `main` (`.github/workflows/deploy.yml`). La primera vez hay que elegir *Settings → Pages → Source: GitHub Actions*.
+
+## Controles
+
+| | Móvil | Teclado |
+|---|---|---|
+| Moverse o girar | Joystick o volante | WASD o flechas |
+| Cámara | Arrastrar | Arrastrar |
+| Acción | Botón amarillo | E |
+| Saltar o frenar | Botón de flecha o Freno | Espacio |
+
+Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángulos y las coordenadas. En desarrollo hay además un botón para exportar el mapa a GLB.
+
+## Dónde está cada cosa
+
+- `src/places/places.json`: lugares (nombre, coordenadas, tipo y color).
+- `src/places/content.ts`: cartas de los bares, diálogos, fichas de patrimonio y misiones.
+- `public/music/`: canciones de la radio; instrucciones en `LEEME.md`.
+- `tools/bake-map/`: generación del mapa a partir de datos abiertos.
+- `specs/`: constitución, especificación, plan y tareas.
+
+## Datos y licencias
+
+- Calles, río y puntos de interés: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
+- Edificios y número de plantas: Dirección General del Catastro.
+- Relieve: Terrain Tiles, AWS Open Data (Mapzen).
+- Tipografías: Bowlby One y Barlow Semi Condensed (SIL Open Font License).

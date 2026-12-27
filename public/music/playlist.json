@@ -1,0 +1,5 @@
+{ "stations": [
+  { "id": "bauma", "name": "Ràdio Bauma", "tracks": [] },
+  { "id": "llobregat", "name": "Llobregat FM", "tracks": [] },
+  { "id": "festa", "name": "Festa Major 24h", "tracks": [] }
+] }

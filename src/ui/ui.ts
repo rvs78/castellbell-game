@@ -1,0 +1,78 @@
+import { WorldMap, Place } from '../world/map'
+export const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T
+export const el = (tag: string, cls = '', html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e }
+export const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+export const eur = (n: number) => `${n % 1 ? n.toFixed(2).replace('.', ',') : n} €`
+const svg = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const ICON = { menu: svg('<path d="M4 6h16M4 12h16M4 18h16"/>'), jump: svg('<path d="M12 19V5M5 12l7-7 7 7"/>'), exit: svg('<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>'), horn: svg('<path d="M3 9v6h4l7 5V4L7 9zM18 8a6 6 0 0 1 0 8"/>'), radio: svg('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'), close: svg('<path d="M6 6l12 12M18 6 6 18"/>') }
+export interface Option { t: string; sub?: string; price?: string; off?: boolean; main?: boolean }
+export interface CardOpts { img?: string; face?: string; html?: string; close?: string }
+
+export class UI {
+  hud = $('#hud'); sheet = $('#sheet'); open = false; private acts = $('#act'); private st = 0; private sp = 0; private lastStreet = ''; base!: HTMLCanvasElement; onOpen: (o: boolean) => void = () => {}; onClick: () => void = () => {}
+  constructor() { for (const [id, k] of [['#menu', 'menu'], ['#bJump', 'jump'], ['#bExit', 'exit'], ['#bHorn', 'horn'], ['#bRadio', 'radio']] as const) $(id).innerHTML = ICON[k]; $('#wanted').innerHTML = '<i></i><i></i><i></i>' }
+  mode(m: 'walk' | 'drive' | 'none') { this.hud.className = m }
+  toast(t: string, k: '' | 'good' | 'bad' = '', ms = 2600) { const e = el('div', 'toast ' + k); e.textContent = t; const b = $('#toasts'); while (b.children.length > 2) b.firstChild!.remove(); b.append(e); setTimeout(() => e.remove(), ms) }
+  say(who: string, t: string, ms = 0) { $('#speech').innerHTML = `<b>${esc(who)}</b>${esc(t)}`; clearTimeout(this.sp); this.sp = window.setTimeout(() => { $('#speech').innerHTML = '' }, ms || 1600 + t.length * 45) }
+  action(label: string | null) { if (label === null) { if (!this.acts.hidden) this.acts.hidden = true; return } if (this.acts.hidden) this.acts.hidden = false; const s = this.acts.firstElementChild!; if (s.textContent !== label) s.textContent = label }
+  /** Placa de calle esmaltada: aparece al entrar en una calle o lugar. */
+  street(n: string) { if (!n || n === this.lastStreet) return; this.lastStreet = n; const e = $('#street'); e.textContent = n; e.classList.add('on'); clearTimeout(this.st); this.st = window.setTimeout(() => e.classList.remove('on'), 3200) }
+  goal(t: string, sub = '') { const h = t ? `${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}` : ''; const e = $('#goal'); if (e.innerHTML !== h) e.innerHTML = h }
+  fade(f: () => void | Promise<void>) { return new Promise<void>(r => { $('#fade').classList.add('on'); setTimeout(async () => { await f(); setTimeout(() => { $('#fade').classList.remove('on'); r() }, 120) }, 300) }) }
+  /** Muestra una hoja y devuelve el índice elegido, o -1 al cerrar. */
+  card(title: string, text: string, options: Option[] = [], o: CardOpts = {}): Promise<number> {
+    return new Promise(res => {
+      const prev = document.activeElement as HTMLElement | null; this.open = true; this.onOpen(true); this.sheet.hidden = false; this.sheet.innerHTML = ''; const c = el('div', 'card'), all = [...options, { t: o.close ?? 'Cerrar' }]
+      if (o.img) c.append(Object.assign(document.createElement('img'), { src: `${import.meta.env.BASE_URL}img/${o.img}`, alt: '', onerror(this: HTMLImageElement) { this.remove() } }))
+      const h = el('div', o.face ? 'who' : ''); if (o.face) h.append(Object.assign(document.createElement('img'), { src: `${import.meta.env.BASE_URL}img/${o.face}`, alt: '', onerror(this: HTMLImageElement) { this.remove() } }))
+      const b = el('div'); const t = el('h2'); t.textContent = title; b.append(t); for (const l of text.split('\n').filter(Boolean)) { const p = el('p'); p.textContent = l; b.append(p) } h.append(b); c.append(h); if (o.html) c.append(el('div', '', o.html))
+      const g = el('div', 'opts'), done = (i: number) => { this.sheet.hidden = true; this.open = false; this.onOpen(false); removeEventListener('keydown', esc_); prev?.focus?.({ preventScroll: true }); this.onClick(); res(i) }
+      all.forEach((q, i) => { const e = el('button', 'opt' + ((q as Option).main ? ' main' : '')) as HTMLButtonElement, s = el('span'); s.textContent = q.t; const u = q as Option; if (u.sub) { const m = el('small'); m.textContent = u.sub; s.append(m) } e.append(s); if (u.price) { const m = el('em'); m.textContent = u.price; e.append(m) } e.disabled = !!u.off; e.onclick = () => done(i === all.length - 1 ? -1 : i); g.append(e) })
+      const esc_ = (e: KeyboardEvent) => { if (e.code === 'Escape') done(-1) }; addEventListener('keydown', esc_)
+      c.append(g); this.sheet.append(c); (g.querySelector('button:not(:disabled)') as HTMLElement).focus({ preventScroll: true })
+    })
+  }
+  status(money: number, clock: string, wanted: number) { const m = $('#money'), t = eur(money); if (m.textContent !== t) m.textContent = t; const c = $('#clock'); if (c.textContent !== clock) c.textContent = clock; const w = $('#wanted'); w.classList.toggle('on', wanted > 0); [...w.children].forEach((e, i) => e.classList.toggle('on', i < wanted)) }
+  dash(kmh: number, hp: number, fuel: number) { $('#speed').textContent = String(Math.round(kmh)); $('#hp').style.width = hp + '%'; $('#hp').style.background = hp < 35 ? '#e0563f' : '#7fd08e'; $('#fuel').style.width = fuel / .6 + '%' }
+
+  // ---- mapa ----
+  private K = .5
+  bake(map: WorldMap) {
+    const c = this.base = document.createElement('canvas'); c.width = map.nx * 4 * this.K; c.height = map.nz * 4 * this.K; const g = c.getContext('2d')!, X = (x: number) => (x - map.x0) * this.K, Z = (z: number) => (z - map.z0) * this.K
+    const id = g.createImageData(map.nx, map.nz), col = [[176, 196, 142], [205, 214, 164], [226, 220, 206], [212, 184, 158], [122, 176, 200], [226, 212, 150], [160, 200, 130], [226, 220, 206], [214, 200, 170]]
+    for (let j = 0; j < map.nz; j++) for (let i = 0; i < map.nx; i++) { const o = j * (map.nx + 1) + i, q = col[map.cls[o]], s = 1 + (map.h[o] - map.h[Math.min(map.h.length - 1, o + map.nx + 2)]) * .05, k = (j * map.nx + i) * 4; id.data[k] = q[0] * s; id.data[k + 1] = q[1] * s; id.data[k + 2] = q[2] * s; id.data[k + 3] = 255 }
+    const t = document.createElement('canvas'); t.width = map.nx; t.height = map.nz; t.getContext('2d')!.putImageData(id, 0, 0); g.drawImage(t, 0, 0, c.width, c.height)
+    g.lineCap = g.lineJoin = 'round'
+    for (const pass of [0, 1]) for (const r of map.roads) { const big = r.w > 4 && r.k !== 'rail'; if (!pass && !big) continue; g.beginPath(); for (let i = 0; i < r.p.length; i += 3) g.lineTo(X(r.p[i]), Z(r.p[i + 2])); g.lineWidth = (big ? Math.max(r.w, 7) * this.K + (pass ? 0 : 2) : 1.1); g.strokeStyle = !pass ? '#8e8f98' : r.k === 'rail' ? '#4d4a55' : big ? (r.k.startsWith('motor') || r.k.startsWith('trunk') ? '#f0b46a' : r.w > 6.5 ? '#ffe9a8' : '#ffffff') : '#b79c72'; g.stroke() }
+    g.fillStyle = '#c98d70'; for (const b of map.buildings) { g.beginPath(); for (let i = 0; i < b.r.length; i += 2) g.lineTo(X(b.r[i]), Z(b.r[i + 1])); g.fill() }
+  }
+  private mark(g: CanvasRenderingContext2D, x: number, y: number, c: string, r: number, sq = false) { g.fillStyle = c; g.strokeStyle = '#fff'; g.lineWidth = r * .4; g.beginPath(); sq ? g.rect(x - r, y - r, r * 2, r * 2) : g.arc(x, y, r, 0, 7); g.fill(); g.stroke() }
+  mini(map: WorldMap, x: number, z: number, yaw: number, places: Place[], target: { x: number; z: number } | null, cops: { x: number; z: number }[], span = 95) {
+    const c = $<HTMLCanvasElement>('#mini canvas'), g = c.getContext('2d')!, W = c.width, s = W / (span * 2); g.fillStyle = '#b0c48e'; g.fillRect(0, 0, W, W)
+    g.drawImage(this.base, (x - span - map.x0) * this.K, (z - span - map.z0) * this.K, span * 2 * this.K, span * 2 * this.K, 0, 0, W, W)
+    for (const p of places) { const dx = (p.x - x) * s, dz = (p.z - z) * s; if (Math.hypot(dx, dz) < W / 2 - 6) this.mark(g, W / 2 + dx, W / 2 + dz, p.color, p.star ? 6 : 5) }
+    for (const p of cops) { const dx = (p.x - x) * s, dz = (p.z - z) * s; if (Math.hypot(dx, dz) < W / 2) this.mark(g, W / 2 + dx, W / 2 + dz, performance.now() % 500 < 250 ? '#2b62ff' : '#c22f2b', 6) }
+    if (target) { let dx = (target.x - x) * s, dz = (target.z - z) * s; const l = Math.hypot(dx, dz), R = W / 2 - 13; if (l > R) { dx *= R / l; dz *= R / l } this.mark(g, W / 2 + dx, W / 2 + dz, '#f4b730', 9, true) }
+    g.save(); g.translate(W / 2, W / 2); g.rotate(Math.PI - yaw); g.fillStyle = '#c22f2b'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -12); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath(); g.stroke(); g.fill(); g.restore()
+  }
+  /** Mapa a pantalla completa. Al tocar un punto se fija el destino. */
+  bigMap(map: WorldMap, x: number, z: number, yaw: number, target: { x: number; z: number } | null, set: (t: { x: number; z: number; name: string } | null) => void) {
+    this.open = true; this.onOpen(true); const s = el('div', 'screen', '<canvas aria-label="Mapa del municipio"></canvas><div class="bar2"><div class="plate" style="padding:10px 18px;font-weight:600">Toca un sitio para marcar el destino</div><button class="round" aria-label="Cerrar el mapa"></button></div>'); s.id = 'mapview'; $('#screens').append(s)
+    $('button', s).innerHTML = ICON.close; const c = $<HTMLCanvasElement>('canvas', s), g = c.getContext('2d')!, D = Math.min(devicePixelRatio, 2); let k = .62, cx = x, cz = z; const pts = new Map<number, [number, number]>(); let moved = 0, pinch = 0
+    const draw = () => {
+      c.width = innerWidth * D; c.height = innerHeight * D; g.scale(D, D); g.fillStyle = '#b0c48e'; g.fillRect(0, 0, innerWidth, innerHeight); const X = (a: number) => innerWidth / 2 + (a - cx) * k, Z = (a: number) => innerHeight / 2 + (a - cz) * k
+      g.drawImage(this.base, X(map.x0), Z(map.z0), map.nx * 4 * k, map.nz * 4 * k); g.textAlign = 'center'; g.font = '700 14px "Barlow Semi Condensed"'
+      const used: number[][] = []
+      for (const p of [...map.places].sort((a, b) => +!!b.star - +!!a.star)) { const a = X(p.x), b = Z(p.z); this.mark(g, a, b, p.color, 7); const w = g.measureText(p.name).width / 2 + 4; if (used.some(u => Math.abs(u[0] - a) < u[2] + w && Math.abs(u[1] - b) < 17)) continue; used.push([a, b, w]); g.lineWidth = 4; g.strokeStyle = '#fff'; g.strokeText(p.name, a, b - 12); g.fillStyle = '#16203a'; g.fillText(p.name, a, b - 12) }
+      if (target) this.mark(g, X(target.x), Z(target.z), '#f4b730', 9, true); g.save(); g.translate(X(x), Z(z)); g.rotate(Math.PI - yaw); g.fillStyle = '#c22f2b'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.stroke(); g.fill(); g.restore()
+    }
+    const close = () => { s.remove(); removeEventListener('resize', draw); this.open = false; this.onOpen(false) }; $('button', s).onclick = close; addEventListener('resize', draw)
+    c.onpointerdown = e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) moved = 0; pinch = 0 }
+    c.onpointermove = e => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.hypot(dx, dy); p[0] = e.clientX; p[1] = e.clientY; if (pts.size === 2) { const [a, b] = [...pts.values()], l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) k = Math.min(3, Math.max(.2, k * l / pinch)); pinch = l } else { cx -= dx / k; cz -= dy / k } draw() }
+    c.onpointerup = c.onpointercancel = e => {
+      pts.delete(e.pointerId); if (moved > 9 || e.type === 'pointercancel') return; const wx = cx + (e.clientX - innerWidth / 2) / k, wz = cz + (e.clientY - innerHeight / 2) / k, p = map.places.map(q => ({ q, d: Math.hypot(q.x - wx, q.z - wz) * k })).sort((a, b) => a.d - b.d)[0]
+      if (target && Math.hypot(target.x - wx, target.z - wz) * k < 20) { target = null; set(null) } else { target = p.d < 26 ? { x: p.q.x, z: p.q.z } : { x: wx, z: wz }; set({ ...target, name: p.d < 26 ? p.q.name : 'Punto marcado' }) } draw()
+    }
+    c.onwheel = e => { k = Math.min(3, Math.max(.2, k * (e.deltaY < 0 ? 1.15 : .87))); draw() }; draw()
+  }
+}

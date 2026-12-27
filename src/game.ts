@@ -1,0 +1,167 @@
+/** Núcleo del juego: escena, bucle, movimiento, cámara, conducción y policía. */
+import * as THREE from 'three'
+import { WorldMap, Level } from './world/map'
+import { Terrain } from './world/terrain'
+import { buildTown, buildRoads, buildWater, waterUniforms, night } from './world/town'
+import { Forest, Sky } from './world/nature'
+import { Life } from './world/life'
+import { Exterior, SQUARES } from './places/exterior'
+import { Room } from './places/interior'
+import { Avatar, Look, PRESETS, randomLook } from './player/avatar'
+import { Input } from './player/input'
+import { Vehicle, MODELS } from './vehicles/vehicle'
+import { State, Save, newSave, isFesta, poolOpen, WEEK } from './systems/state'
+import { Audio } from './audio/audio'
+import { UI, $ } from './ui/ui'
+import { MISSIONS } from './places/content'
+import { Actions } from './systems/actions'
+import { Fireworks } from './world/fireworks'
+
+type Mode = 'home' | 'walk' | 'sit' | 'drive' | 'busy'
+const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vector3
+export class Game {
+  scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, .15, 12000); r: THREE.WebGLRenderer; sky: Sky; terrain!: Terrain; forest!: Forest; ext!: Exterior; life!: Life; input: Input; audio = new Audio(); state!: State; act!: Actions; me!: Avatar; fire!: Fireworks
+  mode: Mode = 'home'; room: Room | null = null; x = 0; y = 0; z = 0; vy = 0; yaw = 0; swim = false; air = false; car: Vehicle | null = null; mine: Vehicle | null = null; extras: Vehicle[] = []; paid = false; quality = 2; fps = 60; time = 0
+  camYaw = 0; camPitch = .22; camDist = 4.6; private eye = new V(); private look = 0; private stepT = 0; private tick = 0; private saveT = 0; private last = 0; private slow = 0; private radarT = 0; private drunkT = 0; private seen = false; private bellH = -1; private lamps = [new THREE.PointLight('#ffcf8a', 0, 17, 1.4), new THREE.PointLight('#ffcf8a', 0, 17, 1.4)]; private head = new THREE.SpotLight('#fff0cf', 0, 46, .55, .6, 1.1); private speed = 0; private home = 0; radio = -1; target: { x: number; z: number; name: string } | null = null
+  mapGroup = new THREE.Group(); private town!: THREE.Object3D; private roads!: THREE.Object3D; private dancers: Avatar[] = []
+  constructor(public map: WorldMap, public ui: UI, canvas: HTMLCanvasElement) {
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2.5, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.sky = new Sky(this.scene); this.input = new Input(canvas, $('#stick'), $('#knob'), $('#wheel'))
+    this.scene.add(...this.lamps, this.head, this.head.target); this.setQuality(2); addEventListener('resize', () => this.resize()); this.resize()
+  }
+  /** Construye el pueblo por pasos para que la barra de carga avance. */
+  async build(progress: (n: number, t: string) => void) {
+    const pause = () => new Promise(r => setTimeout(r)), m = this.map
+    progress(.35, 'Levantando el relieve…'); await pause(); this.terrain = new Terrain(m); this.ext = new Exterior(m); progress(.5, 'Construyendo las casas…'); await pause(); const town = this.town = buildTown(m, this.ext.skip)
+    progress(.7, 'Asfaltando las calles…'); await pause(); const roads = this.roads = buildRoads(m), water = buildWater(m); progress(.82, 'Llamando a los vecinos…'); await pause()
+    this.forest = new Forest(m); this.life = new Life(m, this.ext.seats); this.life.onHonk = () => this.audio.play('horn', .3); this.life.train.onArrive = () => { if (this.near('renfe') < 160) this.audio.play('whistle') }; this.fire = new Fireworks(this.scene)
+    this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group); this.scene.add(this.mapGroup, this.forest.group, this.life.group); this.ui.bake(m); this.me = new Avatar(PRESETS[0]); this.me.root.visible = false; this.scene.add(this.me.root)
+    const c = m.place('lacova'); for (let i = 0; i < 40; i++) { this.terrain.update(c.x, c.z, 2); this.forest.update(c.x, c.z, 2) } progress(.95, 'Abriendo los bares…'); await pause(); this.wire(); requestAnimationFrame(t => { this.last = t; this.loop(t) })
+  }
+  near(id: string) { const p = this.map.place(id); return Math.hypot(p.x - this.x, p.z - this.z) }
+  setQuality(q: number) { this.quality = q; this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q])); this.sky.sun.castShadow = q > 0; this.sky.fog.far = [2600, 3600, 4200][q] }
+  private resize() { this.r.setSize(innerWidth, innerHeight, false); this.cam.aspect = innerWidth / innerHeight; this.cam.fov = innerWidth < innerHeight ? 74 : 60; this.cam.updateProjectionMatrix() }
+  private wire() {
+    const i = this.input, u = this.ui
+    i.hold($('#bJump'), () => { i.jump = true }); i.hold($('#bExit'), () => { i.exit = true }); i.hold($('#bHorn'), () => { i.horn = true }); i.hold($('#bRadio'), () => this.nextRadio()); i.hold($('#bGas'), () => { i.gas = 1 }, () => { i.gas = 0 }); i.hold($('#bBrake'), () => { i.gas = -1 }, () => { i.gas = 0 }); $('#act').onclick = () => { i.action = true }
+    $('#menu').onclick = () => void this.act.menu(); $('#mini').onclick = () => this.openMap(); addEventListener('keydown', e => { if (u.open || this.mode === 'home' || this.mode === 'busy' || (e.target as HTMLElement).tagName === 'INPUT') return; if (e.code === 'KeyM') this.openMap(); if (e.code === 'KeyR' && this.car) this.nextRadio(); if (e.code === 'Escape') void this.act.menu() })
+    u.onOpen = o => { i.enabled = !o; i.release(); i.keys.clear(); i.take('action') }; u.onClick = () => this.audio.play('click'); this.audio.onTrack = (s, t) => u.toast(t ? `${s}: ${t}` : s); document.addEventListener('visibilitychange', () => { if (document.hidden) this.save() })
+  }
+  openMap() { this.ui.bigMap(this.map, this.x, this.z, this.car ? this.car.yaw : this.yaw, this.target, t => { this.target = t; this.ui.toast(t ? `Destino: ${t.name}` : 'Destino quitado') }) }
+  nextRadio() { const n = this.audio.stations.length; this.radio = this.radio >= n ? -1 : this.radio + 1; if (this.radio === 0 || this.radio < 0) { this.audio.stopRadio(); this.ui.toast(this.radio < 0 ? 'Radio apagada' : 'Rumba en directo') } else this.audio.tune(this.radio - 1) }
+  /** Empieza o retoma una partida. */
+  begin(d: Save, fresh: boolean) {
+    this.state = new State(d, localStorage); for (const m of MISSIONS) this.state.missions.set(m.id, m); this.state.onMission = (m, step, end) => { if (end) { this.audio.play('win'); this.ui.toast(`${m.title}: completado, +${m.reward} €`, 'good', 3600) } }
+    this.audio.volume = d.volume; this.audio.start(); this.audio.setVolume(d.volume); if (d.quality >= 0) this.setQuality(d.quality); this.me.setLook(d.look); this.me.tilt = 0; this.me.root.visible = true; const p = this.map.place('lacova')
+    if (fresh) { const q = this.free(p.x + p.nx * 4.6, p.z + p.nz * 4.6); this.x = q[0]; this.z = q[1]; this.y = this.map.ground(this.x, this.z, 1e4); this.yaw = Math.atan2(p.x - this.x, p.z - this.z); d.car = { id: 'classic', color: '#7ab8cf', health: 72, fuel: 34 }; this.state.start('arrivada') } else { [this.x, this.y, this.z] = d.pos; this.yaw = 0; const q = this.free(this.x, this.z); this.x = q[0]; this.z = q[1]; this.y = this.map.ground(this.x, this.z, this.y + 2) }
+    this.camYaw = this.yaw; this.mode = 'walk'; this.act = new Actions(this); this.bringCar(); this.cam.clearViewOffset(); this.ui.mode('walk'); this.ui.hud.hidden = false; this.eye.set(0, 0, 0); this.save()
+  }
+  /** Coloca el coche propio en la calle más próxima. */
+  bringCar(near?: { x: number; z: number }) {
+    const c = this.state.d.car; if (!c) return; if (this.mine) { if (this.car === this.mine) return; this.mine.root.removeFromParent(); this.extras = this.extras.filter(v => v !== this.mine) }
+    const v = new Vehicle(MODELS.find(m => m.id === c.id) ?? MODELS[0], c.color); v.health = c.health; v.fuel = c.fuel; v.owned = true; const o = near ?? this, others = this.life.all(); let best: [number, number, number] | null = null, bd = 1e9
+    for (const r of this.map.roads) { if (r.b || !['residential', 'tertiary', 'service', 'living_street', 'unclassified'].includes(r.k)) continue; for (let i = 3; i + 3 < r.p.length; i += 3) { const d = Math.hypot(r.p[i] - o.x, r.p[i + 2] - o.z); if (d < 5 || d > bd) continue; const dx = r.p[i + 3] - r.p[i - 3], dz = r.p[i + 5] - r.p[i - 1], l = Math.hypot(dx, dz) || 1, k = Math.max(0, r.w / 2 - 1.2), x = r.p[i] - dz / l * k, z = r.p[i + 2] + dx / l * k; if ([2.2, 0, -2.2].some(t => this.map.blocked(x + dx / l * t, z + dz / l * t, 1, this.map.terrain(x, z) + .5)) || others.some(q => Math.hypot(q.x - x, q.z - z) < 5) || this.ext.seats.some(s => Math.hypot(s.x - x, s.z - z) < 2)) continue; bd = d; best = [x, z, Math.atan2(dx, dz)] } }
+    if (best) v.set(...best, this.map); this.mine = v; this.extras.push(v); this.scene.add(v.root)
+  }
+  /** Punto libre más próximo para quedarse de pie. */
+  free(x: number, z: number): [number, number] { for (let r = 0; r < 22; r += .8) for (let a = 0; a < 6.28; a += r ? .6 : 7) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, y = this.map.ground(px, pz, 1e4); if (!this.map.blocked(px, pz, .5, y + .4) && !(this.extras.concat(this.life.all()).some(v => Math.hypot(v.x - px, v.z - pz) < 2.4)) && this.map.water(px, pz) === null) return [px, pz] } return [x, z] }
+  save() { if (!this.state || this.mode === 'home') return; const d = this.state.d; d.pos = [this.x, this.y, this.z]; if (this.mine) d.car = { id: this.mine.m.id, color: this.mine.color, health: this.mine.health, fuel: this.mine.fuel }; this.state.save() }
+
+  private loop = (t: number) => {
+    requestAnimationFrame(this.loop); const real = Math.min(.25, (t - this.last) / 1000); this.last = t; this.fps += (1 / Math.max(real, .001) - this.fps) * .04; const n = real > .05 ? Math.min(3, Math.ceil(real / .034)) : 1, dt = Math.min(real / n, .05); for (let i = 0; i < n; i++) this.step(dt, i === n - 1); this.render(real)
+  }
+  step(dt: number, last = true) {
+    this.time += dt; waterUniforms.uT.value = this.time
+    if (this.mode === 'home') { this.homeCam(dt); return }
+    const paused = this.ui.open; if (!paused) { this.state.tick(dt); this.input.enabled = this.mode !== 'busy' }
+    if (last) this.lookInput(dt); if (this.room) { this.room.update(dt); if (!paused && this.mode === 'walk') this.walk(dt, this.room) } else { if (!paused) { if (this.mode === 'walk') this.walk(dt, this.map); else if (this.mode === 'drive') this.drive(dt); this.police(dt) } this.life.update(paused ? 0 : dt, this.x, this.z, this.y, this.extras, this.quality, this.state.d.hour); this.fire.update(dt); for (const a of this.dancers) a.update(dt) }
+    if (!paused && this.mode === 'sit') { this.input.take('jump') } if (!paused && this.mode !== 'busy' && this.input.take('action')) void this.act.fire()
+    this.me.tilt = Math.max(0, this.state.d.drunk - .25) * 4; this.me.root.position.set(this.x, this.y, this.z); this.me.root.rotation.y = this.yaw; if (!this.car) this.me.update(dt, this.speed)
+    this.act.update(dt, paused); this.saveT += dt; if (this.saveT > 12) { this.saveT = 0; this.save() }
+  }
+  private lookInput(dt: number) { const [dx, dy, dz] = this.input.takeLook(); this.camYaw -= dx * .0055; this.camPitch = Math.max(-.35, Math.min(1.25, this.camPitch + dy * .0042)); this.camDist = Math.max(2.4, Math.min(9, this.camDist + dz)); this.look = dx || dy ? 1.6 : Math.max(0, this.look - dt) }
+
+  private walk(dt: number, L: Level) {
+    const i = this.input.read(), l = Math.min(1, Math.hypot(i.x, i.y)), fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw); let vx = 0, vz = 0; const w = L.water(this.x, this.z), g0 = L.ground(this.x, this.z, this.y); this.swim = w !== null && w - g0 > 1.15 && this.y < w - .7
+    const max = this.swim ? (i.run ? 2.6 : 1.8) : i.run ? 5.6 : 2.3
+    if (l > .12) { let dx = fx * i.y - fz * i.x, dz = fz * i.y + fx * i.x; const n = Math.hypot(dx, dz) || 1, dr = this.state.d.drunk > .35 ? Math.sin(this.time * 1.7) * this.state.d.drunk * .7 : 0, a = Math.atan2(dx / n, dz / n) + dr; this.yaw += angle(a - this.yaw) * Math.min(1, dt * 11); this.speed += (max * (i.run ? 1 : Math.max(.45, l)) - this.speed) * Math.min(1, dt * 9); vx = Math.sin(a) * this.speed; vz = Math.cos(a) * this.speed; if (Math.abs(i.x) > .3 && !this.look) this.camYaw += angle(this.yaw - this.camYaw) * dt * .55 } else this.speed = Math.max(0, this.speed - dt * 18)
+    let nx = this.x + vx * dt, nz = this.z + vz * dt; const q = L.collide(nx, nz, .32, this.y + .35); nx = q.x; nz = q.z
+    if (L === this.map) { for (const v of [...this.life.all(), ...this.extras]) if (Math.abs(v.x - nx) < 5 && Math.abs(v.z - nz) < 5 && Math.abs(v.y - this.y) < 1.4) { const dx = nx - v.x, dz = nz - v.z, [s, c] = v.dir, f = dx * s + dz * c, r = dx * c - dz * s, hw = v.m.wid / 2 + .32, hl = v.m.len / 2 + .32; if (Math.abs(f) < hl && Math.abs(r) < hw) { if (hw - Math.abs(r) < hl - Math.abs(f)) { const k = (Math.sign(r) || 1) * hw - r; nx += c * k; nz -= s * k } else { const k = (Math.sign(f) || 1) * hl - f; nx += s * k; nz += c * k } } } if (!this.map.inside(nx, nz, 8)) { nx = this.x; nz = this.z } }
+    const st = Math.hypot(nx - this.x, nz - this.z), g1 = L.ground(nx, nz, this.y); if (!this.swim && !this.air && st > 1e-4 && g1 - this.y > .35 && (g1 - this.y) / st > 1.7) { nx = this.x; nz = this.z } this.x = nx; this.z = nz
+    const g = L.ground(this.x, this.z, this.y), jump = this.input.take('jump')
+    if (this.swim) { const T = Math.max(g, w! - 1.02 + Math.sin(this.time * 2) * .04); this.y += (T - this.y) * Math.min(1, dt * 4); this.vy = 0; this.air = false; this.me.pose = 'swim'; if (jump) { this.audio.play('splash', .4) } if (!this.act.wet) this.act.entered(w!) } else {
+      this.act.wet = false; if (jump && !this.air) { this.vy = 6.6; this.air = true; this.audio.play('jump') }
+      if (this.air || this.y > g + .45) { this.air = true; this.vy -= 19 * dt; this.y += this.vy * dt; if (this.vy < 0 && w !== null && this.y < w - .75 && w - g > 1.15) { this.audio.play('splash'); this.air = false; this.vy = 0 } else if (this.y <= g) { this.y = g; this.air = false; if (this.vy < -3) this.audio.play('step', 2); this.vy = 0 } } else { this.y += (g - this.y) * Math.min(1, dt * 16); this.vy = 0 }
+      this.me.pose = this.air ? 'jump' : this.speed > .25 ? 'walk' : 'idle'; if (!this.air && this.speed > .5) { this.stepT += this.speed * dt; if (this.stepT > (i.run ? 1.9 : 1.1)) { this.stepT = 0; this.audio.play('step') } }
+    }
+    this.input.take('exit'); this.input.take('horn')
+  }
+
+  // ---- vehículos ----
+  enterCar(v: Vehicle) { this.car = v; if (!this.extras.includes(v)) { this.life.release(v); this.extras.push(v) } this.scene.add(v.root); v.activate(true); this.me.root.visible = false; this.mode = 'drive'; this.ui.mode('drive'); this.camYaw = v.yaw; this.look = 0; this.audio.play('door'); this.input.release(); if (this.radio > 0) this.audio.tune(this.radio - 1); while (this.extras.length > 4) { const o = this.extras.find(q => q !== v && !q.owned && q !== this.mine)!; o.root.removeFromParent(); this.extras = this.extras.filter(q => q !== o) } this.state.emit({ type: 'drive', id: v.m.id }) }
+  exitCar(force = false) {
+    const v = this.car; if (!v) return; if (Math.abs(v.v) > 4 && !force) { this.ui.toast('Frena antes de bajar'); return } const [s, c] = v.dir; let p: [number, number] | null = null
+    for (const [r, f] of [[1.6, 0], [-1.6, 0], [1.6, -1.5], [-1.6, -1.5], [0, -v.m.len / 2 - .9], [0, v.m.len / 2 + .9]]) { const x = v.x + c * r + s * f, z = v.z - s * r + c * f, y = this.map.ground(x, z, v.y); if (!this.map.blocked(x, z, .35, y + .35) && Math.abs(y - v.y) < 1.3) { p = [x, z]; break } }
+    p ??= this.free(v.x, v.z); this.x = p[0]; this.z = p[1]; this.y = this.map.ground(p[0], p[1], v.y + .5); this.yaw = v.yaw; v.v = 0; v.activate(false); this.car = null; this.me.root.visible = true; this.mode = 'walk'; this.speed = 0; this.vy = 0; this.air = false; this.ui.mode('walk'); this.audio.play('door'); this.audio.engine(false); this.audio.level('skid', 0); this.audio.stopRadio(); this.input.release()
+  }
+  private drive(dt: number) {
+    const v = this.car!, i = this.input.read(), d = this.state.d, dr = d.drunk > .3 ? Math.sin(this.time * 1.9) * d.drunk * .55 : 0, others = [...this.life.all(), ...this.extras], hit = v.step(dt, { gas: Math.max(-1, Math.min(1, i.gas)), steer: Math.max(-1, Math.min(1, i.x * Math.min(1, .55 + Math.abs(i.x) * .5) + dr)), brake: i.brake }, this.map, others)
+    this.x = v.x; this.y = v.y; this.z = v.z; const kmh = Math.abs(v.v) * 3.6
+    if (hit > 3.5) { this.audio.play('crash', Math.min(1, hit / 14)); navigator.vibrate?.(60); this.act.damage += hit; if (hit > 7 && others.some(o => o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 6)) { this.state.addWanted(.6); this.ui.toast('Golpe a otro coche: alguien ha llamado a la Guàrdia', 'bad') } }
+    this.radarT -= dt; if (kmh > 78 && this.radarT < 0 && this.map.nearestRoad(v.x, v.z).d < 12) { this.radarT = 14; this.audio.play('camera'); this.state.addWanted(.6); this.ui.toast(`Radar: ibas a ${Math.round(kmh)} km/h`, 'bad') }
+    if (d.drunk > .35 && kmh > 10) { this.drunkT += dt; if (this.drunkT > 14) { this.drunkT = 0; this.state.addWanted(1); this.ui.toast('Vas haciendo eses. La Guàrdia te ha visto', 'bad') } }
+    if (v.sunk) { this.audio.play('splash'); this.exitCar(true); this.ui.toast(v.owned ? 'Coche al río. El taller puede recuperarlo' : 'El coche se ha ido río abajo', 'bad', 3600); this.extras = this.extras.filter(q => q !== v); v.root.removeFromParent(); if (v === this.mine) { d.car = { id: v.m.id, color: v.color, health: 20, fuel: 10 }; this.mine = null; this.act.lost = true } return }
+    if (v.health <= 0 && this.tick <= 0) this.ui.toast('El motor no responde. Llama a la grúa desde el menú', 'bad'); if (v.fuel <= 0 && kmh < 1 && this.tick <= 0) this.ui.toast('Sin gasolina. Llama a la grúa desde el menú', 'bad')
+    this.audio.engine(true, v.v, i.gas, v.m.van); this.audio.level('skid', v.slip > .3 ? .12 : 0); this.ui.dash(kmh, v.health, v.fuel); if (this.input.take('horn')) this.audio.play('horn'); if (this.input.take('exit')) { this.exitCar(); return } this.input.take('jump')
+  }
+  private police(dt: number) {
+    const d = this.state.d; const c = this.life.chase(dt, Math.min(d.wanted, this.quality ? 3 : 2), this.x, this.y, this.z, !!this.car, this.car?.v ?? 0, d.wanted); this.seen = c.seen; this.audio.siren(d.wanted && c.close < 160 ? Math.max(.1, 1 - c.close / 160) : 0); this.state.cool(dt, c.seen); if (c.caught && this.mode !== 'busy' && d.wanted && !this.ui.open) void this.act.busted()
+  }
+
+  // ---- cámara y dibujo ----
+  private homeCam(dt: number) { this.home += dt; const p = this.map.place('ajuntament'), a = this.home * .035 + 2.6, R = 150; this.x = p.x; this.z = p.z; this.cam.position.set(p.x + 30 + Math.sin(a) * R, p.y + 62, p.z + Math.cos(a) * R); this.cam.lookAt(p.x + 30, p.y + 4, p.z) }
+  /** Encuadre del creador de personaje, con el avatar en el hueco libre. */
+  showcase(l: Look, turn = 0) {
+    const p = this.map.place('lacova'), q = this.free(p.x + p.nx * 4.6, p.z + p.nz * 4.6); this.x = q[0]; this.z = q[1]; this.y = this.map.ground(q[0], q[1], 1e4); this.me.setLook(l); this.me.root.visible = true; this.me.root.position.set(this.x, this.y, this.z); const a = Math.atan2(p.nx, p.nz) + .5; this.yaw = a + turn; this.me.root.rotation.y = this.yaw; this.me.pose = 'idle'
+    const port = innerWidth < innerHeight, D = port ? 4.6 : 3.4; this.homeCam = dt => { this.me.update(dt); this.cam.position.set(this.x + Math.sin(a) * D, this.y + 1.35, this.z + Math.cos(a) * D); this.cam.lookAt(this.x, this.y + .98, this.z); const W = innerWidth, H = innerHeight, pw = Math.min(460, W * .56); port ? this.cam.setViewOffset(W, H, 0, H * .27, W, H) : this.cam.setViewOffset(W, H, pw / 2, 0, W, H) }
+  }
+  private camera(dt: number) {
+    const c = this.car, room = this.room; let tx = this.x, ty = this.y + (this.mode === 'sit' ? 1.15 : this.swim ? 1.2 : 1.55), tz = this.z, dist = room ? 3.4 : this.camDist, pitch = this.camPitch
+    if (c) { ty = this.y + c.m.h + .35; dist = 5.2 + c.m.len * .5 + Math.abs(c.v) * .07; if (!this.look) { const back = c.v < -1.5; this.camYaw += angle((back ? c.yaw + Math.PI : c.yaw) - this.camYaw) * Math.min(1, dt * (Math.abs(c.v) > .6 ? 3.4 : 0)); this.camPitch += (.2 - this.camPitch) * Math.min(1, dt * 1.2) } pitch = this.camPitch }
+    if (room) pitch = Math.max(.12, Math.min(.75, pitch)); let dx = 0, dy = 0, dz = 0, d = 0
+    const aim = (q: number) => { const cp = Math.cos(q); dx = -Math.sin(this.camYaw) * cp; dy = Math.sin(q); dz = -Math.cos(this.camYaw) * cp; d = dist }
+    aim(pitch); if (room) { const a = room.w / 2 - .25, b = room.d / 2 + 2; for (; d > .8; d -= .15) if (Math.abs(tx + dx * d) < a && tz + dz * d > -room.d / 2 + .3 && tz + dz * d < b) break } else {
+      // si hay una pared detrás, la cámara sube en lugar de pegarse a la nuca
+      let best = -1, bp = pitch; for (const q of [pitch, pitch + .35, pitch + .7, 1.2, 1.42]) { if (q > 1.45) continue; aim(q); for (let s = .4; s <= dist; s += .3) { const px = tx + dx * s, py = ty + dy * s, pz = tz + dz * s; if (this.map.blocked(px, pz, .22, py) || py < this.map.terrain(px, pz) + .25) { d = Math.max(.6, s - .35); break } } if (d > best + .25) { best = d; bp = q } if (d > Math.min(2.7, dist - .1)) break }
+      aim(bp); d = best
+    }
+    const e = new V(tx + dx * d, ty + dy * d, tz + dz * d); if (!this.eye.lengthSq() || this.eye.distanceTo(e) > 25) this.eye.copy(e); else { const k = 1 - Math.exp(-dt * (c ? 12 : 16)); this.eye.lerp(e, k) } this.cam.position.copy(this.eye); const w = this.state.d.drunk > .3 ? Math.sin(this.time * 1.3) * this.state.d.drunk * .05 : 0; this.cam.up.set(w, 1, 0); this.cam.lookAt(tx, ty, tz)
+  }
+  private render(real: number) {
+    const home = this.mode === 'home', d = this.state?.d; if (!home) this.camera(real)
+    if (this.room) { this.r.render(this.room.scene, this.cam) } else {
+      const cx = this.x, cz = this.z; this.terrain.update(cx, cz, this.quality); this.forest.update(cx, cz, this.quality); this.sky.update(home ? 18.6 : d.hour, home ? this.cam.position : new V(this.x, this.y, this.z)); if (home) { this.sky.sun.target.position.set(this.x, this.map.place('ajuntament').y, this.z); this.sky.sun.position.sub(this.cam.position).add(this.sky.sun.target.position) }
+      const n = night.value; this.head.intensity = this.car && n > .3 ? 90 * n : 0; if (this.car) { const [s, c] = this.car.dir; this.head.position.set(this.x + s * 1.9, this.y + 1, this.z + c * 1.9); this.head.target.position.set(this.x + s * 14, this.y - .4, this.z + c * 14) }
+      if (n > .2 && this.quality > 0 && this.tick < .02) { const L = this.ext.lampPos.map(p => ({ p, d: (p.x - this.x) ** 2 + (p.z - this.z) ** 2 })).sort((a, b) => a.d - b.d); this.lamps.forEach((l, i) => { if (L[i]) l.position.copy(L[i].p) }); if (this.dancers.length) this.lamps[0].position.set(SQUARES.festa.x, this.map.terrain(SQUARES.festa.x, SQUARES.festa.z) + 5, SQUARES.festa.z) } for (const l of this.lamps) l.intensity = n * 26; if (this.dancers.length) this.lamps[0].intensity = 110 * n; this.lamps[0].distance = this.dancers.length ? 30 : 17
+      this.r.render(this.scene, this.cam)
+    }
+    if (home) return
+    this.tick -= real; if (this.tick < 0) { this.tick = .5; this.half() } this.act.hud(); this.auto(real)
+  }
+  /** Tareas de baja frecuencia: ambiente, rótulos, reloj y campanas. */
+  private half() {
+    const d = this.state.d, m = this.map, f = isFesta(d.day, d.hour), h = Math.floor(d.hour), mm = Math.floor((d.hour % 1) * 6) * 10; this.ext.update(f); this.crowd(f); this.ext.openGate(this.paid && poolOpen(d.hour)); if (this.paid && !poolOpen(d.hour)) this.paid = false; this.ui.status(d.money, `${WEEK[(d.day - 1) % 7]}, ${h}:${String(mm).padStart(2, '0')}`, d.wanted)
+    const R = [450, 800, 1700][this.quality]; for (const o of [...this.town.children, ...this.roads.children]) { const b = (o as THREE.Mesh).geometry?.boundingSphere; if (b) o.visible = Math.hypot(b.center.x - this.x, b.center.z - this.z) - b.radius < R }
+    let wd = 60; for (let r = 5; r < 60; r += 9) { for (let a = 0; a < 6.28; a += .8) if (m.classAt(this.x + Math.cos(a) * r, this.z + Math.sin(a) * r) === 4) { wd = r; break } if (wd < 60) break } this.audio.level('river', this.room ? 0 : .11 * Math.max(0, 1 - wd / 60)); this.audio.level('wind', this.room ? 0 : .012 + Math.min(.05, Math.max(0, this.y - 220) / 1500)); const s = this.life.sitters.filter(q => Math.hypot(q.s.x - this.x, q.s.z - this.z) < 14).length; this.audio.level('crowd', this.room?.kind === 'bar' ? .055 : f && Math.hypot(this.x - 160, this.z + 62) < 60 ? .09 : Math.min(.04, s * .008))
+    if (!this.room) { const r = m.nearestRoad(this.x, this.z); if (r.n && r.d < r.w / 2 + 5) this.ui.street(r.n); for (const p of m.places) if (Math.hypot(p.x - this.x, p.z - this.z) < 22) { if (!d.visited.includes(p.id)) { this.state.emit({ type: 'visit', id: p.id }); this.ui.toast(`Has descubierto: ${p.name}`) } }
+      if (h !== this.bellH) { if (this.bellH >= 0 && Math.min(this.near('bauma'), this.near('vilar')) < 280) for (let i = 0; i < Math.min(4, h % 12 || 12); i++) setTimeout(() => this.audio.play('bell', .6), i * 1500); this.bellH = h }
+      if (f && Math.random() < .3 && Math.hypot(this.x - 160, this.z + 62) < 420) { this.fire.launch(160 + Math.random() * 40 - 20, m.terrain(160, -62) + 5, -100 + Math.random() * 20); this.audio.play('firework', Math.max(.1, 1 - Math.hypot(this.x - 160, this.z + 62) / 420)) } }
+  }
+  /** Vecinos bailando en la plaza durante la fiesta. */
+  private crowd(f: boolean) {
+    const { x, z } = SQUARES.festa, on = f && Math.hypot(this.x - x, this.z - z) < 130; if (on === !!this.dancers.length) return; if (!on) { for (const a of this.dancers) a.dispose(); this.dancers = []; return }
+    for (let i = 0; i < [5, 9, 13][this.quality]; i++) { const a = new Avatar(randomLook(Math.random)), t = i * 2.4, r = 2.2 + (i % 4) * 1.15, px = x + Math.cos(t) * r, pz = z + 1 + Math.sin(t) * r * .8; a.pose = 'dance'; a.root.position.set(px, this.map.terrain(px, pz), pz); a.root.rotation.y = Math.PI + Math.sin(i) * .9; this.scene.add(a.root); this.dancers.push(a) }
+  }
+  /** Ajuste automático de calidad según el rendimiento real del teléfono. */
+  private auto(real: number) { if (this.state.d.quality >= 0 || document.hidden || real > .24) return; if (this.fps < 27 && this.quality > 0) { this.slow += real; if (this.slow > 3) { this.slow = 0; this.setQuality(this.quality - 1); this.fps = 40 } } else this.slow = Math.max(0, this.slow - real) }
+}
+export { newSave }

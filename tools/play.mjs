@@ -1,0 +1,7 @@
+// Conduce el juego real en un móvil emulado. Uso: node tools/play.mjs <carpeta> <guion.mjs> [portrait|landscape]
+import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url'
+const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright'), [out, script, o = 'landscape'] = process.argv.slice(2), url = process.env.URL ?? 'http://localhost:5173/?debug'
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: o === 'portrait' ? { width: 390, height: 844 } : { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), errs = []
+p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) errs.push(m.text()) }); p.on('pageerror', e => errs.push('PAGEERROR ' + e.stack)); p.setDefaultTimeout(6000); const t0 = Date.now()
+try { await p.goto(url); await p.waitForSelector('#home', { timeout: 90000 }); console.log('carga', Date.now() - t0, 'ms'); await (await import(pathToFileURL(script).href)).default(p, async n => { await p.screenshot({ path: `${out}/${n}.png` }); console.log(n, (await p.textContent('#debug')).replace(/\n/, ' ')) }) } catch (e) { console.log('FALLO', e.message.slice(0, 600)); await p.screenshot({ path: `${out}/fallo.png` }) }
+console.log(errs.length ? 'ERRORES:\n' + [...new Set(errs)].slice(0, 12).join('\n').slice(0, 3000) : 'consola limpia'); await b.close()
