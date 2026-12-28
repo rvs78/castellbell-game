@@ -10,7 +10,8 @@
     "test": "vitest run",
     "check": "tsc --noEmit",
     "prueba": "node tools/pruebas/correr.mjs",
-    "tareas": "node tools/tareas.mjs"
+    "tareas": "node tools/tareas.mjs",
+    "audios": "node tools/audios.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-semi-condensed": "^6.0.1",

@@ -1,10 +1,3 @@
-# Canciones de la radio
+# Música del juego
 
-1. Copia aquí los MP3 de Suno (mejor a 128 kbps, menos de 5 MB cada uno).
-2. Añádelos a `playlist.json` dentro de la emisora que quieras:
-
-```json
-{ "file": "rumba-de-la-cova.mp3", "title": "Rumba de La Cova", "artist": "Los del Borràs" }
-```
-
-Las emisoras sin canciones suenan con una sesión generada en directo hasta que añadas alguna. Comprueba que tu plan de Suno permite publicar las canciones.
+Aquí van los MP3 ya comprimidos y su lista, `playlist.json`. No los copies a mano: deja los originales en `public/audios/` y ejecuta `npm run audios`. Guía completa en `agentes/flujos/radio.md`.

@@ -13,6 +13,7 @@ npm test         # pruebas de lógica y del mapa
 npm run build    # versión publicable en dist/
 npm run prueba   # pruebas en el juego real, con capturas
 npm run tareas   # trabajo pendiente
+npm run audios   # comprime la música de public/audios y la añade a la radio
 ```
 
 Se publica solo en GitHub Pages al subir cambios a `main` (`.github/workflows/deploy.yml`). La primera vez hay que elegir *Settings → Pages → Source: GitHub Actions*.

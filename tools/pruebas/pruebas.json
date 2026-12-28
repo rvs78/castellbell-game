@@ -14,5 +14,6 @@
   "rutinas": { "que": "Cuatro minutos de rutinas vecinales y dos de tráfico", "esperado": "dentroDeMuro por debajo del 3 %, atascos 0 o un episodio aislado (menos de 150)" },
   "limites": { "que": "Nadie sale del mapa y la terraza de La Cova está en la acera de enfrente", "esperado": "fuera 0, nodosFuera 0, mismaAcera 0, enCalzada 0" },
   "rendimiento": { "que": "Llamadas de dibujo y miles de triángulos junto a La Cova, por calidad y por grupo", "esperado": "q0 cerca de [117,386], q1 de [166,594] y q2 de [250,754]; el presupuesto es [220,500] en q1 y [350,1000] en q2" },
-  "edificios": { "que": "Índices de los edificios cercanos a un lugar (LUGAR=bonarea RADIO=45)", "esperado": "lista de edificios y si ya tienen fachada" }
+  "edificios": { "que": "Índices de los edificios cercanos a un lugar (LUGAR=bonarea RADIO=45)", "esperado": "lista de edificios y si ya tienen fachada" },
+  "intro": { "que": "Tema de la portada: suena con el primer toque, se puede callar y se apaga al empezar", "esperado": "true, false, true, true, sin botón; si no hay tema declarado, termina sin más" }
 }

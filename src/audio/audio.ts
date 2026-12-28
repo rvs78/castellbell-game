@@ -15,6 +15,10 @@ export class Audio {
   ctx: AudioContext | null = null; fx!: GainNode; music!: GainNode; volume = { music: .6, fx: .8 }; stations: Station[] = [{ id: 'rumba', name: 'Rumba en viu', tracks: [], fm: '88.4' }]; station = -1; now: Track | null = null
   private noise!: AudioBuffer; private eng: { o: OscillatorNode; p: OscillatorNode; g: GainNode; f: BiquadFilterNode } | null = null; private loops = new Map<string, GainNode>(); private el: HTMLAudioElement | null = null; private synth = 0; private si: { o: OscillatorNode; g: GainNode } | null = null
   onTrack: (s: string, t: string) => void = () => {}
+  /** La lista de emisoras se pide ya, para que la radio esté lista al empezar. */
+  constructor() {
+    fetch(`${import.meta.env.BASE_URL}music/playlist.json`).then(r => r.json()).then(j => { this.stations = [this.stations[0], ...(j.stations as Station[]).map((s, i) => ({ fm: ['91.2', '97.9', '104.6', '106.3'][i % 4], ...s }))] }).catch(() => {})
+  }
   /** Debe llamarse desde un gesto del usuario. */
   start() {
     if (this.ctx) { void this.ctx.resume(); return }
@@ -23,7 +27,6 @@ export class Audio {
     this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
     this.setVolume(this.volume); this.loop('wind', 380, .5, .02); this.loop('river', 900, .6, 0); this.loop('crowd', 520, 1.6, 0); this.loop('skid', 1900, 3, 0)
     document.addEventListener('visibilitychange', () => { if (document.hidden) { void c.suspend(); this.el?.pause() } else { void c.resume(); void this.el?.play().catch(() => {}) } })
-    fetch(`${import.meta.env.BASE_URL}music/playlist.json`).then(r => r.json()).then(j => { this.stations = [this.stations[0], ...(j.stations as Station[]).map((s, i) => ({ fm: ['91.2', '97.9', '104.6', '106.3'][i % 4], ...s }))] }).catch(() => {})
   }
   setVolume(v: { music: number; fx: number }) { this.volume = v; if (!this.ctx) return; this.fx.gain.value = v.fx; this.music.gain.value = v.music; if (this.el) this.el.volume = v.music }
   private loop(id: string, freq: number, q: number, vol: number) { const c = this.ctx!, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol; s.connect(f).connect(g).connect(this.fx); s.start(); this.loops.set(id, g) }

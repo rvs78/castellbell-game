@@ -4,3 +4,5 @@ tools/bake-map/raw/tiles
 __pycache__
 *.log
 capturas
+# originales sin comprimir; al juego va lo que genera npm run audios
+public/audios

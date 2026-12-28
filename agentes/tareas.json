@@ -604,15 +604,16 @@
       "estado": "bloqueada",
       "zona": "contenido",
       "prioridad": "media",
-      "que": "Copiar los MP3 en public/music y listarlos en playlist.json. Las tres emisoras suenan mientras tanto con música generada por código.",
+      "que": "Todo está preparado (npm run audios, tema de la intro y reparto por emisoras); faltan los archivos del autor. Las tres emisoras suenan mientras tanto con música generada por código.",
       "aceptacion": [
-        "Cada canción suena en el coche y en los bares",
+        "El tema de Castellbell suena en la portada y cada canción, en la radio del coche",
         "La carga inicial no crece"
       ],
       "archivos": [
         "public/music"
       ],
       "pruebas": [
+        "intro",
         "cabina"
       ],
       "dependeDe": [],
