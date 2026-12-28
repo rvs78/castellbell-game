@@ -43,9 +43,30 @@ function plaza(m: WorldMap) {
   const b = m.places.find(q => q.id === 'bonarea')!; b.y = m.terrain(b.x + b.nx * 1.5, b.z + b.nz * 1.5)
 }
 
+/** Terraplén de la parroquia: la nave queda a la cota `PISO`, por encima de la avinguda. */
+export const PARROQUIA = { piso: 176.05, talud: [-30.2, -73, -58.5, -82.6, -61, -100, -51.2, -101, -22.7, -91.8, -24.2, -89.5] }
+function esglesia(m: WorldMap) {
+  const T = PARROQUIA.talud, W = m.nx + 1
+  for (let j = Math.floor((-104 - m.z0) / m.s); j <= (-68 - m.z0) / m.s; j++) for (let i = Math.floor((-66 - m.x0) / m.s); i <= (-20 - m.x0) / m.s; i++) { const x = m.x0 + i * m.s, z = m.z0 + j * m.s, o = j * W + i; if (!inPoly(T, x, z)) continue; m.h[o] = Math.max(m.h[o], 175 + suave((-74 - z) / 14) * .8 - suave((-46 - x) / 12) * .9); m.cls[o] = 2 }
+}
+
+/** Ancho de cada calzada del paseo, en metros. */
+export const CALZADA = 4.6
+/** Aceras, mediana y patio pavimentados a lo largo de la avinguda: sin hierba sobre el pavimento. */
+function aceras(m: WorldMap) {
+  // el paseo tiene dos calzadas de un solo sentido: más estrechas, con una mediana ancha en medio
+  const dobles = m.roads.filter(r => r.n === 'Avinguda de Catalunya' && r.k === 'residential' && Math.min(r.p[0], r.p[r.p.length - 3]) < -500 && Math.max(r.p[0], r.p[r.p.length - 3]) > -110); for (const r of dobles) r.w = CALZADA
+  const junto = (i: number) => { const [x, z] = m.raw.nodes[i]; return dobles.some(r => { for (let k = 0; k + 3 < r.p.length; k += 3) { const dx = r.p[k + 3] - r.p[k], dz = r.p[k + 5] - r.p[k + 2], t = Math.min(1, Math.max(0, ((x - r.p[k]) * dx + (z - r.p[k + 2]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(r.p[k] + dx * t - x, r.p[k + 2] + dz * t - z) < .6) return true } return false }) }
+  for (const e of m.raw.edges) if (junto(e[0]) && junto(e[1])) e[3] = CALZADA
+  const W = m.nx + 1, PISOS = [-404, -196, -401, -199, -422, -213, -445, -213, -445, -203, -424, -206], GRAU = [35, -49, 64, -40, 70, -60, 62, -74, 50, -70, 34, -60]
+  const pon = (x: number, z: number, r: number) => { for (let j = Math.ceil((z - r - m.z0) / m.s); j <= (z + r - m.z0) / m.s; j++) for (let i = Math.ceil((x - r - m.x0) / m.s); i <= (x + r - m.x0) / m.s; i++) if (Math.hypot(m.x0 + i * m.s - x, m.z0 + j * m.s - z) < r) m.cls[j * W + i] = 7 }
+  for (const r of m.roads) if (r.n === 'Avinguda de Catalunya' && !r.b) for (let i = 0; i < r.p.length; i += 3) if (r.p[i] > -580) pon(r.p[i], r.p[i + 2], r.k === 'cycleway' ? 3.4 : 5.6)
+  for (const T of [PISOS, GRAU]) for (let x = -448; x < 72; x += m.s) for (let z = -216; z < -38; z += m.s) if (inPoly(T, x, z)) pon(x, z, 2.9)
+}
+
 export function ajustar(m: WorldMap) {
   if (!m.places.some(q => q.id === 'forn')) { const i = info.find(q => q.id === 'forn')!; m.places.push({ ...i, x: 0, z: 0, y: 0, nx: -.35, nz: .94, g: 27, len: 0, off: 0 } as Place) }
-  piscina(m); plaza(m)
+  piscina(m); plaza(m); esglesia(m)
   const c = calle(m), { p } = c, ramp = (u: number) => { const t = Math.min(1, Math.max(0, Math.min((u - VIA.u0 + 8) / 10, (VIA.u1 + 10 - u) / 10))); return t * t * (3 - 2 * t) }, move = (x: number, z: number): [number, number] => { const [u, v] = c.uv(x, z), k = Math.abs(v - 6.3) < 1.6 ? ramp(u) * .85 : 0; return [x - p.nx * k, z - p.nz * k] }
   // los carriles van pegados al norte; al sur queda la franja de aparcamiento
   const i = m.roads.findIndex(r => r.k === 'tertiary' && r.n === 'Carrer de Joaquim Borràs'), r = m.roads[i]; if (r) {
@@ -61,7 +82,10 @@ export function ajustar(m: WorldMap) {
   // puertas: [lugar, edificio, desplazamiento por la fachada, arista opcional]
   const put = (id: string, b: number, du: number, dir?: [number, number]) => { const q = m.places.find(o => o.id === id)!, f = frente(m, b, dir ?? [q.nx, q.nz]); q.x = f.x + f.nz * du; q.z = f.z - f.nx * du; q.nx = f.nx; q.nz = f.nz; q.len = f.w; q.g = m.buildings[b].g; q.y = m.terrain(q.x + q.nx * 1.5, q.z + q.nz * 1.5) }
   m.buildings[611].f = 2; const j = m.places.find(o => o.id === 'jackpot')!
-  put('jackpot', 214, 0, [j.nx * .46 - j.nz * .88, j.nz * .46 + j.nx * .88]); put('hostalnou', 611, 1.2); put('ajuntament', 88, 1.55); put('casino', 83, 0); put('forn', 78, 1.6)
+  put('jackpot', 214, 0, [j.nx * .46 - j.nz * .88, j.nz * .46 + j.nx * .88]); put('hostalnou', 611, 1.2); put('ajuntament', 88, 1.55); put('casino', 83, 0); put('forn', 78, 1.6); put('taller', 353, -3.5); put('farmacia', 359, 1.3)
+  for (const [i, f] of [[353, 4], [359, 3], [363, 3], [366, 3], [187, 2], [188, 2], [206, 3], [45, 3], [52, 3], [57, 3]]) m.buildings[i].f = f
+  for (const i of [187, 188]) { const b = m.buildings[i]; b.y = m.terrain(68, -41) - .1; b.lo = Math.min(b.lo, b.y - 3) }
+  aceras(m)
 }
 /** Arista de un edificio que mira en la dirección dada: centro, normal y ancho. */
 export function frente(m: WorldMap, b: number, dir: [number, number]) {

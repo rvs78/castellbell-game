@@ -7,10 +7,12 @@ import { night } from '../world/town'
 import { calle, frente, VIA, RECINTO } from './ajustes'
 import type { Seat } from './exterior'
 import { FONT, IRON, STONE, Rotulos, arco, Fachada, silla, mesa } from './fachada'
+import { buildAvinguda } from './avinguda'
 import { buildPlaza, pergola } from './barcelona'
 
 /** Paredes de la calle que se sustituyen por una fachada modelada: color del muro y textura (0 estuco, .9 mampostería). */
-export const MUROS: Record<number, { c: string; s: number; n: [number, number] }> = {}
+/** Con `todo`, el muro se sustituye en los cuatro costados. En `s`, .75 es ladrillo. */
+export const MUROS: Record<number, { c: string; s: number; n: [number, number]; todo?: boolean }> = {}
 export function buildBorras(map: WorldMap, seats: Seat[]) {
   let g = new Geo(); const zonas = [g], zona = () => zonas.push(g = new Geo()); const group = new THREE.Group(), t = new Rotulos(), C = calle(map), P = C.p, letrero = new Geo()
   const cara = (i: number, dir: [number, number], muro: string, s = .1, y?: number) => { const q = frente(map, i, dir), b = map.buildings[i], y0 = y ?? map.terrain(q.x + q.nx * .8, q.z + q.nz * .8) + .1; MUROS[i] = { c: muro, s, n: [q.nx, q.nz] }; const f = new Fachada(g, t, q.x, y0, q.z, q.nx, q.nz, q.w, b.y + b.f * 3 + (b.f > 1 ? .2 : -.2) - y0); return f }
@@ -131,10 +133,12 @@ export function buildBorras(map: WorldMap, seats: Seat[]) {
   for (const [px, pz, k] of [[700, 470, 34], [740, 512, 34], [722, 405, 38], [830, 480, 30], [815, 415, 30], [1010, 740, 34], [1090, 655, 38], [1085, 700, 30], [1190, 760, 34], [1075, 915, 30], [490, 245, 36], [395, 290, 32], [650, 160, 38], [740, 130, 38]]) map.orto.trees.push((px - 760) / 12 - 406.62, (pz - 606) / 12 - 319.49, k)
   // ---- rotonda, plaça de Barcelona y edificios que la rodean ----
   zona(); group.add(buildPlaza(map, () => g, zona, t, paint, cara, seats))
+  // ---- avinguda, parroquia, paseo y pisos: con su propia lámina de rótulos ----
+  zona(); const t2 = buildAvinguda(map, () => g, zona, paint)
   // farola delante del 34, como en la calle
   const lamps: [number, number][] = [[-3.5, 2.2], [-21, 2.2], [-39, 2.2], [-56, 2.2], [16.5, 2.2]]; for (const [u, v] of lamps) { const y = suelo(u, v) + .12, V = v + C.skew(u); F.cyl(.055, .085, 6.4, u, y, V, '#8e979b', METAL, 9); F.box(.06, .06, 1.5, u, y + 6.35, V + .6, '#8e979b', METAL, -.12); F.box(.26, .12, .62, u, y + 6.45, V + 1.5, '#c9cdcb', METAL) }
 
   for (const q of zonas) { const m = new THREE.Mesh(q.build(), solid); m.name = 'borras'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.geometry.computeBoundingSphere(); group.add(m) } const s = t.build(); s.receiveShadow = true; s.renderOrder = 2
-  const pm = new THREE.Mesh(paint.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -14 })); pm.renderOrder = 2; pm.receiveShadow = true; group.add(s, pm)
-  return { group, bins, tris: zonas.map(q => q.idx.length / 3), noche: () => { (s.material as THREE.MeshStandardMaterial).emissiveIntensity = .05 + night.value * .35 } }
+  const pm = new THREE.Mesh(paint.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -14 })); pm.renderOrder = 2; pm.receiveShadow = true; const s2 = t2.build(); s2.receiveShadow = true; s2.renderOrder = 2; group.add(s, s2, pm)
+  return { group, bins, tris: zonas.map(q => q.idx.length / 3), noche: () => { for (const q of [s, s2]) (q.material as THREE.MeshStandardMaterial).emissiveIntensity = .05 + night.value * .35 } }
 }

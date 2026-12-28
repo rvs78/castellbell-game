@@ -17,6 +17,9 @@ No las cambies sin consultar al autor.
 | La plaça de Barcelona se rebaja respecto al modelo de elevaciones | Las fotos muestran una explanada con poca pendiente; el dato original dibujaba un montículo |
 | Dos pistas de petanca, `PISTAS` en `exterior.ts` | La de la plaza es la real que pidió el autor; se conserva la anterior |
 | El rótulo del bar va sin la marca de refresco | Regla general: nombres reales sin logotipos |
+| Las dos calzadas del paseo miden 4,6 m y no 6 (`CALZADA`) | El ancho del mapa era estimado y dejaba la mediana en un metro; en las fotos es un paseo ancho |
+| La parroquia se asienta sobre un terraplén (`PARROQUIA` en `ajustes.ts`) | El modelo de elevaciones casi no recoge el desnivel que se ve en las fotos |
+| La farmacia está en la esquina con el carrer Londres | Así aparece en las fotos; la coordenada de origen la situaba a mitad del bloque |
 | Bar Jackpot abierto en el juego | Petición expresa del autor |
 | Encargos, multas y policía sin violencia | Juego apto para compartir en el pueblo |
 | Alcohol: solo baja con el tiempo; conducir bebido se multa | Rigor sanitario |

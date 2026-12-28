@@ -8,7 +8,7 @@ import { buildBorras } from './borras'
 import { buildPiscina } from './piscina'
 
 /** Locales con fachada propia, modelada según las fotografías. */
-const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn', 'bonarea'])
+const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn', 'bonarea', 'taller', 'farmacia'])
 
 export interface Seat { place: string; x: number; y: number; z: number; yaw: number; taken?: boolean }
 /** Pistas de petanca y recinto de la fiesta. `a` gira la pista; se lanza hacia su -z local. */
@@ -34,7 +34,7 @@ export class Exterior {
   borras: ReturnType<typeof buildBorras>
   constructor(private map: WorldMap) {
     this.borras = buildBorras(map, this.seats); this.group.add(this.borras.group)
-    this.skip.add(map.place('bauma').g); this.skip.add(map.place('castell').g); this.skip.add(map.place('vilar').g)
+    this.skip.add(map.place('bauma').g); this.skip.add(map.place('castell').g); this.skip.add(map.place('vilar').g); this.skip.add(map.buildings[170].g)
     this.signs(); for (const p of map.places) this.place(p); this.lamps(); this.square(); this.fair()
   }
   private mesh(g: Geo) { if (!g.n) return; const m = new THREE.Mesh(g.build(), solid); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; this.group.add(m); return m }

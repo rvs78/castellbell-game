@@ -8,15 +8,15 @@ export const FONT = '"Barlow Semi Condensed",sans-serif', IRON = '#17181a', STON
 /** Rótulos dibujados en una sola lámina. */
 export class Rotulos {
   c = document.createElement('canvas'); g: CanvasRenderingContext2D; y = 0; x = 0; alto = 0; pos: number[] = []; uv: number[] = []; idx: number[] = []; rows = new Map<string, number[]>()
-  constructor() { this.c.width = 1024; this.c.height = 2048; this.g = this.c.getContext('2d')! }
+  constructor(alto = 2048) { this.c.width = 1024; this.c.height = alto; this.g = this.c.getContext('2d')! }
   /** Reserva un hueco por estantes y lo dibuja una sola vez. */
   cell(k: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
     let r = this.rows.get(k); if (r) return r
-    if (this.x + w > 1024) { this.y += this.alto + 4; this.x = this.alto = 0 } if (this.y + h > 2048) throw new Error('Lámina de rótulos llena')
+    if (this.x + w > 1024) { this.y += this.alto + 4; this.x = this.alto = 0 } if (this.y + h > this.c.height) throw new Error('Lámina de rótulos llena')
     const g = this.g, x = this.x; g.save(); g.beginPath(); g.rect(x, this.y, w, h); g.clip(); g.translate(x, this.y); g.textAlign = 'center'; g.textBaseline = 'middle'; draw(g); g.restore()
     this.rows.set(k, r = [x, this.y, w, h]); this.x += w + 4; this.alto = Math.max(this.alto, h); return r
   }
-  quad(r: number[], P: number[][]) { const o = this.pos.length / 3, [x, y, w, h] = r; P.forEach(p => this.pos.push(...p)); for (const [a, b] of [[0, 1], [1, 1], [1, 0], [0, 0]]) this.uv.push((x + a * w) / 1024, 1 - (y + b * h) / 2048); this.idx.push(o, o + 1, o + 2, o, o + 2, o + 3) }
+  quad(r: number[], P: number[][]) { const o = this.pos.length / 3, [x, y, w, h] = r; P.forEach(p => this.pos.push(...p)); for (const [a, b] of [[0, 1], [1, 1], [1, 0], [0, 0]]) this.uv.push((x + a * w) / 1024, 1 - (y + b * h) / this.c.height); this.idx.push(o, o + 1, o + 2, o, o + 2, o + 3) }
   build() { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); q.setIndex(this.idx); q.computeVertexNormals(); const t = new THREE.CanvasTexture(this.c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.Mesh(q, new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: .05, roughness: .8, emissiveMap: t, emissive: '#fff', emissiveIntensity: .05, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })) }
 }
 export const arco = (w: number, h: number, d: number, f = 1) => { const s = new THREE.Shape(), r = w / 2, k = r * f; s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, h - k); s.absellipse(0, h - k, r, k, 0, Math.PI, false, 0); s.lineTo(-r, 0); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 7 }) }

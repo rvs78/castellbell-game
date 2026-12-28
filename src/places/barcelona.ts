@@ -6,6 +6,7 @@ import { L, GLASS, METAL, SMOOTH, solid } from '../world/surface'
 import { PARQUE, ROTONDA, frente } from './ajustes'
 import { SQUARES, petancaY, type Seat } from './exterior'
 import { FONT, Rotulos, Fachada, mesa, silla } from './fachada'
+import { utiles } from './suelo'
 
 type Cara = (i: number, dir: [number, number], muro: string, s?: number, y?: number) => Fachada
 const BLANCO = '#e9e7e0', TEJA = '#a9573a'
@@ -14,15 +15,8 @@ const BLANCO = '#e9e7e0', TEJA = '#a9573a'
 const COLUMNA = (() => { const s = new THREE.Shape(); for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2, r = i % 2 ? .245 : .3; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(r, 0) } return new THREE.ExtrudeGeometry(s, { depth: 3.7, bevelEnabled: false }).rotateX(-Math.PI / 2) })()
 
 export function buildPlaza(map: WorldMap, zonaActual: () => Geo, zona: () => void, t: Rotulos, paint: Geo, cara: Cara, seats: Seat[]) {
-  let g = zonaActual(); const Y = (x: number, z: number) => map.terrain(x, z), otra = () => { zona(); g = zonaActual() }
-  /** Marco suelto: +v en la dirección (nx, nz). */
-  const M = (x: number, z: number, nx: number, nz: number, w = 0) => { const l = Math.hypot(nx, nz); return new Fachada(g, t, x, Y(x, z), z, nx / l, nz / l, w) }
-  const punto = (q: Geo, x: number, y: number, z: number, c: THREE.Color, lay: number) => { q.pos.push(x, y, z); q.nor.push(0, 1, 0); q.col.push(c.r, c.g, c.b); q.lay.push(lay); q.skin.push(0); return q.n - 1 }
-  const tri = (q: Geo, a: number, b: number, c: number) => { const P = q.pos, u = (b * 3), v = (c * 3), o = a * 3, up = (P[u + 2] - P[o + 2]) * (P[v] - P[o]) - (P[u] - P[o]) * (P[v + 2] - P[o + 2]) > 0; q.idx.push(a, up ? b : c, up ? c : b) }
-  /** Franja posada sobre el terreno entre dos puntos. */
-  const franja = (q: Geo, ax: number, az: number, bx: number, bz: number, w: number, up: number, c: string, lay = 0) => { const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 1.2)), k = new THREE.Color(c), px = -(bz - az) / l * w / 2, pz = (bx - ax) / l * w / 2; let p = -1; for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n, a = punto(q, x - px, Y(x - px, z - pz) + up, z - pz, k, lay), b = punto(q, x + px, Y(x + px, z + pz) + up, z + pz, k, lay); if (p >= 0) { tri(q, p, p + 1, a); tri(q, a, p + 1, b) } p = a } }
-  const pinta = (ax: number, az: number, bx: number, bz: number, w = .12) => franja(paint, ax, az, bx, bz, w, .125, '#dedcd4')
-  const choque = (x: number, z: number, hx: number, hz: number, a: number, h: number) => map.addSolid({ r: boxRing(x, z, hx, hz, a), bottom: Y(x, z) - 2, top: Y(x, z) + h })
+  let g = zonaActual(); const otra = () => { zona(); g = zonaActual() }
+  const { Y, M, punto, tri, franja, pinta, choque, poste, disc, banco, papelera, farola, verde, contenedor, valla } = utiles(map, zonaActual, t, paint)
 
   // ---- calzada de la rotonda: asfalto continuo que tapa los bordes de cada ramal ----
   const { x: X, z: Z, r: R } = ROTONDA, disco = new Geo(), gris = new THREE.Color('#77767a'), RO = R + 3.42
@@ -47,8 +41,6 @@ export function buildPlaza(map: WorldMap, zonaActual: () => Geo, zona: () => voi
   for (let i = 0; i < 7; i++) { const x = 171.5 + i * 1.88, z = 1.9 + i * .73; pinta(x - .35, z - .55, x + .55, z + .55, .3) }
 
   // ---- señales ----
-  const poste = (f: Fachada, u: number, h: number, v = 0) => f.cyl(.04, .04, h, u, 0, v, '#c6cacc', METAL, 8)
-  const disc = (f: Fachada, y: number, r: number, c: string, v = .05) => f.add(new THREE.CylinderGeometry(r, r, .025, 20).rotateX(Math.PI / 2), 0, y, v, c, SMOOTH)
   const ceda = (x: number, z: number, nx: number, nz: number) => { const f = M(x, z, nx, nz); poste(f, 0, 3); for (const [r, c, v] of [[.46, '#c5262c', .05], [.3, '#f4f2ec', .066]] as const) f.add(new THREE.CylinderGeometry(r, r, .02, 3).rotateX(Math.PI / 2), 0, 2.72, v, c, SMOOTH); disc(f, 2.05, .33, '#f2f1ec'); disc(f, 2.05, .3, '#1c55a3', .06); f.text('rotonda', 128, .52, .52, 0, 2.05, .085, (k, W) => { k.strokeStyle = '#fff'; k.fillStyle = '#fff'; k.lineWidth = 11; for (let i = 0; i < 3; i++) { const a = i * 2.094; k.beginPath(); k.arc(W / 2, W / 2, 34, a, a + 1.45); k.stroke(); k.save(); k.translate(W / 2 + Math.cos(a + 1.55) * 34, W / 2 + Math.sin(a + 1.55) * 34); k.rotate(a + 1.55); k.beginPath(); k.moveTo(-15, -6); k.lineTo(15, -6); k.lineTo(0, 17); k.fill(); k.restore() } }); choque(x, z, .06, .06, 0, 2.5) }
   ceda(140.6, -8.4, -.93, -.37); ceda(147.3, 6.9, -.55, .84); ceda(162.4, 2.5, .97, .2); ceda(159.7, -14.2, .52, -.85)
   { // panel de direcciones en la isleta de la avinguda: por detrás es gris, como en la foto
@@ -74,10 +66,7 @@ export function buildPlaza(map: WorldMap, zonaActual: () => Geo, zona: () => voi
     // el suelo de la pista es plano: por debajo de ella manda su cota
     const antes = map.llano; map.llano = (x, z) => { const dx = x - P.x, dz = z - P.z, c = Math.cos(P.a), s = Math.sin(P.a), u = dx * c - dz * s, v = dx * s + dz * c; return Math.abs(u) < 2.7 && Math.abs(v) < 7.2 ? y + .06 : antes(x, z) } }
   // bancos, papeleras, farolas blancas y plátanos
-  const banco = (x: number, z: number, a: number) => { const f = M(x, z, Math.sin(a), Math.cos(a)), w = '#8b6a49'; for (let i = 0; i < 4; i++) f.box(1.75, .04, .09, 0, .43, -.18 + i * .115, w, L.wood + 1); for (let i = 0; i < 3; i++) f.box(1.75, .09, .035, 0, .56 + i * .13, -.24 - i * .025, w, L.wood + 1); for (const s of [-1, 1]) { f.box(.05, .45, .42, s * .72, 0, 0, '#77797a', METAL); f.box(.05, .5, .05, s * .72, .42, -.27, '#77797a', METAL) } choque(x, z, .9, .25, f.ry, .8) }
-  const papelera = (x: number, z: number) => { const f = M(x, z, 0, 1); f.cyl(.2, .17, .5, 0, .3, 0, '#2e6b46', METAL, 12); f.cyl(.21, .21, .05, 0, .78, 0, '#24553a', METAL, 12); for (const s of [-1, 1]) f.box(.04, .85, .04, s * .24, 0, 0, '#3b3f43', METAL) }
   for (const [x, z, a] of [[171.6, -16.2, 1.3], [174.6, -17.4, 1.3], [183.2, -17.6, .2], [187, -14.6, -.5], [190.6, -6.2, -1.5], [168, -13.2, 1.7]]) banco(x, z, a); papelera(173.2, -16.4); papelera(185, -16.6); papelera(191, -9)
-  const farola = (x: number, z: number, a: number) => { const f = M(x, z, Math.sin(a), Math.cos(a)); f.cyl(.05, .08, 5.6, 0, 0, 0, '#dfe0dc', METAL, 9); f.box(.05, .05, 1.1, 0, 5.55, .45, '#dfe0dc', METAL, -.2); f.box(.24, .1, .55, 0, 5.72, 1.05, '#c9cdcb', METAL); choque(x, z, .1, .1, 0, 5) }
   farola(166.2, -10, .4); farola(170.4, -20.6, 2.4); farola(181, -14.2, .3); farola(191.8, -13.4, -1.2); farola(188.2, -2.4, 0)
   // plátanos colocados a mano: conservan su sitio aunque el tronco ya sea un obstáculo
   const fijos = map.orto.fijos ??= new Set<number>(), arboles = [[165, -13.4, 24], [168.4, -17.8, 27], [173.2, -20.8, 26], [179.4, -20.6, 28], [185.6, -18.6, 26], [190.2, -15.2, 25], [192, -10.4, 24], [191.4, -2, 25], [169.6, -9.4, 23]]
@@ -87,7 +76,6 @@ export function buildPlaza(map: WorldMap, zonaActual: () => Geo, zona: () => voi
   for (let i = 0; i < 28; i++) { const a = rnd(i * 3.1) * 6.28, r = 3 + rnd(i * 7.3) * 9, x = cx - 4 + Math.cos(a) * r, z = cz + Math.sin(a) * r * .6; if (!inPoly(PARQUE, x, z) || map.llano(x, z) !== null) continue; const f = M(x, z, 0, 1); for (let k = 0; k < 4; k++) f.add(new THREE.ConeGeometry(.05, .14 + rnd(i + k) * .1, 4), (rnd(i * 2 + k) - .5) * .5, .1, (rnd(i * 5 + k) - .5) * .5, ['#7f8f4e', '#93a05c', '#6f8145'][k % 3]) }
   { // tina de flores y bolardos de color junto a la rotonda
     const f = M(163.8, -5.9, 0, 1); f.cyl(.6, .52, .5, 0, 0, 0, '#6b4f3a', L.wood + 1, 14); for (let i = 0; i < 12; i++) f.add(new THREE.IcosahedronGeometry(.17, 0), Math.cos(i * 2.4) * .36, .55 + rnd(i) * .14, Math.sin(i * 2.4) * .36, i % 4 ? '#5f7a3c' : '#c9b45a', L.forest + 1); choque(163.8, -5.9, .6, .6, 0, .9) }
-  const verde = (x: number, z: number) => { const f = M(x, z, 0, 1); f.cyl(.1, .12, .95, 0, 0, 0, '#2f8a54', SMOOTH, 10); for (const y of [.35, .62]) f.cyl(.125, .125, .1, 0, y, 0, '#eef0ea', SMOOTH, 10); choque(x, z, .12, .12, 0, .9) }
   verde(165.6, -5.3)
 
   // ---- parterre florido delante de la casa de ladrillo ----
@@ -98,8 +86,8 @@ export function buildPlaza(map: WorldMap, zonaActual: () => Geo, zona: () => voi
   { const [ax, az, bx, bz] = [119.6, -9.5, 104.9, -14.4], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, n = 8; for (let i = 0; i < n; i++) { const d = (i + .5) * l / n, f = M(ax + ux * d, az + uz * d, .316, -.949); f.box(l / n + .02, 3.2, .3, 0, -1, 0, '#a2988a', L.rubble + 1); f.box(l / n + .04, .1, .42, 0, 2.2, 0, '#bdb8ad', L.granite + 1); if (i > 4) f.box(l / n, .6, .12, 0, 2.3, 0, '#a5523a', L.brick + 1); choque(f.x, f.z, l / n / 2, .2, f.ry, 2.4)
       if (i < 4) for (let k = 0; k < 7; k++) f.add(new THREE.IcosahedronGeometry(.42 + rnd(i * 7 + k) * .3, 1).scale(1, 1.1, .55), (rnd(i * 5 + k) - .5) * l / n, 1.25 + rnd(i * 3 + k * 2) * 1.35, .16, ['#3f5a30', '#567038', '#48622f'][(i + k) % 3], L.forest + 1) }
     // cuatro contenedores de tapa de color, con reflectante
-    ;[['#1f4fa8', 0], ['#4a4f52', 1], ['#1f4fa8', 2], ['#d9a928', 3]].forEach(([c, i]) => { const d = 3.4 + +i * 1.75, f = M(ax + ux * d + .316 * 1.45, az + uz * d - .949 * 1.45, .316, -.949); f.box(1.45, 1.05, .95, 0, .2, 0, '#5b6063', SMOOTH); f.box(1.52, .1, 1.05, 0, 1.25, 0, '#3f4447', SMOOTH); for (const e of [-1, 1]) f.box(1.5, .07, .56, 0, 1.4, e * .26, c as string, SMOOTH, e * .24); for (const s of [-1, 1]) { for (let q = 0; q < 3; q++) f.box(.14, .1, .02, s * .55, .5 + q * .2, .48, q % 2 ? '#f2efe8' : '#c9302c'); for (const e of [-.36, .36]) f.cyl(.09, .09, .16, s * .6, .02, e, '#17181a', 0, 8) } choque(f.x, f.z, .75, .52, f.ry, 1.6) })
-    const v = M(118.2, -12.6, .316, -.949); for (const s of [-1, 1]) v.box(.07, .75, .07, s * .42, 0, 0, '#e3b423', SMOOTH); v.box(.91, .07, .07, 0, .72, 0, '#e3b423', SMOOTH); v.box(.84, .06, .06, 0, .36, 0, '#e3b423', SMOOTH); choque(v.x, v.z, .45, .08, v.ry, .8) }
+    ;[['#1f4fa8', 0], ['#4a4f52', 1], ['#1f4fa8', 2], ['#d9a928', 3]].forEach(([c, i]) => { const d = 3.4 + +i * 1.75; contenedor(ax + ux * d + .316 * 1.45, az + uz * d - .949 * 1.45, .316, -.949, c as string) })
+    valla(118.2, -12.6, .316, -.949, .9) }
 
   edificios(map, otra, cara, t, () => g)
   return suelo
@@ -132,11 +120,6 @@ export function buildPlaza(map: WorldMap, zonaActual: () => Geo, zona: () => voi
     { const f = cara(394, [-.18, .98], '#b98a78'), w = f.w; f.panel(0, 3, '#c9b69a', L.plaster + 1); garaje(f, -w / 4 - .1, 2.5); f.door(1.6, 1, 2.2, '#5a3a24', { trim: '#d8cfba' }); for (const y of [3.3, 6.35]) { f.balcony(-.6, y, w - 1.6, .95, '#e3dccb', { style: 'fina', paso: .21, rail: '#e3dccb' }); for (const u of [-2.1, .8]) f.win(u, y, 1.5, 2.1, { c: BLANCO, blind: .5, bc: '#d9cdb4' }) } f.eave(f.h - .1, TEJA) }
     { const f = cara(393, [-.4, .92], '#8d705c'), w = f.w; f.plinth(.6, '#a59a88'); garaje(f, -w / 4, 2.8, '#7a5a42'); f.win(w / 4, 1, 1.6, 1.2, { c: '#4b3524', trim: '#cdb98d', blind: .4 }); f.eave(f.h - .1, '#6f4334') }
     for (const [i, nx, nz, c] of [[403, .4, .9, '#eae7de'], [402, .37, .93, '#dfd8c8']] as const) { const f = cara(i, [nx, nz], c); f.win(0, 1, 1.2, 1.3, { c: '#4b3524', trim: '#d8cfba', sill: '#d8cfba' }); f.eave(f.h - .1, TEJA) }
-
-    // Lado del Taller y la Farmacia. De frente aún no hay fotos: volúmenes y tonos según lo que se intuye desde la rotonda
-    otra()
-    { const f = cara(353, [-.31, .95], '#c98a68'), w = f.w, n = 5; f.panel(-1.5, 4.7, '#b7ab9b', L.concrete + 1); f.box(w, .2, .2, 0, 3.15, .08, '#d8cfba', L.plaster + 1); for (let j = 0; j < n; j++) { const u = -w / 2 + (j + .5) * w / n; for (const y of [3.4, 6.45, 9.5]) { if (j % 2) f.win(u, y + .9, 1.3, 1.25, { c: BLANCO, trim: '#d8cfba', blind: rnd(j + y) * .9, bc: BLANCO, sill: '#d8cfba' }); else { f.balcony(u, y, 2.5, .85, '#d8cfba', { style: 'fina', paso: .21, rail: '#dedbd2' }); f.win(u, y, 1.5, 2.1, { c: BLANCO, trim: '#d8cfba', blind: rnd(j * 3 + y) * .7, bc: BLANCO }) } } } for (const u of [-w / 2 + 1.4, w / 2 - 1.4]) { f.box(1.9, 2.3, .05, u, .1, .1, '#141a1c', GLASS); f.box(2.1, .12, .1, u, 2.4, .1, '#4a4f55', METAL) } f.eave(f.h - .1, TEJA); f.pipe(w / 2 - .15, f.h - .2, '#8b9093') }
-    { const f = cara(363, [-.31, .95], '#e4dccb'), w = f.w; f.panel(-1.5, 4.7, '#d3cabb', L.granite + 1); f.box(w, .18, .2, 0, 3.12, .08, '#c9bfae', L.plaster + 1); for (const u of [-2.55, 2.75]) { f.box(2.7, 2.1, .05, u, .45, .1, '#1b2628', GLASS); for (const e of [-1.35, 0, 1.35]) f.box(.07, 2.15, .1, u + e, .43, .1, '#e9e7e0', METAL); f.box(1.9, .5, .02, u, .75, .16, '#2f9e63'); f.box(2.8, .08, .1, u, 2.55, .1, '#e9e7e0', METAL) } for (let j = 0; j < 3; j++) { const u = -w / 2 + (j + .5) * w / 3; for (const y of [3.4, 6.45]) { if (j === 1) { f.balcony(u, y, 2.3, .8, '#d8d2c4', { style: 'fina', paso: .21, rail: '#5b5f62' }); f.win(u, y, 1.3, 2.1, { c: '#5b4030', trim: '#c9bfae', blind: .4 }) } else f.win(u, y + .9, 1.1, 1.25, { c: '#5b4030', trim: '#c9bfae', sill: '#c9bfae', blind: rnd(j + y) * .9 }) } } f.eave(f.h - .1, TEJA) }
 
     // Edificio blanco tras el muro
     { const f = cara(211, [.95, .31], '#edebe4'), w = f.w; for (const u of [-w / 3, 0, w / 3]) for (const y of [3.9, 6.9]) f.win(u, y, 1.1, 1.2, { c: '#6a6f72', trim: '#d9d6cc', blind: rnd(u + y) * .8, bc: BLANCO }); f.eave(f.h - .1, TEJA) }

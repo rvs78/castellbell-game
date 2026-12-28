@@ -86,7 +86,7 @@ export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) 
   }
   return { root, balconies: bal }
 }
-function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: number[], y: number, lo: number, fl: number, id: number, shop: boolean, hex = 0, muro?: { c: string; s: number; n: [number, number] }) {
+function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: number[], y: number, lo: number, fl: number, id: number, shop: boolean, hex = 0, muro?: { c: string; s: number; n: [number, number]; todo?: boolean }) {
   // la foto aérea está a pleno sol: se baja la luminosidad hasta un color propio del material
   const real = hex ? new THREE.Color(hex).multiplyScalar(.52) : null, tile = !real || (hex >> 16) - (hex & 255) > 34
   const { g } = q, n = r.length / 2; let area = 0, mx = 0, mz = 0
@@ -108,7 +108,7 @@ function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: nu
   for (let i = 0; i < n; i++) {
     let a = i, b = (i + 1) % n; if (ccw) [a, b] = [b, a]
     const x0 = r[a * 2], z0 = r[a * 2 + 1], x1 = r[b * 2], z1 = r[b * 2 + 1], L = Math.hypot(x1 - x0, z1 - z0); if (L < .05) continue
-    const bays = L < 2.3 ? 0 : Math.max(1, Math.round(L / (ind ? 6 : 3.3))), own = muro && ((z0 - z1) * muro.n[0] + (x1 - x0) * muro.n[1]) / L > .3, t = bays && !own ? type === 5 && muro ? 1 : type : 0, u = Math.max(bays, 1), v0 = (lo - y) / (H / fl)
+    const bays = L < 2.3 ? 0 : Math.max(1, Math.round(L / (ind ? 6 : 3.3))), own = muro && (muro.todo || ((z0 - z1) * muro.n[0] + (x1 - x0) * muro.n[1]) / L > .3), t = bays && !own ? type === 5 && muro ? 1 : type : 0, u = Math.max(bays, 1), v0 = (lo - y) / (H / fl)
     quad([x0, lo, z0], [x1, lo, z1], [x1, top, z1], [x0, top, z0], wall, [[0, v0], [u, v0], [u, fl], [0, fl]], t, L / u)
     if ((t === 1 || t === 5) && (seed * 31) % 1 > .5) for (let k = 0; k < bays; k += 2) for (let e = 1; e < fl; e++) { const m = (k + .5) / bays; q.bal.push(x0 + (x1 - x0) * m, y + e * H / fl, z0 + (z1 - z0) * m, Math.atan2(-(z1 - z0), x1 - x0)) }
   }
@@ -128,7 +128,7 @@ function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: nu
   for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts, [])) roofTri(P(a, top - (ind ? 0 : .02)), P(b, top - (ind ? 0 : .02)), P(c, top - (ind ? 0 : .02)), col, ind ? 0 : 4)
 }
 
-const RC: Record<string, string> = { track: '#b89c76', path: '#c2a982', footway: '#cfc6b4', steps: '#c4b7a0', pedestrian: '#c9bba4', cycleway: '#b98a78', rail: '#8f8579' }
+const RC: Record<string, string> = { track: '#b89c76', path: '#c2a982', footway: '#cfc6b4', steps: '#c4b7a0', pedestrian: '#c9bba4', cycleway: '#c9807c', rail: '#8f8579' }
 const roadMaterial = () => surfaceMaterial({
   attrs: 'attribute vec4 rd; varying vec4 vR;', vars: 'vR=rd;', params: { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 },
   // rd: posición transversal en metros, avance en metros, ancho, tipo (0 camino, 1 calle, 2 carretera, 3 vía)

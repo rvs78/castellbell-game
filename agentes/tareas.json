@@ -91,7 +91,7 @@
       "estado": "pendiente",
       "zona": "base",
       "prioridad": "alta",
-      "que": "Fachada, Rotulos y el mobiliario ya están en src/places/fachada.ts, y la plaza en src/places/barcelona.ts. Falta repartir borras.ts: que cada calle viva en src/places/calles/<calle>.ts con una función que recibe el mapa y devuelve sus zonas. Así varias personas pueden modelar calles distintas a la vez. Vigilar la lámina de rótulos: es única, de 1024×2048, y lanza un error si se llena.",
+      "que": "Fachada, Rotulos y el mobiliario ya están en src/places/fachada.ts, las utilidades de suelo y mobiliario en src/places/suelo.ts, la plaza en src/places/barcelona.ts y la avinguda en src/places/avinguda.ts. Falta repartir borras.ts: que cada calle viva en src/places/calles/<calle>.ts con una función que recibe el mapa y devuelve sus zonas. Así varias personas pueden modelar calles distintas a la vez. Vigilar las láminas de rótulos: cada una lanza un error si se llena; una zona nueva puede crear la suya con new Rotulos(alto).",
       "aceptacion": [
         "El Borràs se ve igual antes y después (comparar capturas)",
         "Añadir una calle no obliga a tocar borras.ts"
@@ -159,21 +159,21 @@
     },
     {
       "id": "FAC-02",
-      "titulo": "Avinguda de Catalunya: del Jackpot al taller",
+      "titulo": "Avinguda de Catalunya: tramo de El Racó",
       "estado": "bloqueada",
       "zona": "fachadas",
       "prioridad": "alta",
-      "que": "Índices alrededor de El Racó: 203, 202, 145, 144 y 143 en un lado; 192, 195, 274, 277, 291 y 278 en el otro. Incluye El Racó de Castellbell, la farmacia y Santos Tyres. El bloque del taller (353) y el de la farmacia (363) tienen ya una fachada provisional en src/places/barcelona.ts, sin foto de frente: hay que rehacerla con las fotos.",
+      "que": "Hechos en src/places/avinguda.ts: Santos Tyres, tienda de ropa, farmacia, Grau, parroquia, inicio del paseo, paseo y pisos rojos. Quedan El Racó de Castellbell y su entorno: índices 203, 202, 145, 144 y 143 en un lado; 195, 274, 277, 291 y 278 en el otro. El bloque 205/206 de la acera de enfrente está resuelto con lo poco que se ve en las fotos.",
       "aceptacion": [
         "El autor reconoce el tramo sin leer los rótulos",
         "Puertas, terrazas y aparcabicis siguen accesibles",
         "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
       ],
       "archivos": [
-        "src/places/borras.ts",
-        "src/places/barcelona.ts"
+        "src/places/avinguda.ts"
       ],
       "pruebas": [
+        "avinguda",
         "limites",
         "edificios",
         "rendimiento"
@@ -181,7 +181,7 @@
       "dependeDe": [
         "BASE-02"
       ],
-      "necesitaDelAutor": "Fotos de frente del taller, de la farmacia y de El Racó, y una general del tramo",
+      "necesitaDelAutor": "Fotos de frente de El Racó y de la acera de los bloques 205 y 206",
       "flujo": "agentes/flujos/fachada.md"
     },
     {
@@ -272,7 +272,7 @@
       "estado": "pendiente",
       "zona": "fachadas",
       "prioridad": "media",
-      "que": "Joaquim Borràs ya tiene papelera, farolas, marquesina, señales y paso de peatones. Extender a las demás calles: bancos, bolardos, cables, macetas y árboles de alineación.",
+      "que": "Joaquim Borràs ya tiene papelera, farolas, marquesina, señales y paso de peatones. El paseo ya tiene bancos, papeleras, árboles y señales. Extender a las demás calles: bancos, bolardos, cables, macetas y árboles de alineación.",
       "aceptacion": [
         "Ninguna pieza corta el paso en aceras ni calzada",
         "Las piezas repetidas se dibujan instanciadas o fundidas"
