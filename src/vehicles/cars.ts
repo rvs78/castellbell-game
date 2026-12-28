@@ -111,6 +111,7 @@ export function construir(f: Ficha, color: string, o: { det: boolean; wheels: bo
   if (f.parachoques) { for (const P of [F, B]) pF(g, plast, MATE, -1, 1, f.gc + .06, f.gc + .29, .035, P); banda(f.gc + .06, f.gc + .29, plast, MATE, .012, q.ax[0] + q.R, ZF); banda(f.gc + .06, f.gc + .29, plast, MATE, .012, ZR, q.ax[1] - q.R) } else pF(g, negro, MATE, -.8, .8, f.gc + .05, f.gc + .12, .006, B)
   if (f.moldura) banda(mix(f.gc, f.hc, .5), mix(f.gc, f.hc, .5) + .055, f.dash === 'antiguo' || f.plazas === 3 ? '#2c2f31' : dark(color, .8), MATE, .014, q.ax[1] + q.R, q.ax[0] - q.R); banda(f.gc, f.gc + .07, negro, MATE, .004, q.ax[1] + q.R, q.ax[0] - q.R)
   if (f.dash === 'ferrari') for (let i = 0; i < 5; i++) banda(.36 + i * .075, .378 + i * .075, dark(color, .55), PINTURA, .02, q.ax[1] + q.R * .9, q.ax[0] - q.R - .35)
+  if (o.livery === 'ambulancia') { banda(mix(f.gc, f.hc, .3), mix(f.gc, f.hc, .55), '#f07a1f', PINTURA, .008); banda(mix(f.gc, f.hc, .6), mix(f.gc, f.hc, .68), '#1d3f8f', PINTURA, .008); pF(g, '#f07a1f', PINTURA, -.75, .75, f.hn - .02, f.hn, .008) }
   if (o.livery === 'police') { banda(mix(f.gc, f.hc, .42), mix(f.gc, f.hc, .68), '#1d3f8f', PINTURA, .008); pF(g, '#1d3f8f', PINTURA, -.75, .75, f.hn - .02, f.hn, .008); pF(g, '#1d3f8f', PINTURA, -.95, .95, f.ht - .16, f.ht - .06, .008, B) }
   // luces
   const hn = f.hn, lamp = (P: typeof F, m: Geo | null, c: string, u0: number, u1: number, y0: number, y1: number, k = 0) => both(s => { pF(g, c, OPTICA, s * u0, s * u1, y0, y1, .007, P, k * 1); if (m) pF(m, c, 0, s * mix(u0, u1, .1), s * mix(u0, u1, .9), mix(y0, y1, .15), mix(y0, y1, .85), .013, P, k) })
@@ -148,7 +149,7 @@ export function construir(f: Ficha, color: string, o: { det: boolean; wheels: bo
   g.layer = MATE; g.box(f.W * .86, .06, ZF - ZR, 0, f.gc + .06, (ZF + ZR) / 2, '#0e0f10'); for (const a of q.ax) for (const k of [-1, 1]) { g.add(new THREE.CylinderGeometry(q.R * .99, q.R * .99, .2, D ? 16 : 8, 1, true, 0, Math.PI), '#0c0d0e', new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(k * (f.W / 2 - .235), f.r, a)); g.box(.02, q.R * 1.2, q.R * 2, k * (f.W / 2 - .32), f.r + q.R * .4, a, '#0c0d0e') }
   if (D) { g.layer = CROMO; for (const x of f.dash === 'ferrari' ? [.5, .42, -.42, -.5] : f.aleron ? [.45, -.45] : [.45]) g.cyl(.03, .03, .1, x, f.gc + .06, -q.zf + .05, '#84888b', 10, 0, Math.PI / 2) }
   if (o.wheels) for (const a of q.ax) for (const k of [1, -1]) rueda(g, f, new THREE.Matrix4().makeTranslation(k * (f.W / 2 - .115), f.r, a), k, D)
-  if (o.livery === 'police') { g.layer = OPTICA; const y = f.H + .06, z = (A1 + C1) / 2 + .35; g.box(1.05, .09, .24, 0, y, z, '#2b62ff'); g.layer = MATE; g.box(.3, .1, .25, 0, y, z, '#e9eaec') }
+  if (o.livery) { g.layer = OPTICA; const y = f.H + .06, z = (A1 + C1) / 2 + .35; g.box(1.05, .09, .24, 0, y, z, '#2b62ff'); g.layer = MATE; g.box(.3, .1, .25, 0, y, z, '#e9eaec') }
   if (D) interior(f, g, color)
   const none = (m: Geo) => m.n ? m.build() : new THREE.BufferGeometry()
   return { body: g.build(), glass: v.n ? v.build() : null, luces: l.n ? (() => { pF(l, '#8f1114', 0, .7, .95, ht - .2, ht - .13, .014, B); pF(l, '#8f1114', 0, -.7, -.95, ht - .2, ht - .13, .014, B); return l.build() })() : none(l), freno: none(fr), atras: none(at) }

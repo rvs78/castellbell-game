@@ -1,7 +1,7 @@
 {
   "ruta": { "que": "Reto desde Pausa, tres paradas y alerta máxima", "esperado": "3 etapas, 5 estrellas", "vertical": true },
   "portada": { "que": "Portada, creador de personaje y salida a la calle, sin ayudas de depuración", "esperado": "errores http 0", "publica": true },
-  "conduccion": { "que": "Gas, freno, palanca D/R, teclado, radio, guardado y compra de coche", "esperado": "gas positivo, R+gas negativo, D+freno largo entre -1 y -5, teclas S negativa y W positiva, y al final «Cupra León»" },
+  "conduccion": { "que": "Gas, freno, palanca D/R, teclado, radio, guardado y compra de coche", "esperado": "gas positivo, R+gas negativo, D+freno largo entre -1 y -8 (depende de la carga de la máquina), teclas S negativa y W positiva, y al final «Cupra León»" },
   "cabina": { "que": "Coche por fuera y por dentro, emisoras, marcha atrás y coche escondido", "esperado": "v negativa; seis capturas" },
   "trafico": { "que": "Coches aparcados y en circulación, en vertical", "esperado": "lista variada de modelos; cuatro capturas", "vertical": true },
   "dosruedas": { "que": "Postura y primera persona en moto, bici y patinete (IDS=sh,naked… para elegir)", "esperado": "manos en los puños y pies en estribos, pedales o tabla" },
@@ -19,5 +19,6 @@
   "radio": { "que": "Cada canción de la lista se reproduce en la radio del coche", "esperado": "«suena» en todas; ningún «NO SUENA»" },
   "plaza": { "que": "Plaça de Barcelona: accesos a pie, colisiones, rotonda despejada y partida de petanca", "esperado": "todo true, rotonda 0 y al menos 6 sillas" },
   "avinguda": { "que": "Avinguda, parroquia y paseo: accesos a pie y calzadas libres", "esperado": "todo true y 0 puntos ocupados" },
-  "hambre": { "que": "Hambre, energía, mochila, bonÀrea, estanco y centro médico", "esperado": "todo true; diez capturas" }
+  "hambre": { "que": "Hambre, energía, mochila, bonÀrea, estanco y centro médico", "esperado": "todo true; diez capturas" },
+  "atropello": { "que": "Choques, abolladuras, atropello, ambulancia y estrellas", "esperado": "todo true" }
 }

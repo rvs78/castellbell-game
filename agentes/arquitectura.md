@@ -16,6 +16,8 @@
 | `src/player/` | Personas (`people.ts`), poses (`avatar.ts`), manos y pies sobre un vehículo (`ik.ts`), vestidor y mandos |
 | `src/systems/` | Acciones y menús, minijuegos y reglas puras (`state.ts`) |
 | `src/systems/modulos.ts` | Lista de mecánicas. Cada una es un `Modulo` (`registro.ts`) con sus acciones de calle, de lugar, de interior y su `update`: **lo nuevo va aquí**, no en `actions.ts` ni en `game.ts` |
+| `src/vehicles/choque.ts`, `src/systems/golpes.ts` | Impulso, inercia y abolladuras; atropellos, heridos, piezas y ambulancia. `personas(g)` lista a quien puede caer y `tumba()` la tira al suelo |
+| `src/systems/ley.ts` | Cuándo hay estrellas: 2 robos o 4 choques en 5 minutos, atropello o herida. Lo demás es `state.multa()` |
 | `src/places/datos/`, `src/places/salas.ts` | Valores editables e interiores añadidos |
 | `src/audio/`, `src/ui/` | Sonido generado por código y radio; interfaz |
 

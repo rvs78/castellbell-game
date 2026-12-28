@@ -15,6 +15,8 @@ import { Vehicle, modelo } from './vehicles/vehicle'
 import { puesto } from './vehicles/cars'
 import { ojos } from './vehicles/bikes'
 import { Cuadro } from './vehicles/cuadro'
+import { impacto } from './systems/golpes'
+import { vigentes } from './systems/ley'
 import { ritmo } from './systems/vital'
 import { State, Save, newSave, isFesta, poolOpen, WEEK } from './systems/state'
 import { Audio, giro } from './audio/audio'
@@ -133,10 +135,10 @@ export class Game {
   private drive(dt: number) {
     const v = this.car!, i = this.input.read(), d = this.state.d, dr = d.drunk > .3 ? Math.sin(this.time * 1.9) * d.drunk * .55 : 0, others = [...this.life.all(), ...this.extras], m = this.mando(dt, v, i), hit = v.step(dt, { gas: m.gas, steer: Math.max(-1, Math.min(1, i.x * Math.min(1, .55 + Math.abs(i.x) * .5) + dr)), brake: m.brake }, this.map, others)
     this.x = v.x; this.y = v.y; this.z = v.z; const kmh = Math.abs(v.v) * 3.6
-    if (hit > 6 && v.m.two) { this.audio.play('crash', Math.min(1, hit / 14)); navigator.vibrate?.(90); this.act.damage += hit; this.cae(v, hit); return }
-    if (hit > 3.5) { this.audio.play('crash', Math.min(1, hit / 14)); navigator.vibrate?.(60); this.act.damage += hit; if (hit > 7 && others.some(o => o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 6)) { this.state.addWanted(.6); this.ui.toast('Golpe a otro coche: alguien ha llamado a la Guàrdia', 'bad') } }
-    this.radarT -= dt; if (kmh > 78 && this.radarT < 0 && this.map.nearestRoad(v.x, v.z).d < 12) { this.radarT = 14; this.audio.play('camera'); this.state.addWanted(.6); this.ui.toast(`Radar: ibas a ${Math.round(kmh)} km/h`, 'bad') }
-    if (d.drunk > .35 && kmh > 10) { this.drunkT += dt; if (this.drunkT > 14) { this.drunkT = 0; this.state.addWanted(1); this.ui.toast('Vas haciendo eses. La Guàrdia te ha visto', 'bad') } }
+    if (hit > 6 && v.m.two) { this.audio.play('crash', Math.min(1, hit / 14)); navigator.vibrate?.(90); this.act.damage += hit; impacto(this, v, hit); this.cae(v, hit); return }
+    if (hit > 3.5) { this.audio.play('crash', Math.min(1, hit / 14)); navigator.vibrate?.(60); this.act.damage += hit; impacto(this, v, hit) }
+    this.radarT -= dt; if (kmh > 78 && this.radarT < 0 && this.map.nearestRoad(v.x, v.z).d < 12) { this.radarT = 14; this.audio.play('camera'); this.state.multa(30); this.ui.toast(`Radar: ibas a ${Math.round(kmh)} km/h. Multa de 30 €`, 'bad') }
+    if (d.drunk > .35 && kmh > 10) { this.drunkT += dt; if (this.drunkT > 14) { this.drunkT = 0; this.state.multa(60); this.ui.toast('Vas haciendo eses. Multa de 60 € por conducir bebido', 'bad', 3600) } }
     if (v.sunk) { this.audio.play('splash'); this.exitCar(true); this.ui.toast(v.owned ? 'Al río. El taller puede recuperarlo' : 'Se ha ido río abajo', 'bad', 3600); this.extras = this.extras.filter(q => q !== v); v.root.removeFromParent(); if (v === this.mine) { d.car = { id: v.m.id, color: v.color, health: 20, fuel: 10 }; this.mine = null; this.act.lost = true } if (v === this.dos) { d.dos = { id: v.m.id, color: v.color, health: 20, fuel: 10 }; this.dos = null } return }
     if (v.health <= 0 && this.tick <= 0) this.ui.toast('El motor no responde. Llama a la grúa desde el menú', 'bad'); if (v.fuel <= 0 && v.m.energia !== 'piernas' && kmh < 1 && this.tick <= 0) this.ui.toast(v.m.energia === 'bateria' ? 'Sin batería. Cárgala en la benzinera o llama a la grúa' : 'Sin gasolina. Llama a la grúa desde el menú', 'bad')
     if (v.m.tipo === 'bici' && m.gas <= 0 && v.v > 1.5) { this.tic -= dt * v.v; if (this.tic < 0) { this.tic = .55; this.audio.play('rueda') } }
@@ -149,6 +151,10 @@ export class Game {
     const [s, c] = v.dir, k = Math.min(4, hit * .35); this.exitCar(true); v.roll = -1.38; v.place(this.map, 1); this.vuelo = [s * k, c * k]; this.x = v.x; this.z = v.z; this.y = v.y; this.yaw = v.yaw + Math.PI; this.mode = 'busy'; this.caida = 2.3; this.me.pose = 'caido'
     this.ui.toast(v.m.tipo === 'moto' ? 'Al suelo. Menos mal del casco' : 'Al suelo. Solo ha sido el susto', 'bad', 3200)
   }
+  /** Tira al suelo al jugador si va a pie. */
+  derriba(vx: number, vz: number) { if (this.mode !== 'walk' || this.room) return; const l = Math.hypot(vx, vz), k = l > 6 ? 6 / l : 1; this.vuelo = [vx * k, vz * k]; this.mode = 'busy'; this.caida = 2; this.me.pose = 'caido'; this.audio.play('crash', .5); navigator.vibrate?.(120) }
+  /** Con la armadura nada le afecta. */
+  inmune = false
   private levanta(dt: number) {
     this.caida -= dt; const q = this.map.collide(this.x + this.vuelo[0] * dt, this.z + this.vuelo[1] * dt, .4, this.y + .4); this.x = q.x; this.z = q.z; this.y = this.map.ground(this.x, this.z, this.y); this.vuelo = this.vuelo.map(n => n * Math.exp(-dt * 3)); if (this.caida < .5) this.me.pose = 'idle'
     if (this.caida <= 0) { const p = this.free(this.x, this.z); this.x = p[0]; this.z = p[1]; this.y = this.map.ground(p[0], p[1], this.y + .5); this.mode = 'walk' }
@@ -243,7 +249,7 @@ export class Game {
   /** Tareas de baja frecuencia: ambiente, rótulos, reloj y campanas. */
   private half() {
     if (!this.room) this.esconde()
-    const d = this.state.d, m = this.map, f = isFesta(d.day, d.hour), h = Math.floor(d.hour), mm = Math.floor((d.hour % 1) * 6) * 10; this.ext.update(f, this.x, this.z); this.crowd(f); this.ext.openGate(this.paid && poolOpen(d.hour)); if (this.paid && !poolOpen(d.hour)) this.paid = false; this.ui.status(d.money, `${WEEK[(d.day - 1) % 7]}, ${h}:${String(mm).padStart(2, '0')}`, d.wanted)
+    const d = this.state.d, m = this.map, f = isFesta(d.day, d.hour), h = Math.floor(d.hour), mm = Math.floor((d.hour % 1) * 6) * 10; this.ext.update(f, this.x, this.z); this.crowd(f); this.ext.openGate(this.paid && poolOpen(d.hour)); if (this.paid && !poolOpen(d.hour)) this.paid = false; this.ui.status(d.money, `${WEEK[(d.day - 1) % 7]}, ${h}:${String(mm).padStart(2, '0')}`, d.wanted); this.ui.faltas(vigentes(d, 'choques'), vigentes(d, 'robos'))
     const R = [450, 800, 1700][this.quality]; for (const o of [...this.town.children, ...this.roads.children]) { const b = (o as THREE.Mesh).geometry?.boundingSphere; if (b) o.visible = Math.hypot(b.center.x - this.x, b.center.z - this.z) - b.radius < R }
     let wd = 60; for (let r = 5; r < 60; r += 9) { for (let a = 0; a < 6.28; a += .8) if (m.classAt(this.x + Math.cos(a) * r, this.z + Math.sin(a) * r) === 4) { wd = r; break } if (wd < 60) break } this.audio.level('river', this.room ? 0 : .11 * Math.max(0, 1 - wd / 60)); this.audio.level('wind', this.room ? 0 : .012 + Math.min(.05, Math.max(0, this.y - 220) / 1500)); const s = this.life.sitters.filter(q => Math.hypot(q.s.x - this.x, q.s.z - this.z) < 14).length; this.audio.level('crowd', this.room?.kind === 'bar' ? .055 : f && Math.hypot(this.x - 160, this.z + 62) < 60 ? .09 : Math.min(.04, s * .008))
     if (!this.room) { const r = m.nearestRoad(this.x, this.z); if (r.n && r.d < r.w / 2 + 5) this.ui.street(r.n); for (const p of m.places) if (Math.hypot(p.x - this.x, p.z - this.z) < 22) { if (!d.visited.includes(p.id)) { this.state.emit({ type: 'visit', id: p.id }); this.ui.toast(`Has descubierto: ${p.name}`) } }

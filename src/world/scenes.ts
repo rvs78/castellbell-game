@@ -11,7 +11,7 @@ import type { Place } from './map'
 type Prop = 'bolsa' | 'basura' | 'bandeja'
 interface Step { x: number; z: number; t?: number; pose?: Pose; face?: [number, number]; hide?: boolean; prop?: Prop | null; v?: number; y?: number }
 interface Scene { id: string; x: number; z: number; from: number; to: number; steps: Step[]; kid?: boolean; swing?: number; thrower?: boolean; seed: number; until?: number }
-export interface Actor { a: Figure; s: Scene; name: string; i: number; wait: number; stop: number; x: number; y: number; z: number; yaw: number; prop: THREE.Mesh | null }
+export interface Actor { a: Figure; s: Scene; name: string; i: number; wait: number; stop: number; x: number; y: number; z: number; yaw: number; prop: THREE.Mesh | null; /** Está en el suelo: lo mueve golpes.ts. */ caido?: boolean }
 const NAMES = ['Ramon', 'Teresa', 'Joan', 'Hassan', 'Roser', 'Miquel', 'Sílvia', 'Quim', 'Ona', 'Lluís', 'Yasmina', 'Enric', 'Berta', 'Biel', 'Pilar', 'Oriol']
 export const open = (h: number, a: number, b: number) => a <= b ? h >= a && h < b : h >= a || h < b
 const props = new Map<Prop, THREE.BufferGeometry>()
@@ -55,17 +55,19 @@ export class Scenes {
     if (s.swing !== undefined) { this.swings[s.swing].add(a.root); a.root.position.set(0, -2.02, 0) } else this.group.add(a.root); this.actors.push(o)
   }
   private hold(o: Actor, k: Prop | null) { o.prop = k ? prop(k) : null; o.a.hold(o.prop) }
+  quita(o: Actor) { this.drop(o) }
   private drop(o: Actor) { o.a.dispose(); this.actors = this.actors.filter(q => q !== o) }
   update(dt: number, x: number, z: number, quality: number, hour: number, busy: boolean) {
     this.t += dt; this.tick -= dt; const max = [5, 9, 14][quality] ?? 9
     if (this.tick <= 0) {
-      this.tick = .6; for (const o of [...this.actors]) if (Math.hypot(o.s.x - x, o.s.z - z) > 85 || !open(hour, o.s.from, o.s.to)) this.drop(o)
+      this.tick = .6; for (const o of [...this.actors]) if (!o.caido && (Math.hypot(o.s.x - x, o.s.z - z) > 85 || !open(hour, o.s.from, o.s.to))) this.drop(o)
       const on = new Set(this.actors.map(o => o.s)), L = this.list.filter(s => !on.has(s) && open(hour, s.from, s.to) && Math.hypot(s.x - x, s.z - z) < 65).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)); if (L.length && this.actors.length < max) this.spawn(L[0])
       this.still.visible = this.actors.some(o => o.s.id === 'petanca') && !busy
     }
     this.swings.forEach((s, i) => { const on = this.actors.some(o => o.s.swing === i); s.rotation.x = on ? Math.sin(this.t * 2.2) * .62 : Math.sin(this.t * 1.1 + i) * .03 })
     this.ball.visible = false
     for (const o of this.actors) {
+      if (o.caido) continue
       const p = o.s.steps[o.i]; let sp = 0; o.a.pose = 'idle'
       if (o.s.swing !== undefined) { o.a.pose = 'sit'; o.a.update(dt); o.x = p.x; o.z = p.z; continue }
       if (o.stop > 0) { o.stop -= dt; o.a.root.visible = true; o.a.pose = 'talk'; o.yaw = Math.atan2(x - o.x, z - o.z) } else {

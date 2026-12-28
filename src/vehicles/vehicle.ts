@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { Geo } from '../world/geo'
 import { Level, WorldMap } from '../world/map'
 import { Apoyo, apoyos, DOS, Dos, giroDireccion, montar, PiezasDos } from './bikes'
+import { abolla, Bollo, choca, frena } from './choque'
 import { chapa, conductor, construir, cristal, Ficha, FICHAS, formaDe, luz, pantallas, Piezas, puesto, rueda, volante } from './cars'
 
 export interface Motor { base: number; tono: number; grano: number; marchas: number; vol?: number }
@@ -73,6 +74,8 @@ export interface Controls { gas: number; steer: number; brake: boolean }
 export class Vehicle {
   root = new THREE.Group(); body: THREE.Mesh; wheels: THREE.Mesh[] = []; x = 0; y = 0; z = 0; yaw = 0; v = 0; vy = 0; steer = 0; slip = 0
   health = 100; fuel = 60; lastHit = 0; driven = false; sunk = false; owned = false; det = false; frena = false; marchaAtras = false; aro: THREE.Mesh | null = null; pantalla: THREE.Mesh | null = null; roll = 0; biela = 0; pedalea = false; jinete: Jinete | null = null; private lanza: THREE.Group | null = null; private partes: Record<'dir' | 'rd' | 'rt' | 'biela' | 'faro' | 'piloto', THREE.Mesh> | null = null; private lado = 0
+  /** Inercia tras un golpe y tiempo hasta que el conductor reacciona. */
+  ex = 0; ez = 0; giro = 0; aturdido = 0; /** Último contacto: lugar y con quién. */ impacto: { x: number; z: number; con: Vehicle | null } | null = null; bollos: Bollo[] = []; private rota: THREE.BufferGeometry | null = null
   private up = new THREE.Vector3(0, 1, 0); private vidrio: THREE.Mesh | null = null; private luces: Partial<Record<'luces' | 'freno' | 'atras', THREE.Mesh>> = {}; private piloto: THREE.Mesh | null = null; private quien = -1
   constructor(public m: Model, public color: string, public livery = '') { this.body = new THREE.Mesh(m.d ? piezasDos(m, color, false).todo : piezas(m, color, true, livery, false).body, chapa); this.body.castShadow = true; this.body.receiveShadow = true; if (m.two) this.roll = -.17; this.root.add(this.body) }
   /** Separa las ruedas para animarlas solo cuando alguien conduce. */
@@ -99,10 +102,25 @@ export class Vehicle {
   conduce(n: number) { this.quien = n; this.piloto?.removeFromParent(); this.piloto = null; if (this.det) this.refresca() }
   refresca() {
     if (this.m.d) { const g = piezasDos(this.m, this.color, this.det), p = this.partes; this.body.geometry = p ? g.cuadro : g.todo; if (p) { p.dir.geometry = g.dir; p.rd.geometry = g.rd; p.rt.geometry = g.rt; p.faro.geometry = g.faro; p.piloto.geometry = g.piloto; p.biela.visible = !!g.biela; if (g.biela) p.biela.geometry = g.biela } return }
-    const g = piezas(this.m, this.color, !this.driven, this.livery, this.det); this.body.geometry = g.body; if (!this.m.f) return
+    const g = piezas(this.m, this.color, !this.driven, this.livery, this.det); this.rota?.dispose(); this.rota = this.bollos.length ? abolla(g.body, this.bollos) : null; this.body.geometry = this.rota ?? g.body; if (!this.m.f) return
     if (g.glass) { if (!this.vidrio) { this.vidrio = new THREE.Mesh(g.glass, cristal); this.vidrio.renderOrder = 2; this.root.add(this.vidrio) } this.vidrio.geometry = g.glass } if (this.vidrio) this.vidrio.visible = !!g.glass
     if (this.quien >= 0 && !this.piloto && this.det) { const pol = this.livery === 'police', n = this.quien % 12; this.piloto = new THREE.Mesh(una(`c${this.m.id}${n}${pol}`, () => conductor(this.m.f!, n, pol)), chapa); this.root.add(this.piloto) } if (this.piloto) this.piloto.visible = this.det
     for (const k of ['luces', 'freno', 'atras'] as const) if (this.luces[k]) this.luces[k]!.geometry = g[k]
+  }
+  /** Hunde la chapa donde se ha recibido el golpe (coordenadas del mundo). */
+  hunde(x: number, z: number, f: number) { if (this.m.two) return; const [s, c] = this.dir, dx = x - this.x, dz = z - this.z, k = (n: number, t: number) => Math.max(-t, Math.min(t, n)); this.bollos = [...this.bollos.slice(-7), { x: k(dx * c - dz * s, this.m.wid / 2), y: .6, z: k(dx * s + dz * c, this.m.len / 2), f }]; this.refresca() }
+  repara() { this.health = 100; if (this.bollos.length) { this.bollos = []; this.refresca() } }
+  /** Deslizamiento de un vehículo golpeado que nadie controla. */
+  inercia(dt: number, map: WorldMap, others: Vehicle[]) {
+    this.aturdido = Math.max(0, this.aturdido - dt); if (!this.ex && !this.ez && !this.giro) return
+    this.yaw += this.giro * dt; let nx = this.x + this.ex * dt, nz = this.z + this.ez * dt; const [s, c] = this.dir, r = this.m.wid * .5
+    for (const o of [this.m.len * .3, -this.m.len * .3]) {
+      const px = nx + s * o, pz = nz + c * o, q = map.collide(px, pz, r, this.y + .4)
+      if (q.hit) { const ax = q.x - px, az = q.z - pz, l = Math.hypot(ax, az) || 1, n = (this.ex * ax + this.ez * az) / l; nx += ax; nz += az; if (n < 0) { this.ex -= ax / l * n * 1.2; this.ez -= az / l * n * 1.2 } this.giro *= .6 }
+      for (const v of others) if (v !== this && Math.abs(v.x - px) < 5 && Math.abs(v.z - pz) < 5 && Math.abs(v.y - this.y) < 2) for (const oo of [v.m.len * .3, -v.m.len * .3]) { const ax = px - v.x - Math.sin(v.yaw) * oo, az = pz - v.z - Math.cos(v.yaw) * oo, l = Math.hypot(ax, az) || .01, R = r + v.m.wid * .5; if (l < R) { choca(this, v, ax / l, az / l, px - ax / l * r, pz - az / l * r); nx += ax / l * Math.min(.08, R - l); nz += az / l * Math.min(.08, R - l) } }
+    }
+    if (map.inside(nx, nz, 19) && map.ground(nx, nz, this.y) - this.y < .5) { this.x = nx; this.z = nz } else this.ex = this.ez = 0
+    this.y += (map.ground(this.x, this.z, this.y) - this.y) * Math.min(1, dt * 14); frena(this, dt); this.place(map, Math.min(1, dt * 9), dt)
   }
   /** Luces de posición, freno y marcha atrás. */
   alumbra(night: number) {
@@ -134,14 +152,14 @@ export class Vehicle {
     this.yaw -= this.steer * Math.sign(this.v) * Math.min(1, sp / (two ? 2.6 : 5)) * Math.min(2.1 / (1 + sp * .045), m.agarre * 1.12 / Math.max(1, sp)) * dt; this.slip = sp > 9 ? Math.abs(this.steer) * (c.brake ? 1 : .35) : 0
     if (c.gas && m.energia !== 'piernas') this.fuel = Math.max(0, this.fuel - dt * (m.energia === 'bateria' ? .07 : two ? .035 : .06) * Math.abs(c.gas))
     if (two) { const w = Math.atan2(Math.sin(this.yaw - y0), Math.cos(this.yaw - y0)) / dt; this.lado += (-Math.max(-.62, Math.min(.62, Math.atan(w * this.v / 9.8))) - this.lado) * Math.min(1, dt * 7); this.roll = this.lado - (sp < .35 ? .07 : 0) }
-    let nx = this.x + Math.sin(this.yaw) * this.v * dt, nz = this.z + Math.cos(this.yaw) * this.v * dt, hit = 0
+    this.yaw += this.giro * dt; let nx = this.x + (Math.sin(this.yaw) * this.v + this.ex) * dt, nz = this.z + (Math.cos(this.yaw) * this.v + this.ez) * dt, hit = 0; if (this.ex || this.ez || this.giro) { frena(this, dt); frena(this, dt * .6) }
     const r = m.wid * (two ? .42 : .5)
     for (const o of [m.len * .33, 0, -m.len * .33]) {
       const px = nx + Math.sin(this.yaw) * o, pz = nz + Math.cos(this.yaw) * o, q = map.collide(px, pz, r, this.y + .4)
-      if (q.hit) { const ax = q.x - px, az = q.z - pz, l = Math.hypot(ax, az) || 1, im = Math.abs((Math.sin(this.yaw) * ax + Math.cos(this.yaw) * az) / l) * sp; nx += ax; nz += az; hit = Math.max(hit, im); this.v *= 1 - Math.min(.9, im / (sp + 1)) }
+      if (q.hit) { const ax = q.x - px, az = q.z - pz, l = Math.hypot(ax, az) || 1, im = Math.abs((Math.sin(this.yaw) * ax + Math.cos(this.yaw) * az) / l) * sp; nx += ax; nz += az; if (im > hit) { hit = im; this.impacto = { x: q.x - ax / l * r, z: q.z - az / l * r, con: null } } this.v *= 1 - Math.min(.9, im / (sp + 1)); if (im > 3) { const lx = Math.sin(this.yaw) * o, lz = Math.cos(this.yaw) * o; this.giro = Math.max(-2.2, Math.min(2.2, this.giro + (lz * ax - lx * az) / l * im * .06)); this.ex += ax / l * im * .18; this.ez += az / l * im * .18 } }
       for (const v of others) {
         if (v === this || Math.abs(v.x - px) > 6 || Math.abs(v.z - pz) > 6 || Math.abs(v.y - this.y) > 2) continue
-        for (const oo of [v.m.len * .3, -v.m.len * .3]) { const ax = px - v.x - Math.sin(v.yaw) * oo, az = pz - v.z - Math.cos(v.yaw) * oo, l = Math.hypot(ax, az) || .01, R = r + v.m.wid * .5; if (l < R) { nx += (ax / l) * (R - l); nz += (az / l) * (R - l); hit = Math.max(hit, Math.abs(this.v - v.v * Math.cos(v.yaw - this.yaw)) * .7); this.v *= .55 } }
+        for (const oo of [v.m.len * .3, -v.m.len * .3]) { const ax = px - v.x - Math.sin(v.yaw) * oo, az = pz - v.z - Math.cos(v.yaw) * oo, l = Math.hypot(ax, az) || .01, R = r + v.m.wid * .5; if (l < R) { nx += (ax / l) * (R - l); nz += (az / l) * (R - l); const cx = px - ax / l * r, cz = pz - az / l * r, f = choca(this, v, ax / l, az / l, cx, cz) * .8; if (f > hit) { hit = f; this.impacto = { x: cx, z: cz, con: v } } } }
       }
     }
     if (!map.inside(nx, nz, 19)) { nx = this.x; nz = this.z; this.v = 0 }

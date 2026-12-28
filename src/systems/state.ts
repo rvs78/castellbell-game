@@ -1,6 +1,7 @@
 /** Estado de la partida y reglas puras (sin gráficos): fáciles de probar. */
 import type { Look } from '../player/avatar'
 import { consume, desgasta } from './vital'
+import { anota, perdona, type Falta, type Faltas } from './ley'
 
 export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit'
 export interface GameEvent { type: EventType; id?: string; n?: number }
@@ -11,6 +12,8 @@ export interface Save {
   stats: Record<string, number>; mission: { id: string; step: number; n: number } | null; done: string[]; pos: [number, number, number]; car: { id: string; color: string; health: number; fuel: number } | null; quality: number; /** De 0 a 100; 100 es saciado y descansado. */ hambre: number; energia: number; volume: { music: number; fx: number }
   /** Emisora (-1, apagada), vista desde la cabina y hallazgo del coche escondido. */
   ruta?: { etapa: number; segundos: number; salud: number; vidas: number; secretos: string[]; activa: boolean }
+  /** Robos y choques recientes, en segundos de juego. */
+  faltas?: Faltas
   radio?: number; dentro?: boolean; tesoro?: boolean
   /** Moto, bicicleta o patinete propio. */
   dos?: { id: string; color: string; health: number; fuel: number } | null
@@ -28,10 +31,14 @@ export class State {
   pay(n: number) { if (this.d.money < n) return false; this.d.money = Math.round((this.d.money - n) * 100) / 100; return true }
   earn(n: number) { this.d.money = Math.round((this.d.money + n) * 100) / 100 }
   addWanted(n: number) { this.d.heat = Math.min(5, this.d.heat + n); this.d.wanted = Math.min(5, Math.max(this.d.wanted, Math.ceil(this.d.heat - 1e-6))) }
+  /** Robo o choque: solo trae estrellas al repetirlo (ley.ts). */
+  falta(k: Falta) { const r = anota(this.d, k); if (r.salta) this.addWanted(1); return r }
+  /** Multa sin persecución: se acumula en el Ajuntament. */
+  multa(n: number) { this.d.fines += n }
   /** Sin que te vean, la policía se olvida poco a poco de ti. */
-  cool(dt: number, seen: boolean) { if (!this.d.wanted || seen) return; this.d.heat = Math.max(0, this.d.heat - dt / 28); this.d.wanted = Math.max(0, Math.ceil(this.d.heat - 1e-6)) + 0 }
+  cool(dt: number, seen: boolean) { if (!this.d.wanted || seen) return; this.d.heat = Math.max(0, this.d.heat - dt / 28); this.d.wanted = Math.max(0, Math.ceil(this.d.heat - 1e-6)) + 0; if (!this.d.wanted) perdona(this.d) }
   /** Multa al ser detenido: se paga en el acto o queda pendiente en el Ajuntament. */
-  bust() { const f = [0, 20, 50, 100, 160, 240][this.d.wanted] || 20; this.d.wanted = 0; this.d.heat = 0; const paid = this.pay(f); if (!paid) this.d.fines += f; this.emit({ type: 'busted' }); return { fine: f, paid } }
+  bust() { const f = [0, 20, 50, 100, 160, 240][this.d.wanted] || 20; this.d.wanted = 0; this.d.heat = 0; perdona(this.d); const paid = this.pay(f); if (!paid) this.d.fines += f; this.emit({ type: 'busted' }); return { fine: f, paid } }
   payFines() { const f = this.d.fines; if (!f || !this.pay(f)) return false; this.d.fines = 0; this.emit({ type: 'fine' }); return true }
   drink(n: number) { this.d.drunk = Math.min(1, this.d.drunk + n) }
   /** Come o bebe: devuelve falso si no es comestible. */

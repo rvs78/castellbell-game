@@ -92,7 +92,7 @@
   {
    "id": "JUE-02",
    "titulo": "Golpes, atropellos y reglas de la policía",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Puntos 1 y 5. Detalle en agentes/PLAN-JUEGO.md.",
@@ -115,7 +115,8 @@
    ],
    "dependeDe": [
     "JUE-01"
-   ]
+   ],
+   "nota": "Impulso en src/vehicles/choque.ts, atropellos y ambulancia en src/systems/golpes.ts, reglas de estrellas en src/systems/ley.ts. Las patrullas circulan por su carril: antes se atascaban en el poste de la rotonda del Jackpot. Prueba: atropello."
   },
   {
    "id": "JUE-03",

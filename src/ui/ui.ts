@@ -33,6 +33,8 @@ export class UI {
     })
   }
   status(money: number, clock: string, wanted: number) { const m = $('#money'), t = eur(money); if (m.textContent !== t) m.textContent = t; const c = $('#clock'); if (c.textContent !== clock) c.textContent = clock; const w = $('#wanted'); w.setAttribute('aria-label', `Búsqueda ${wanted} de 5`); w.classList.toggle('on', wanted > 0); [...w.children].forEach((e, i) => e.classList.toggle('on', i < wanted)) }
+  /** Faltas recientes que aún no han traído a la policía. */
+  faltas(c: number, r: number) { const t = [c ? `Choques ${c} de 4` : '', r ? `Robos ${r} de 2` : ''].filter(Boolean).join(', '), e = $('#faltas'); if (e.textContent !== t) e.textContent = t }
   /** Barras de hambre y energía. */
   vital(h: number, e: number) { for (const [id, n] of [['#vHambre', h], ['#vEnergia', e]] as const) { const m = $<HTMLMeterElement>(id), v = Math.round(n); if (m.value !== v) { m.value = v; m.parentElement!.classList.toggle('mal', v <= 30 || (id === '#vEnergia' ? $<HTMLMeterElement>('#vHambre').value : 100) <= 30); m.classList.toggle('bajo', v <= 30) } } }
   /** Radio del coche: emisora sintonizada y lista desplegable. */
