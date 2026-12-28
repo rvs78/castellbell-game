@@ -2,7 +2,8 @@ import * as THREE from 'three'
 import { WorldMap, rnd } from './map'
 import { surfaceMaterial } from './surface'
 
-const N = 64
+const LADO = 64
+const N = LADO
 const PAL = ['#5a6846', '#7f8656', '#a89d8b', '#c29a78', '#6f6a4d', '#c6b06a', '#66834b', '#8d8a86', '#b59a74'].map(c => new THREE.Color(c))
 /** Pesos por clase: bosque, hierba, grava y pavimento; lo que falta hasta 1 es roca. */
 const WT = [
@@ -36,6 +37,8 @@ const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1
 export class Terrain {
   group = new THREE.Group()
   private chunks: { i: number; j: number; x: number; z: number; lod: number; m: THREE.Mesh; g: (THREE.BufferGeometry | null)[] }[] = []
+  /** Las losetas lejanas se dibujan juntas en bloques de 4 × 4 o de 2 × 2: una llamada por bloque. Los grandes, a media resolución y solo donde ya no se dibujan calles ni casas. */
+  private bloques: { m: THREE.Mesh; c: Terrain['chunks']; min: number }[] = []
   constructor(private map: WorldMap) {
     for (let j = 0; j < map.nz / N; j++)
       for (let i = 0; i < map.nx / N; i++) {
@@ -45,7 +48,20 @@ export class Terrain {
         this.group.add(m)
         this.chunks.push({ i, j, x: map.x0 + (i + 0.5) * N * 4, z: map.z0 + (j + 0.5) * N * 4, lod: 4, m, g: [null, null, m.geometry] })
       }
-    this.group.add(this.horizon())
+    for (const k of [4, 2])
+      for (let j = 0; (j + 1) * k * N <= map.nz; j++)
+        for (let i = 0; (i + 1) * k * N <= map.nx; i++) {
+          const m = new THREE.Mesh(this.geo(i, j, k === 4 ? 8 : 4, N * k), mat)
+          m.receiveShadow = true
+          m.matrixAutoUpdate = false
+          this.group.add(m)
+          this.bloques.push({
+            m,
+            min: k === 4 ? 900 : 0,
+            c: this.chunks.filter(c => Math.floor(c.i / k) === i && Math.floor(c.j / k) === j),
+          })
+        }
+    this.group.add(...this.horizon())
   }
   update(x: number, z: number, quality: number) {
     let made = 0
@@ -61,6 +77,12 @@ export class Terrain {
       }
       c.m.geometry = c.g[s]!
       c.lod = lod
+    }
+    for (const c of this.chunks) c.m.visible = true
+    const lejos = (q: { x: number; z: number }) => Math.max(Math.abs(q.x - x), Math.abs(q.z - z)) - 128
+    for (const { m, c, min } of this.bloques) {
+      m.visible = (!min || quality < 2) && c.every(q => q.lod === 4 && q.m.visible && lejos(q) >= min)
+      if (m.visible) for (const q of c) q.m.visible = false
     }
   }
   /** Suelo urbano pegado a una calle: acera. */
@@ -85,7 +107,7 @@ export class Terrain {
     }
     out.multiplyScalar(k === 7 ? 0.97 + r * 0.05 : 0.9 + r * 0.18)
   }
-  private geo(ci: number, cj: number, st: number) {
+  private geo(ci: number, cj: number, st: number, N = LADO) {
     const { map } = this,
       W = map.nx + 1,
       n = N / st,
@@ -178,8 +200,24 @@ export class Terrain {
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
     g.setIndex(idx)
     g.computeVertexNormals()
-    const m = new THREE.Mesh(g, farMat)
-    m.frustumCulled = false
-    return m
+    // en cuatro cuartos, para no dibujar los que quedan a la espalda
+    const cx = this.map.x0 + this.map.nx * 2,
+      cz = this.map.z0 + this.map.nz * 2,
+      cuartos: number[][] = [[], [], [], []]
+    for (let i = 0; i < idx.length; i += 6) {
+      const a = idx[i] * 3
+      cuartos[(pos[a] > cx ? 1 : 0) + (pos[a + 2] > cz ? 2 : 0)].push(...idx.slice(i, i + 6))
+    }
+    return cuartos.map(I => {
+      const q = new THREE.BufferGeometry()
+      for (const k of ['position', 'color', 'normal']) q.setAttribute(k, g.getAttribute(k))
+      q.setIndex(I)
+      const b = new THREE.Box3(),
+        v = new THREE.Vector3()
+      for (const k of I) b.expandByPoint(v.fromArray(pos, k * 3))
+      q.boundingBox = b
+      q.boundingSphere = b.getBoundingSphere(new THREE.Sphere())
+      return new THREE.Mesh(q, farMat)
+    })
   }
 }

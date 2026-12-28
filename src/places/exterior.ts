@@ -1,7 +1,7 @@
 /** Edificios emblemáticos, rótulos, terrazas, farolas y mobiliario del pueblo. */
 import * as THREE from 'three'
 import { WorldMap, Place, boxRing, rnd } from '../world/map'
-import { Geo, flat, glow } from '../world/geo'
+import { Geo, basta, flat, glow, nivel } from '../world/geo'
 import { solid, L, GLASS, METAL, CLOTH } from '../world/surface'
 import { night } from '../world/town'
 import { buildBorras } from './borras'
@@ -505,6 +505,17 @@ export class Exterior {
       s = Math.sin(b.a)
     return Math.abs(dx * c - dz * s) < b.hx && Math.abs(dx * s + dz * c) < b.hz
   }
+  private farolas: { q: THREE.Matrix4[]; i: THREE.InstancedMesh; d: number }[] = []
+  /** Solo las farolas cercanas: el pie deja de verse antes que la luz. */
+  private cercanas(x: number, z: number) {
+    for (const { q, i, d: D } of this.farolas) {
+      const d = nivel.q > 1 ? 1e5 : D
+      let n = 0
+      for (const m of q) if ((m.elements[12] - x) ** 2 + (m.elements[14] - z) ** 2 < d * d) i.setMatrixAt(n++, m)
+      i.count = n
+      i.instanceMatrix.needsUpdate = true
+    }
+  }
   private lamps() {
     const map = this.map,
       m: THREE.Matrix4[] = []
@@ -533,13 +544,13 @@ export class Exterior {
     a.box(0.9, 0.07, 0.07, 0.4, 4.55, 0, '#39424a')
     a.box(0.5, 0.1, 0.24, 0.8, 4.55, 0, '#39424a')
     b.box(0.42, 0.05, 0.2, 0.8, 4.48, 0, '#ffffff')
-    for (const [g, mt] of [
-      [a, flat],
-      [b, this.lampGlow],
+    for (const [g, mt, d] of [
+      [a, flat, 260],
+      [b, this.lampGlow, 700],
     ] as const) {
       const i = new THREE.InstancedMesh(g.build(), mt, m.length)
-      m.forEach((q, k) => i.setMatrixAt(k, q))
       i.frustumCulled = false
+      this.farolas.push({ q: m, i, d })
       this.group.add(i)
     }
     this.lampPos = m.map(
@@ -609,7 +620,10 @@ export class Exterior {
     for (const o of [...this.group.children, ...this.borras.group.children])
       if (o instanceof THREE.Mesh && o.name !== 'fijo') {
         const s = o.geometry.boundingSphere as THREE.Sphere | null
-        if (s && s.radius < 80) o.visible = Math.hypot(s.center.x - x, s.center.z - z) < 320 + s.radius
+        if (!s) continue
+        const d = Math.hypot(s.center.x - x, s.center.z - z) - s.radius
+        if (s.radius < 80) o.visible = d < 320
+        if (!(o instanceof THREE.InstancedMesh)) basta(o.geometry, nivel.q < 2 && d > 90)
       }
   }
   /** Hunde bajo el suelo las piezas que caben enteras en el contorno de un mueble roto. */
@@ -648,6 +662,7 @@ export class Exterior {
   }
   update(festa: boolean, x: number, z: number) {
     this.recorta(x, z)
+    this.cercanas(x, z)
     const n = night.value
     this.lampGlow.color.set('#6d7278').lerp(new THREE.Color('#ffe0a0'), n)
     this.signMat.emissiveIntensity = 0.12 + n * 0.6

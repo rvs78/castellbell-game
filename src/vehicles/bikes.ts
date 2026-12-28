@@ -1020,7 +1020,9 @@ export function montar(f: Dos, color: string, D: boolean): PiezasDos {
   const S = (g: Geo) => g.build(),
     todo = new Geo(),
     une = (g: Geo, x = 0, y = 0, z = 0) => {
-      const o = todo.n
+      const o = todo.n,
+        i0 = todo.idx.length
+      for (const k of g.finas) todo.finas.push(k + i0)
       for (let i = 0; i < g.pos.length; i += 3) todo.pos.push(g.pos[i] + x, g.pos[i + 1] + y, g.pos[i + 2] + z)
       for (const k of ['nor', 'col', 'lay'] as const) for (const v of g[k]) todo[k].push(v)
       for (const v of g.idx) todo.idx.push(v + o)

@@ -39,7 +39,8 @@ No las cambies sin consultar al autor.
 | Rival de fútbol ficticio y cuotas con margen para la casa | No aludir a clubes reales ni presentar las apuestas como rentables |
 | Bañistas con bañador corriente; no son objetivo de golpes ni armas | Obra apta para compartir |
 | La armadura destruye vehículos, mobiliario y vallas; ni edificios ni el autobús | Romper edificios rompería el mapa; el autobús lleva pasaje |
-| La posición exacta del garaje es provisional | La calle es la que indicó el autor; falta cotejar el número con el Catastro. Se cambia en `GARAJE` |
+| El garaje de la armadura es el edificio 60 del mapa | Lo confirmó el autor sobre un plano numerado. Se cambia en `GARAJE` |
+| En calidad baja y media, las piezas de menos de 20 cm no dan sombra ni se dibujan a más de 90 m | A esa distancia ocupan menos de un píxel. Ocultar la fachada entera borraba edificios sin muro liso debajo, como la parroquia |
 | Nadie resulta herido dentro de un vehículo destruido y los niños se apartan | Acción sin sangre ni muertes |
 | Chat en Cloudflare gratuito; Supabase, descartado | El autor no quiere pagar ni usar Supabase |
 | Chat sin mensajes privados, imágenes ni historial, y sin ver a otros en el mapa | Puede haber menores |

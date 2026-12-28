@@ -78,6 +78,8 @@ export const facade = surfaceMaterial({
 })
 
 const CH = 256
+/** Las calzadas pesan poco: sectores mayores, menos llamadas. */
+const CR = 512
 export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) {
   const bal: number[] = [],
     root = new THREE.Group(),
@@ -307,7 +309,7 @@ export function buildRoads(map: WorldMap) {
         }
         return o
       }
-      const k = `${Math.floor(x / CH)},${Math.floor(z / CH)}`
+      const k = `${Math.floor(x / CR)},${Math.floor(z / CR)}`
       let q = buckets.get(k)
       if (!q) buckets.set(k, (q = { g: new Geo(false), rd: [] }))
       if (i && prev >= 0) {
@@ -318,10 +320,10 @@ export function buildRoads(map: WorldMap) {
       } else prev = row(q)
       pk = k
     }
-    // un sector de 256 m por malla: así solo se dibujan los puentes cercanos
+    // un sector por malla: así solo se dibujan los puentes cercanos
     if (r.b) {
       const o = Math.floor(r.p.length / 6) * 3,
-        k = `${Math.floor(r.p[o] / 256)},${Math.floor(r.p[o + 2] / 256)}`
+        k = `${Math.floor(r.p[o] / CR)},${Math.floor(r.p[o + 2] / CR)}`
       let q = bridges.get(k)
       if (!q) bridges.set(k, (q = new Geo(false)))
       bridge(q, r, map)
@@ -468,7 +470,18 @@ export function buildWater(map: WorldMap) {
     return r
   }
   for (const [j, a, b] of map.raw.water.cells)
-    for (let i = a; i < b; i++) idx.push(v(i, j), v(i, j + 1), v(i + 1, j), v(i + 1, j), v(i, j + 1), v(i + 1, j + 1))
+    for (let i = a; i < b;) {
+      // el agua es plana: las celdas seguidas al mismo nivel forman un solo rectángulo
+      const h = [lv(map.x0 + i * 4, map.z0 + j * 4), lv(map.x0 + i * 4, map.z0 + j * 4 + 4)]
+      let e = i + 1
+      while (
+        e < b &&
+        [0, 1].every(k => lv(map.x0 + e * 4 + 4, map.z0 + (j + k) * 4) === h[k] && lv(map.x0 + e * 4, map.z0 + (j + k) * 4) === h[k])
+      )
+        e++
+      idx.push(v(i, j), v(i, j + 1), v(e, j), v(e, j), v(i, j + 1), v(e, j + 1))
+      i = e
+    }
   for (const p of map.raw.pools) {
     const o = pos.length / 3,
       pts = []

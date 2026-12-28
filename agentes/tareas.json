@@ -256,7 +256,7 @@
    "dependeDe": [
     "JUE-03"
    ],
-   "nota": "Catorce encargos en encargos.ts y armadura en armadura.ts. Pruebas: misiones y armadura. La posición del garaje en Joan Grau (GARAJE) es provisional hasta cotejarla con el Catastro."
+   "nota": "Catorce encargos en encargos.ts y armadura en armadura.ts. Pruebas: misiones y armadura. El autor confirmó la posición del garaje (GARAJE)."
   },
   {
    "id": "JUE-08",
@@ -581,7 +581,7 @@
   {
    "id": "REN-01",
    "titulo": "Volver al presupuesto de triángulos en La Cova",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "rendimiento",
    "prioridad": "alta",
    "que": "Calidad media: unos 600.000 triángulos frente a 500.000. Lo que más pesa, según la prueba «rendimiento», son las sombras (unos 180.000), el tráfico y los aparcados (unos 95.000) y las personas. Los identificadores de grupo de esa prueba cambian en cada ejecución.",
@@ -599,6 +599,32 @@
     "trafico"
    ],
    "dependeDe": [],
+   "flujo": "agentes/flujos/rendimiento.md",
+   "nota": "La Cova en media: 164-169 llamadas y 397.000-414.000 triángulos. Avinguda: 187-206 y 428.000-447.000. La plaza baja de 700.000 a unos 520.000 con atasco y sigue por encima: REN-04. Cómo se recorta: agentes/flujos/rendimiento.md."
+  },
+  {
+   "id": "REN-04",
+   "titulo": "Plaça de Barcelona dentro del presupuesto con atasco",
+   "estado": "pendiente",
+   "zona": "rendimiento",
+   "prioridad": "media",
+   "que": "En calidad media y con atasco, unas 232 llamadas y 522.000 triángulos frente a 220 y 500.000. Lo que queda son personas (unos 5.000 triángulos y tres mallas cada una, también las que van en moto), motos aparcadas lejos (unos 3.000) y la sombra del coche detallado (13.400). REN-02 puede bastar.",
+   "aceptacion": [
+    "La plaza cumple [220, 500] y se quita su tope propio de rendimiento.mjs"
+   ],
+   "archivos": [
+    "src/vehicles",
+    "src/player/people.ts",
+    "tools/pruebas/rendimiento.mjs"
+   ],
+   "pruebas": [
+    "rendimiento",
+    "trafico",
+    "plaza"
+   ],
+   "dependeDe": [
+    "REN-02"
+   ],
    "flujo": "agentes/flujos/rendimiento.md"
   },
   {
@@ -947,7 +973,7 @@
   {
    "id": "ARM-01",
    "titulo": "Situar el garaje de la armadura",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "media",
    "que": "El garaje ocupa de forma provisional el edificio 60, en Joan Grau. Cotejar la finca indicada por el autor con las direcciones del Catastro y corregir GARAJE en armadura.ts y el edificio omitido en exterior.ts.",
@@ -964,7 +990,8 @@
    ],
    "dependeDe": [
     "JUE-07"
-   ]
+   ],
+   "nota": "El autor confirmó sobre un plano numerado que el edificio 60 es el correcto. No ha hecho falta mover nada."
   }
  ]
 }

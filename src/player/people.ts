@@ -13,7 +13,7 @@ import {
   type ClipSkeleton,
 } from 'rocketbox-threejs'
 import { Avatar, Look, Pose, PRESETS, Rig, randomLook } from './avatar'
-import { Geo, flat } from '../world/geo'
+import { Geo, flat, nivel } from '../world/geo'
 import { monta } from './ik'
 import type { Apoyo } from '../vehicles/bikes'
 import { chapa } from '../vehicles/cars'
@@ -362,7 +362,8 @@ export class Person {
     dt = this.skip
     this.skip = 0
     const near = this.hero || d < 26
-    for (const m of this.a.skinnedMeshes) m.castShadow = near
+    for (const m of this.a.skinnedMeshes)
+      m.castShadow = near && (this.hero || nivel.q > 1 || (m.geometry.index ?? m.geometry.attributes.position).count > 1800)
     let p = this.pose
     if (p === 'walk' && speed > 2.35) p = 'run'
     if (!this.apoyo && this.montado) {

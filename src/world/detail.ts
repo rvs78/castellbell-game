@@ -234,6 +234,7 @@ export class Grass {
         this.mesh.setColorAt(n++, c.setRGB(0.62 + t * 0.25, 0.72 + t * 0.1, 0.55))
       }
     this.mesh.count = n
+    this.mesh.visible = n > 0
     this.mesh.instanceMatrix.needsUpdate = true
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true
   }

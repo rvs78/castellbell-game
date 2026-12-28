@@ -813,7 +813,11 @@ export function construir(f: Ficha, color: string, o: { det: boolean; wheels: bo
     g.layer = MATE
     g.box(0.3, 0.1, 0.25, 0, y, z, '#e9eaec')
   }
-  if (D) interior(f, g, color)
+  if (D) {
+    const i0 = g.idx.length
+    interior(f, g, color)
+    g.sinSombra(i0)
+  }
   const none = (m: Geo) => (m.n ? m.build() : new THREE.BufferGeometry())
   return {
     body: g.build(),

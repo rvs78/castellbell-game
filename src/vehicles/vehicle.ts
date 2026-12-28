@@ -262,6 +262,8 @@ export class Vehicle {
   sunk = false
   owned = false
   det = false
+  /** Lejos, con las ruedas quietas y fundidas en la carrocería: una llamada en vez de cinco. */
+  private lejos = false
   frena = false
   marchaAtras = false
   aro: THREE.Mesh | null = null
@@ -309,11 +311,14 @@ export class Vehicle {
     for (const w of this.wheels) w.removeFromParent()
     this.wheels = []
     if (!on) return
-    for (const [x, z, s] of ejes(this.m)) {
-      const w = new THREE.Mesh(this.llanta(s), chapa)
+    // las dos ruedas traseras giran a la vez: son una sola malla
+    for (const [i, [x, z, s]] of ejes(this.m).entries()) {
+      if (i === 3) break
+      const w = new THREE.Mesh(i === 2 ? this.trasera() : this.llanta(s), chapa)
       w.rotation.order = 'YXZ'
-      w.position.set(x, this.m.wheel, z)
+      w.position.set(i === 2 ? 0 : x, this.m.wheel, z)
       w.castShadow = true
+      w.visible = !this.lejos
       this.wheels.push(w)
       this.root.add(w)
     }
@@ -342,6 +347,7 @@ export class Vehicle {
     p.rt.position.set(0, d.r[1], d.z[1])
     p.biela.position.set(0, d.pie[1], d.pie[2])
     p.faro.visible = p.piloto.visible = false
+    L.visible = p.rt.visible = p.biela.visible = !this.lejos
     L.add(p.dir, p.rd, p.faro)
     this.root.add(L, p.rt, p.biela, p.piloto)
   }
@@ -358,6 +364,13 @@ export class Vehicle {
     giroDireccion(d, giro, this.lanza!.quaternion)
     if (this.jinete) this.jinete.apoyo = apoyos(d, giro, this.biela, Math.abs(this.v) < 0.35)
   }
+  private trasera() {
+    return una(`t${this.m.id}${this.det}`, () => {
+      const g = new Geo()
+      for (const [x, , s] of ejes(this.m).slice(2)) rueda(g, this.m.f!, new THREE.Matrix4().makeTranslation(x, 0, 0), s, this.det)
+      return g.build()
+    })
+  }
   private llanta(s: number) {
     return una(`r${this.m.id}${s}${this.det}`, () => {
       const g = new Geo()
@@ -366,12 +379,22 @@ export class Vehicle {
     })
   }
   /** Detalle completo (interior visible) de cerca y malla sencilla de lejos. */
+  aleja(on: boolean) {
+    if (on === this.lejos) return
+    this.lejos = on
+    for (const w of this.wheels) w.visible = !on
+    if (this.partes) {
+      this.lanza!.visible = !on
+      for (const k of ['rt', 'piloto'] as const) this.partes[k].visible = !on
+    }
+    this.refresca()
+  }
   detalle(on: boolean) {
     if (on === this.det) return
     this.det = on
     this.refresca()
     this.wheels.forEach((w, i) => {
-      w.geometry = this.llanta(i % 2 ? -1 : 1)
+      w.geometry = i === 2 ? this.trasera() : this.llanta(i % 2 ? -1 : 1)
     })
   }
   /** Persona al volante de los coches que circulan; -1 la quita. */
@@ -385,19 +408,19 @@ export class Vehicle {
     if (this.m.d) {
       const g = piezasDos(this.m, this.color, this.det),
         p = this.partes
-      this.body.geometry = p ? g.cuadro : g.todo
+      this.body.geometry = p && !this.lejos ? g.cuadro : g.todo
       if (p) {
         p.dir.geometry = g.dir
         p.rd.geometry = g.rd
         p.rt.geometry = g.rt
         p.faro.geometry = g.faro
         p.piloto.geometry = g.piloto
-        p.biela.visible = !!g.biela
+        p.biela.visible = !!g.biela && !this.lejos
         if (g.biela) p.biela.geometry = g.biela
       }
       return
     }
-    const g = piezas(this.m, this.color, !this.driven, this.livery, this.det)
+    const g = piezas(this.m, this.color, !this.driven || this.lejos, this.livery, this.det)
     this.rota?.dispose()
     this.rota = this.bollos.length ? abolla(g.body, this.bollos) : null
     this.body.geometry = this.rota ?? g.body
@@ -492,7 +515,7 @@ export class Vehicle {
   alumbra(night: number) {
     if (this.partes) {
       this.partes.faro.visible = night > 0.25
-      this.partes.piloto.visible = this.frena || night > 0.25
+      this.partes.piloto.visible = !this.lejos && (this.frena || night > 0.25)
     }
     if (!this.m.f) return
     const on = { luces: (this.driven || this.quien >= 0) && night > 0.25, freno: this.frena, atras: this.marchaAtras },
@@ -504,6 +527,15 @@ export class Vehicle {
         this.root.add(q)
       }
       if (q) q.visible = on[k]
+    }
+  }
+  /** Sombra de la carrocería y, si se pide, de las ruedas sueltas, que casi siempre queda bajo el coche. */
+  proyecta(on: boolean, ruedas: boolean) {
+    this.body.castShadow = on
+    for (const w of this.wheels) w.castShadow = on && ruedas
+    if (this.partes) {
+      this.partes.rd.castShadow = this.partes.rt.castShadow = on
+      this.partes.dir.castShadow = this.partes.biela.castShadow = on && ruedas
     }
   }
   /** Volante que gira y pantallas del cuadro y la radio: solo en el coche que conduce el jugador. */

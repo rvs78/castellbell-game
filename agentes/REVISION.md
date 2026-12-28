@@ -30,7 +30,7 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | 22 | Estanco, tabaco y centro médico | `systems/necesidades.ts` | `hambre` | Hecho. **Posición e interior del estanco, provisionales** |
 | 23 | Bañistas | `places/banistas.ts` | `piscina` | Hecho |
 | 24 | Fútbol, grada y apuesta | `places/futbol.ts`, `systems/futbol.ts`, `juegos/partido.ts` | `futbol` | Hecho. **Lado de las gradas, provisional** |
-| 25 | Armadura y final secreto | `systems/armadura.ts`, `player/coraza.ts` | `armadura` | Hecho. **Posición exacta del garaje, provisional** (`GARAJE`) |
+| 25 | Armadura y final secreto | `systems/armadura.ts`, `player/coraza.ts` | `armadura` | Hecho. El autor confirmó la posición del garaje (`GARAJE`) |
 | 26 | Encargos con diálogo | `systems/encargos.ts`, `datos/encargos.json` | `misiones` | Hecho: 14. La prueba recorre dos; el resto se valida con `npm test` |
 | 27 | Castellano o catalán | `datos/encargos.json`, `places/content.ts` | `npm test` | Hecho. El catalán convendría que lo leyera una persona nativa |
 | 28 | Avisos y final a las diez | `systems/encargos.ts`, `ui/final.ts` | `misiones` | Hecho. Se puede seguir jugando |
@@ -43,6 +43,6 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 
 ## En qué fijarse
 1. **Límites de `AGENTS.md`:** nadie muere, a los niños no se les hiere, ningún negocio vende armas, no hay logotipos ni datos personales.
-2. **Rendimiento:** junto a La Cova, la calidad media ronda 200 llamadas y 587.000 triángulos. El presupuesto es 220 y 500.000: **los triángulos lo superan desde antes de este plan**. No añadas más ahí.
+2. **Rendimiento:** la calidad media cumple 220 llamadas y 500.000 triángulos en La Cova y l'Avinguda. En la plaça de Barcelona, con atasco, llega a unas 232 y 522.000 (`REN-04`). La prueba `rendimiento` falla si algo empeora.
 3. **Partidas antiguas:** los campos nuevos de `Save` son opcionales; comprueba que una partida guardada sigue abriendo.
 4. **Formato:** todo el código sigue Prettier (`npm run formato`). Para que `git blame` se salte ese cambio: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.

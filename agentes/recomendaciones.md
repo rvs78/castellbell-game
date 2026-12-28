@@ -3,7 +3,7 @@
 ## Orden sugerido
 
 1. **`BASE-01` y `BASE-02`, con un solo agente y antes de repartir trabajo.** El código es muy compacto: más de 450 líneas superan los 300 caracteres y todas las fachadas están en una función. Con varios agentes, los conflictos serían continuos.
-2. **`REN-01`**: la calidad media supera el presupuesto y cada fachada nueva añade coste.
+2. **Rendimiento:** la calidad media cumple el presupuesto en La Cova y l'Avinguda, pero no en la plaça de Barcelona con atasco (`REN-04`). Tras añadir una fachada, pasa `rendimiento`.
 3. **Fachadas**, una calle por agente, conforme lleguen las fotografías.
 4. **En paralelo desde el principio:** `BASE-03` no choca con nadie una vez hecho el formato; `TRA-01`, `VID-01` y `MAP-01` tocan archivos distintos.
 5. Imagen (`IMG-*`) solo cuando el rendimiento tenga margen.
@@ -22,13 +22,15 @@
 
 ## Medidas de referencia
 
-Junto a La Cova, a las 10 h, prueba `rendimiento`. Varían algo según el tráfico.
+A las 12 h, prueba `rendimiento`, tras `REN-01`. En calidad media, mediana de siete muestras; tres ejecuciones. Los valores anteriores son de una sola muestra.
 
-| Calidad | Llamadas | Triángulos | Presupuesto |
-|---|---|---|---|
-| Baja | 117–119 | 386.000 | sin definir |
-| Media | 166–187 | 594.000–613.000 | 220 y 500.000 (**superado en triángulos**) |
-| Alta | 250 | 754.000 | 350 y 1.000.000 |
+| Lugar | Calidad | Antes | Ahora | Presupuesto |
+|---|---|---|---|---|
+| La Cova | Baja | 134–139 y 408.000 | 106–108 y 273.000–277.000 | sin definir |
+| La Cova | Media | 189–196 y 562.000 | 164–169 y 397.000–414.000 | 220 y 500.000 |
+| La Cova | Alta | 251–258 y 688.000 | 210 y 662.000 | 350 y 1.000.000 |
+| Avinguda | Media | 272 y 610.000–621.000 | 187–206 y 428.000–447.000 | 220 y 500.000 |
+| Plaça de Barcelona | Media | 324–328 y 696.000–710.000 | 230–232 y 513.000–522.000 con atasco | 220 y 500.000 (**superado con atasco**, `REN-04`) |
 
 ### Móviles reales
 

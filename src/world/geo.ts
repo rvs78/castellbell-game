@@ -2,6 +2,31 @@
 import * as THREE from 'three'
 const _c = new THREE.Color(),
   _n = new THREE.Matrix3()
+/** Lado mínimo, en metros, de lo que da sombra: en calidad media cada punto del mapa de sombras mide 9 cm y se difumina con sus vecinos. */
+const FINO = 0.2
+/** Calidad activa (0 baja, 1 media, 2 alta), para lo que recorta detalle lejano. */
+export const nivel = { q: 1 }
+/** Las piezas finas van al final del índice y, salvo en calidad alta, no se dibujan en el mapa de sombras. */
+THREE.Mesh.prototype.onBeforeShadow = (_r, _o, _c, _s, g) => {
+  if (nivel.q < 2 && g.userData.gruesas !== undefined) g.setDrawRange(0, g.userData.gruesas)
+}
+THREE.Mesh.prototype.onAfterShadow = (_r, _o, _c, _s, g) => {
+  if (g.userData.gruesas !== undefined) basta(g, !!g.userData.basta)
+}
+/** De lejos, sin las piezas finas: a 90 m ocupan menos de un píxel de pantalla. */
+export function basta(g: THREE.BufferGeometry, on: boolean) {
+  g.userData.basta = on
+  g.setDrawRange(0, on && g.userData.gruesas !== undefined ? g.userData.gruesas : Infinity)
+}
+const _e = new THREE.Vector3(),
+  _k = new THREE.Vector3()
+/** La segunda dimensión mayor de la pieza no llega al mínimo: barrotes, cables, hojas y molduras estrechas. */
+function esFina(g: THREE.BufferGeometry, m?: THREE.Matrix4) {
+  if (!g.boundingBox) g.computeBoundingBox()
+  g.boundingBox!.getSize(_e)
+  if (m) _e.multiply(_k.setFromMatrixScale(m))
+  return [_e.x, _e.y, _e.z].sort((a, b) => b - a)[1] < FINO
+}
 export class Geo {
   pos: number[] = []
   col: number[] = []
@@ -10,6 +35,8 @@ export class Geo {
   uv: number[] = []
   skin: number[] = []
   lay: number[] = []
+  /** Tramos del índice, [desde, hasta), que no dan sombra. */
+  finas: number[] = []
   /** Capa de textura + 1 para lo que se añada a partir de ahora; 0 = liso. */
   layer = 0
   constructor(private useNormal = true) {}
@@ -21,7 +48,8 @@ export class Geo {
       p = src.getAttribute('position'),
       nr = src.getAttribute('normal'),
       base = this.n,
-      v = new THREE.Vector3()
+      v = new THREE.Vector3(),
+      i0 = this.idx.length
     _c.set(color)
     if (m) _n.getNormalMatrix(m)
     for (let i = 0; i < p.count; i++) {
@@ -39,6 +67,7 @@ export class Geo {
     }
     if (src.index) for (let i = 0; i < src.index.count; i++) this.idx.push(base + src.index.getX(i))
     else for (let i = 0; i < p.count; i++) this.idx.push(base + i)
+    if (esFina(src, m)) this.finas.push(i0, this.idx.length)
     return this
   }
   box(w: number, h: number, d: number, x: number, y: number, z: number, c: THREE.ColorRepresentation, ry = 0, bone = 0, rx = 0, rz = 0) {
@@ -59,13 +88,30 @@ export class Geo {
     }
     this.idx.push(o, o + 1, o + 2)
   }
+  /** Lo añadido desde el tramo `i0` del índice no da sombra: interiores tapados por un techo. */
+  sinSombra(i0: number) {
+    while (this.finas.length && this.finas[this.finas.length - 2] >= i0) this.finas.length -= 2
+    this.finas.push(i0, this.idx.length)
+  }
   build() {
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3))
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3))
     if (this.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2))
     if (this.lay.some(v => v)) g.setAttribute('lay', new THREE.Float32BufferAttribute(this.lay, 1))
-    g.setIndex(this.idx)
+    if (this.finas.length) {
+      const a: number[] = [],
+        b: number[] = []
+      let i = 0
+      for (let k = 0; k < this.finas.length; k += 2) {
+        while (i < this.finas[k]) a.push(this.idx[i++])
+        while (i < this.finas[k + 1]) b.push(this.idx[i++])
+      }
+      while (i < this.idx.length) a.push(this.idx[i++])
+      g.userData.gruesas = a.length
+      for (const q of b) a.push(q)
+      g.setIndex(a)
+    } else g.setIndex(this.idx)
     if (this.nor.length === this.pos.length) g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3))
     else g.computeVertexNormals()
     g.computeBoundingSphere()

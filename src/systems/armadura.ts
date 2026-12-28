@@ -12,7 +12,7 @@ import { motorista, personas, salta, tumba } from './golpes'
 import { pantallaFinal } from '../ui/final'
 import { el, $ } from '../ui/ui'
 
-/** Fachada del garaje: centro, normal hacia la calle y medidas. Posición provisional en Joan Grau. */
+/** Fachada del garaje: centro, normal hacia la calle y medidas. Posición confirmada por el autor. */
 export const GARAJE = { edificio: 60, x: -153.9, z: -68.95, nx: 0.15, nz: 0.989, ancho: 4.6, fondo: 5 }
 export const ALCANCE = 70,
   RADIO = 4.6,
@@ -344,6 +344,7 @@ export const armadura: Modulo = {
       })
   },
   update(g, dt) {
+    if (sitio) sitio.traje.visible = !g.inmune && Math.hypot(GARAJE.x - g.x, GARAJE.z - g.z) < 60
     if (!sitio) {
       if (g.time < 1 || g.mode === 'home') return
       monta(g)

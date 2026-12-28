@@ -1,7 +1,7 @@
 /** Lo que rodea y cierra el juego: Montserrat, las vallas de obra del límite y los contenedores del Borràs. */
 import * as THREE from 'three'
 import { WorldMap, boxRing, rnd } from './map'
-import { Geo } from './geo'
+import { Geo, nivel } from './geo'
 import { surfaceMaterial, solid, METAL } from './surface'
 
 interface SerraData {
@@ -14,7 +14,7 @@ interface SerraData {
   n: number[]
 }
 /** Macizo de Montserrat con su relieve real y agujas redondeadas sobre las cumbres. */
-export function buildSerra(d: SerraData, haze: THREE.Color) {
+export function buildSerra(d: SerraData, haze: THREE.Color, map: WorldMap) {
   const root = new THREE.Group(),
     W = d.nx + 1,
     pos: number[] = [],
@@ -40,11 +40,21 @@ export function buildSerra(d: SerraData, haze: THREE.Color) {
       pos.push(d.x + i * d.s, H(i, j), d.z + j * d.s)
       nor.push(nx / l, (2 * d.s) / l, nz / l)
     }
+  // la cara de la montaña que no se ve desde ningún punto del mapa, ni volando, no se dibuja
+  const X = [map.x0, map.x0 + map.nx * map.s],
+    Z = [map.z0, map.z0 + map.nz * map.s],
+    P = (k: number) => new THREE.Vector3(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]),
+    cara = (a: number, b: number, c: number) => {
+      const o = P(a),
+        n = P(b).sub(o).cross(P(c).sub(o))
+      if (X.some(x => Z.some(z => n.x * (x - o.x) + n.y * (900 - o.y) + n.z * (z - o.z) > 0))) idx.push(a, b, c)
+    }
   for (let j = 0; j < d.nz; j++)
     for (let i = 0; i < d.nx; i++) {
       const a = j * W + i
       if (Math.max(d.h[a], d.h[a + 1], d.h[a + W], d.h[a + W + 1]) < 230) continue
-      idx.push(a, a + W, a + 1, a + 1, a + W, a + W + 1)
+      cara(a, a + W, a + 1)
+      cara(a + 1, a + W, a + W + 1)
     }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
@@ -55,7 +65,6 @@ export function buildSerra(d: SerraData, haze: THREE.Color) {
   const p = new THREE.LatheGeometry(
       [
         [0.62, -0.9],
-        [0.56, -0.2],
         [0.5, 0.25],
         [0.42, 0.6],
         [0.27, 0.87],
@@ -93,7 +102,6 @@ export function buildSerra(d: SerraData, haze: THREE.Color) {
   M.forEach((m, i) => I.setMatrixAt(i, m))
   root.add(I)
   root.traverse(o => {
-    o.frustumCulled = false
     o.matrixAutoUpdate = false
   })
   return root
@@ -187,10 +195,9 @@ export class Limits {
     this.fence.count = 0
     this.group.add(this.fence)
     // cortes de calle
-    const g = new Geo(),
-      b = new Geo(),
+    const b = new Geo(),
       done: number[][] = [],
-      sg = new THREE.Group()
+      sg: THREE.Matrix4[] = []
     const s = document.createElement('canvas')
     s.width = 512
     s.height = 256
@@ -219,6 +226,7 @@ export class Limits {
         if (done.some(q => Math.hypot(q[0] - x, q[1] - z) < 7)) continue
         done.push([x, z])
         this.cortes.push([x, z])
+        const g = new Geo()
         let dx = r.p[i + 3] - r.p[i],
           dz = r.p[i + 5] - r.p[i + 2]
         const l = Math.hypot(dx, dz) || 1
@@ -239,26 +247,27 @@ export class Limits {
           if (j % 2) b.ball(0.09, X, Y + 0.95, Z, '#ffffff', 1, 1, 1, 0, 0)
         }
         map.addSolid({ r: boxRing(x, z, hw, 0.4, a), bottom: y - 4, top: y + 1.6 })
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), sm),
-          X = x - dx * 0.7,
+        const X = x - dx * 0.7,
           Z = z - dz * 0.7,
           Y = map.ground(X, Z, y + 1)
-        m.position.set(X, Y + 1.45, Z)
-        m.rotation.y = a + Math.PI
-        sg.add(m)
+        sg.push(new THREE.Matrix4().makeRotationY(a + Math.PI).setPosition(X, Y + 1.45, Z))
         g.layer = METAL
         for (const e of [-0.6, 0.6]) g.box(0.05, 1.9, 0.05, X + dz * e + dx * 0.04, Y + 0.95, Z - dx * e + dz * 0.04, '#6d7278', a)
         g.box(1.72, 0.87, 0.02, X + dx * 0.02, Y + 1.45, Z + dz * 0.02, '#6d7278', a)
+        // cada corte es una malla, para dibujar solo los cercanos
+        const m = new THREE.Mesh(g.build(), solid)
+        m.castShadow = m.receiveShadow = true
+        this.obras.push(m)
+        this.group.add(m)
       }
     }
-    if (g.n) {
-      const m = new THREE.Mesh(g.build(), solid)
-      m.castShadow = m.receiveShadow = true
-      this.group.add(m, new THREE.Mesh(b.build(), this.lamp))
-    }
-    this.group.add(sg)
+    if (b.n) this.group.add(new THREE.Mesh(b.build(), this.lamp))
+    const carteles = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.7, 0.85), sm, sg.length)
+    sg.forEach((m, i) => carteles.setMatrixAt(i, m))
+    this.group.add(carteles)
   }
   private cortes: number[][] = []
+  private obras: THREE.Mesh[] = []
   /** Si un punto está a menos de m de la valla o de un corte de calle. */
   toca(x: number, z: number, m: number) {
     return !this.map.inside(x, z, LIMIT + m) || this.cortes.some(q => Math.hypot(q[0] - x, q[1] - z) < m + 1.2)
@@ -276,6 +285,7 @@ export class Limits {
     if (Math.hypot(x - this.x, z - this.z) < 10) return
     this.x = x
     this.z = z
+    this.obras.forEach((m, i) => (m.visible = Math.hypot(this.cortes[i][0] - x, this.cortes[i][1] - z) < 300))
     let n = 0
     const near: number[][] = []
     for (let i = 0; i < this.at.length; i++) {
@@ -285,6 +295,7 @@ export class Limits {
     near.sort((a, b) => a[0] - b[0])
     for (const [, i] of near.slice(0, 180)) this.fence.setMatrixAt(n++, this.at[i])
     this.fence.count = n
+    this.fence.visible = n > 0
     this.fence.instanceMatrix.needsUpdate = true
   }
 }

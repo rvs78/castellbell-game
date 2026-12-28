@@ -24,6 +24,7 @@ import { UI, $ } from './ui/ui'
 import { MISSIONS } from './places/content'
 import { Actions } from './systems/actions'
 import type { Marcador } from './juegos/padelReglas'
+import { nivel } from './world/geo'
 import { MODULOS } from './systems/modulos'
 import { CHAT_URL } from './ui/chat-url'
 const GLOBO =
@@ -158,7 +159,7 @@ export class Game {
     this.forest = new Forest(m)
     const bins = buildContainers(m, [...this.ext.seats, ...m.places], this.ext.borras.bins)
     this.limits = new Limits(m)
-    this.scene.add(bins.mesh, this.limits.group, buildSerra(m.serra, this.sky.fog.color))
+    this.scene.add(bins.mesh, this.limits.group, buildSerra(m.serra, this.sky.fog.color, m))
     this.life = new Life(m, this.ext.seats, bins.sites)
     for (const [x, z, r] of DESPEJES) this.life.despeja(x, z, r)
     this.life.onHonk = () => this.audio.play('horn', 0.3)
@@ -195,6 +196,7 @@ export class Game {
     this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q]))
     this.sky.sun.castShadow = q > 0
     surf.uDet.value = q > 0 ? 1 : 0
+    nivel.q = q
     const sh = this.sky.sun.shadow
     sh.normalBias = q > 1 ? 0.028 : 0.05
     sh.radius = q > 1 ? 1.5 : 1
@@ -1064,9 +1066,12 @@ export class Game {
         nuevo ||= on
         v.detalle(on)
       }
-      v.body.castShadow = d < [0, 34, 80][this.quality]
+      v.aleja(d > [28, 30, 120][this.quality])
+      v.proyecta(d < [0, 27, 80][this.quality], this.quality > 1)
       if (d < 220) v.alumbra(night.value)
     })
+    this.car?.aleja(false)
+    this.car?.proyecta(this.quality > 0, true)
     this.car?.alumbra(night.value)
   }
   private trasera: {
@@ -1375,8 +1380,10 @@ export class Game {
       this.lamps[0].distance = this.dancers.length ? 30 : 17
       if (!home)
         for (const v of this.life.all()) {
-          const p = this.cam.position
-          v.root.visible = v === this.car || Math.hypot(v.x - p.x, v.z - p.z) > v.m.len * 0.5 + 0.5 || p.y > v.y + v.m.h + 0.4
+          const p = this.cam.position,
+            d = Math.hypot(v.x - p.x, v.z - p.z)
+          v.root.visible =
+            v === this.car || (!(v.m.two && this.quality < 2 && d > 160) && (d > v.m.len * 0.5 + 0.5 || p.y > v.y + v.m.h + 0.4))
         }
       if (!home) {
         this.cochesCerca()
@@ -1409,9 +1416,11 @@ export class Game {
     this.ui.status(d.money, `${WEEK[(d.day - 1) % 7]}, ${h}:${String(mm).padStart(2, '0')}`, d.wanted)
     this.ui.faltas(vigentes(d, 'choques'), vigentes(d, 'robos'))
     const R = [450, 800, 1700][this.quality]
+    // a ras de suelo, una calzada a más de 600 m no llega a un píxel de alto
+    const RC = this.quality < 2 && this.y - m.terrain(this.x, this.z) < 12 ? Math.min(R, 600) : R
     for (const o of [...this.town.children, ...this.roads.children]) {
       const b = (o as THREE.Mesh).geometry?.boundingSphere
-      if (b) o.visible = Math.hypot(b.center.x - this.x, b.center.z - this.z) - b.radius < R
+      if (b) o.visible = Math.hypot(b.center.x - this.x, b.center.z - this.z) - b.radius < (o.parent === this.roads ? RC : R)
     }
     let wd = 60
     for (let r = 5; r < 60; r += 9) {
