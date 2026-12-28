@@ -6,68 +6,11 @@ import { solid, L, GLASS, METAL, SMOOTH } from '../world/surface'
 import { night } from '../world/town'
 import { calle, frente, VIA, RECINTO } from './ajustes'
 import type { Seat } from './exterior'
+import { FONT, IRON, STONE, Rotulos, arco, Fachada, silla, mesa } from './fachada'
+import { buildPlaza, pergola } from './barcelona'
 
 /** Paredes de la calle que se sustituyen por una fachada modelada: color del muro y textura (0 estuco, .9 mampostería). */
 export const MUROS: Record<number, { c: string; s: number; n: [number, number] }> = {}
-const FONT = '"Barlow Semi Condensed",sans-serif', IRON = '#17181a', STONE = '#c9bfae'
-
-/** Rótulos dibujados en una sola lámina. */
-class Rotulos {
-  c = document.createElement('canvas'); g: CanvasRenderingContext2D; y = 0; x = 0; alto = 0; pos: number[] = []; uv: number[] = []; idx: number[] = []; rows = new Map<string, number[]>()
-  constructor() { this.c.width = 1024; this.c.height = 2048; this.g = this.c.getContext('2d')! }
-  /** Reserva un hueco por estantes y lo dibuja una sola vez. */
-  cell(k: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
-    let r = this.rows.get(k); if (r) return r
-    if (this.x + w > 1024) { this.y += this.alto + 4; this.x = this.alto = 0 } if (this.y + h > 2048) throw new Error('Lámina de rótulos llena')
-    const g = this.g, x = this.x; g.save(); g.beginPath(); g.rect(x, this.y, w, h); g.clip(); g.translate(x, this.y); g.textAlign = 'center'; g.textBaseline = 'middle'; draw(g); g.restore()
-    this.rows.set(k, r = [x, this.y, w, h]); this.x += w + 4; this.alto = Math.max(this.alto, h); return r
-  }
-  quad(r: number[], P: number[][]) { const o = this.pos.length / 3, [x, y, w, h] = r; P.forEach(p => this.pos.push(...p)); for (const [a, b] of [[0, 1], [1, 1], [1, 0], [0, 0]]) this.uv.push((x + a * w) / 1024, 1 - (y + b * h) / 2048); this.idx.push(o, o + 1, o + 2, o, o + 2, o + 3) }
-  build() { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); q.setIndex(this.idx); q.computeVertexNormals(); const t = new THREE.CanvasTexture(this.c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.Mesh(q, new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: .05, roughness: .8, emissiveMap: t, emissive: '#fff', emissiveIntensity: .05, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })) }
-}
-const arco = (w: number, h: number, d: number, f = 1) => { const s = new THREE.Shape(), r = w / 2, k = r * f; s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, h - k); s.absellipse(0, h - k, r, k, 0, Math.PI, false, 0); s.lineTo(-r, 0); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 7 }) }
-const BALU = new THREE.LatheGeometry([[.05, 0], [.075, .02], [.045, .08], [.085, .28], [.04, .5], [.07, .58]].map(p => new THREE.Vector2(p[0], p[1])), 6)
-
-/** Fachada: u a lo largo (derecha del observador), y altura sobre la acera, v hacia la calle. */
-class Fachada {
-  ry: number; constructor(public g: Geo, public t: Rotulos, public x: number, public y: number, public z: number, public nx: number, public nz: number, public w = 0, public h = 6) { this.ry = Math.atan2(nx, nz) }
-  at(u: number, v: number) { return [this.x + this.nz * u + this.nx * v, this.z - this.nx * u + this.nz * v] as const }
-  add(q: THREE.BufferGeometry, u: number, y: number, v: number, c: string, lay = 0, rx = 0, rz = 0, r = 0) { const [x, z] = this.at(u, v); this.g.layer = lay; this.g.add(q, c, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, this.ry + r, rz, 'YXZ')).setPosition(x, this.y + y, z)); this.g.layer = 0 }
-  /** Caja con la base en y. */
-  box(w: number, h: number, d: number, u: number, y: number, v: number, c: string, lay = 0, rx = 0, rz = 0, r = 0) { this.add(new THREE.BoxGeometry(w, h, d), u, y + h / 2, v, c, lay, rx, rz, r) }
-  cyl(a: number, b: number, h: number, u: number, y: number, v: number, c: string, lay = 0, seg = 10) { this.add(new THREE.CylinderGeometry(a, b, h, seg), u, y + h / 2, v, c, lay) }
-  text(k: string, W: number, w: number, h: number, u: number, y: number, v: number, draw: (g: CanvasRenderingContext2D, W: number, H: number) => void, tilt = 0) { const H = Math.round(W * h / w), r = this.t.cell(k, W, H, g => draw(g, W, H)); this.t.quad(r, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const [x, z] = this.at(u + a * w / 2, v - b * h / 2 * Math.sin(tilt)); return [x, this.y + y + b * h / 2 * Math.cos(tilt), z] })) }
-  plinth(h: number, c: string, lay = L.granite + 1, u = 0, w = this.w) { this.box(w, h + 1.2, .07, u, -1.2, .03, c, lay) }
-  panel(y: number, h: number, c: string, lay = L.plaster + 1, u = 0, w = this.w, d = .05) { this.box(w, h, d, u, y, d / 2 - .01, c, lay) }
-  /** Ventana con recerco, vidrio, carpintería, persiana (0–1) y reja opcional. */
-  win(u: number, y: number, w: number, h: number, o: { c?: string; trim?: string; blind?: number; bc?: string; bars?: boolean; arch?: number; sill?: string } = {}) {
-    const { c = '#5b4030', trim, blind = 0, bc = '#cfcabd', bars, arch, sill } = o
-    if (arch !== undefined) { if (trim) this.add(arco(w + .36, h + .18, .07, arch), u, y, .02, trim, L.plaster + 1); this.add(arco(w, h, .02, arch), u, y, .1, c); this.add(arco(w - .14, h - .1, .02, arch), u, y + .06, .11, '#10161a', GLASS); this.box(.05, h - .1, .03, u, y, .13, c); for (const k of [.36, .68]) this.box(w - .06, .04, .03, u, y + h * k, .13, c) }
-    else { if (trim) for (const s of [-1, 1]) { this.box(.13, h + .26, .1, u + s * (w / 2 + .065), y - .13, .05, trim); this.box(w, .13, .1, u, s < 0 ? y - .13 : y + h, .05, trim) } this.box(w, h, .05, u, y, .02, c); this.box(w - .12, h - .12, .05, u, y + .06, .03, '#10161a', GLASS); if (w > .75) this.box(.05, h - .08, .05, u, y + .04, .04, c); if (blind > 0) this.box(w - .04, h * blind, .05, u, y + h * (1 - blind), .05, bc, L.persiana + 1) }
-    if (sill) this.box(w + .3, .07, .24, u, y - .08, .1, sill, L.concrete + 1)
-    if (bars) { for (let k = -w / 2 + .06; k <= w / 2; k += .13) this.box(.018, h, .018, u + k, y, .2, IRON); for (const k of [.08, .5, .92]) this.box(w, .03, .02, u, y + h * k, .2, IRON) }
-  }
-  door(u: number, w: number, h: number, c: string, o: { glass?: boolean; trim?: string; step?: string } = {}) { if (o.trim) { for (const s of [-1, 1]) this.box(.16, h + .16, .1, u + s * (w / 2 + .08), 0, .06, o.trim); this.box(w, .16, .1, u, h, .06, o.trim) } this.box(w, h, .06, u, 0, .06, c, o.glass ? METAL : L.wood + 1); if (o.glass) for (const s of w > 1.3 ? [-1, 1] : [0]) { this.box(w > 1.3 ? w / 2 - .14 : w - .18, h - .5, .04, u + s * w / 4, .34, .085, '#10161a', GLASS); this.box(.03, .5, .05, u + (s || 1) * .1, 1, .14, '#d5d8da', METAL) } else { for (const [a, b] of [[.2, .7], [1.05, h - 1.25]]) this.box(w * .68, b, .03, u, a, .095, c); this.add(new THREE.SphereGeometry(.035, 6, 5), u + w * .38, 1.02, .14, '#c8a24a', METAL) } if (o.step) this.box(w + .2, .74, .4, u, -.6, .18, o.step, L.granite + 1) }
-  shutter(u: number, w: number, h: number, c: string, k = 1) { this.box(w + .1, .3, .22, u, h, .08, '#8f9396', METAL); this.box(w, h, .04, u, 0, .06, '#0d1013', GLASS); this.box(w, h * k, .05, u, h * (1 - k), .09, c, L.persiana + 1) }
-  balcony(u: number, y: number, w: number, d: number, slab: string, o: { style?: 'forja' | 'piedra' | 'fina'; rail?: string } = {}) {
-    const { style = 'forja', rail = IRON } = o; this.box(w, .13, d, u, y - .13, d / 2, slab, L.concrete + 1); this.box(w - .14, .1, d - .08, u, y - .23, d / 2 - .05, slab); this.box(w - .3, .09, d - .2, u, y - .31, d / 2 - .1, slab)
-    if (style === 'piedra') { for (const s of [-1, 1]) for (const q of w > 5 ? [1, .36] : [1]) this.box(.36, .95, .36, u + s * (w / 2 - .18) * q, y, d - .18, rail, L.concrete + 1); for (const a of [0, .75]) { this.box(w, .13, .3, u, y + a, d - .17, rail, L.concrete + 1); for (const s of [-1, 1]) this.box(.28, .13, d, u + s * (w / 2 - .15), y + a, d / 2, rail, L.concrete + 1) } for (let k = -w / 2 + .5; k < w / 2 - .4; k += .27) this.add(BALU, u + k, y + .14, d - .17, rail); for (const s of [-1, 1]) for (let k = .2; k < d - .4; k += .27) this.add(BALU, u + s * (w / 2 - .15), y + .14, k, rail); return }
-    const H = 1, n = Math.round(w / .125); for (const a of [.06, H - .02]) { this.box(w - .06, .035, .04, u, y + a, d - .05, rail, METAL); for (const s of [-1, 1]) this.box(.04, .035, d - .05, u + s * (w / 2 - .05), y + a, d / 2, rail, METAL) }
-    const bar = (a: number, b: number) => { this.box(.022, H, .022, a, y, b, rail); if (style === 'forja') this.box(.05, .1, .05, a, y + .42, b, rail) }; for (let i = 0; i <= n; i++) bar(u - w / 2 + .05 + i * (w - .1) / n, d - .05); for (const s of [-1, 1]) for (let k = .1; k < d - .1; k += .125) bar(u + s * (w / 2 - .05), k)
-  }
-  pipe(u: number, h: number, c = '#e4e0d6') { this.cyl(.055, .055, h, u, 0, .1, c, 0, 7) }
-  cornice(y: number, c: string, d = .3, u = 0, w = this.w) { this.box(w, .14, d, u, y, d / 2, c); this.box(w, .12, d * .66, u, y - .12, d * .33, c); this.box(w, .1, d * .36, u, y - .22, d * .18, c) }
-  eave(y: number, c: string) { this.box(this.w + .1, .1, .5, 0, y, .22, c); this.add(new THREE.CylinderGeometry(.075, .075, this.w + .1, 8, 1, true).rotateZ(Math.PI / 2), 0, y + .05, .5, c, METAL) }
-  /** Toldo con faldón y texto. */
-  awning(w: number, y: number, d: number, c: string, u = 0, stripes?: string) { const drop = .5, l = Math.hypot(d, drop), a = Math.atan2(drop, d), n = stripes ? Math.round(w / .16) : 1; for (let i = 0; i < n; i++) this.box(w / n + .002, .035, l, u - w / 2 + (i + .5) * w / n, y - drop / 2, d / 2 + .05, stripes && i % 2 ? stripes : c, L.canvas + 1, a); this.box(w, .27, .02, u, y - drop - .25, d + .04, c, L.canvas + 1); this.box(w + .05, .06, .06, u, y - drop - .02, d + .03, '#e9e7e1', METAL); for (const s of [-1, 1]) this.box(.03, .03, d, u + s * (w / 2 - .05), y - .52, d / 2, '#cfd2d3', METAL); return { y: y - drop - .12, v: d + .062 } }
-  plaque(u: number, y: number, c = '#1f5fae') { this.box(.22, .3, .02, u, y, .06, c); this.text('B', 40, .2, .28, u, y + .15, .075, (g, W, H) => { g.fillStyle = '#fff'; g.font = `700 34px ${FONT}`; g.fillText('B', W / 2, H / 2) }) }
-}
-export const silla = (f: Fachada, u: number, y: number, v: number, a: number, k: 'negra' | 'blanca') => { // silla de brazos apilable
-  const c = k === 'negra' ? '#1b1c1f' : '#e6e6e2', m = k === 'negra' ? '#b9bdc0' : '#d5d5d1', s = Math.sin(a), q = Math.cos(a), P = (du: number, dv: number) => [u + du * q + dv * s, v - du * s + dv * q] as const, B = (w: number, h: number, d: number, du: number, yy: number, dv: number, cc: string, lay = SMOOTH, rx = 0) => { const [U, V] = P(du, dv); f.box(w, h, d, U, y + yy, V, cc, lay, rx, 0, a) }
-  B(.46, .05, .45, 0, .43, 0, c); B(.45, .4, .035, 0, .5, -.24, c, SMOOTH, -.17); B(.4, .06, .04, 0, .87, -.285, c, SMOOTH, -.17); for (const e of [-1, 1]) { B(.05, .035, .42, e * .26, .66, -.02, c); B(.03, .66, .03, e * .25, 0, .19, m, METAL); B(.03, .46, .03, e * .25, 0, -.24, m, METAL); if (k === 'negra') B(.03, .17, .32, e * .245, .49, -.05, c) }
-}
-export const mesa = (f: Fachada, u: number, y: number, v: number, c: string, w = .78) => { f.box(w, .035, .78, u, y + .72, v, c, SMOOTH); for (const a of [-1, 1]) for (const b of [-1, 1]) f.box(.035, .72, .035, u + a * (w / 2 - .08), y, v + b * .3, '#b9bdc0', METAL) }
-
 export function buildBorras(map: WorldMap, seats: Seat[]) {
   let g = new Geo(); const zonas = [g], zona = () => zonas.push(g = new Geo()); const group = new THREE.Group(), t = new Rotulos(), C = calle(map), P = C.p, letrero = new Geo()
   const cara = (i: number, dir: [number, number], muro: string, s = .1, y?: number) => { const q = frente(map, i, dir), b = map.buildings[i], y0 = y ?? map.terrain(q.x + q.nx * .8, q.z + q.nz * .8) + .1; MUROS[i] = { c: muro, s, n: [q.nx, q.nz] }; const f = new Fachada(g, t, q.x, y0, q.z, q.nx, q.nz, q.w, b.y + b.f * 3 + (b.f > 1 ? .2 : -.2) - y0); return f }
@@ -121,12 +64,13 @@ export function buildBorras(map: WorldMap, seats: Seat[]) {
 
   zona()
   // ---- Bar Jackpot, en el chaflán ----
-  { const o = map.place('jackpot'), W = '#e8e6de', Z = '#65676c', br = '#7f6351'; cara(214, [o.nx, o.nz], br, .1, o.y + .05); const y = o.y + .05
+  { const o = map.place('jackpot'), BL = '#e6e3da', W = '#e8e6de', Z = '#7d7f82', br = '#a38d78'; cara(214, [o.nx, o.nz], br, .1, o.y + .05); const y = o.y + .05
     const f = new Fachada(g, t, o.x, y, o.z, o.nx, o.nz, o.len, 9), h = map.buildings[214].y + 9.2 - y; f.panel(-1.5, 4.55, W, L.plaster + 1, 0, f.w, .06); f.box(f.w, 1.2 + 1.5, .09, 0, -1.5, .03, Z, L.plaster + 1); f.shutter(0, 1.65, 2.75, '#a3a8ab', .22); f.box(.9, 2.1, .06, 0, .5, .05, '#b9bec1', METAL); f.box(.74, 1.7, .06, 0, .72, .065, '#10161a', GLASS); for (let i = 0; i < 3; i++) f.box(2 + i * .02, .17, .95 - i * .3, 0, .34 - i * .17, .47 - i * .15 + (.3 * i) / 2 * 0 + .02, '#9a5540', L.concrete + 1)
     f.box(1.7, .3, .12, 0, 3.08, .16, '#17100f'); letrero.layer = 0; f.text('jackpot', 512, 1.6, .26, 0, 3.23, .23, (k, a, b) => { k.fillStyle = '#ff4b2e'; k.font = `800 74px "Courier New",monospace`; k.fillText('JACKPOT', a / 2, b / 2 + 3) }); f.plaque(.98, 1.75)
     const dirs: [number, number, number][] = [[.46, -.88, 0], [-.05, .99, 1]]; for (const [, , lado] of dirs) { const r = map.buildings[214].r, q: number[][] = []; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length, l = Math.hypot(r[j] - r[i], r[j + 1] - r[i + 1]), mx = (r[i] + r[j]) / 2, mz = (r[i + 1] + r[j + 1]) / 2, d = Math.hypot(mx - o.x, mz - o.z); if (l > 4 && d < 9) q.push([mx, mz, l, d, r[j] - r[i], r[j + 1] - r[i + 1]]) } q.sort((a, b) => b[2] - a[2]); const e = q[lado]; if (!e) continue
-      let nx = e[5] / e[2], nz = -e[4] / e[2]; if (map.blocked(e[0] + nx * .8, e[1] + nz * .8, .1, y + 1)) { nx = -nx; nz = -nz } const s = new Fachada(g, t, e[0], y, e[1], nx, nz, e[2], h); MUROS[1000 + lado] = { c: br, s: .1, n: [nx, nz] }; s.panel(-2, 5.05, W); s.box(s.w, 3.2, .09, 0, -2, .03, Z, L.plaster + 1); s.box(s.w + .05, .22, .3, 0, 3.05, .12, '#7d573f', L.plaster + 1)
-      if (lado === 0) { const k = Math.sign((o.x - e[0]) * nz - (o.z - e[1]) * nx) || 1; s.box(.55, .22, .02, k * (s.w / 2 - 1.1), 2.6, .07, '#eceae4'); s.text('avcat', 220, .52, .2, k * (s.w / 2 - 1.1), 2.71, .085, (c, a, b) => { c.fillStyle = '#23272e'; c.font = `700 32px ${FONT}`; c.fillText('AVINGUDA DE', a / 2, b * .3); c.fillText('CATALUNYA', a / 2, b * .74) }); for (const u of [.9, -.2]) { s.box(.95, 1.25, .42, k * u, 1.85, .28, '#d6d8d6', 0); for (const q of [.32, .9]) s.add(new THREE.CylinderGeometry(.26, .26, .03, 16).rotateX(Math.PI / 2), k * u, 1.85 + q, .5, '#2a2e31') } s.shutter(-k * 3.6, 3, 2.6, '#6f7478'); s.win(k * 3, 1.25, 1.1, 1.1, { bars: true, blind: .5 }); for (const u of [-4.4, -1.6, 1.4, 4.4]) for (const q of [3.95, 6.95]) s.win(u, q, 1.35, 1.3, { c: '#e6e3da', blind: .3 + rnd(u + q) * .7, bc: '#e6e3da', sill: '#b9a58d' }); for (let i = 0; i < 3; i++) s.box(s.w, .025, .025, 0, 2.86 + i * .09, .1 + i * .015, '#1d1d1f') }
+      let nx = e[5] / e[2], nz = -e[4] / e[2]; if (map.blocked(e[0] + nx * .8, e[1] + nz * .8, .1, y + 1)) { nx = -nx; nz = -nz } const s = new Fachada(g, t, e[0], y, e[1], nx, nz, e[2], h); MUROS[1000 + lado] = { c: br, s: .1, n: [nx, nz] }; const lk = Math.sign((o.x - e[0]) * nz - (o.z - e[1]) * nx) || 1, bw = lado ? s.w : s.w * .74, bu = lado ? 0 : lk * (s.w - bw) / 2; s.panel(-2, 5.05, W, L.plaster + 1, bu, bw); s.box(bw, 3.2, .09, bu, -2, .03, Z, L.plaster + 1); s.box(s.w + .05, .22, .3, 0, 3.05, .12, '#7d573f', L.plaster + 1)
+      if (lado === 0) { const k = Math.sign((o.x - e[0]) * nz - (o.z - e[1]) * nx) || 1; s.box(.55, .22, .02, k * (s.w / 2 - 1.1), 2.6, .07, '#eceae4'); s.text('avcat', 220, .52, .2, k * (s.w / 2 - 1.1), 2.71, .085, (c, a, b) => { c.fillStyle = '#23272e'; c.font = `700 32px ${FONT}`; c.fillText('AVINGUDA DE', a / 2, b * .3); c.fillText('CATALUNYA', a / 2, b * .74) }); const F = (q: number) => k * (s.w / 2 - q * s.w); s.box(1.05, 1.55, .42, F(.37), 1.7, .3, '#d9dad6', SMOOTH); for (const q of [.42, 1.12]) s.add(new THREE.CylinderGeometry(.3, .3, .03, 18).rotateX(Math.PI / 2), F(.37) - k * .12, 1.7 + q, .52, '#2a2e31'); for (const e of [-.4, .4]) s.box(.05, .05, .5, F(.37) + e, 1.62, .28, '#8f9396', METAL)
+        s.shutter(F(.59), 3.3, 2.75, '#70757a'); s.win(F(.79), 1.15, .7, 1.2, { bars: true, c: '#3a3d40' }); s.door(F(.91), .95, 2.3, '#3a2a20'); for (const q of [3.95, 6.95]) { s.win(F(.2), q, 2.2, 1.55, { c: BL, blind: q > 5 ? 1 : .18, bc: BL, sill: '#9a7d68' }); s.win(F(.56), q, 1.45, 1.35, { c: BL, blind: .85, bc: BL, sill: '#9a7d68' }); s.win(F(.83), q, 1.2, 1.3, { c: BL, blind: q > 5 ? .6 : .75, bc: BL, sill: '#9a7d68' }) } s.pipe(F(.985), h, '#aeb4b6'); pergola(map, s, -k, s.w * .3, 6.8, 1.45, 3.95, seats); for (let i = 0; i < 3; i++) s.box(s.w, .025, .025, 0, 2.86 + i * .09, .1 + i * .015, '#1d1d1f') }
       else { s.win(-.9, 1.05, .9, 1.45, { bars: true, blind: .2 }); s.door(1.1, .95, 2.2, '#4c6640', { step: '#9a5540' }); for (const u of [-1.5, 1.5]) for (const q of [3.95, 6.95]) s.win(u, q, 1.2, 1.3, { c: '#e6e3da', blind: .9, bc: '#e6e3da', sill: '#b9a58d' }) } }
     // cuerpo alto que vuela sobre el chaflán y banderola
     const w = f.w / 2, sh = new THREE.Shape([new THREE.Vector2(-w, 0), new THREE.Vector2(w, 0), new THREE.Vector2(.2, .75)]); const vol = new THREE.ExtrudeGeometry(sh, { depth: h - 3.35, bevelEnabled: false }); vol.rotateX(-Math.PI / 2); vol.scale(1, 1, -1); vol.index ?? 0; const vp = vol.getAttribute('position'); for (let i = 0; i < vp.count; i += 3) { const a = [vp.getX(i + 1), vp.getY(i + 1), vp.getZ(i + 1)]; vp.setXYZ(i + 1, vp.getX(i + 2), vp.getY(i + 2), vp.getZ(i + 2)); vp.setXYZ(i + 2, a[0], a[1], a[2]) } vol.computeVertexNormals(); f.add(vol, 0, 3.35, 0, br, L.plaster + 1)
@@ -185,6 +129,8 @@ export function buildBorras(map: WorldMap, seats: Seat[]) {
   // plátanos de la acera norte
   for (const u of [13.5, 20, 27.5, 34, 41]) { const [x, z] = C.at(u, 2); map.orto.trees.push(x, z, 21); F.box(.8, .03, .8, u, suelo(u, 2) + .12, 2 + C.skew(u), '#5a4636') }
   for (const [px, pz, k] of [[700, 470, 34], [740, 512, 34], [722, 405, 38], [830, 480, 30], [815, 415, 30], [1010, 740, 34], [1090, 655, 38], [1085, 700, 30], [1190, 760, 34], [1075, 915, 30], [490, 245, 36], [395, 290, 32], [650, 160, 38], [740, 130, 38]]) map.orto.trees.push((px - 760) / 12 - 406.62, (pz - 606) / 12 - 319.49, k)
+  // ---- rotonda, plaça de Barcelona y edificios que la rodean ----
+  zona(); group.add(buildPlaza(map, () => g, zona, t, paint, cara, seats))
   // farola delante del 34, como en la calle
   const lamps: [number, number][] = [[-3.5, 2.2], [-21, 2.2], [-39, 2.2], [-56, 2.2], [16.5, 2.2]]; for (const [u, v] of lamps) { const y = suelo(u, v) + .12, V = v + C.skew(u); F.cyl(.055, .085, 6.4, u, y, V, '#8e979b', METAL, 9); F.box(.06, .06, 1.5, u, y + 6.35, V + .6, '#8e979b', METAL, -.12); F.box(.26, .12, .62, u, y + 6.45, V + 1.5, '#c9cdcb', METAL) }
 

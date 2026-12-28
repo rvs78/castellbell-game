@@ -14,6 +14,9 @@ No las cambies sin consultar al autor.
 | Marcas de vehículos con su nombre, sin logotipos | Reconocibles sin usar signos distintivos |
 | Ferrari Testarossa único y escondido | Petición expresa: premio para quien explora |
 | La terraza de La Cova está en la acera de enfrente | Es así en la realidad |
+| La plaça de Barcelona se rebaja respecto al modelo de elevaciones | Las fotos muestran una explanada con poca pendiente; el dato original dibujaba un montículo |
+| Dos pistas de petanca, `PISTAS` en `exterior.ts` | La de la plaza es la real que pidió el autor; se conserva la anterior |
+| El rótulo del bar va sin la marca de refresco | Regla general: nombres reales sin logotipos |
 | Bar Jackpot abierto en el juego | Petición expresa del autor |
 | Encargos, multas y policía sin violencia | Juego apto para compartir en el pueblo |
 | Alcohol: solo baja con el tiempo; conducir bebido se multa | Rigor sanitario |

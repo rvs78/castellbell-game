@@ -50,7 +50,7 @@ export class WorldMap implements Level {
 
   serra: any
   /** Color de tejados y arbolado urbano según la ortofoto del ICGC. */
-  orto!: { roofs: number[]; trees: number[] }
+  orto!: { roofs: number[]; trees: number[]; fijos?: Set<number> }
   async init() {
     const [m, h, c, f, s, o] = await Promise.all(['map.dat', 'height.dat', 'class.dat', 'far.dat', 'serra.dat', 'orto.dat'].map(load))
     this.orto = JSON.parse(new TextDecoder().decode(o))

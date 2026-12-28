@@ -119,7 +119,8 @@ function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: nu
     const E = I.map(i => P(i, top - .12, 1.05)), m = (a: number[], b: number[]) => [(a[0] + b[0]) / 2, h, (a[2] + b[2]) / 2], A = m(E[0], E[1]), B = m(E[2], E[3])
     const G = (a: number, b: number) => { const u = P(a, 0), v = P(b, 0); return [(u[0] + v[0]) / 2, h - .06, (u[2] + v[2]) / 2] }
     roofTri(E[1], E[2], B, c); roofTri(E[1], B, A, c); roofTri(E[3], E[0], A, c); roofTri(E[3], A, B, c)
-    for (const [a, b, t] of [[P(I[0], top), P(I[1], top), G(I[0], I[1])], [P(I[2], top), P(I[3], top), G(I[2], I[3])]]) { const o = g.n; for (const p of [a, b, t]) { g.pos.push(...p); g.col.push(wall.r, wall.g, wall.b); q.aw.push(0, seed, fl); q.f.push(0, 0, 1, 1) } g.idx.push(o, o + 1, o + 2, o, o + 2, o + 1) }
+    // cada cara lleva sus propios vértices: compartidos, las normales opuestas se anulan y el muro sale en blanco
+    for (const [a, b, t] of [[P(I[0], top), P(I[1], top), G(I[0], I[1])], [P(I[2], top), P(I[3], top), G(I[2], I[3])]]) for (const cara of [[a, b, t], [a, t, b]]) { const o = g.n; for (const p of cara) { g.pos.push(...p); g.col.push(wall.r, wall.g, wall.b); q.aw.push(0, seed, fl); q.f.push(0, 0, 1, 1) } g.idx.push(o, o + 1, o + 2) }
     return
   }
   const col = real ?? (ind ? new THREE.Color('#a9a59c') : FLAT[Math.floor(seed * 53) % 3]), pts = []
@@ -145,7 +146,7 @@ const roadMaterial = () => surfaceMaterial({
   diffuseColor.rgb=c;`
 })
 export function buildRoads(map: WorldMap) {
-  const root = new THREE.Group(), buckets = new Map<string, { g: Geo; rd: number[] }>(), c = new THREE.Color(), bridges = new Geo(false)
+  const root = new THREE.Group(), buckets = new Map<string, { g: Geo; rd: number[] }>(), c = new THREE.Color(), bridges = new Map<string, Geo>()
   for (const r of map.roads) {
     c.set(RC[r.k] ?? '#77767a'); const p = r.p, n = p.length / 3, hw = r.k === 'rail' ? 1.7 : r.w / 2
     const type = r.k === 'rail' ? 3 : RC[r.k] ? 0 : r.w >= 6.5 || r.k.includes('primary') || r.k === 'trunk' ? 2 : 1
@@ -167,14 +168,15 @@ export function buildRoads(map: WorldMap) {
       } else prev = row(q)
       pk = k
     }
-    if (r.b) bridge(bridges, r, map)
+    // un sector de 256 m por malla: así solo se dibujan los puentes cercanos
+    if (r.b) { const o = Math.floor(r.p.length / 6) * 3, k = `${Math.floor(r.p[o] / 256)},${Math.floor(r.p[o + 2] / 256)}`; let q = bridges.get(k); if (!q) bridges.set(k, q = new Geo(false)); bridge(q, r, map) }
   }
   const m = roadMaterial()
   for (const { g, rd } of buckets.values()) {
     const geo = g.build(); geo.setAttribute('rd', new THREE.Float32BufferAttribute(rd, 4))
     const e = new THREE.Mesh(geo, m); e.receiveShadow = true; e.matrixAutoUpdate = false; e.renderOrder = 1; root.add(e)
   }
-  const b = new THREE.Mesh(bridges.build(), solid); b.castShadow = b.receiveShadow = true; root.add(b)
+  for (const q of bridges.values()) { const b = new THREE.Mesh(q.build(), solid); b.castShadow = b.receiveShadow = true; root.add(b) }
   return root
 }
 function bridge(g: Geo, r: Road, map: WorldMap) {

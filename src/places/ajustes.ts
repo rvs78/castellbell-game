@@ -1,5 +1,5 @@
 /** Correcciones del mapa según las fotografías del autor: carriles y aparcamiento de Joaquim Borràs, y puertas reales de algunos locales. */
-import type { Place, WorldMap } from '../world/map'
+import { inPoly, type Place, type WorldMap } from '../world/map'
 import info from './places.json'
 
 /** Marco de la calle: origen en la puerta de La Cova, u hacia el este y v hacia la acera de enfrente. */
@@ -23,9 +23,29 @@ function piscina(m: WorldMap) {
   for (const b of [2271, 2272]) Object.assign(m.buildings[b], { y: Y, lo: Y - .5, f: 1 })
 }
 
+/** Rotonda del Jackpot: centro y radio del eje. */
+export const ROTONDA = { x: 151.55, z: -3.67, r: 6.16 }
+/** Contorno del parque de la plaça de Barcelona, por dentro de la calle curva. Los tres primeros puntos y el último dan a Sant Jeroni. */
+export const PARQUE = [162.4, -8.2, 166.6, -7.14, 169.5, -6.75, 194.2, 2.45, 195.1, -3, 194.4, -12, 193.1, -16.3, 191.1, -18.6, 187.5, -20.9, 184, -22.5, 177, -24.35, 170.6, -23, 166.5, -20.8, 163.6, -18.2, 161.1, -14.8, 160.2, -13.3, 160.3, -12, 161.3, -10.4]
+const suave = (t: number) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t) }
+/** El modelo de elevaciones exagera la cuesta de la plaza: se rebaja según las fotos y se allana la rotonda. */
+function plaza(m: WorldMap) {
+  const W = m.nx + 1, base = 175.8, calle = m.roads.find(r => r.n === 'Plaça de Barcelona')!, eje: number[] = []; for (let i = 0; i < calle.p.length; i += 3) eje.push(calle.p[i], calle.p[i + 2])
+  const alEje = (x: number, z: number) => { let b = 1e9; for (let i = 0; i + 3 < eje.length; i += 2) { const dx = eje[i + 2] - eje[i], dz = eje[i + 3] - eje[i + 1], t = Math.min(1, Math.max(0, ((x - eje[i]) * dx + (z - eje[i + 1]) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(x - eje[i] - dx * t, z - eje[i + 1] - dz * t)) } return b }
+  const nodo = (x0: number, x1: number, z0: number, z1: number, f: (x: number, z: number, o: number) => void) => { for (let j = Math.floor((z0 - m.z0) / m.s); j <= (z1 - m.z0) / m.s; j++) for (let i = Math.floor((x0 - m.x0) / m.s); i <= (x1 - m.x0) / m.s; i++) f(m.x0 + i * m.s, m.z0 + j * m.s, j * W + i) }
+  nodo(140, 218, -46, 24, (x, z, o) => { const d = inPoly(PARQUE, x, z) ? 0 : Math.max(0, alEje(x, z) - 3.6), h = m.h[o]; if (h > base) m.h[o] += (h - base) * -.45 * suave(1 - d / 12); if (d === 0) m.cls[o] = 7 })
+  const { x: X, z: Z } = ROTONDA, h0 = [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]].map(([a, b]) => m.terrain(X + a, Z + b)), c = h0.reduce((a, b) => a + b) / 5, gx = (h0[1] - h0[2]) / 16, gz = (h0[3] - h0[4]) / 16
+  nodo(X - 20, X + 20, Z - 20, Z + 20, (x, z, o) => { const w = suave((18 - Math.hypot(x - X, z - Z)) / 6); m.h[o] += (c + gx * (x - X) + gz * (z - Z) - m.h[o]) * w; if (w === 1) m.cls[o] = 7 })
+  for (const r of m.roads) if (!r.b) for (let i = 0; i < r.p.length; i += 3) if (Math.hypot(r.p[i] - 172, r.p[i + 2] + 8) < 46) r.p[i + 1] = m.terrain(r.p[i], r.p[i + 2])
+  for (const d of m.doors) if (Math.hypot(d.x - 172, d.z + 8) < 50) d.y = m.terrain(d.x + d.nx, d.z + d.nz)
+  // plantas que se ven en las fotos y arranque de cada fachada a la cota de su acera
+  for (const [i, f, nx, nz] of [[381, 3, -.7, .71], [382, 3, -.98, .21], [383, 3, -.96, .29], [385, 2, -.98, .19], [387, 2, -.93, .37], [394, 3, -.18, .98], [395, 4, -.18, .98], [399, 1, -.13, .99], [393, 1, -.4, .92], [409, 1, .67, .74], [408, 3, -.33, .94], [337, 3, -.23, -.97], [212, 3, .31, -.95]]) { const b = m.buildings[i], q = frente(m, i, [nx, nz]); b.f = f; b.y = i === 212 ? b.y : m.terrain(q.x + q.nx * .8, q.z + q.nz * .8) + .1; b.lo = Math.min(b.lo, b.y - 3) }
+  const b = m.places.find(q => q.id === 'bonarea')!; b.y = m.terrain(b.x + b.nx * 1.5, b.z + b.nz * 1.5)
+}
+
 export function ajustar(m: WorldMap) {
   if (!m.places.some(q => q.id === 'forn')) { const i = info.find(q => q.id === 'forn')!; m.places.push({ ...i, x: 0, z: 0, y: 0, nx: -.35, nz: .94, g: 27, len: 0, off: 0 } as Place) }
-  piscina(m)
+  piscina(m); plaza(m)
   const c = calle(m), { p } = c, ramp = (u: number) => { const t = Math.min(1, Math.max(0, Math.min((u - VIA.u0 + 8) / 10, (VIA.u1 + 10 - u) / 10))); return t * t * (3 - 2 * t) }, move = (x: number, z: number): [number, number] => { const [u, v] = c.uv(x, z), k = Math.abs(v - 6.3) < 1.6 ? ramp(u) * .85 : 0; return [x - p.nx * k, z - p.nz * k] }
   // los carriles van pegados al norte; al sur queda la franja de aparcamiento
   const i = m.roads.findIndex(r => r.k === 'tertiary' && r.n === 'Carrer de Joaquim Borràs'), r = m.roads[i]; if (r) {

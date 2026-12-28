@@ -5,7 +5,7 @@ import { Geo, flat } from './geo'
 import { solid, METAL } from './surface'
 import type { Pose } from '../player/avatar'
 import { human, Figure } from '../player/people'
-import { SQUARES, petancaY, Seat } from '../places/exterior'
+import { SQUARES, PISTAS, enPista, petancaY, Seat } from '../places/exterior'
 import type { Place } from './map'
 
 type Prop = 'bolsa' | 'basura' | 'bandeja'
@@ -28,8 +28,9 @@ export class Scenes {
     const lc = map.place('lacova'), T = seats.filter(s => s.place === 'lacova'); if (T.length) { const L = [T[0], T[Math.floor(T.length / 2)], T[T.length - 1]], o = { x: lc.x + lc.nx * 1.2, z: lc.z + lc.nz * 1.2 }, steps: Step[] = []; for (const s of L) steps.push({ x: lc.x + lc.nx * .2, z: lc.z + lc.nz * .2, hide: true, t: 5, prop: 'bandeja' }, { ...o }, { x: s.x - lc.nx * .9, z: s.z - lc.nz * .9, face: [lc.nx, lc.nz], t: 4, pose: 'talk' }, { x: s.x - lc.nx * .9, z: s.z - lc.nz * .9, face: [lc.nx, lc.nz], t: .5, prop: null }, { ...o }); add({ id: 'camarero', x: lc.x, z: lc.z, from: 10, to: 23.5, steps }) }
     const { x, z, y } = this.park, at = (a: number, b: number) => ({ x: x + a, z: z + b })
     for (const [a, b] of [[9.5, 13.5], [16.5, 20.5]]) { add({ id: 'parque', x, z, from: a, to: b, kid: true, swing: 0, steps: [{ ...at(-2.6, 0), t: 99, pose: 'sit' }] }); add({ id: 'parque', x, z, from: a, to: b, kid: true, steps: [{ ...at(3.4, 2.6), v: 2.6 }, { ...at(-1, 3.4), v: 2.6 }, { ...at(.4, 2.2), v: 2.4, t: 1.5, pose: 'wave' }] }); add({ id: 'parque', x, z, from: a, to: b, kid: true, steps: [{ ...at(-1.4, 2.9), v: 2.3 }, { ...at(3.8, 1.8), v: 2.3 }, { ...at(1.6, 3.8), v: 2.2, t: 2, pose: 'dance' }] }); add({ id: 'parque', x, z, from: a, to: b, steps: [{ ...at(-2.6, -1.7), face: [0, 1], t: 9, pose: 'talk' }] }); add({ id: 'parque', x, z, from: a, to: b, steps: [{ ...at(4.4, -1), face: [-1, .6], t: 7 }, { ...at(4.4, -1), face: [-1, .6], t: 5, pose: 'wave' }] }) }
-    const P = SQUARES.petanca, py = petancaY(map) + .08; add({ id: 'petanca', x: P.x, z: P.z, from: 17, to: 21, thrower: true, steps: [{ x: P.x, z: P.z - 6, y: py, face: [0, 1], t: 60, pose: 'throw' }] }); for (const [a, b, q] of [[-1.7, 1.5, 'talk'], [-1.7, 2.8, 'idle'], [1.8, 4.6, 'idle']] as [number, number, Pose][]) add({ id: 'petanca', x: P.x, z: P.z, from: 17, to: 21, steps: [{ x: P.x + a, z: P.z + b, y: py, face: [-Math.sign(a), .15], t: 60, pose: q }] })
-    const g = new Geo(); g.ball(.075, 0, 0, 0, '#a7adb3'); this.ball = new THREE.Mesh(g.build(), flat); this.still = new THREE.InstancedMesh(this.ball.geometry, flat, 5); for (let i = 0; i < 5; i++) this.still.setMatrixAt(i, new THREE.Matrix4().makeTranslation(P.x + (rnd(i) - .5) * 1.8, py + .07, P.z + 2.4 + rnd(i + 9) * 2)); this.still.computeBoundingSphere(); this.ball.visible = this.still.visible = false; this.group.add(this.ball, this.still); void y
+    for (const [k, P] of PISTAS.entries()) { const py = petancaY(map, P) + .08, c = Math.cos(P.a), d = Math.sin(P.a), sitio = (u: number, v: number, fu: number, fv: number) => { const [X, Z] = enPista(P, u, v); return { x: X, z: Z, y: py, face: [fu * c + fv * d, -fu * d + fv * c] as [number, number], t: 60 } }, base = { id: 'petanca', x: P.x, z: P.z, from: k ? 17 : 10.5, to: 21 }
+      add({ ...base, thrower: true, steps: [{ ...sitio(0, -6, 0, 1), pose: 'throw' }] }); for (const [a, b, q] of [[-1.7, 1.5, 'talk'], [-1.7, 2.8, 'idle'], [1.8, 4.6, 'idle']] as [number, number, Pose][]) add({ ...base, steps: [{ ...sitio(a, b, -Math.sign(a), .15), pose: q }] }) }
+    const g = new Geo(); g.ball(.075, 0, 0, 0, '#a7adb3'); this.ball = new THREE.Mesh(g.build(), flat); this.still = new THREE.InstancedMesh(this.ball.geometry, flat, 5 * PISTAS.length); PISTAS.forEach((P, k) => { const py = petancaY(map, P) + .08; for (let i = 0; i < 5; i++) { const [X, Z] = enPista(P, (rnd(i) - .5) * 1.8, 2.4 + rnd(i + 9) * 2); this.still.setMatrixAt(k * 5 + i, new THREE.Matrix4().makeTranslation(X, py + .07, Z)) } }); this.still.computeBoundingSphere(); this.ball.visible = this.still.visible = false; this.group.add(this.ball, this.still); void y
   }
   private clear(ax: number, az: number, bx: number, bz: number) { const l = Math.hypot(bx - ax, bz - az); for (let s = 0; s <= l; s += .6) { const x = ax + (bx - ax) * s / l, z = az + (bz - az) * s / l; if (this.map.blocked(x, z, .38, this.map.terrain(x, z) + .5)) return false } return true }
   /** Portal cercano al que se llega andando en línea recta. */
@@ -75,7 +76,7 @@ export class Scenes {
         }
       }
       if (o.s.id === 'petanca' && busy) o.a.root.visible = false; else if (o.s.id === 'petanca') o.a.root.visible = true
-      if (o.s.thrower && !busy) { const c = this.t % 7; if (c < 1.3) { const f = c / 1.3; this.ball.visible = true; this.ball.position.set(o.x + .25, o.y + 1 + f * (1 - f) * 7 - f * .93, o.z + .4 + f * 8.6) } }
+      if (o.s.thrower && !busy) { const c = this.t % 7; if (c < 1.3) { const f = c / 1.3; this.ball.visible = true; const s = Math.sin(o.yaw), q = Math.cos(o.yaw), v = .4 + f * 8.6; this.ball.position.set(o.x + .25 * q + v * s, o.y + 1 + f * (1 - f) * 7 - f * .93, o.z - .25 * s + v * q) } }
       const s = o.s.steps[o.i]; o.y = s.y ?? (o.s.id === 'parque' ? this.park.y : this.map.ground(o.x, o.z, o.y)); o.a.root.position.set(o.x, o.y, o.z); o.a.root.rotation.y = o.yaw; if (o.a.root.visible) o.a.update(dt, sp)
     }
   }

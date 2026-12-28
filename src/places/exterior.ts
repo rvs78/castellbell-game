@@ -8,12 +8,18 @@ import { buildBorras } from './borras'
 import { buildPiscina } from './piscina'
 
 /** Locales con fachada propia, modelada según las fotografías. */
-const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn'])
+const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn', 'bonarea'])
 
 export interface Seat { place: string; x: number; y: number; z: number; yaw: number; taken?: boolean }
-export const SQUARES = { petanca: { x: -459, z: -281 }, festa: { x: 160, z: -62 } }
+/** Pistas de petanca y recinto de la fiesta. `a` gira la pista; se lanza hacia su -z local. */
+export const SQUARES = { petanca: { x: -459, z: -281, a: 0 }, barcelona: { x: 179.7, z: -8.4, a: 1.22 }, festa: { x: 160, z: -62 } }
+export type Pista = { x: number; z: number; a: number }
+export const PISTAS: Pista[] = [SQUARES.barcelona, SQUARES.petanca]
+/** De coordenadas de la pista a coordenadas del mapa. */
+export const enPista = (p: Pista, u: number, v: number): [number, number] => { const s = Math.sin(p.a), c = Math.cos(p.a); return [p.x + u * c + v * s, p.z - u * s + v * c] }
+export const pistaCerca = (x: number, z: number) => PISTAS.reduce((a, b) => Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a)
 /** La pista es plana: se apoya en el punto más alto del solar. */
-export const petancaY = (m: WorldMap) => { let y = 0; for (const a of [-2.5, 0, 2.5]) for (let b = -7; b <= 7; b += 3.5) y = Math.max(y, m.terrain(SQUARES.petanca.x + a, SQUARES.petanca.z + b)); return y }
+export const petancaY = (m: WorldMap, p: Pista = SQUARES.petanca) => { let y = 0; for (const a of [-2.5, 0, 2.5]) for (let b = -7; b <= 7; b += 3.5) y = Math.max(y, m.terrain(...enPista(p, a, b))); return y }
 /** Marco local de un lugar: +z mira a la calle, +x a lo largo de la fachada. */
 class Frame {
   ry: number; constructor(public p: Place) { this.ry = Math.atan2(p.nx, p.nz) }
@@ -70,8 +76,10 @@ export class Exterior {
     else if (p.id === 'vilar') this.hermitage(g, p)
     else if (p.id === 'casino') { f.box(g, 2, 2.8, .12, 0, 1.4, .06, '#5a3a24'); f.box(g, 2.6, .2, .5, 0, 3.45, .2, '#e8d9b8'); for (const u of [-1.2, 1.2]) f.box(g, .28, 3.4, .2, u, 1.7, .1, '#e8d9b8') }
     if (p.id === 'piscina') this.pool(g, p)
+    // los hitos se ven desde lejos: no entran en el recorte por distancia
+    const hito = ['castell', 'bauma', 'vilar', 'pontvell'].includes(p.id)
     if (p.kind === 'sight' && !p.open) { const [x, z] = f.at(3.4, 1.55); g.box(.08, 1.6, .08, x, p.y + .7, z, '#4a4f55') }
-    this.mesh(g)
+    const malla = this.mesh(g); if (hito && malla) malla.name = 'fijo'
   }
   /** Busca sitio real junto a la puerta para mesas, fuera de la calzada. */
   private terrace(g: Geo, p: Place) {
@@ -130,6 +138,8 @@ export class Exterior {
     for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, px = x + Math.cos(a) * 8, pz = z + Math.sin(a) * 8, py = this.map.terrain(px, pz); g.cyl(.05, .07, 4.4, px, py + 2.2, pz, '#4a4f55', 5); for (let i = 1; i < 9; i++) { const t = i / 9; l.ball(.1, px + (x - px) * t, py + 4.4 + (y + 5.4 - py - 4.4) * t - Math.sin(t * 3.14) * .7, pz + (z - pz) * t, ['#f4b730', '#e5484d', '#4fa3e0', '#6cc070'][i % 4], 1, 1, 1, 0, 0) } }
     const a = new THREE.Mesh(g.build(), flat), b = new THREE.Mesh(l.build(), this.bulbs); a.castShadow = true; this.festa.add(a, b); this.festa.visible = false; this.group.add(this.festa)
   }
-  update(festa: boolean) { const n = night.value; this.lampGlow.color.set('#6d7278').lerp(new THREE.Color('#ffe0a0'), n); this.signMat.emissiveIntensity = .12 + n * .6; this.festa.visible = festa; this.borras.noche() }
+  /** Oculta lo que a esa distancia ya no se distingue: solo piezas de menos de 80 m de radio. */
+  private recorta(x: number, z: number) { for (const o of [...this.group.children, ...this.borras.group.children]) if (o instanceof THREE.Mesh && o.name !== 'fijo') { const s = o.geometry.boundingSphere as THREE.Sphere | null; if (s && s.radius < 80) o.visible = Math.hypot(s.center.x - x, s.center.z - z) < 320 + s.radius } }
+  update(festa: boolean, x: number, z: number) { this.recorta(x, z); const n = night.value; this.lampGlow.color.set('#6d7278').lerp(new THREE.Color('#ffe0a0'), n); this.signMat.emissiveIntensity = .12 + n * .6; this.festa.visible = festa; this.borras.noche() }
 }
 void glow

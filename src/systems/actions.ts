@@ -2,7 +2,7 @@
 import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos, usar } from './ruta'
 import type { Game } from '../game'
 import { Room } from '../places/interior'
-import { SQUARES, Seat } from '../places/exterior'
+import { SQUARES, Seat, pistaCerca } from '../places/exterior'
 import { human } from '../player/people'
 import { maker } from '../player/creator'
 import { BIKES, CAR_COLORS, Vehicle, conArticulo, modelo, MODELS } from '../vehicles/vehicle'
@@ -66,7 +66,7 @@ export class Actions {
     for (const q of g.life.sitters) { const d = Math.hypot(q.s.x - x, q.s.z - z); if (d < 1.4) add(`Hablar con ${q.name}`, 4 - d * .5, () => this.talk(q.name)) }
     for (const s of g.ext.seats) if (!s.taken) { const d = Math.hypot(s.x - x, s.z - z); if (d < 1.3) add('Sentarse en la terraza', 4.5 - d, () => this.sit(s)) }
     for (const d of map.doors) if (Math.abs(d.x - x) < 2 && Math.abs(d.z - z) < 2 && Math.hypot(d.x + d.nx * .6 - x, d.z + d.nz * .6 - z) < 1.5 && !map.places.some(p => Math.hypot(p.x - d.x, p.z - d.z) < 2.5)) { add('Llamar a la puerta', 3, () => this.knock(d)); break }
-    const P = SQUARES.petanca, F = SQUARES.festa; if (Math.hypot(P.x - x, P.z - z) < 8) add('Jugar a la petanca', 4, () => petanca(g)); if (isFesta(this.s.d.day, this.s.d.hour) && Math.hypot(F.x - x, F.z - z) < 11) add('Bailar', 3.8, () => dance(g))
+    const P = pistaCerca(x, z), F = SQUARES.festa; if (Math.hypot(P.x - x, P.z - z) < 8) add('Jugar a la petanca', 4, () => petanca(g)); if (isFesta(this.s.d.day, this.s.d.hour) && Math.hypot(F.x - x, F.z - z) < 11) add('Bailar', 3.8, () => dance(g))
     if (!o.length) { const s = Math.sin(g.yaw), c = Math.cos(g.yaw); for (const r of [2, 4, 6]) if (map.classAt(x + s * r, z + c * r) === 4 && y - (map.waterLevelAt(x, z) ?? -99) < 4) { add('Pescar', 1, () => fish(g)); break } }
     return o
   }
@@ -184,7 +184,7 @@ export class Actions {
     const g = this.g, j = this.job?.stops[this.job.i]; if (j) return j; const r = ruta(this.s)
     if (r.activa) return g.map.place(etapas[r.etapa].id)
     if (g.target) return g.target; const q = this.s.d.mission, m = q && this.s.missions.get(q.id); if (!q || !m) return null; const s = m.steps[q.step], k = STEP_PLACE[`${s.on}:${s.id ?? ''}`]; if (!k) return null
-    if (k === '@car') return g.mine && { x: g.mine.x, z: g.mine.z, name: 'Tu coche' }; if (k === '@petanca') return { ...SQUARES.petanca, name: 'Pista de petanca' }; const p = g.map.place(k); return { x: p.x, z: p.z, name: p.name }
+    if (k === '@car') return g.mine && { x: g.mine.x, z: g.mine.z, name: 'Tu coche' }; if (k === '@petanca') return { ...pistaCerca(g.x, g.z), name: 'Pista de petanca' }; const p = g.map.place(k); return { x: p.x, z: p.z, name: p.name }
   }
   hud() {
     const g = this.g, t = this.goal(), P = this.back && g.room ? this.back : g, d = t ? Math.hypot(t.x - P.x, t.z - P.z) : 0, m = d > 950 ? `${(d / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(d / 5) * 5} m`; if (++this.mm % 3 === 0 && !g.room) this.ui.mini(g.map, g.x, g.z, g.car ? g.car.yaw : g.yaw, g.map.places, t, g.life.cops.map(c => c.v), g.car ? 150 : 95)

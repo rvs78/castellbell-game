@@ -48,6 +48,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - `tools/bake-map/`: generación del mapa a partir de datos abiertos.
 - `src/player/people.ts`: personas realistas, reparto y poses propias.
 - `src/player/wardrobe.ts` y `creator.ts`: vestidor (cabeza, ropa, colores, complexión y complementos) y su pantalla.
+- `src/places/fachada.ts`: piezas para componer fachadas y rótulos; `barcelona.ts`: rotonda, plaça de Barcelona y su contorno.
 - `src/places/borras.ts` y `piscina.ts`: fachadas, terraza, mobiliario y piscina modelados a mano; `ajustes.ts` corrige el mapa base.
 - `src/world/scenes.ts`: rutinas de los vecinos con su horario y parque infantil.
 - `src/world/surround.ts`: Montserrat, vallas del límite y contenedores (posiciones en `CONTAINERS`).
