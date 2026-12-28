@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check": "tsc --noEmit",
+    "formato": "prettier --write src tests tools servidor/chat/src vite.config.ts",
     "prueba": "node tools/pruebas/correr.mjs",
     "tareas": "node tools/tareas.mjs",
     "audios": "node tools/audios.mjs"
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@types/three": "^0.188.0",
+    "prettier": "3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

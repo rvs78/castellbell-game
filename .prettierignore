@@ -1,0 +1,10 @@
+# Solo se formatea el código: src, tests, tools y servidor/chat/src
+*.md
+*.json
+*.jsonc
+*.html
+*.webmanifest
+public
+dist
+capturas
+agentes
