@@ -1,0 +1,12 @@
+[
+  { "id": "nb-gris", "marca": "New Balance", "nombre": "Zapatillas grises", "precio": 130, "zona": "shoes", "color": "#8c9196" },
+  { "id": "nike-blancas", "marca": "Nike", "nombre": "Zapatillas blancas", "precio": 110, "zona": "shoes", "color": "#efece4" },
+  { "id": "adidas-negras", "marca": "Adidas", "nombre": "Zapatillas negras", "precio": 95, "zona": "shoes", "color": "#1f2226" },
+  { "id": "nike-sudadera", "marca": "Nike", "nombre": "Sudadera negra", "precio": 85, "zona": "top", "color": "#1f2226", "tejido": 4, "texto": "NIKE", "tinta": "#f5f5f2", "cuerpo": {"m": "Male_Adult_02", "f": "Female_Adult_12"} },
+  { "id": "adidas-sudadera", "marca": "Adidas", "nombre": "Sudadera azul", "precio": 80, "zona": "top", "color": "#23407f", "tejido": 4, "texto": "adidas", "tinta": "#f5f5f2", "cuerpo": {"m": "Male_Adult_02", "f": "Female_Adult_12"} },
+  { "id": "nb-camiseta", "marca": "New Balance", "nombre": "Camiseta blanca", "precio": 60, "zona": "top", "color": "#efece4", "texto": "New Balance", "tinta": "#a32b30", "cuerpo": {"m": "Male_Adult_09", "f": "Female_Adult_08"} },
+  { "id": "champion-sudadera", "marca": "Champion", "nombre": "Sudadera roja", "precio": 75, "zona": "top", "color": "#a32b30", "tejido": 4, "texto": "Champion", "tinta": "#f5f5f2", "cuerpo": {"m": "Male_Adult_02", "f": "Female_Adult_12"} },
+  { "id": "tnf-forro", "marca": "The North Face", "nombre": "Forro polar mostaza", "precio": 180, "zona": "top", "color": "#d9a52b", "tejido": 8, "texto": "THE NORTH FACE", "tinta": "#1f2226", "cuerpo": {"m": "Male_Adult_02", "f": "Female_Adult_12"} },
+  { "id": "levis-vaqueros", "marca": "Levi's", "nombre": "Vaqueros", "precio": 99, "zona": "bottom", "color": "#43546f", "tejido": 3 },
+  { "id": "adidas-chandal", "marca": "Adidas", "nombre": "Pantalón de chándal", "precio": 70, "zona": "bottom", "color": "#1f2226", "tejido": 4 }
+]

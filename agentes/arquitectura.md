@@ -24,6 +24,9 @@
 | `src/juegos/` | Minijuegos con carga diferida: recreativas, tragaperras y pádel |
 | `src/systems/bares.ts`, `copas.ts` | Efecto de la cerveza y máquinas de los bares |
 | `src/places/padel.ts` | Pista provisional; posición en `PADEL` de `ajustes.ts` |
+| `src/systems/escala.ts`, `aire.ts` | Escala de dinero, ropa de marca, alcaldía y helicóptero aparcado; precios en `datos/escala.json` y `datos/ropa.json` |
+| `src/places/casa.ts` | Casa en venta, su interior y el helipuerto; posición en `CASA` y `HELI` de `ajustes.ts` |
+| `src/juegos/helicoptero.ts` | Modelo y vuelo |
 | `src/places/datos/`, `src/places/salas.ts` | Valores editables e interiores añadidos |
 | `src/audio/`, `src/ui/` | Sonido generado por código y radio; interfaz |
 

@@ -175,7 +175,7 @@
   {
    "id": "JUE-05",
    "titulo": "Ropa y escala de dinero",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Puntos 3, 11, 12 y 13. Detalle en agentes/PLAN-JUEGO.md.",
@@ -196,7 +196,8 @@
    ],
    "dependeDe": [
     "JUE-01"
-   ]
+   ],
+   "nota": "Precios en datos/escala.json y datos/ropa.json. Pruebas: escala y helicoptero. Tejidos en wardrobe.ts (TEJIDOS)."
   },
   {
    "id": "JUE-06",

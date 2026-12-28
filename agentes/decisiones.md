@@ -30,3 +30,6 @@ No las cambies sin consultar al autor.
 | Radio con canciones de Suno del autor | Las emisoras sin canciones suenan con música generada por código |
 | El tema de la portada va sin su tercera estrofa | Alude a personas reales reconocibles; solo el autor decide si se restituye |
 | El juego acaba al completar 10 misiones; final secreto con la armadura | Decisión del autor |
+| Casa, helipuerto y alcaldía ficticios | No señalar una vivienda ni a un cargo reales; la casa está en un prado sin edificar |
+| Ropa de marca con el nombre en letra neutra | Se piden marcas reales, pero sin logotipos |
+| La alcaldía exige casa y el helicóptero, alcaldía | Mantiene el orden de la escala pedido por el autor |

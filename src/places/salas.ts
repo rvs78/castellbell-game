@@ -1,4 +1,5 @@
 /** Interiores añadidos con el plan de juego. Cada función completa una `Room` ya cerrada y con salida. */
+import { interior } from './casa'
 import * as THREE from 'three'
 import type { Geo } from '../world/geo'
 import { GLASS, L, METAL, SMOOTH } from '../world/surface'
@@ -14,6 +15,7 @@ export function cartel(r: Room, texto: string, x: number, y: number, z: number, 
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: .6 })); m.position.set(x, y, z); r.scene.add(m)
 }
 export const SALAS: Record<string, { w: number; d: number; monta: (r: Room, g: Geo) => void }> = {
+  casa: { w: 12.4, d: 9.4, monta: interior },
   estanc: { w: 7, d: 6, monta(r, g) {
     const z = -r.d / 2
     g.layer = L.wood + 1; g.box(4.6, 1.02, .7, -.4, .51, -1, '#6b4630'); g.layer = SMOOTH; g.box(4.8, .06, .85, -.4, 1.05, -1, '#e4dfd2'); g.layer = 0; r.solid(-.4, -1, 2.4, .45)

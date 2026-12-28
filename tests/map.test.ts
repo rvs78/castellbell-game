@@ -22,7 +22,7 @@ const street = (x: number, z: number) => {
 describe('mapa', () => {
   it('todos los lugares están dentro del área', () => expect(m.places.filter(p => !m.inside(p.x, p.z, 20)).map(p => p.id)).toEqual([]))
   // En la realidad la piscina queda dentro de su recinto y el castillo en lo alto del cerro, lejos de las vías cartografiadas.
-  const FAR: Record<string, number> = { padel: 40, piscina: 60, castell: 30 }
+  const FAR: Record<string, number> = { padel: 40, casa: 25, helipuerto: 65, piscina: 60, castell: 30 }
   it('todos los lugares están a menos de 15 m de una calle, salvo los que no lo están en la realidad', () => expect(m.places.filter(p => street(door(p).x, door(p).z) >= (FAR[p.id] ?? 15)).map(p => p.id)).toEqual([]))
   it('se llega andando desde La Cova hasta la puerta de cada lugar', () => {
     const S = 1.5, W = Math.ceil(m.nx * m.s / S), H = Math.ceil(m.nz * m.s / S), seen = new Uint8Array(W * H), c0 = door(m.place('lacova'))

@@ -1,0 +1,7 @@
+[
+  { "id": "ropa", "nombre": "Ropa de marca", "precio": 60, "sitio": "taller", "texto": "En la tienda de ropa de l'Avinguda de Catalunya, junto al taller" },
+  { "id": "tzr", "nombre": "Yamaha TZR de los 80", "precio": 900, "sitio": "taller", "texto": "En el taller Santos Tyres" },
+  { "id": "casa", "nombre": "Casa propia", "precio": 4000, "sitio": "casa", "texto": "En el prado al norte de la parroquia" },
+  { "id": "alcaldia", "nombre": "Alcaldía de Castellbell", "precio": 9000, "pide": "casa", "sitio": "ajuntament", "texto": "En el Ajuntament, mesa de candidaturas" },
+  { "id": "helicoptero", "nombre": "Helicóptero", "precio": 18000, "pide": "alcaldia", "sitio": "helipuerto", "texto": "En el prado, detrás de la casa" }
+]

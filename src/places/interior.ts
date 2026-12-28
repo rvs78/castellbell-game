@@ -87,6 +87,8 @@ export class Room implements Level {
     const d = this.d; g.box(7, 1.05, .8, 0, .52, -2.2, '#7a5a3a'); g.box(7.2, .07, 1, 0, 1.07, -2.2, '#e9e6df'); this.solid(0, -2.2, 3.6, .5); this.npc('Berta', -1.6, -3.1, 0, 'talk', 41); this.npc('Ferran', 1.6, -3.1, 0, 'idle', 77); g.box(1.3, 1.6, .05, 0, 2, -d / 2 + .05, '#f4c430'); for (let i = 0; i < 4; i++) g.box(1.3, .18, .06, 0, 1.4 + i * .4, -d / 2 + .06, '#c1272d')
     for (const s of [-1, 1]) { g.box(2, .08, .5, s * 4.5, .46, 1.5, '#8a5a2f'); g.box(1.7, .44, .3, s * 4.5, .22, 1.5, '#4a4f55'); this.solid(s * 4.5, 1.5, 1, .25, .5); g.cyl(.25, .2, .5, s * 5.8, .25, 3.9, '#b5623f', 8); g.ball(.5, s * 5.8, .95, 3.9, '#4d7a3f', 1, 1.2, 1, 0, 0) }
     this.npc('Encarna', 4.2, 1.5, Math.PI, 'sit', 13); this.spots.push({ x: -1.6, z: -1.2, r: 1.5, label: 'Hablar en ventanilla', id: 'desk' }, { x: 1.6, z: -1.2, r: 1.5, label: 'Pedir un encargo', id: 'job:ajuntament' })
+    // mesa de candidaturas con urna
+    g.layer = L.wood + 1; g.box(1.6, .8, .8, 5.2, .4, -2.4, '#7a5a3a'); g.layer = 0; g.box(.46, .36, .36, 5.2, .98, -2.4, '#dfe8ea'); g.box(.18, .012, .03, 5.2, 1.166, -2.4, '#2a2f33'); for (const s of [-1, 1]) g.box(.22, .02, .3, 5.2 + s * .55, .81, -2.35, s < 0 ? '#f4f1e6' : '#f4c430'); this.solid(5.2, -2.4, .85, .45); this.spots.push({ x: 5.2, z: -1.4, r: 1.3, label: 'Mesa de candidaturas', id: 'alcaldia' })
   }
   private shop(g: Geo) {
     const C = ['#c1443a', '#f2efe6', '#e0a24a', '#6f9a4c', '#7ab8cf', '#d9772f']

@@ -8,5 +8,8 @@ import { necesidades } from './necesidades'
 
 import { bares } from './bares'
 import { padel } from '../places/padel'
+import { hogar } from '../places/casa'
+import { aire } from './aire'
+import { escala } from './escala'
 
-export const MODULOS: Modulo[] = [necesidades, golpes, arsenal, botin, caza, bares, padel]
+export const MODULOS: Modulo[] = [necesidades, golpes, arsenal, botin, caza, bares, padel, escala, hogar, aire]

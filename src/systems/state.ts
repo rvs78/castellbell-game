@@ -5,7 +5,7 @@ import { consume, desgasta } from './vital'
 import type { Pesca } from './pescar'
 import { anota, perdona, type Falta, type Faltas } from './ley'
 
-export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit' | 'slot' | 'arcade' | 'padel'
+export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit' | 'slot' | 'arcade' | 'padel' | 'hito'
 export interface GameEvent { type: EventType; id?: string; n?: number }
 export interface MissionStep { text: string; on: EventType; id?: string; count?: number }
 export interface Mission { id: string; title: string; steps: MissionStep[]; reward: number; next?: string }
@@ -20,6 +20,8 @@ export interface Save {
   armas?: Record<string, number>; mano?: string | null; botin?: Record<string, number>; pesca?: Pesca
   /** Alcohol reciente, efecto reducido y récords de los minijuegos. */
   copas?: Copas; suave?: boolean; record?: Record<string, number>
+  /** Escala de dinero conseguida, avisos dados, ropa comprada y dónde quedó el helicóptero (x, z, rumbo). */
+  hitos?: string[]; avisos?: string[]; ropero?: string[]; heli?: [number, number, number]
   radio?: number; dentro?: boolean; tesoro?: boolean
   /** Moto, bicicleta o patinete propio. */
   dos?: { id: string; color: string; health: number; fuel: number } | null
@@ -36,7 +38,7 @@ export class State {
   get canPay() { return (n: number) => this.d.money >= n }
   pay(n: number) { if (this.d.money < n) return false; this.d.money = Math.round((this.d.money - n) * 100) / 100; return true }
   earn(n: number) { this.d.money = Math.round((this.d.money + n) * 100) / 100 }
-  addWanted(n: number) { this.d.heat = Math.min(5, this.d.heat + n); this.d.wanted = Math.min(5, Math.max(this.d.wanted, Math.ceil(this.d.heat - 1e-6))) }
+  addWanted(n: number) { if (this.d.hitos?.includes('alcaldia')) return; this.d.heat = Math.min(5, this.d.heat + n); this.d.wanted = Math.min(5, Math.max(this.d.wanted, Math.ceil(this.d.heat - 1e-6))) }
   /** Robo o choque: solo trae estrellas al repetirlo (ley.ts). */
   falta(k: Falta) { const r = anota(this.d, k); if (r.salta) this.addWanted(1); return r }
   /** Multa sin persecución: se acumula en el Ajuntament. */

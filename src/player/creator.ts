@@ -1,7 +1,7 @@
 /** Portada y creador de avatar. */
 import type { Look } from './avatar'
 import { HEROES, alDia, heroLook } from './people'
-import { GENTE, PIEZAS, TONOS, zona } from './wardrobe'
+import { GENTE, PIEZAS, TEJIDOS, TONOS, zona } from './wardrobe'
 import { el, $, esc, UI } from '../ui/ui'
 import { CREDITS } from '../places/content'
 
@@ -35,14 +35,15 @@ export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') 
     const grid = (label: string, key: 'real' | 'ropa', hoja: string) => { const g = sexo(k), now = key === 'ropa' ? k.ropa ?? k.real : k.real; return `<div class="field"><span>${label}</span><div class="presets">${GENTE[g].map((id, i) => `<button data-key="${key}" data-id="${id}" aria-label="${label} ${i + 1}" aria-pressed="${now === id}">${lamina(g, i, hoja)}</button>`).join('')}</div></div>` }
     const sw = (label: string, key: string, now: string | undefined, l: string[], base = true) => `<div class="field"><span>${label}</span><div class="chips">${base ? `<button class="sw base" data-c="${key}" data-s="" aria-label="${label}, el original" aria-pressed="${!now}"></button>` : ''}${l.map((c, i) => `<button class="sw" style="background:${c}" data-c="${key}" data-s="${c}" aria-label="${label}, ${COLOR[c] ?? 'tono ' + (i + 1)}" aria-pressed="${now === c}"></button>`).join('')}</div></div>`
     const chips = (label: string, key: 'gafas' | 'gorro' | 'bolso' | 'extra') => `<div class="field"><span>${label}</span><div class="chips">${PIEZAS[key].map((t, i) => `<button data-key="${key}" data-v="${i}" aria-pressed="${(k[key] ?? 0) === i}">${t}</button>`).join('')}</div></div>`
+    const telas = (label: string, z: string, now = 0) => `<div class="field"><span>${label}</span><div class="chips">${TEJIDOS.map((t, i) => `<button data-tj="${z}" data-v="${i}" aria-pressed="${now === i}">${t}</button>`).join('')}</div></div>`
     const range = (label: string, key: 'tall' | 'wide', a: string, b: string) => `<label class="field"><span>${label}</span><input type="range" min="0" max="1" step=".05" value="${k[key] ?? .5}" data-key="${key}"><small class="ends"><b>${a}</b><b>${b}</b></small></label>`
     const draw = () => {
       const t = k.tinte ?? {}; tabs.innerHTML = Object.entries(T).map(([i, n]) => `<button role="tab" data-tab="${i}" aria-selected="${i === tab}">${n}</button>`).join('')
       body.innerHTML = tab === 'quien' ? `<div class="field inicio"><div class="chips" role="group" aria-label="Cuerpo"><button data-g="f" aria-pressed="${sexo(k) === 'f'}">Mujer</button><button data-g="m" aria-pressed="${sexo(k) === 'm'}">Hombre</button><button data-r="1">Al azar</button><button data-reset="1">Restaurar</button></div></div><div class="field"><div class="presets" aria-label="Personajes">${HEROES.map((h, i) => { const g = /Female/.test(h[1]) ? 'f' : 'm'; return `<button data-p="${i}" aria-pressed="${k.real === h[1] && (k.ropa ?? k.real) === h[1]}">${lamina(g, GENTE[g].indexOf(h[1]), 'cabezas')}${esc(h[0])}</button>` }).join('')}</div></div>`
         : tab === 'cabeza' ? grid('Cara y peinado', 'real', 'cabezas') + sw('Color de pelo', 'hair', t.hair, TONOS.hair) + sw('Tono de piel', 'skin', t.skin, TONOS.skin)
         : tab === 'cuerpo' ? range('Altura', 'tall', 'Más baja', 'Más alta') + range('Complexión', 'wide', 'Delgada', 'Corpulenta') + sw('Tono de piel', 'skin', t.skin, TONOS.skin)
-        : tab === 'ropa' ? grid('Estilo', 'ropa', 'ropa') + sw('Parte de arriba', 'top', t.top, TONOS.ropa) + (zona(k.ropa ?? k.real!, 'bottom') ? sw('Parte de abajo', 'bottom', t.bottom, TONOS.ropa) : '') + sw('Calzado', 'shoes', t.shoes, TONOS.ropa)
-        : chips('Gafas', 'gafas') + chips('En la cabeza', 'gorro') + sw('Color del gorro o la bufanda', 'gorroColor', k.gorroColor ?? '#23407f', TONOS.ropa, false) + chips('Bolso', 'bolso') + sw('Color del bolso', 'bolsoColor', k.bolsoColor ?? '#1f2226', TONOS.ropa, false) + chips('Detalles', 'extra')
+        : tab === 'ropa' ? grid('Estilo', 'ropa', 'ropa') + sw('Parte de arriba', 'top', t.top, TONOS.ropa) + telas('Tejido de arriba', 'top', k.tejido?.top) + (zona(k.ropa ?? k.real!, 'bottom') ? sw('Parte de abajo', 'bottom', t.bottom, TONOS.ropa) + telas('Tejido de abajo', 'bottom', k.tejido?.bottom) : '') + sw('Calzado', 'shoes', t.shoes, TONOS.ropa)
+        : chips('Gafas', 'gafas') + chips('En la cabeza', 'gorro') + sw('Color del gorro o la bufanda', 'gorroColor', k.gorroColor ?? '#23407f', TONOS.ropa, false) + telas('Dibujo del gorro o la bufanda', 'gorro', k.gorroTejido) + chips('Bolso', 'bolso') + sw('Color del bolso', 'bolsoColor', k.bolsoColor ?? '#1f2226', TONOS.ropa, false) + telas('Dibujo del bolso', 'bolso', k.bolsoTejido) + chips('Detalles', 'extra')
       view()
     }
     const nombre = (n: string) => { if (!propio) name.value = k.name = n; else k.name = name.value }
@@ -52,7 +53,7 @@ export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') 
       if (d.reset) { k = structuredClone(inicial); turn = 0; nombre(k.name); draw(); return }
       if (b.classList.contains('big')) { k.name = name.value.trim() || 'Forastero'; s.remove(); res(k); return }
       let sel = ''; if (d.tab) { tab = d.tab; sel = `[data-tab="${d.tab}"]` } else if (d.p) { k = heroLook(+d.p); nombre(k.name); sel = `[data-p="${d.p}"]` } else if (d.g) { if (d.g !== sexo(k)) { const g = d.g as 'f' | 'm'; k = { ...k, real: GENTE[g][0], ropa: undefined }; nombre(NOMBRES[g][0]) } sel = `[data-g="${d.g}"]` } else if (d.r) { k = azar(sexo(k)); nombre(k.name); sel = '[data-r]' }
-      else if (d.id) { if (d.key === 'real') { k.ropa ??= k.real; k.real = d.id } else k.ropa = d.id; sel = `[data-key="${d.key}"][data-id="${d.id}"]` } else if (d.c) { if (d.c === 'gorroColor' || d.c === 'bolsoColor') k[d.c] = d.s!; else k.tinte = { ...k.tinte, [d.c]: d.s || undefined }; sel = `[data-c="${d.c}"][data-s="${d.s}"]` } else if (d.key) { (k as unknown as Record<string, unknown>)[d.key] = +d.v!; sel = `[data-key="${d.key}"][data-v="${d.v}"]` } else return
+      else if (d.id) { if (d.key === 'real') { k.ropa ??= k.real; k.real = d.id } else k.ropa = d.id; sel = `[data-key="${d.key}"][data-id="${d.id}"]` } else if (d.tj) { const v = +d.v!; if (d.tj === 'gorro') k.gorroTejido = v; else if (d.tj === 'bolso') k.bolsoTejido = v; else k.tejido = { ...k.tejido, [d.tj]: v }; sel = `[data-tj="${d.tj}"][data-v="${d.v}"]` } else if (d.c) { if (d.c === 'gorroColor' || d.c === 'bolsoColor') k[d.c] = d.s!; else k.tinte = { ...k.tinte, [d.c]: d.s || undefined }; sel = `[data-c="${d.c}"][data-s="${d.s}"]` } else if (d.key) { (k as unknown as Record<string, unknown>)[d.key] = +d.v!; sel = `[data-key="${d.key}"][data-v="${d.v}"]` } else return
       const y = d.tab ? 0 : body.scrollTop; draw(); body.scrollTop = y; if (sel) ($(sel, s) as HTMLElement | null)?.focus({ preventScroll: true })
     }
     let wait = 0; body.oninput = e => { const t = e.target as HTMLInputElement; if (t.type === 'range') { (k as unknown as Record<string, unknown>)[t.dataset.key!] = +t.value; clearTimeout(wait); wait = window.setTimeout(view, 60) } }

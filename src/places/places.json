@@ -26,5 +26,7 @@
  {"id":"vilar","name":"Santa Maria del Vilar","kind":"sight","lat":41.63373,"lon":1.86056,"color":"#a87a2f"},
  {"id":"pontvell","name":"Pont Vell","kind":"sight","lat":41.64045,"lon":1.85663,"color":"#a87a2f","open":true},
  {"id":"renfe","name":"Estació del Borràs","kind":"station","lat":41.62859,"lon":1.86884,"color":"#5a4a7a"},
- {"id":"fgc","name":"Estació FGC del Burés","kind":"station","lat":41.6405367,"lon":1.8547702,"color":"#5a4a7a"}
+ {"id":"fgc","name":"Estació FGC del Burés","kind":"station","lat":41.6405367,"lon":1.8547702,"color":"#5a4a7a"},
+  { "id": "casa", "name": "Casa en venda", "kind": "home", "lat": 41.63033, "lon": 1.86175, "open": true, "color": "#c4652a" },
+  { "id": "helipuerto", "name": "Heliport", "kind": "sport", "lat": 41.63055, "lon": 1.86145, "open": true, "color": "#6b4590" }
 ]

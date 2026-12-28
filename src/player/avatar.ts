@@ -5,7 +5,9 @@ import type { Apoyo } from '../vehicles/bikes'
 
 export interface Look { name: string; body: number; height: number; skin: string; hair: number; hairColor: string; beard: number; glasses: number; top: number; topColor: string; bottom: number; bottomColor: string; shoes: string; hat: number; hatColor: string; bag: number; real?: string
   /** Personaje realista: `real` presta la cabeza y `ropa`, el cuerpo vestido; sin tinte se conserva el color original. */
-  ropa?: string; tinte?: { skin?: string; hair?: string; top?: string; bottom?: string; shoes?: string }; tall?: number; wide?: number; gafas?: number; gorro?: number; gorroColor?: string; bolso?: number; bolsoColor?: string; extra?: number }
+  ropa?: string; tinte?: { skin?: string; hair?: string; top?: string; bottom?: string; shoes?: string }; tall?: number; wide?: number; gafas?: number; gorro?: number; gorroColor?: string; bolso?: number; bolsoColor?: string; extra?: number
+  /** Tejido de cada prenda y complemento (índice de TEJIDOS), nombre escrito en el pecho y suela blanca. */
+  tejido?: { top?: number; bottom?: number }; gorroTejido?: number; bolsoTejido?: number; marca?: { t: string; c: string }; suela?: boolean }
 export const OPT = {
   skin: ['#f3d0b1', '#e8b893', '#d49a6e', '#b57a4f', '#8a5a3a', '#5e3b28'],
   hairColor: ['#1d1a1a', '#4a2f20', '#7a4b2a', '#c0853f', '#e4c578', '#9a9a9a', '#e9e6df', '#b0392e', '#3f6fae'],

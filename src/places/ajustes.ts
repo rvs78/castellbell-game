@@ -17,9 +17,12 @@ export const enRecinto = (x: number, z: number) => fuera(x, z) === 0
 
 /** Pista de pádel provisional, en la explanada junto al campo de fútbol. */
 export const PADEL = { x: -44, z: -242, hx: 11.5, hz: 6.8, y: 0 }
-function explana(m: WorldMap) {
-  const P = PADEL, W = m.nx + 1, Y = P.y = m.terrain(P.x, P.z), antes = m.llano, d = (x: number, z: number) => Math.hypot(Math.max(0, Math.abs(x - P.x) - P.hx), Math.max(0, Math.abs(z - P.z) - P.hz)); m.llano = (x, z) => d(x, z) === 0 ? Y + .02 : antes(x, z)
-  for (let j = 0; j <= m.nz; j++) for (let i = 0; i < W; i++) { const x = m.x0 + i * m.s, z = m.z0 + j * m.s, k = d(x, z); if (k > 13) continue; const o = j * W + i; m.h[o] = Y + (m.h[o] - Y) * suave((k - 4) / 9) - (k < 1 ? .1 : 0); if (k < 3) m.cls[o] = 2 }
+/** Casa en venta y helipuerto: ficticios, en prados sin edificar junto a la parroquia. */
+export const CASA = { x: -20, z: -145, hx: 9, hz: 8, y: 0 }, HELI = { x: -45, z: -170, hx: 9, hz: 9, y: 0 }
+/** Allana un rectángulo; `lejos` es el ancho del talud y `clase`, el suelo que queda. */
+function explana(m: WorldMap, P: typeof PADEL, lejos = 13, clase = 2) {
+  const W = m.nx + 1, Y = P.y = m.terrain(P.x, P.z), antes = m.llano, d = (x: number, z: number) => Math.hypot(Math.max(0, Math.abs(x - P.x) - P.hx), Math.max(0, Math.abs(z - P.z) - P.hz)); m.llano = (x, z) => d(x, z) === 0 ? Y + .02 : antes(x, z)
+  for (let j = 0; j <= m.nz; j++) for (let i = 0; i < W; i++) { const x = m.x0 + i * m.s, z = m.z0 + j * m.s, k = d(x, z); if (k > lejos) continue; const o = j * W + i; m.h[o] = Y + (m.h[o] - Y) * suave((k - lejos * .3) / (lejos * .7)) - (k < 1 ? .1 : 0); if (k < 3) m.cls[o] = clase }
 }
 
 const cerca = (r: number[], x: number, z: number) => { let b = 1e9; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length, dx = r[j] - r[i], dz = r[j + 1] - r[i + 1], t = Math.min(1, Math.max(0, ((x - r[i]) * dx + (z - r[i + 1]) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(x - r[i] - dx * t, z - r[i + 1] - dz * t)) } return b }
@@ -73,8 +76,8 @@ function aceras(m: WorldMap) {
 
 export function ajustar(m: WorldMap) {
   // lugares que no salen del mapa generado; `estanc` va en una posición provisional hasta que el autor confirme la real
-  for (const [id, x, z, nx, nz, g] of [['forn', 0, 0, -.35, .94, 27], ['estanc', 0, 0, -.35, .94, 0], ['cap', -14.35, -119.75, .3, .954, 75], ['padel', -44, -234.5, 0, 1, 0]] as const) if (!m.places.some(q => q.id === id)) m.places.push({ ...info.find(q => q.id === id)!, x, z, y: 0, nx, nz, g, len: 0, off: 0 } as Place)
-  piscina(m); plaza(m); esglesia(m); explana(m)
+  for (const [id, x, z, nx, nz, g] of [['forn', 0, 0, -.35, .94, 27], ['estanc', 0, 0, -.35, .94, 0], ['cap', -14.35, -119.75, .3, .954, 75], ['padel', -44, -234.5, 0, 1, 0], ['casa', CASA.x, CASA.z + 1.6, 0, 1, 0], ['helipuerto', HELI.x, HELI.z + 4, 0, 1, 0]] as const) if (!m.places.some(q => q.id === id)) m.places.push({ ...info.find(q => q.id === id)!, x, z, y: 0, nx, nz, g, len: 0, off: 0 } as Place)
+  piscina(m); plaza(m); esglesia(m); explana(m, PADEL); explana(m, CASA, 8, 1); explana(m, HELI, 10, 1)
   const c = calle(m), { p } = c, ramp = (u: number) => { const t = Math.min(1, Math.max(0, Math.min((u - VIA.u0 + 8) / 10, (VIA.u1 + 10 - u) / 10))); return t * t * (3 - 2 * t) }, move = (x: number, z: number): [number, number] => { const [u, v] = c.uv(x, z), k = Math.abs(v - 6.3) < 1.6 ? ramp(u) * .85 : 0; return [x - p.nx * k, z - p.nz * k] }
   // los carriles van pegados al norte; al sur queda la franja de aparcamiento
   const i = m.roads.findIndex(r => r.k === 'tertiary' && r.n === 'Carrer de Joaquim Borràs'), r = m.roads[i]; if (r) {

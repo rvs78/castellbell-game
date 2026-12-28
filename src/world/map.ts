@@ -5,7 +5,7 @@ import { ajustar } from '../places/ajustes'
 export type RoadKind = string
 export interface Road { k: RoadKind; w: number; n: string; b: boolean; g: string; p: Float32Array }
 export interface PlaceInfo { id: string; name: string; kind: string; lat: number; lon: number; terrace?: boolean; star?: boolean; color: string; open?: boolean }
-export interface Place extends PlaceInfo { x: number; z: number; y: number; nx: number; nz: number; g: number; len: number; off: number }
+export interface Place extends PlaceInfo { /** No sale en los mapas todavía. */ oculto?: boolean; x: number; z: number; y: number; nx: number; nz: number; g: number; len: number; off: number }
 export interface Building { g: number; f: number; y: number; lo: number; r: number[] }
 export interface Door { g: number; x: number; z: number; nx: number; nz: number; y: number }
 interface Deck { ax: number; ay: number; az: number; bx: number; by: number; bz: number; hw: number }

@@ -43,6 +43,7 @@ export const BIKES: Model[] = [
   dos('vespa', 'Vespa Primavera', 'vespa', 93, 4.8, 11.5, 1100, { motor: { ...MOTO, base: 52, tono: 80, grano: 1.15 }, cuesta: 5 }),
   dos('senda', 'Derbi Senda', 'senda', 62, 4.4, 12, 300, { motor: { base: 92, tono: 190, grano: .8, marchas: 6 }, cuesta: 4.5, campo: .9 }),
   dos('naked', 'Yamaha MT-07', 'naked', 214, 13.5, 16, 2600, { motor: { base: 50, tono: 105, grano: 1.15, marchas: 6 }, cuesta: 5 }),
+  dos('tzr', 'Yamaha TZR 125 de 1987', 'deportiva', 165, 10.5, 15.5, 900, { motor: { base: 88, tono: 178, grano: .95, marchas: 6 }, cuesta: 5 }),
   dos('mtb', 'bicicleta de montaña', 'mtb', 31, 2.7, 9.5, 120, { cuesta: 6.5, campo: .85 }),
   dos('carretera', 'bicicleta de carretera', 'carretera', 42, 3, 9, 260, { cuesta: 6, campo: .3 }),
   dos('electrica', 'bicicleta eléctrica', 'electrica', 27, 3.6, 9, 480, { cuesta: 2.5, campo: .6 }),

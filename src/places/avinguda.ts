@@ -6,6 +6,7 @@ import { L, GLASS, METAL, SMOOTH } from '../world/surface'
 import { CALZADA, PARROQUIA } from './ajustes'
 import { MUROS } from './borras'
 import { FONT, Rotulos, Fachada } from './fachada'
+import { TIENDA } from './tienda'
 import { DESPEJES, utiles } from './suelo'
 
 const BL = '#e9e7e0', TEJA = '#a9573a', LADRILLO = '#a65d45', HORMIGON = '#a9a294', MARINO = '#1c2f4a'
@@ -50,7 +51,7 @@ export function buildAvinguda(map: WorldMap, zonaActual: () => Geo, zona: () => 
     f.box(3.6, .62, .14, T, 2.86, .2, '#17181a', SMOOTH); f.text('santos', 512, 3.3, .52, T, 3.17, .285, (c, W, H) => { c.fillStyle = '#f1efe8'; c.font = `700 50px ${FONT}`; c.fillText('SANTOS TYRES', W / 2, H * .4); c.font = `600 19px ${FONT}`; c.fillText('TALLER MECÀNIC', W * .76, H * .84) })
     f.text('serveis', 90, .42, 1, -1.22, 1.45, .1, (c, W, H) => { c.fillStyle = '#1b1c1e'; c.fillRect(0, 0, W, H); c.fillStyle = '#c62b26'; c.beginPath(); c.moveTo(0, H * .78); c.lineTo(W, H * .6); c.lineTo(W, H); c.lineTo(0, H); c.fill(); c.fillStyle = '#e9e6df'; c.font = `700 15px ${FONT}`; ['Pneumàtics', 'Frens', 'Oli', 'Bateries', 'Diagnosi'].forEach((s, i) => c.fillText(s, W / 2, 22 + i * 22)) })
     // tienda de ropa: toldo beis, rótulo de colores, escaparate blanco con maniquí
-    const R = .95; f.box(3.3, 2.5, .06, R, .05, .08, '#1c2022', GLASS); f.box(3.3, .12, .9, R, -.02, .3, '#b8674a', L.losa + 1)
+    const R = .95; { const [x, z] = f.at(R, 1.2); TIENDA.x = x; TIENDA.z = z } f.box(3.3, 2.5, .06, R, .05, .08, '#1c2022', GLASS); f.box(3.3, .12, .9, R, -.02, .3, '#b8674a', L.losa + 1)
     f.text('escaparate', 330, 3.1, 2.2, R, 1.25, .13, (c, W, H) => { c.fillStyle = '#20262a'; c.fillRect(0, 0, W, H); c.fillStyle = '#c9c2b4'; c.fillRect(W * .7, 0, W * .3, H); const pr = ['#b8283a', '#2f4d7d', '#d9b34a', '#3d6b4c', '#8a4a78']; for (let i = 0; i < 5; i++) { c.fillStyle = pr[i]; c.fillRect(W * .72 + (i % 2) * 40, 14 + i * 40, 34, 28) } c.fillStyle = '#e6d9c8'; c.beginPath(); c.arc(W * .14, 44, 10, 0, 7); c.fill(); c.fillStyle = '#17181b'; c.beginPath(); c.moveTo(W * .08, 62); c.lineTo(W * .2, 62); c.lineTo(W * .24, 176); c.lineTo(W * .04, 176); c.fill(); c.fillStyle = '#8d959b'; c.fillRect(W * .135, 176, 4, 40) })
     for (const u of [-1.6, -.75, .75, 1.6]) f.box(.09, 2.45, .1, R + u, .05, .14, BL, METAL); for (const y of [.05, 2.4]) f.box(3.3, .1, .1, R, y, .14, BL, METAL); f.box(.03, .8, .08, R + .1, .9, .18, '#c9ccce', METAL)
     f.box(3.2, .55, .12, R, 2.55, .14, '#c9402f', SMOOTH); f.text('casual', 420, 3.1, .5, R, 2.82, .21, (c, W, H) => { const q = c.createLinearGradient(0, 0, W, 0); ['#d8232f', '#ef7a22', '#f3c42c', '#5fae4a', '#a8327c', '#e0403a'].forEach((k, i) => q.addColorStop(i / 5, k)); c.fillStyle = q; c.fillRect(0, 0, W, H); c.globalAlpha = .35; for (let r = 60; r > 8; r -= 13) { c.fillStyle = r % 2 ? '#fff' : '#f3c42c'; c.beginPath(); c.arc(W * .72, H / 2, r, 0, 7); c.fill() } c.globalAlpha = 1; c.fillStyle = '#fff'; c.font = `600 36px ${FONT}`; c.fillText('Casual', W * .42, H * .4); c.font = `600 15px ${FONT}`; c.fillText('MODA I COMPLEMENTS', W * .42, H * .82) })
