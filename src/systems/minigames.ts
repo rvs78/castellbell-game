@@ -1,4 +1,4 @@
-/** Minijuegos: barra de puntería compartida por petanca, pesca y baile. */
+/** Minijuegos: barra de puntería compartida por petanca y baile. */
 import * as THREE from 'three'
 import type { Game } from '../game'
 import { enPista, petancaY, pistaCerca } from '../places/exterior'
@@ -19,11 +19,6 @@ export async function petanca(g: Game) {
   const toss = async (c: string, tx: number, tz: number) => { const b = mk(.13, c); all.push(b); const x0 = x - 1, z0 = z + 5.6; for (let s0 = performance.now(), t = 0; t < 1; t = (performance.now() - s0) / 620) { const e = Math.min(1, t * 1.15), q = Math.min(1, e / .72); pon(b, x0 + (tx - x0) * e, y + .13 + Math.sin(q * Math.PI) * (q < 1 ? 1.5 : 0) + (1 - q) * .9, z0 + (tz - z0) * e); await wait(16) } pon(b, tx, y + .13, tz); g.audio.play('boules'); return Math.hypot(tx - jx, tz - jz) }
   for (let i = 0; i < 3; i++) { g.ui.goal(`Petanca, bola ${i + 1} de 3`, 'Suelta la bola cuando el marcador pase por el verde'); const e = await timing(g, { label: 'Lanzar', speed: 2.3 + i * .35, width: .2 }), a = Math.random() * 6.28, r = Math.min(3.2, e * .55); you = Math.min(you, await toss('#8f969c', Math.max(x - 2.2, Math.min(x + 2.2, jx + Math.cos(a) * r * .6)), jz + Math.abs(Math.sin(a)) * r)); await wait(350); const R = .25 + Math.random() * 1.7, A = Math.random() * 6.28; him = Math.min(him, await toss('#8a5a3a', Math.max(x - 2.2, Math.min(x + 2.2, jx + Math.cos(A) * R)), jz + Math.sin(A) * R)); await wait(300) }
   const win = you < him; g.audio.play(win ? 'win' : 'fail'); if (win) g.state.earn(8); g.state.emit({ type: 'petanca' }); g.ui.goal(''); await g.ui.card(win ? '¡Punto para ti!' : 'Gana el Manel', `Tu mejor bola ha quedado a ${Math.round(you * 100)} cm del boliche y la suya a ${Math.round(him * 100)} cm.${win ? '\nTe llevas los 8 € de la apuesta.' : '\nDice que otro día te deja ganar.'}`, [], { close: 'Seguir', img: 'petanca.webp' }); for (const b of all) { b.removeFromParent(); b.geometry.dispose() } g.mode = 'walk'
-}
-export async function fish(g: Game) {
-  g.mode = 'busy'; g.me.pose = 'fish'; const q = new Geo(); q.cyl(.012, .025, 2.6, 0, 1.75, 1.15, '#6b4630', 5, 0, .95); const rod = new THREE.Mesh(q.build(), flat); g.me.root.add(rod); g.audio.play('reel'); g.ui.goal('Pescando', 'Espera a que pique'); await wait(1600 + Math.random() * 2600); g.audio.play('splash', .5); navigator.vibrate?.(80); const e = await timing(g, { label: 'Tirar', speed: 3.6, width: .17, limit: 4 })
-  const F = [['una madrilla', 3], ['un barbo', 6], ['una carpa enorme', 11]] as const, f = F[e < .25 ? 2 : e < .6 ? 1 : 0]; rod.removeFromParent(); rod.geometry.dispose(); g.ui.goal('')
-  if (e <= 1) { g.audio.play('win'); g.state.earn(f[1]); g.state.emit({ type: 'fish' }); g.ui.toast(`Has pescado ${f[0]}. La devuelves al río y el club te da ${f[1]} €`, 'good', 3600) } else { g.audio.play('fail'); g.ui.toast('Se ha escapado') } g.mode = 'walk'
 }
 export async function dance(g: Game) {
   g.mode = 'busy'; g.me.pose = 'dance'; g.camYaw = g.yaw + Math.PI; let ok = 0; for (let i = 0; i < 4; i++) { g.ui.goal(`A bailar, paso ${i + 1} de 4`, 'Marca el paso en el verde'); const e = await timing(g, { label: '¡Ahora!', speed: 3 + i * .5, width: .24, limit: 5 }); if (e <= 1) { ok++; g.audio.play('coin'); g.fire.burst(g.x, g.y + 2.4, g.z, 26, 4) } else g.audio.play('fail') }

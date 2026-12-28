@@ -24,6 +24,7 @@ La [memoria EXP-01](EXP-01.md) recoge los cambios de exploración, fuentes visua
 | [`vehiculo.md`](flujos/vehiculo.md) | Añadir o corregir un coche, moto o bici |
 | [`escena-vecinal.md`](flujos/escena-vecinal.md) | Dar una rutina nueva a los vecinos |
 | [`lugar.md`](flujos/lugar.md) | Añadir un local, una carta, un diálogo o una misión |
+| [`arma.md`](flujos/arma.md) | Añadir un arma u otro objeto que se use con el botón «Usar» |
 | [`radio.md`](flujos/radio.md) | Añadir canciones |
 | [`rendimiento.md`](flujos/rendimiento.md) | Medir y recortar el coste de dibujo |
 | [`mapa.md`](flujos/mapa.md) | Regenerar relieve, calles y edificios |

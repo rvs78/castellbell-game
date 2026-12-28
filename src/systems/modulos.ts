@@ -1,6 +1,9 @@
 /** Módulos activos. Para añadir una mecánica nueva, crea su archivo e inclúyelo aquí. */
 import type { Modulo } from './registro'
+import { arsenal } from './arsenal'
+import { botin } from './botin'
+import { caza } from './caza'
 import { golpes } from './golpes'
 import { necesidades } from './necesidades'
 
-export const MODULOS: Modulo[] = [necesidades, golpes]
+export const MODULOS: Modulo[] = [necesidades, golpes, arsenal, botin, caza]

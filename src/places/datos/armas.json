@@ -1,0 +1,8 @@
+{
+  "bate": { "nombre": "Bate de béisbol", "calibre": "", "alcance": 2.2, "cadencia": 0.65, "dano": 40, "impactos": 1, "municion": 0, "cargador": 0, "largo": true },
+  "tirachinas": { "nombre": "Tirachinas", "calibre": "canicas", "alcance": 22, "cadencia": 0.75, "dano": 14, "impactos": 1, "municion": 20, "cargador": 60, "largo": false },
+  "pistola": { "nombre": "Pistola", "calibre": "9 mm", "alcance": 42, "cadencia": 0.32, "dano": 36, "impactos": 1, "municion": 24, "cargador": 90, "largo": false },
+  "revolver": { "nombre": "Revólver", "calibre": ".38", "alcance": 38, "cadencia": 0.6, "dano": 52, "impactos": 1, "municion": 12, "cargador": 48, "largo": false },
+  "escopeta": { "nombre": "Escopeta", "calibre": "12", "alcance": 26, "cadencia": 1.1, "dano": 16, "impactos": 8, "municion": 10, "cargador": 40, "largo": true },
+  "rifle": { "nombre": "Rifle de caza", "calibre": ".308", "alcance": 130, "cadencia": 1.5, "dano": 110, "impactos": 1, "municion": 10, "cargador": 40, "largo": true }
+}

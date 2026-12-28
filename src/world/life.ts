@@ -10,7 +10,7 @@ import { Scenes } from './scenes'
 
 export const POSTURA = { moto: 'moto', bici: 'cycle', patin: 'patin' } as const
 export const NAMES = ['Josep', 'Maria', 'Jordi', 'Montserrat', 'Antonio', 'Núria', 'Fatima', 'Marc', 'Carme', 'Mohamed', 'Laia', 'Paquita', 'Xavi', 'Dolors', 'Pol', 'Encarna', 'Arnau', 'Rosa', 'Pep', 'Aina']
-export interface Ped { a: Figure; name: string; road: Road; i: number; dir: 1 | -1; side: number; x: number; y: number; z: number; yaw: number; stop: number; v: number; seat?: Seat }
+export interface Ped { a: Figure; name: string; road: Road; i: number; dir: 1 | -1; side: number; x: number; y: number; z: number; yaw: number; stop: number; v: number; seat?: Seat; /** Segundos que lleva huyendo del jugador. */ huye?: number }
 export class Graph {
   adj: { to: number; w: number; hw: number }[][]; constructor(public map: WorldMap) { this.adj = map.raw.nodes.map(() => []); for (const [a, b, o, w] of map.raw.edges) { if (![a, b].every(i => map.inside(map.raw.nodes[i][0], map.raw.nodes[i][1], 34))) continue; const l = Math.hypot(map.raw.nodes[a][0] - map.raw.nodes[b][0], map.raw.nodes[a][1] - map.raw.nodes[b][1]); if (o >= 0) this.adj[a].push({ to: b, w: l, hw: w }); if (o <= 0) this.adj[b].push({ to: a, w: l, hw: w }) } }
   pos(i: number) { return this.map.raw.nodes[i] }
@@ -76,6 +76,7 @@ export class Life {
     if (p.stop > 0) { p.stop -= dt; sp = 0; p.a.pose = 'talk'; p.yaw = Math.atan2(x - p.x, z - p.z) } else {
       const [tx, tz] = this.target(p); let dx = tx - p.x, dz = tz - p.z; const l = Math.hypot(dx, dz); if (l < .7) { p.i += p.dir; if (p.i < 0 || p.i >= p.road.p.length / 3) { p.dir = -p.dir as 1 | -1; p.i += p.dir * 2 } }
       for (const c of cars) if (Math.abs(c.v) > 3 && Math.hypot(c.x - p.x, c.z - p.z) < 9) { const s = Math.sign((p.x - c.x) * c.dir[1] - (p.z - c.z) * c.dir[0]) || 1; dx = c.dir[1] * s * 5; dz = -c.dir[0] * s * 5; sp = 4.5 }
+      if (p.huye) { p.huye = Math.max(0, p.huye - dt); dx = p.x - x; dz = p.z - z; sp = 4.4 }
       const a = Math.atan2(dx, dz); let e = a - p.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); p.yaw += e * Math.min(1, dt * 8); const nx = p.x + Math.sin(p.yaw) * sp * dt, nz = p.z + Math.cos(p.yaw) * sp * dt, q = this.map.collide(nx, nz, .3, p.y + .4); p.x = q.x; p.z = q.z; if (q.hit && Math.random() < dt * 1.5) { p.i = Math.max(0, Math.min(p.road.p.length / 3 - 1, p.i + p.dir)) } p.a.pose = 'walk'
     }
     p.y = this.map.ground(p.x, p.z, p.y); p.a.root.position.set(p.x, p.y, p.z); p.a.root.rotation.y = p.yaw; if (d < 70) p.a.update(dt, sp)

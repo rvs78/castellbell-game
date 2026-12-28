@@ -14,7 +14,7 @@ import { Place, Door } from '../world/map'
 import { NAMES } from '../world/life'
 import { repairCost, fuelCost, isFesta, poolOpen, jobPay, slot } from './state'
 import { MENUS, SHOP, ITEM_NAME, CHAT, DOOR, OFFICE, HERITAGE, TRIPS, STEP_PLACE, CREDITS } from '../places/content'
-import { petanca, fish, dance } from './minigames'
+import { petanca, dance } from './minigames'
 import { eur, esc, $, Option } from '../ui/ui'
 
 interface Spot { t: string; p: number; run: () => unknown }
@@ -72,7 +72,7 @@ export class Actions {
     for (const d of map.doors) if (Math.abs(d.x - x) < 2 && Math.abs(d.z - z) < 2 && Math.hypot(d.x + d.nx * .6 - x, d.z + d.nz * .6 - z) < 1.5 && !map.places.some(p => Math.hypot(p.x - d.x, p.z - d.z) < 2.5)) { add('Llamar a la puerta', 3, () => this.knock(d)); break }
     const P = pistaCerca(x, z), F = SQUARES.festa; if (Math.hypot(P.x - x, P.z - z) < 8) add('Jugar a la petanca', 4, () => petanca(g)); if (isFesta(this.s.d.day, this.s.d.hour) && Math.hypot(F.x - x, F.z - z) < 11) add('Bailar', 3.8, () => dance(g))
     for (const m of MODULOS) m.calle?.(g, add)
-    if (!o.length) { const s = Math.sin(g.yaw), c = Math.cos(g.yaw); for (const r of [2, 4, 6]) if (map.classAt(x + s * r, z + c * r) === 4 && y - (map.waterLevelAt(x, z) ?? -99) < 4) { add('Pescar', 1, () => fish(g)); break } }
+    if (!o.length) { const s = Math.sin(g.yaw), c = Math.cos(g.yaw); for (const r of [2, 4, 6]) if (map.classAt(x + s * r, z + c * r) === 4 && y - (map.waterLevelAt(x, z) ?? -99) < 4) { add('Pescar', 1, async () => (await import('./pesca')).pescar(g)); break } }
     return o
   }
   private place(p: Place, d: number, add: (t: string, p: number, run: () => unknown) => void) {

@@ -40,7 +40,7 @@ export function salta(g: Game, x: number, y: number, z: number, n: number, color
 /** Golpe del coche propio: chispas, piezas, abolladura y cuenta de choques. */
 export function impacto(g: Game, v: Vehicle, f: number) {
   const q = v.impacto, y = v.y + .55; if (!q) return
-  g.fire.burst(q.x, y, q.z, Math.min(26, 6 + f * 1.5), 3 + f * .25, '#ffc35a'); if (f > 5) salta(g, q.x, y, q.z, Math.min(12, Math.round(f * .7)), q.con?.color ?? v.color)
+  g.chispa.burst(q.x, y, q.z, Math.min(26, 6 + f * 1.5), 3 + f * .25, '#ffc35a'); if (f > 5) salta(g, q.x, y, q.z, Math.min(12, Math.round(f * .7)), q.con?.color ?? v.color)
   if (f > 5) { v.hunde(q.x, q.z, f); q.con?.hunde(q.x, q.z, f) }
   if (q.con?.jinete && q.con !== v && f > 4) motorista(g, q.con, v)
   const r = g.state.falta('choques'); if (r.salta) g.ui.toast('Cuatro choques seguidos: te busca la policía', 'bad', 3600); else g.ui.toast(`Choque ${r.n} de 4. Al cuarto te buscará la policía`, 'bad')

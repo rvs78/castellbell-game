@@ -5,6 +5,8 @@ import { eur } from '../ui/ui'
 import { dibujo } from '../ui/dibujos'
 import { ITEM_NAME } from '../places/content'
 import { COMIDA, nivel } from './vital'
+import { ARMAS } from './armas'
+import { cambia } from './arsenal'
 import { ruta, secretos, usar } from './ruta'
 
 const espera = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -28,14 +30,17 @@ export function toma(g: Game, id: string) {
 }
 export async function mochila(g: Game): Promise<void> {
   const s = g.state, r = ruta(s), items = Object.entries(s.d.bag), sirve = (id: string) => !!COMIDA[id] || secretos.some(a => a.objeto === id)
-  const i = await g.ui.card('Mochila', items.length ? 'Toca algo para usarlo.' : 'Vacía. La comida que compres aparecerá aquí.', items.map(([id, n]) => {
+  const armas = Object.entries(s.d.armas ?? {}), P = s.d.pesca, cesta = P?.cesta.length ?? 0
+  const i = await g.ui.card('Mochila', items.length || armas.length || P ? 'Toca algo para usarlo.' : 'Vacía. La comida que compres aparecerá aquí.', [...items.map(([id, n]) => {
     const c = COMIDA[id], e = secretos.some(a => a.objeto === id)
     return {
       t: `${ITEM_NAME[id] ?? id}${n > 1 ? ` (${n})` : ''}`, icono: dibujo(id), off: !sirve(id),
       sub: c ? [c[0] > 0 ? `Sacia ${c[0]}` : '', `energía ${c[1] > 0 ? '+' : ''}${c[1]}`].filter(Boolean).join(', ') : e ? `Para la Ruta del Borràs: salud ${r.salud}, vidas ${r.vidas}` : ''
     }
-  }))
+  }), ...armas.map(([id, n]) => ({ t: ARMAS[id].nombre, icono: dibujo(id), sub: [s.d.mano === id ? 'En la mano. Toca para guardarla' : 'Toca para sacarla', ARMAS[id].cargador ? `munición ${n}` : ''].filter(Boolean).join(', ') })),
+  ...(cesta ? [{ t: `Cesta de pesca (${cesta})`, icono: dibujo('cesta'), sub: 'Entregarla o quedarte el pescado' }] : []), ...(P?.buena ? [{ t: 'Caña de carbono', icono: dibujo('cana'), sub: 'Se usa sola al pescar', off: true }] : [])])
   if (i < 0) return
+  if (i >= items.length) { const a = armas[i - items.length]; if (a) cambia(g, s.d.mano === a[0] ? null : a[0]); else await (await import('./pesca')).vende(g); return }
   const id = items[i][0]
   if (COMIDA[id]) toma(g, id)
   else g.ui.toast(usar(s, id) ? `Salud ${r.salud}, vidas ${r.vidas}` : 'No puedes usarlo ahora')

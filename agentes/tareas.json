@@ -121,7 +121,7 @@
   {
    "id": "JUE-03",
    "titulo": "Objetos, armas, caza y pesca",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Puntos 2, 4, 14, 15 y 19. Detalle en agentes/PLAN-JUEGO.md.",
@@ -142,7 +142,8 @@
    ],
    "dependeDe": [
     "JUE-02"
-   ]
+   ],
+   "nota": "Armas en arsenal.ts/armas.ts, escondites en datos/botin.json (se recalculan con tools/botin.mjs), jabalíes en caza.ts, pesca en pesca.ts/pescar.ts. Pruebas: armas, caza y pesca. El tope de 50 peces es por partida."
   },
   {
    "id": "JUE-04",

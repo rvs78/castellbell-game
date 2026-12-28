@@ -1,6 +1,7 @@
 /** Estado de la partida y reglas puras (sin gráficos): fáciles de probar. */
 import type { Look } from '../player/avatar'
 import { consume, desgasta } from './vital'
+import type { Pesca } from './pescar'
 import { anota, perdona, type Falta, type Faltas } from './ley'
 
 export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit'
@@ -14,6 +15,8 @@ export interface Save {
   ruta?: { etapa: number; segundos: number; salud: number; vidas: number; secretos: string[]; activa: boolean }
   /** Robos y choques recientes, en segundos de juego. */
   faltas?: Faltas
+  /** Munición de cada arma encontrada, objeto en la mano, hallazgos (día) y pesca. */
+  armas?: Record<string, number>; mano?: string | null; botin?: Record<string, number>; pesca?: Pesca
   radio?: number; dentro?: boolean; tesoro?: boolean
   /** Moto, bicicleta o patinete propio. */
   dos?: { id: string; color: string; health: number; fuel: number } | null

@@ -1,7 +1,7 @@
 /** Todo el sonido se sintetiza con WebAudio; la radio reproduce los MP3 de public/music. */
 export interface Track { file: string; title: string; artist?: string }
 export interface Station { id: string; name: string; tracks: Track[]; fm?: string }
-type Fx = 'step' | 'splash' | 'horn' | 'door' | 'knock' | 'coin' | 'crash' | 'bell' | 'firework' | 'click' | 'fail' | 'win' | 'glass' | 'ratchet' | 'boules' | 'reel' | 'whistle' | 'jump' | 'camera' | 'pip' | 'cambio' | 'timbre' | 'pito' | 'rueda'
+type Fx = 'disparo' | 'goma' | 'golpe' | 'jabali' | 'step' | 'splash' | 'horn' | 'door' | 'knock' | 'coin' | 'crash' | 'bell' | 'firework' | 'click' | 'fail' | 'win' | 'glass' | 'ratchet' | 'boules' | 'reel' | 'whistle' | 'jump' | 'camera' | 'pip' | 'cambio' | 'timbre' | 'pito' | 'rueda'
 /** Régimen del motor (0–1) según la velocidad y el número de marchas. */
 export const giro = (v: number, max: number, marchas: number) => { const s = Math.abs(v); if (s < .4) return .12; let a = 0; for (let i = 1; i <= marchas; i++) { const b = max * Math.pow(i / marchas, 1.35); if (s <= b || i === marchas) return Math.min(1, .28 + .66 * (s - a) / (b - a) * (i > 1 ? .8 : 1) + (i > 1 ? .13 : 0)); a = b } return 1 }
 const SESIONES = {
@@ -49,6 +49,10 @@ export class Audio {
       case 'click': T(880, 0, .05, 'triangle', .08); break
       case 'fail': T(330, 0, .2, 'triangle', .2, 247); T(247, .2, .4, 'triangle', .2, 165); break
       case 'win': [523, 659, 784, 1047].forEach((f, i) => T(f, i * .09, .32, 'triangle', .16)); break
+      case 'disparo': H(1500, 0, .16, .9 * v, .4, 'lowpass', 220); H(3800, 0, .05, .5 * v); T(95, 0, .16, 'sine', .5 * v, 38); H(500, .1, .5, .16 * v, .4, 'lowpass', 120); break
+      case 'goma': T(420, 0, .09, 'triangle', .18, 170); H(2400, .02, .06, .1); break
+      case 'golpe': H(700, 0, .1, .6 * v, .6, 'lowpass', 180); T(150, 0, .1, 'sine', .3 * v, 60); break
+      case 'jabali': for (const q of [0, .16, .36]) { T(105 + q * 60, q, .13, 'sawtooth', .2 * v, 62); H(420, q, .12, .28 * v, 2, 'bandpass') } break
       case 'glass': T(2600, 0, .3, 'sine', .1); T(3900, .01, .22, 'sine', .06); break
       case 'ratchet': for (let i = 0; i < 12; i++) H(2600, i * .055, .025, .3, 4); break
       case 'boules': T(1500, 0, .09, 'sine', .25 * v, 900); H(2500, 0, .05, .3 * v); break

@@ -80,7 +80,7 @@ function geometry(k: Look) {
   g.skin.forEach((v, i) => { si[i * 4] = v; sw[i * 4] = 1 })
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return geo
 }
-export type Pose = 'idle' | 'walk' | 'run' | 'swim' | 'sit' | 'drive' | 'jump' | 'wave' | 'talk' | 'throw' | 'fish' | 'dance' | 'drink' | 'knock' | 'cycle' | 'moto' | 'patin' | 'caido'
+export type Pose = 'idle' | 'walk' | 'run' | 'swim' | 'sit' | 'drive' | 'jump' | 'wave' | 'talk' | 'throw' | 'fish' | 'dance' | 'drink' | 'knock' | 'cycle' | 'moto' | 'patin' | 'caido' | 'apunta' | 'fusil' | 'golpea' | 'coge'
 /** Ángulos de cada articulación según la pose; sirven tanto al muñeco como a las personas realistas. */
 export class Rig {
   phase = 0; t = Math.random() * 9; tilt = 0; torso = 0; hy = .92; snap = true; cur = new Float32Array(33); private goal = new Float32Array(33)
@@ -98,6 +98,10 @@ export class Rig {
     if (p === 'moto') { R(1, .2); R(2, -.1); R(3, -1, 0, .12); R(5, -1, 0, -.12); R(4, -.55); R(6, -.55); R(7, -1.3, 0, .16); R(9, -1.3, 0, -.16); R(8, 1.45); R(10, 1.45); hy = .84 }
     if (p === 'patin') { R(3, -.75, 0, .1); R(5, -.75, 0, -.1); R(4, -.5); R(6, -.5) } if (this.torso && (p === 'patin' || p === 'cycle' || p === 'moto')) { const l = this.torso; R(0, l * .35); R(1, l * .65); R(2, -l * .72) }
     if (p === 'caido') { R(0, -1.38); R(2, .35); R(3, -.4, 0, 1); R(5, -.7, 0, -.8); R(4, -.5); R(6, -.9); R(7, -.6, 0, .15); R(8, 1); R(9, -.15, 0, -.15); R(10, .35); hy = .17 }
+    if (p === 'apunta') { R(1, .04); R(5, -1.5, 0, -.02); R(6, -.06); R(3, -1.42, 0, -.42); R(4, -.12); R(7, -.14, 0, .06); R(9, .12, 0, -.08) }
+    if (p === 'fusil') { R(1, .06, -.35); R(2, .1, .3); R(5, -.95, 0, .3); R(6, -1.35); R(3, -1.35, 0, -.35); R(4, -.35); R(7, -.2, 0, .06); R(9, .16, 0, -.08) }
+    if (p === 'golpea') { const q = Math.sin(t * 16); R(1, .1, -q * .5); R(5, -1.5 - q * .7, 0, .3 + q * .5); R(6, -.4); R(3, -1.4 - q * .7, 0, -.5 + q * .3); R(4, -.5); R(7, -.3); R(8, .3); R(9, .2) }
+    if (p === 'coge') { R(1, .85); R(2, .2); R(5, -1.05); R(6, -.15); R(3, -.2, 0, .15); R(4, -.7); R(7, -1.55, 0, .1); R(8, 1.95); R(9, -.75, 0, -.1); R(10, 1.75); hy = .5 }
     if (p === 'drink') { R(5, -1.5 - Math.sin(t * 1.4) * .5, 0, -.1); R(6, -1.5) }
     if (p === 'wave') { R(5, -.2, 0, -2.5 + Math.sin(t * 9) * .3); R(6, 0, 0, -.4) }
     if (p === 'talk') { R(3, -.5 + Math.sin(t * 3.1) * .3, 0, .2); R(4, -1); R(5, -.4 + Math.sin(t * 2.3) * .3, 0, -.2); R(6, -1.1); R(2, Math.sin(t * 2.7) * .08, Math.sin(t * 1.3) * .12) }
@@ -119,7 +123,7 @@ export class Avatar {
   }
   private fit() { const s = .92 + this.look.height * .17; this.mesh.scale.setScalar(s) }
   setLook(l: Look) { this.look = l; this.mesh.geometry.dispose(); this.mesh.geometry = geometry(l); this.fit() }
-  hold(o: THREE.Object3D | null) { this.item?.removeFromParent(); this.item = o; if (o) this.bones[6].add(o) }
+  hold(o: THREE.Object3D | null) { this.item?.removeFromParent(); this.item = o; if (o) { if (o.userData.arma) { o.position.set(0, -.26, .02); o.rotation.x = Math.PI / 2 } this.bones[6].add(o) } }
   dispose() { this.mesh.geometry.dispose(); this.mesh.skeleton.dispose(); this.root.removeFromParent() }
   update(dt: number, speed = 0) {
     const r = this.rig; r.tilt = this.tilt; r.step(dt, this.pose, speed); this.bones.forEach((q, i) => q.rotation.set(r.cur[i * 3], r.cur[i * 3 + 1], r.cur[i * 3 + 2])); this.bones[0].position.y = r.hy; if (this.apoyo) { const s = this.mesh.scale.x; this.mesh.position.set(0, this.apoyo.cadera.y - r.hy * s, this.apoyo.cadera.z) } else this.mesh.position.set(0, 0, 0)

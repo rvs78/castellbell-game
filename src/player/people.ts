@@ -30,7 +30,7 @@ export const loaded = () => pool.size
 export async function prepara(l: Look) { const c = l.real ?? HEROES[0][1], r = l.ropa ?? c; await Promise.all([one(c), one(r), conMascaras(c, r)]) }
 /** Las partidas antiguas guardaban personajes ilustrados: pasan a una persona realista con su mismo nombre. */
 export const alDia = (l: Look): Look => l.real ? l : { ...heroLook(0), name: l.name }
-const PROC = new Set<Pose>(['run', 'swim', 'drive', 'jump', 'throw', 'fish', 'dance', 'cycle', 'moto', 'patin', 'caido'])
+const PROC = new Set<Pose>(['run', 'swim', 'drive', 'jump', 'throw', 'fish', 'dance', 'cycle', 'moto', 'patin', 'caido', 'apunta', 'fusil', 'golpea', 'coge'])
 // hueso, articulación del muñeco que lo guía y dirección que debe quedar vertical en reposo
 const MAP: [string, number, string?][] = [['Pelvis', 0], ['Spine', 1], ['Head', 2], ['L_UpperArm', 3, 'L_Forearm'], ['L_Forearm', 4, 'L_Hand'], ['R_UpperArm', 5, 'R_Forearm'], ['R_Forearm', 6, 'R_Hand'], ['L_Thigh', 7], ['L_Calf', 8], ['R_Thigh', 9], ['R_Calf', 10]]
 const PARENT = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9], Q = () => new THREE.Quaternion(), tq = Q(), te = new THREE.Euler(), W = PARENT.map(Q), DOWN = new THREE.Vector3(0, -1, 0)
@@ -75,7 +75,7 @@ export class Person {
       this.play(k); const c = this.an.current; if (c) c.timeScale = p === 'walk' ? Math.max(.4, speed) / (clipInfo(this.set.get('walk')!)?.speed ?? 1.1) / this.a.scene.scale.x : p === 'knock' ? 2 : 1; this.an.update(dt)
       if (this.tilt) this.a.scene.rotation.z = Math.sin(this.t * 1.7) * this.tilt * .09; else this.a.scene.rotation.z = 0
     }
-    if (this.carry) { const h = this.bones.get('R_Hand')!; this.root.updateWorldMatrix(true, false); h.updateWorldMatrix(true, false); this.root.worldToLocal(h.getWorldPosition(this.v)); this.carry.position.set(this.v.x, this.v.y + .28, this.v.z) }
+    if (this.carry) { const h = this.bones.get('R_Hand')!; this.root.updateWorldMatrix(true, false); h.updateWorldMatrix(true, false); this.root.worldToLocal(h.getWorldPosition(this.v)); if (this.carry.userData.arma) { const b = p !== 'apunta' && p !== 'fusil'; this.carry.position.set(this.v.x, this.v.y - .05, this.v.z + .03); this.carry.rotation.set(p === 'golpea' ? -1.1 + Math.sin(this.rig.t * 16) * 1.1 : b ? 1.15 : 0, 0, 0) } else this.carry.position.set(this.v.x, this.v.y + .28, this.v.z) }
   }
   /** Traslada los ángulos del muñeco a los huesos: orientación global = guía × corrección × reposo. */
   private pro(dt: number, p: Pose, speed: number) {
@@ -105,12 +105,14 @@ export class Hero {
   }
   private mount(l: Look, real: boolean) {
     const key = real ? JSON.stringify({ ...l, name: '' }) + tienePiezas(l) : ''; if (this.body && key === this.key) return; const p = this.body?.pose ?? 'idle', t = this.body?.tilt ?? 0; this.body?.dispose(); this.key = key
-    this.body = real ? new Person(l.ropa ?? l.real!, .1, .9 + (l.tall ?? .5) * .2, true, l) : new Avatar(l); this.body.pose = p; this.body.tilt = t; this.root.add(this.body.root)
+    this.body = real ? new Person(l.ropa ?? l.real!, .1, .9 + (l.tall ?? .5) * .2, true, l) : new Avatar(l); this.body.pose = p; this.body.tilt = t; this.root.add(this.body.root); if (this.lleva) this.body.hold(this.lleva)
   }
   /** En la vista interior del coche la cámara está donde la cabeza: se encoge para que no estorbe. */
   cabeza(on: boolean) { this.body.root.traverse(o => { if (/Head$/.test(o.name) && (o as THREE.Bone).isBone) o.scale.setScalar(on ? 1 : .001) }) }
   get pose() { return this.body.pose } set pose(p: Pose) { this.body.pose = p }
-  apoyo: Apoyo | null = null
+  apoyo: Apoyo | null = null; private lleva: THREE.Object3D | null = null
+  /** Objeto en la mano: se conserva al cambiar de ropa. */
+  hold(o: THREE.Object3D | null) { this.lleva = o; this.body.hold(o) }
   casco(t: 'moto' | 'bici' | null) { if (this.body instanceof Person) this.body.casco(t, '#e8e6df') }
   get tilt() { return this.body.tilt } set tilt(t: number) { this.body.tilt = t }
   update(dt: number, speed = 0) { this.body.apoyo = this.apoyo; this.body.update(dt, speed) }

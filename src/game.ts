@@ -8,7 +8,7 @@ import { Forest, Sky } from './world/nature'
 import { Life, POSTURA } from './world/life'
 import { Exterior, SQUARES } from './places/exterior'
 import { Room } from './places/interior'
-import { Look } from './player/avatar'
+import type { Look, Pose } from './player/avatar'
 import { Hero, Figure, human, heroLook, loadPeople, eye as peopleEye } from './player/people'
 import { Input } from './player/input'
 import { Vehicle, modelo } from './vehicles/vehicle'
@@ -23,6 +23,8 @@ import { Audio, giro } from './audio/audio'
 import { UI, $ } from './ui/ui'
 import { MISSIONS } from './places/content'
 import { Actions } from './systems/actions'
+import { MODULOS } from './systems/modulos'
+import { cambia as cambiaArma } from './systems/arsenal'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Post } from './world/post'
 import { Grass, Balconies } from './world/detail'
@@ -35,7 +37,7 @@ const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vec
 /** Rincón del coche escondido: x, z y orientación. */
 const ESCONDITE: [number, number, number] = [-593, -827, 2.93]
 export class Game {
-  scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, .15, 12000); r: THREE.WebGLRenderer; sky: Sky; terrain!: Terrain; forest!: Forest; ext!: Exterior; life!: Life; input: Input; audio = new Audio(); state!: State; act!: Actions; me!: Hero; fire!: Fireworks
+  scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, .15, 12000); r: THREE.WebGLRenderer; sky: Sky; terrain!: Terrain; forest!: Forest; ext!: Exterior; life!: Life; input: Input; audio = new Audio(); state!: State; act!: Actions; me!: Hero; fire!: Fireworks; /** Chispas y polvo de cerca. */ chispa!: Fireworks
   mode: Mode = 'home'; room: Room | null = null; x = 0; y = 0; z = 0; vy = 0; yaw = 0; swim = false; air = false; car: Vehicle | null = null; mine: Vehicle | null = null; /** Moto, bici o patinete propio. */ dos: Vehicle | null = null; private caida = 0; private vuelo = [0, 0]; private tic = 0; extras: Vehicle[] = []; paid = false; quality = 2; fps = 60; time = 0
   camYaw = 0; camPitch = .22; camDist = 4.6; private eye = new V(); private look = 0; private stepT = 0; private tick = 0; private saveT = 0; private last = 0; private slow = 0; private radarT = 0; private drunkT = 0; private seen = false; private bellH = -1; private lamps = [new THREE.PointLight('#ffcf8a', 0, 17, 1.4), new THREE.PointLight('#ffcf8a', 0, 17, 1.4)]; private head = new THREE.SpotLight('#fff0cf', 0, 46, .55, .6, 1.1); private speed = 0; private home = 0; radio = -1; target: { x: number; z: number; name: string } | null = null
   mapGroup = new THREE.Group(); private town!: THREE.Object3D; private roads!: THREE.Object3D; private dancers: Figure[] = []; private limits!: Limits; private post: Post; private roomEnv: THREE.Texture | null = null; private grass!: Grass; private balconies!: Balconies
@@ -49,7 +51,7 @@ export class Game {
     progress(.2, 'Preparando los materiales…'); await loadSurfaces()
     progress(.35, 'Levantando el relieve…'); await pause(); this.terrain = new Terrain(m); this.ext = new Exterior(m); progress(.5, 'Construyendo las casas…'); await pause(); const { root: town, balconies } = buildTown(m, this.ext.skip, new Set(m.places.filter(p => ['bar', 'shop', 'pharmacy', 'garage', 'police'].includes(p.kind)).map(p => p.g))); this.town = town; this.balconies = new Balconies(m, balconies); this.grass = new Grass(m)
     progress(.7, 'Asfaltando las calles…'); await pause(); const roads = this.roads = buildRoads(m), water = buildWater(m); progress(.82, 'Llamando a los vecinos…'); await loadPeople()
-    this.forest = new Forest(m); const bins = buildContainers(m, [...this.ext.seats, ...m.places], this.ext.borras.bins); this.limits = new Limits(m); this.scene.add(bins.mesh, this.limits.group, buildSerra(m.serra, this.sky.fog.color)); this.life = new Life(m, this.ext.seats, bins.sites); for (const [x, z, r] of DESPEJES) this.life.despeja(x, z, r); this.life.onHonk = () => this.audio.play('horn', .3); this.life.train.onArrive = () => { if (this.near('renfe') < 160) this.audio.play('whistle') }; this.fire = new Fireworks(this.scene)
+    this.forest = new Forest(m); const bins = buildContainers(m, [...this.ext.seats, ...m.places], this.ext.borras.bins); this.limits = new Limits(m); this.scene.add(bins.mesh, this.limits.group, buildSerra(m.serra, this.sky.fog.color)); this.life = new Life(m, this.ext.seats, bins.sites); for (const [x, z, r] of DESPEJES) this.life.despeja(x, z, r); this.life.onHonk = () => this.audio.play('horn', .3); this.life.train.onArrive = () => { if (this.near('renfe') < 160) this.audio.play('whistle') }; this.fire = new Fireworks(this.scene); this.chispa = new Fireworks(this.scene, .11)
     this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group); this.scene.add(this.grass.mesh, this.balconies.group, this.mapGroup, this.forest.group, this.life.group); this.ui.bake(m); this.me = new Hero(heroLook(0)); this.me.root.visible = false; this.scene.add(this.me.root)
     const c = m.place('lacova'); for (let i = 0; i < 40; i++) { this.terrain.update(c.x, c.z, 2); this.forest.update(c.x, c.z, 2) } progress(.95, 'Abriendo los bares…'); await pause(); this.wire(); requestAnimationFrame(t => { this.last = t; this.loop(t) })
   }
@@ -58,8 +60,8 @@ export class Game {
   private resize() { this.r.setSize(innerWidth, innerHeight, false); this.cam.aspect = innerWidth / innerHeight; this.lente() }
   private wire() {
     const i = this.input, u = this.ui
-    i.hold($('#bJump'), () => { i.jump = true }); i.hold($('#bBag'), () => void this.act.bolsa()); i.hold($('#bExit'), () => { i.exit = true }); i.hold($('#bHorn'), () => { i.horn = true }); i.hold($('#bCam'), () => this.vista()); i.hold($('#bGear'), () => this.cambia()); i.hold($('#rPrev'), () => this.nextRadio(-1)); i.hold($('#rNext'), () => this.nextRadio()); i.hold($('#rOff'), () => this.sintoniza(this.radio < 0 ? this.ultima : -1)); $('#rDial').onclick = () => { this.dial(); u.emisoras() }; i.hold($('#bGas'), () => { i.gas = 1 }, () => { i.gas = 0 }); i.hold($('#bBrake'), () => { i.gas = -1 }, () => { i.gas = 0 }); $('#act').onclick = () => { i.action = true }
-    $('#menu').onclick = () => void this.act.menu(); $('#mini').onclick = () => this.openMap(); addEventListener('keydown', e => { if (u.open || this.mode === 'home' || this.mode === 'busy' || (e.target as HTMLElement).tagName === 'INPUT') return; if (e.code === 'KeyM') this.openMap(); if (e.code === 'KeyI') void this.act.bolsa(); if (this.car) { if (e.code === 'KeyR') this.nextRadio(); if (e.code === 'KeyC') this.vista(); if (e.code === 'KeyX') this.cambia() } if (e.code === 'Escape') void this.act.menu() })
+    i.hold($('#bJump'), () => { i.jump = true }); i.hold($('#bBag'), () => void this.act.bolsa()); i.hold($('#bUse'), () => { i.use = true }); i.hold($('#bRun'), () => { i.corre = !i.corre; $('#bRun').setAttribute('aria-pressed', String(i.corre)) }); i.hold($('#bExit'), () => { i.exit = true }); i.hold($('#bHorn'), () => { i.horn = true }); i.hold($('#bCam'), () => this.vista()); i.hold($('#bGear'), () => this.cambia()); i.hold($('#rPrev'), () => this.nextRadio(-1)); i.hold($('#rNext'), () => this.nextRadio()); i.hold($('#rOff'), () => this.sintoniza(this.radio < 0 ? this.ultima : -1)); $('#rDial').onclick = () => { this.dial(); u.emisoras() }; i.hold($('#bGas'), () => { i.gas = 1 }, () => { i.gas = 0 }); i.hold($('#bBrake'), () => { i.gas = -1 }, () => { i.gas = 0 }); $('#act').onclick = () => { i.action = true }
+    $('#menu').onclick = () => void this.act.menu(); $('#mini').onclick = () => this.openMap(); addEventListener('keydown', e => { if (u.open || this.mode === 'home' || this.mode === 'busy' || (e.target as HTMLElement).tagName === 'INPUT') return; if (e.code === 'KeyM') this.openMap(); if (e.code === 'KeyI') void this.act.bolsa(); if (e.code === 'KeyQ' && !this.car) cambiaArma(this); if (this.car) { if (e.code === 'KeyR') this.nextRadio(); if (e.code === 'KeyC') this.vista(); if (e.code === 'KeyX') this.cambia() } if (e.code === 'Escape') void this.act.menu() })
     u.onOpen = o => { i.enabled = !o; i.release(); i.keys.clear(); i.take('action') }; u.onClick = () => this.audio.play('click'); this.audio.onTrack = () => this.dial(); document.addEventListener('visibilitychange', () => { if (document.hidden) this.save() })
   }
   openMap() { this.ui.bigMap(this.map, this.x, this.z, this.car ? this.car.yaw : this.yaw, this.target, t => { this.target = t; this.ui.toast(t ? `Destino: ${t.name}` : 'Destino quitado') }) }
@@ -101,7 +103,7 @@ export class Game {
     this.time += dt; waterUniforms.uT.value = this.time
     if (this.mode === 'home') { this.homeCam(dt); return }
     const paused = this.ui.open; if (!paused) { this.state.tick(dt, this.mode === 'walk' && this.corre); this.input.enabled = this.mode !== 'busy' }
-    peopleEye.copy(this.cam.position); if (last) this.lookInput(dt); if (this.room) { this.room.update(dt); if (!paused && this.mode === 'walk') this.walk(dt, this.room) } else { if (!paused) { if (this.mode === 'walk') this.walk(dt, this.map); else if (this.mode === 'drive') this.drive(dt); this.police(dt) } this.life.update(paused ? 0 : dt, this.x, this.z, this.y, this.extras, this.quality, this.state.d.hour, this.mode === 'busy'); this.fire.update(dt); for (const a of this.dancers) a.update(dt) }
+    peopleEye.copy(this.cam.position); if (last) this.lookInput(dt); if (this.room) { this.room.update(dt); if (!paused && this.mode === 'walk') this.walk(dt, this.room) } else { if (!paused) { if (this.mode === 'walk') this.walk(dt, this.map); else if (this.mode === 'drive') this.drive(dt); this.police(dt) } this.life.update(paused ? 0 : dt, this.x, this.z, this.y, this.extras, this.quality, this.state.d.hour, this.mode === 'busy'); this.fire.update(dt); this.chispa.update(dt); for (const a of this.dancers) a.update(dt) }
     if (!paused && this.mode === 'sit') { this.input.take('jump') } if (!paused && this.mode !== 'busy' && this.input.take('action')) void this.act.fire()
     this.me.tilt = Math.max(0, this.state.d.drunk - .25) * 4; if (this.caida > 0 && !paused) this.levanta(dt); if (!this.car) { this.me.root.position.set(this.x, this.y, this.z); this.me.root.rotation.y = this.yaw } this.me.update(dt, this.car ? 0 : this.speed)
     this.act.update(dt, paused); this.saveT += dt; if (this.saveT > 12) { this.saveT = 0; this.save() }
@@ -120,9 +122,9 @@ export class Game {
     if (this.swim) { const T = Math.max(g, w! - 1.02 + Math.sin(this.time * 2) * .04); this.y += (T - this.y) * Math.min(1, dt * 4); this.vy = 0; this.air = false; this.me.pose = 'swim'; if (jump) { this.audio.play('splash', .4) } if (!this.act.wet) this.act.entered(w!) } else {
       this.act.wet = false; if (jump && !this.air) { this.vy = 6.6; this.air = true; this.audio.play('jump') }
       if (this.air || this.y > g + .45) { this.air = true; this.vy -= 19 * dt; this.y += this.vy * dt; if (this.vy < 0 && w !== null && this.y < w - .75 && w - g > 1.15) { this.audio.play('splash'); this.air = false; this.vy = 0 } else if (this.y <= g) { this.y = g; this.air = false; if (this.vy < -3) this.audio.play('step', 2); this.vy = 0 } } else { this.y += (g - this.y) * Math.min(1, dt * 16); this.vy = 0 }
-      this.me.pose = this.air ? 'jump' : this.speed > .25 ? 'walk' : 'idle'; if (!this.air && this.speed > .5) { this.stepT += this.speed * dt; if (this.stepT > (i.run ? 1.9 : 1.1)) { this.stepT = 0; this.audio.play('step') } }
+      this.me.pose = this.air ? 'jump' : this.speed > .25 ? 'walk' : 'idle'; if (this.gesto && !this.air) { if (this.time < this.gesto.hasta - (this.speed > .25 ? .8 : 0)) this.me.pose = this.gesto.pose; else this.gesto = null } if (!this.air && this.speed > .5) { this.stepT += this.speed * dt; if (this.stepT > (i.run ? 1.9 : 1.1)) { this.stepT = 0; this.audio.play('step') } }
     }
-    this.input.take('exit'); this.input.take('horn')
+    this.input.take('exit'); this.input.take('horn'); if (this.input.take('use') && L === this.map && !this.swim) { const m = this.state.d.mano; if (m) for (const q of MODULOS) if (q.usa?.(this, m)) break }
   }
 
   // ---- vehículos ----
@@ -153,6 +155,10 @@ export class Game {
   }
   /** Tira al suelo al jugador si va a pie. */
   derriba(vx: number, vz: number) { if (this.mode !== 'walk' || this.room) return; const l = Math.hypot(vx, vz), k = l > 6 ? 6 / l : 1; this.vuelo = [vx * k, vz * k]; this.mode = 'busy'; this.caida = 2; this.me.pose = 'caido'; this.audio.play('crash', .5); navigator.vibrate?.(120) }
+  /** Postura puntual (disparar, golpear) por encima de la marcha. */
+  gesto: { pose: Pose; hasta: number } | null = null
+  /** Se agacha a recoger algo del suelo. */
+  async agacha() { this.mode = 'busy'; this.speed = 0; this.me.pose = 'coge'; this.audio.play('step'); await new Promise(r => setTimeout(r, 650)); if (this.mode === 'busy') this.mode = 'walk'; this.me.pose = 'idle' }
   /** Con la armadura nada le afecta. */
   inmune = false
   private levanta(dt: number) {
@@ -213,6 +219,8 @@ export class Game {
       v.root.updateMatrixWorld(); this.cam.position.copy(v.root.localToWorld(new V(...(v.m.d ? ojos(v.m.d) : puesto(v.m.f!).ojo)))); const w = this.state.d.drunk > .3 ? Math.sin(this.time * 1.3) * this.state.d.drunk * .05 : 0; this.cam.quaternion.copy(v.root.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.max(-.5, Math.min(.75, this.camPitch + (v.m.d ? v.m.id === 'mtb' || v.m.id === 'carretera' ? .4 : v.m.id === 'naked' || v.m.id === 'senda' || v.m.tipo === 'patin' ? .27 : v.m.tipo === 'moto' ? .13 : .2 : -.06))), Math.PI + lib - (v.m.d ? 0 : .07), w - (v.m.d ? -v.roll * .45 : 0), 'YXZ'))); return
     }
     const c = this.car, room = this.room; let tx = this.x, ty = this.y + (this.mode === 'sit' ? 1.15 : this.swim ? 1.2 : 1.55), tz = this.z, dist = room ? 3.4 : this.camDist, pitch = this.camPitch
+    // con un arma en la mano, la cámara se asoma por el hombro para no tapar la mira
+    if (!c && !room && this.mode === 'walk' && this.state?.d.mano) { tx -= Math.cos(this.camYaw) * .62; tz += Math.sin(this.camYaw) * .62; if (this.map.blocked(tx, tz, .2, ty)) { tx = this.x; tz = this.z } }
     if (c) { ty = this.y + (c.m.two ? 1.45 : c.m.h + .35); const back = this.marcha === 'R' || c.v < -.6; dist = (c.m.two ? 3.7 : 5.2) + c.m.len * .5 + Math.min(2.6, Math.abs(c.v) * .07) + (back ? 1.6 : 0); if (!this.look) { this.camYaw += angle(c.yaw - this.camYaw) * Math.min(1, dt * (Math.abs(c.v) > .6 ? 3.4 : 0)); this.camPitch += ((back ? .42 : .2) - this.camPitch) * Math.min(1, dt * 1.6) } pitch = this.camPitch }
     if (room) pitch = Math.max(.12, Math.min(.75, pitch)); let dx = 0, dy = 0, dz = 0, d = 0
     const aim = (q: number) => { const cp = Math.cos(q); dx = -Math.sin(this.camYaw) * cp; dy = Math.sin(q); dz = -Math.cos(this.camYaw) * cp; d = dist }

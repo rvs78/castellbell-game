@@ -11,6 +11,8 @@ export interface Modulo {
   lugar?(g: Game, sitio: Place, p: number, pon: Poner): void
   /** Punto de un interior. Devuelve `undefined` si no es suyo. */
   sala?(g: Game, id: string): unknown
+  /** Botón «Usar» con este objeto en la mano. Devuelve si es suyo. */
+  usa?(g: Game, id: string): boolean
   /** Cada paso de simulación, salvo en pausa. */
   update?(g: Game, dt: number): void
 }
