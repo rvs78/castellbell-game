@@ -97,6 +97,8 @@ export class Hero {
     const key = real ? JSON.stringify({ ...l, name: '' }) + tienePiezas(l) : ''; if (this.body && key === this.key) return; const p = this.body?.pose ?? 'idle', t = this.body?.tilt ?? 0; this.body?.dispose(); this.key = key
     this.body = real ? new Person(l.ropa ?? l.real!, .1, .9 + (l.tall ?? .5) * .2, true, l) : new Avatar(l); this.body.pose = p; this.body.tilt = t; this.root.add(this.body.root)
   }
+  /** En la vista interior del coche la cámara está donde la cabeza: se encoge para que no estorbe. */
+  cabeza(on: boolean) { this.body.root.traverse(o => { if (/Head$/.test(o.name) && (o as THREE.Bone).isBone) o.scale.setScalar(on ? 1 : .001) }) }
   get pose() { return this.body.pose } set pose(p: Pose) { this.body.pose = p }
   get tilt() { return this.body.tilt } set tilt(t: number) { this.body.tilt = t }
   update(dt: number, speed = 0) { this.body.update(dt, speed) }

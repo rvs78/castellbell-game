@@ -7,6 +7,7 @@
 - [x] Dinero, trabajos, policía y guardado
 - [x] Río, patrimonio, tren, fiesta mayor y petanca
 - [x] Efectos de sonido y emisoras de radio
+- [x] Vehículos de marcas reales con interior, radio y marcha atrás
 - [ ] Confirmar que el pueblo se reconoce
 - [x] Realismo estilizado: texturas CC0, luz del cielo, fachadas con relieve, vegetación y efectos de imagen
 - [ ] Fases A–G de `workflow.md`

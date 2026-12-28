@@ -4,7 +4,7 @@ import { Room } from '../places/interior'
 import { SQUARES, Seat } from '../places/exterior'
 import { human } from '../player/people'
 import { maker } from '../player/creator'
-import { MODELS, CAR_COLORS, Vehicle } from '../vehicles/vehicle'
+import { CAR_COLORS, Vehicle, conArticulo, modelo, MODELS } from '../vehicles/vehicle'
 import { Place, Door } from '../world/map'
 import { NAMES } from '../world/life'
 import { repairCost, fuelCost, isFesta, poolOpen, jobPay, slot } from './state'
@@ -23,7 +23,7 @@ export class Actions {
 
   update(dt: number, paused: boolean) {
     if (paused) return; const g = this.g; if (this.job) { this.job.left -= dt; if (this.job.left <= 0 && this.job.total) { this.ui.toast('Se ha acabado el tiempo. Encargo perdido', 'bad'); g.audio.play('fail'); this.job = null } }
-    if (g.radio === 0 && g.car) g.audio.band(.5); else if (g.room?.kind === 'bar') g.audio.band(.22); else if (!g.room && isFesta(this.s.d.day, this.s.d.hour)) { const f = SQUARES.festa; g.audio.band(Math.max(0, .9 - Math.hypot(g.x - f.x, g.z - f.z) / 170)) }
+    if (g.car && g.audio.sesion) g.audio.band(.5, g.audio.sesion); else if (g.room?.kind === 'bar') g.audio.band(.22); else if (!g.room && isFesta(this.s.d.day, this.s.d.hour)) { const f = SQUARES.festa; g.audio.band(Math.max(0, .9 - Math.hypot(g.x - f.x, g.z - f.z) / 170)) }
     if (!g.room) this.pool(); this.t -= dt; if (this.t > 0 || g.mode === 'busy') return; this.t = .12; const l = this.spots().sort((a, b) => b.p - a.p); this.spot = l[0] ?? null; this.ui.action(this.spot ? this.spot.t : null)
   }
   async fire() { if (this.busy || this.ui.open || !this.spot) return; this.busy = true; try { await this.spot.run() } finally { this.busy = false; this.t = 0 } }
@@ -38,7 +38,7 @@ export class Actions {
     if (g.swim) return o
     for (const p of map.places) { const d = Math.hypot(p.x + p.nx * .9 - x, p.z + p.nz * .9 - z), r = p.kind === 'sight' ? 6 : p.kind === 'station' || p.kind === 'fuel' ? 7 : 2.4; if (d < (p.id === 'castell' ? 26 : p.id === 'pontvell' ? 16 : r)) this.place(p, d, add) }
     const b = this.fence(); if (b) add(b.inside ? 'Saltar la valla y salir' : 'Saltar la valla', 4, () => this.hop(b))
-    for (const v of [...g.life.parked, ...g.life.cars.map(c => c.v), ...g.extras]) { if (v.m.two) continue; const [S, C] = v.dir, X = x - v.x, Z = z - v.z, d = Math.hypot(Math.max(0, Math.abs(X * S + Z * C) - v.m.len / 2), Math.max(0, Math.abs(X * C - Z * S) - v.m.wid / 2)); if (d < 1.6 && Math.abs(v.y - y) < 1.5 && Math.abs(v.v) < 5) add(v.owned ? 'Subir a tu coche' : `Coger ${v.m.fem ? 'la' : 'el'} ${v.m.name.toLowerCase()}`, (v.owned ? 5 : 3.5) - d * .3, () => this.take(v)) }
+    for (const v of [...g.life.parked, ...g.life.cars.map(c => c.v), ...g.extras]) { if (v.m.two) continue; const [S, C] = v.dir, X = x - v.x, Z = z - v.z, d = Math.hypot(Math.max(0, Math.abs(X * S + Z * C) - v.m.len / 2), Math.max(0, Math.abs(X * C - Z * S) - v.m.wid / 2)); if (d < 1.6 && Math.abs(v.y - y) < 1.5 && Math.abs(v.v) < 5) add(v.owned ? 'Subir a tu coche' : `Coger ${conArticulo(v.m)}`, (v.owned ? 5 : 3.5) - d * .3, () => this.take(v)) }
     for (const p of g.life.peds) { const d = Math.hypot(p.x - x, p.z - z); if (d < 2) add(`Hablar con ${p.name}`, 5 - d * .5, () => { p.stop = 5; this.talk(p.name) }) }
     for (const p of g.life.scenes.actors) if (p.a.root.visible && Math.hypot(p.x - x, p.z - z) < 1.8) add(`Hablar con ${p.name}`, 4 - Math.hypot(p.x - x, p.z - z) * .5, () => { p.stop = 5; this.talk(p.name) })
     for (const q of g.life.sitters) { const d = Math.hypot(q.s.x - x, q.s.z - z); if (d < 1.4) add(`Hablar con ${q.name}`, 4 - d * .5, () => this.talk(q.name)) }
@@ -103,7 +103,7 @@ export class Actions {
     setTimeout(() => { on = false; a.dispose() }, 3800)
   }
   private async take(v: Vehicle) {
-    const g = this.g; if (!v.owned) { const seen = g.life.peds.some(p => Math.hypot(p.x - v.x, p.z - v.z) < 26) || g.life.cars.some(c => c.v === v); g.life.release(v); if (seen) { this.s.addWanted(.7); this.ui.toast('¡Eh, ese coche no es tuyo! Han avisado a la Guàrdia', 'bad') } else this.ui.toast('Cogido prestado. No te ha visto nadie') } if (v === g.mine) this.lost = false; g.enterCar(v)
+    const g = this.g; if (v.m.raro) g.life.release(v); else if (!v.owned) { const seen = g.life.peds.some(p => Math.hypot(p.x - v.x, p.z - v.z) < 26) || g.life.cars.some(c => c.v === v); g.life.release(v); if (seen) { this.s.addWanted(.7); this.ui.toast('¡Eh, ese coche no es tuyo! Han avisado a la Guàrdia', 'bad') } else this.ui.toast('Cogido prestado. No te ha visto nadie') } if (v === g.mine) this.lost = false; g.enterCar(v)
   }
 
   // ---- piscina ----
@@ -120,11 +120,16 @@ export class Actions {
   // ---- servicios ----
   private async garage(p: Place) {
     const g = this.g, v = g.car, o: (Option & { f: () => unknown })[] = []; const s = this.s
-    if (v) { const c = repairCost(v.health); o.push({ t: c ? 'Reparar el vehículo' : 'Revisión rápida', sub: `Estado: ${Math.round(v.health)} %`, price: eur(c), main: true, off: s.d.money < c, f: async () => { s.pay(c); g.mode = 'busy'; g.audio.play('ratchet'); await wait(900); g.audio.play('ratchet'); await wait(700); v.health = 100; g.mode = 'drive'; s.emit({ type: 'repair', id: p.id }); this.ui.toast('Como nuevo', 'good') } }, { t: 'Cambiar el color', price: '25 €', off: s.d.money < 25, f: async () => { s.pay(25); v.color = pick(CAR_COLORS.filter(q => q !== v.color)); v.activate(true); g.audio.play('ratchet'); if (s.d.wanted && !v.owned) { s.d.heat = Math.max(0, s.d.heat - 1); s.d.wanted = Math.ceil(s.d.heat); this.ui.toast('Con otro color, a la Guàrdia le cuesta reconocerte', 'good') } } }) } else {
+    if (v) { const c = repairCost(v.health); o.push({ t: c ? 'Reparar el vehículo' : 'Revisión rápida', sub: `Estado: ${Math.round(v.health)} %`, price: eur(c), main: true, off: s.d.money < c, f: async () => { s.pay(c); g.mode = 'busy'; g.audio.play('ratchet'); await wait(900); g.audio.play('ratchet'); await wait(700); v.health = 100; g.mode = 'drive'; s.emit({ type: 'repair', id: p.id }); this.ui.toast('Como nuevo', 'good') } }, { t: 'Cambiar el color', price: '25 €', off: s.d.money < 25, f: async () => { s.pay(25); v.color = pick(CAR_COLORS.filter(q => q !== v.color)); v.refresca(); g.audio.play('ratchet'); if (s.d.wanted && !v.owned) { s.d.heat = Math.max(0, s.d.heat - 1); s.d.wanted = Math.ceil(s.d.heat); this.ui.toast('Con otro color, a la Guàrdia le cuesta reconocerte', 'good') } } }) } else {
       if (!g.mine || Math.hypot(g.mine.x - p.x, g.mine.z - p.z) > 60) { const c = this.lost ? 30 : 15; o.push({ t: 'Traer tu coche aquí', sub: this.lost ? 'Lo sacamos del río' : 'Vamos con la grúa', price: eur(c), off: s.d.money < c, f: () => { s.pay(c); this.lost = false; g.bringCar(p); this.ui.toast('Tu coche está en la calle, junto al taller', 'good') } }) }
-      for (const [id, pr] of [['petit', 450], ['furgo', 900], ['berlina', 1400]] as const) { const m = MODELS.find(q => q.id === id)!; if (g.mine?.m.id !== id) o.push({ t: `Comprar ${m.fem ? 'la' : 'el'} ${m.name.toLowerCase()}`, sub: 'De segunda mano. Te quedamos el tuyo', price: eur(pr), off: s.d.money < pr, f: () => { s.pay(pr); s.d.car = { id, color: pick(CAR_COLORS), health: 100, fuel: 40 }; g.bringCar(p); g.audio.play('win'); this.ui.toast(`${m.name}: ya es tuyo`, 'good') } }) }
+      if (s.d.tesoro) { const m = modelo('testarossa'); o.push({ t: `Traer ${conArticulo(m)}`, sub: `${m.kmh} km/h. Trátalo con cariño`, price: eur(40), off: s.d.money < 40, f: () => { s.pay(40); g.traeTesoro(p); this.ui.toast('El Testarossa te espera en la calle', 'good') } }) }
+      o.push({ t: 'Comprar un coche de segunda mano', sub: 'Te quedamos el tuyo', f: () => this.compraventa(p) })
     }
     const i = await this.ui.card(p.name, v ? 'Déjalo ahí mismo, que le echo un ojo.' : '¿Qué le ha pasado esta vez?', o, { img: 'taller.webp', close: 'Nada por ahora' }); if (i >= 0) await o[i].f()
+  }
+  private async compraventa(p: Place) {
+    const g = this.g, s = this.s, l = MODELS.filter(m => !m.raro && m.id !== g.mine?.m.id).sort((a, b) => a.precio! - b.precio!), i = await this.ui.card('Coches de segunda mano', 'Todos con la revisión hecha.', l.map(m => ({ t: m.name, sub: `${m.kmh} km/h, de 0 a 100 en ${String(m.cien).replace('.', ',')} s`, price: eur(m.precio!), off: s.d.money < m.precio! })), { close: 'Ahora no' }); if (i < 0) return
+    const m = l[i]; s.pay(m.precio!); s.d.car = { id: m.id, color: pick(CAR_COLORS), health: 100, fuel: 40 }; g.bringCar(p); g.audio.play('win'); this.ui.toast(`${m.name}: ya es tuyo`, 'good')
   }
   private async fuel() { const v = this.g.car!, c = fuelCost(v.fuel); if (c < 1) { this.ui.toast('El depósito está lleno'); return } const part = Math.min(10, c), i = await this.ui.card('Benzinera', `Quedan ${Math.round(v.fuel)} litros de 60.`, [{ t: 'Llenar el depósito', price: eur(c), main: true, off: this.s.d.money < c }, { t: 'Solo un poco', price: eur(part), off: this.s.d.money < part }], { close: 'Ahora no' }); if (i < 0) return; this.s.pay(i ? part : c); v.fuel = i ? Math.min(60, v.fuel + part / .55) : 60; this.g.audio.play('coin'); this.s.emit({ type: 'buy', id: 'benzinera' }); this.ui.toast('Repostado', 'good') }
   private async pharmacy() { const i = await this.ui.card('Farmàcia', '¿Qué necesita?', [{ t: 'Suero de rehidratación', sub: 'Hidrata, pero el alcohol solo se va con el tiempo', price: '4 €', off: this.s.d.money < 4 }, { t: 'Crema solar', price: '9 €', off: this.s.d.money < 9 }], { close: 'Nada, gracias' }); if (i < 0) return; this.s.pay(i ? 9 : 4); this.g.audio.play('coin'); this.s.emit({ type: 'buy', id: 'farmacia' }); this.ui.toast(i ? 'Protegido para la piscina' : 'Bebido despacio, como debe ser') }

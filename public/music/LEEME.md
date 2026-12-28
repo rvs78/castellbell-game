@@ -7,4 +7,4 @@
 { "file": "rumba-de-la-cova.mp3", "title": "Rumba de La Cova", "artist": "Los del Borràs" }
 ```
 
-Las emisoras sin canciones no aparecen en el juego. Comprueba que tu plan de Suno permite publicar las canciones.
+Las emisoras sin canciones suenan con una sesión generada en directo hasta que añadas alguna. Comprueba que tu plan de Suno permite publicar las canciones.

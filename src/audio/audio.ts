@@ -1,9 +1,18 @@
 /** Todo el sonido se sintetiza con WebAudio; la radio reproduce los MP3 de public/music. */
 export interface Track { file: string; title: string; artist?: string }
-export interface Station { id: string; name: string; tracks: Track[] }
-type Fx = 'step' | 'splash' | 'horn' | 'door' | 'knock' | 'coin' | 'crash' | 'bell' | 'firework' | 'click' | 'fail' | 'win' | 'glass' | 'ratchet' | 'boules' | 'reel' | 'whistle' | 'jump' | 'camera'
+export interface Station { id: string; name: string; tracks: Track[]; fm?: string }
+type Fx = 'step' | 'splash' | 'horn' | 'door' | 'knock' | 'coin' | 'crash' | 'bell' | 'firework' | 'click' | 'fail' | 'win' | 'glass' | 'ratchet' | 'boules' | 'reel' | 'whistle' | 'jump' | 'camera' | 'pip' | 'cambio'
+/** Régimen del motor (0–1) según la velocidad y el número de marchas. */
+export const giro = (v: number, max: number, marchas: number) => { const s = Math.abs(v); if (s < .4) return .12; let a = 0; for (let i = 1; i <= marchas; i++) { const b = max * Math.pow(i / marchas, 1.35); if (s <= b || i === marchas) return Math.min(1, .28 + .66 * (s - a) / (b - a) * (i > 1 ? .8 : 1) + (i > 1 ? .13 : 0)); a = b } return 1 }
+const SESIONES = {
+  rumba: { bpm: 116, ch: [[220, 262, 330], [196, 247, 294], [175, 220, 262], [165, 208, 247]], ras: [0, 3, 4, 6], bajo: [0, 4], caja: [2, 5, 6], bombo: [] as number[], mel: 3, dur: .16, onda: 'triangle' as OscillatorType, voz: 'square' as OscillatorType },
+  bauma: { bpm: 104, ch: [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]], ras: [0, 2, 5, 7], bajo: [0, 3, 6], caja: [2, 6], bombo: [0, 4, 5], mel: 5, dur: .24, onda: 'triangle' as OscillatorType, voz: 'triangle' as OscillatorType },
+  llobregat: { bpm: 76, ch: [[147, 185, 220], [165, 196, 247], [131, 165, 196], [147, 175, 220]], ras: [0, 4], bajo: [0, 5], caja: [4], bombo: [0], mel: 3, dur: .7, onda: 'sine' as OscillatorType, voz: 'sine' as OscillatorType },
+  festa: { bpm: 128, ch: [[220, 262, 330], [175, 220, 262], [262, 330, 392], [196, 247, 294]], ras: [1, 3, 5, 7], bajo: [1, 3, 5, 7], caja: [2, 6], bombo: [0, 2, 4, 6], mel: 1, dur: .1, onda: 'sawtooth' as OscillatorType, voz: 'square' as OscillatorType }
+}
+export type Estilo = keyof typeof SESIONES
 export class Audio {
-  ctx: AudioContext | null = null; fx!: GainNode; music!: GainNode; volume = { music: .6, fx: .8 }; stations: Station[] = []; station = -1; now: Track | null = null
+  ctx: AudioContext | null = null; fx!: GainNode; music!: GainNode; volume = { music: .6, fx: .8 }; stations: Station[] = [{ id: 'rumba', name: 'Rumba en viu', tracks: [], fm: '88.4' }]; station = -1; now: Track | null = null
   private noise!: AudioBuffer; private eng: { o: OscillatorNode; p: OscillatorNode; g: GainNode; f: BiquadFilterNode } | null = null; private loops = new Map<string, GainNode>(); private el: HTMLAudioElement | null = null; private synth = 0; private si: { o: OscillatorNode; g: GainNode } | null = null
   onTrack: (s: string, t: string) => void = () => {}
   /** Debe llamarse desde un gesto del usuario. */
@@ -14,7 +23,7 @@ export class Audio {
     this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
     this.setVolume(this.volume); this.loop('wind', 380, .5, .02); this.loop('river', 900, .6, 0); this.loop('crowd', 520, 1.6, 0); this.loop('skid', 1900, 3, 0)
     document.addEventListener('visibilitychange', () => { if (document.hidden) { void c.suspend(); this.el?.pause() } else { void c.resume(); void this.el?.play().catch(() => {}) } })
-    fetch(`${import.meta.env.BASE_URL}music/playlist.json`).then(r => r.json()).then(j => { this.stations = (j.stations as Station[]).filter(s => s.tracks.length) }).catch(() => {})
+    fetch(`${import.meta.env.BASE_URL}music/playlist.json`).then(r => r.json()).then(j => { this.stations = [this.stations[0], ...(j.stations as Station[]).map((s, i) => ({ fm: ['91.2', '97.9', '104.6', '106.3'][i % 4], ...s }))] }).catch(() => {})
   }
   setVolume(v: { music: number; fx: number }) { this.volume = v; if (!this.ctx) return; this.fx.gain.value = v.fx; this.music.gain.value = v.music; if (this.el) this.el.volume = v.music }
   private loop(id: string, freq: number, q: number, vol: number) { const c = this.ctx!, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol; s.connect(f).connect(g).connect(this.fx); s.start(); this.loops.set(id, g) }
@@ -42,15 +51,17 @@ export class Audio {
       case 'boules': T(1500, 0, .09, 'sine', .25 * v, 900); H(2500, 0, .05, .3 * v); break
       case 'reel': for (let i = 0; i < 10; i++) T(700 + (i % 3) * 120, i * .06, .04, 'square', .04); break
       case 'whistle': T(2300, 0, .5, 'sine', .14, 2400); T(2350, 0, .5, 'square', .03); break
+      case 'pip': T(1050, 0, .16, 'sine', .05 * v); break
+      case 'cambio': H(1500, 0, .03, .2, 3); T(180, .02, .05, 'triangle', .2, 110); break
       case 'camera': H(3200, 0, .04, .3); H(2100, .08, .05, .3); break
     }
   }
-  engine(on: boolean, speed = 0, gas = 0, van = false) {
+  engine(on: boolean, speed = 0, gas = 0, m = { base: 42, tono: 62, grano: 1, marchas: 5 }, max = 45) {
     const c = this.ctx; if (!c) return
     if (!on) { if (this.eng) { const { o, p, g } = this.eng; g.gain.setTargetAtTime(0, c.currentTime, .08); o.stop(c.currentTime + .5); p.stop(c.currentTime + .5); this.eng = null } return }
     if (!this.eng) { const o = c.createOscillator(), p = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; p.type = 'square'; f.type = 'lowpass'; g.gain.value = 0; o.connect(f); p.connect(f); f.connect(g).connect(this.fx); o.start(); p.start(); this.eng = { o, p, g, f } }
-    const s = Math.abs(speed), n = s < .5 ? 0 : (s % 9) / 9, r = (van ? 34 : 42) + Math.min(4, s / 9 | 0) * 7 + n * 46 + Math.abs(gas) * 8, t = c.currentTime
-    this.eng.o.frequency.setTargetAtTime(r, t, .07); this.eng.p.frequency.setTargetAtTime(r / 2, t, .07); this.eng.f.frequency.setTargetAtTime(240 + s * 22 + Math.abs(gas) * 380, t, .1); this.eng.g.gain.setTargetAtTime(.055 + Math.abs(gas) * .05, t, .1)
+    const k = giro(speed, max, m.marchas), r = m.base * (.8 + k * .5) + k * m.tono + Math.abs(gas) * 6, t = c.currentTime
+    this.eng.o.frequency.setTargetAtTime(r, t, .07); this.eng.p.frequency.setTargetAtTime(r / 2, t, .07); this.eng.f.frequency.setTargetAtTime((220 + k * m.tono * 9 + Math.abs(gas) * 380) / m.grano, t, .1); this.eng.g.gain.setTargetAtTime((.05 + Math.abs(gas) * .05) * m.grano, t, .1)
   }
   siren(v: number) {
     const c = this.ctx; if (!c) return
@@ -58,25 +69,26 @@ export class Audio {
     if (!this.si) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; g.gain.value = 0; o.connect(g).connect(this.fx); o.start(); this.si = { o, g } }
     this.si.o.frequency.setTargetAtTime(Math.floor(performance.now() / 480) % 2 ? 620 : 830, c.currentTime, .015); this.si.g.gain.setTargetAtTime(v * .09, c.currentTime, .1)
   }
-  /** Rumba sencilla generada en directo para la fiesta y los bares sin MP3. */
-  band(v: number) {
-    const c = this.ctx; if (!c || v <= .01) return; const now = c.currentTime, beat = 60 / 116 / 2; if (this.synth < now) this.synth = now + .05
-    const ch = [[220, 262, 330], [196, 247, 294], [175, 220, 262], [165, 208, 247]]
+  /** Sesión que suena en directo si la emisora elegida todavía no tiene canciones. */
+  get sesion(): Estilo | null { const s = this.stations[this.station]; return s && !s.tracks.length ? (s.id in SESIONES ? s.id as Estilo : 'rumba') : null }
+  /** Música sencilla generada en directo: la fiesta, los bares y las emisoras sin MP3. */
+  band(v: number, estilo: Estilo = 'rumba') {
+    const c = this.ctx; if (!c || v <= .01) return; const E = SESIONES[estilo], now = c.currentTime, beat = 60 / E.bpm / 2; if (this.synth < now) this.synth = now + .05
     while (this.synth < now + .25) {
-      const n = Math.round(this.synth / beat), q = ch[(n >> 3) % 4], t = this.synth - now, s = n % 8
-      if ([0, 3, 4, 6].includes(s)) q.forEach((f, i) => this.tone(f * 2, t + i * .008, .16, 'triangle', .05 * v, f * 2, this.music))
-      if (s % 4 === 0) this.tone(q[0] / 2, t, .26, 'sine', .2 * v, q[0] / 2, this.music); if ([2, 5, 6].includes(s)) this.hiss(1900, t, .05, .16 * v, 2, 'bandpass', 1900, this.music)
-      if (n % 3 === 0 && (n >> 3) % 2) this.tone(q[(n * 7) % 3] * 4, t, .2, 'square', .018 * v, q[(n * 7) % 3] * 4, this.music); this.synth += beat
+      const n = Math.round(this.synth / beat), b = n >> 3, q = E.ch[b % 4], t = this.synth - now, s = n % 8
+      if (E.ras.includes(s)) q.forEach((f, i) => this.tone(f * 2, t + i * .008, E.dur, E.onda, .05 * v, f * 2, this.music))
+      if (E.bajo.includes(s)) this.tone(q[0] / 2, t, .26, 'sine', .2 * v, q[0] / 2, this.music); if (E.caja.includes(s)) this.hiss(1900, t, .05, .16 * v, 2, 'bandpass', 1900, this.music); if (E.bombo.includes(s)) this.tone(120, t, .16, 'sine', .3 * v, 45, this.music)
+      if (n % E.mel === 0 && b % 2) this.tone(q[(n * 7) % 3] * 4, t, .2 * E.dur * 6, E.voz, .018 * v, q[(n * 7) % 3] * 4, this.music); this.synth += beat
     }
   }
   /** Cambia de emisora; -1 la apaga. */
   tune(i: number) {
-    this.el?.pause(); this.el = null; this.now = null; this.station = i >= this.stations.length ? -1 : i
-    if (this.station < 0) { this.onTrack('Radio apagada', ''); return } this.next()
+    this.el?.pause(); this.el = null; this.now = null; this.station = i >= this.stations.length ? -1 : i; const s = this.stations[this.station]
+    if (s?.tracks.length) this.next(); else this.onTrack(s?.name ?? 'Radio apagada', '')
   }
   next() {
     const s = this.stations[this.station]; if (!s) return; const l = s.tracks.filter(t => t !== this.now), t = (l.length ? l : s.tracks)[Math.floor(Math.random() * (l.length || 1))]; this.now = t; this.el?.pause()
     const e = this.el = new globalThis.Audio(`${import.meta.env.BASE_URL}music/${encodeURIComponent(t.file)}`); e.volume = this.volume.music; e.onended = () => this.next(); void e.play().catch(() => this.onTrack(s.name, 'No se pudo reproducir')); this.onTrack(s.name, t.artist ? `${t.title}, ${t.artist}` : t.title)
   }
-  stopRadio() { this.el?.pause(); this.el = null }
+  stopRadio() { this.el?.pause(); this.el = null; this.station = -1 }
 }

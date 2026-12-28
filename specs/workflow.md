@@ -65,6 +65,14 @@ Cada vecino sigue una rutina con horario: origen, destino, tarea y objeto en la 
 - [ ] Pasear al perro, barrer y regar
 - Aceptación: observando 3 minutos cada lugar se ven sus escenas, y nadie atraviesa paredes ni coches
 
+### E bis. Vehículos
+- [x] Trece modelos reconocibles, sin logotipos: Kadett, Ibiza, Almera, Clio, Golf, Cupra León, Mercedes Clase C, Audi A4, Qashqai, Berlingo, Kangoo, Proace y un único Testarossa escondido
+- [x] Interior propio según el tipo de coche, con cuadro, volante y radio en funcionamiento; vista desde el asiento
+- [x] Velocidad máxima, aceleración, agarre y sonido de cada modelo; marcha atrás con palanca, luces y cámara trasera
+- [x] Conductores visibles; el tráfico rodea los coches mal aparcados
+- [ ] Conducir motos y bicicletas
+- Aceptación: `tests/vehicles.test.ts` comprueba velocidades, marcha atrás, frenada y medidas
+
 ### F. Imagen
 - [ ] Sombras en cascada, texturas de 1K cerca, suciedad y grietas, charcos tras la lluvia
 - [ ] Suavizado temporal y luz rebotada precalculada en el Borràs

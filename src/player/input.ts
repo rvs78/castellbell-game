@@ -28,7 +28,7 @@ export class Input {
   }
   read() {
     const k = (a: string, b: string) => this.keys.has(a) || this.keys.has(b), x = (k('KeyD', 'ArrowRight') ? 1 : 0) - (k('KeyA', 'ArrowLeft') ? 1 : 0), y = (k('KeyW', 'ArrowUp') ? 1 : 0) - (k('KeyS', 'ArrowDown') ? 1 : 0)
-    const o = { x: x || this.mx, y: y || this.my, run: this.run || k('ShiftLeft', 'ShiftRight'), gas: this.gas || y, brake: this.brake || this.keys.has('Space') }
+    const o = { x: x || this.mx, y: y || this.my, run: this.run || k('ShiftLeft', 'ShiftRight'), gas: this.gas || y, pedal: this.gas, tecla: y, brake: this.brake || this.keys.has('Space') }
     this.wheel.style.transform = `rotate(${o.x * 100}deg)`; return o
   }
   take(k: 'action' | 'jump' | 'exit' | 'horn') { const v = this[k]; this[k] = false; return v }

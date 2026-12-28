@@ -4,13 +4,13 @@ export const el = (tag: string, cls = '', html = '') => { const e = document.cre
 export const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 export const eur = (n: number) => `${n % 1 ? n.toFixed(2).replace('.', ',') : n} €`
 const svg = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
-const ICON = { menu: svg('<path d="M4 6h16M4 12h16M4 18h16"/>'), jump: svg('<path d="M12 19V5M5 12l7-7 7 7"/>'), exit: svg('<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>'), horn: svg('<path d="M3 9v6h4l7 5V4L7 9zM18 8a6 6 0 0 1 0 8"/>'), radio: svg('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'), close: svg('<path d="M6 6l12 12M18 6 6 18"/>') }
+const ICON = { menu: svg('<path d="M4 6h16M4 12h16M4 18h16"/>'), jump: svg('<path d="M12 19V5M5 12l7-7 7 7"/>'), exit: svg('<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>'), horn: svg('<path d="M3 9v6h4l7 5V4L7 9zM18 8a6 6 0 0 1 0 8"/>'), cam: svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), prev: svg('<path d="M15 5l-7 7 7 7"/>'), next: svg('<path d="M9 5l7 7-7 7"/>'), off: svg('<path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/>'), close: svg('<path d="M6 6l12 12M18 6 6 18"/>') }
 export interface Option { t: string; sub?: string; price?: string; off?: boolean; main?: boolean }
 export interface CardOpts { img?: string; face?: string; html?: string; close?: string }
 
 export class UI {
   hud = $('#hud'); sheet = $('#sheet'); open = false; private acts = $('#act'); private st = 0; private sp = 0; private lastStreet = ''; base!: HTMLCanvasElement; onOpen: (o: boolean) => void = () => {}; onClick: () => void = () => {}
-  constructor() { for (const [id, k] of [['#menu', 'menu'], ['#bJump', 'jump'], ['#bExit', 'exit'], ['#bHorn', 'horn'], ['#bRadio', 'radio']] as const) $(id).innerHTML = ICON[k]; $('#wanted').innerHTML = '<i></i><i></i><i></i>' }
+  constructor() { for (const [id, k] of [['#menu', 'menu'], ['#bJump', 'jump'], ['#bExit', 'exit'], ['#bHorn', 'horn'], ['#bCam', 'cam'], ['#rPrev', 'prev'], ['#rNext', 'next'], ['#rOff', 'off']] as const) $(id).innerHTML = ICON[k]; $('#wanted').innerHTML = '<i></i><i></i><i></i>' }
   mode(m: 'walk' | 'drive' | 'none') { this.hud.className = m }
   toast(t: string, k: '' | 'good' | 'bad' = '', ms = 2600) { const e = el('div', 'toast ' + k); e.textContent = t; const b = $('#toasts'); while (b.children.length > 2) b.firstChild!.remove(); b.append(e); setTimeout(() => e.remove(), ms) }
   say(who: string, t: string, ms = 0) { $('#speech').innerHTML = `<b>${esc(who)}</b>${esc(t)}`; clearTimeout(this.sp); this.sp = window.setTimeout(() => { $('#speech').innerHTML = '' }, ms || 1600 + t.length * 45) }
@@ -33,6 +33,13 @@ export class UI {
     })
   }
   status(money: number, clock: string, wanted: number) { const m = $('#money'), t = eur(money); if (m.textContent !== t) m.textContent = t; const c = $('#clock'); if (c.textContent !== clock) c.textContent = clock; const w = $('#wanted'); w.classList.toggle('on', wanted > 0); [...w.children].forEach((e, i) => e.classList.toggle('on', i < wanted)) }
+  /** Radio del coche: emisora sintonizada y lista desplegable. */
+  radio(nombre: string, detalle: string, lista: string[], activa: number, elige: (i: number) => void) {
+    const d = $('#rDial'); d.children[0].textContent = nombre; d.children[1].textContent = detalle; $('#radio').classList.toggle('off', activa < 0); const e = $('#emisoras'); e.innerHTML = ''
+    lista.forEach((n, i) => { const b = el('button', i === activa ? 'on' : ''); b.textContent = n; b.setAttribute('aria-pressed', String(i === activa)); b.onclick = () => { elige(i); this.emisoras(false) }; e.append(b) })
+  }
+  emisoras(on?: boolean) { const e = $('#emisoras'); e.hidden = on === undefined ? !e.hidden : !on; $('#rDial').setAttribute('aria-expanded', String(!e.hidden)) }
+  marcha(m: string) { const g = $('#gear'); if (g.textContent !== m) { g.textContent = m; g.classList.toggle('r', m === 'R'); $('#bGear').classList.toggle('r', m === 'R') } }
   dash(kmh: number, hp: number, fuel: number) { $('#speed').textContent = String(Math.round(kmh)); $('#hp').style.width = hp + '%'; $('#hp').style.background = hp < 35 ? '#e0563f' : '#7fd08e'; $('#fuel').style.width = fuel / .6 + '%' }
 
   // ---- mapa ----
