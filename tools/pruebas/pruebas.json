@@ -23,5 +23,7 @@
   "atropello": { "que": "Choques, abolladuras, atropello, ambulancia y estrellas", "esperado": "todo true" },
   "armas": { "que": "Dinero escondido, armas, puntería y heridos", "esperado": "todo true" },
   "caza": { "que": "Jabalíes en el bosque del río", "esperado": "todo true" },
-  "pesca": { "que": "Lance, picada, tensión, cesta y caña buena", "esperado": "todo true", "vertical": true }
+  "pesca": { "que": "Lance, picada, tensión, cesta y caña buena", "esperado": "todo true", "vertical": true },
+  "bares": { "que": "Tercera cerveza, tragaperras y recreativas", "esperado": "todo true" },
+  "padel": { "que": "Partido de pádel con jugador automático", "esperado": "todo true", "vertical": true }
 }

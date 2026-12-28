@@ -6,3 +6,5 @@ export const start = async p => { await p.waitForSelector('[data-k=new]'); await
   window.info = () => { const c = {}; game.scene.traverseVisible(o => { if (o.isMesh) { const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); const k = (o.isInstancedMesh ? 'I' : o.isSkinnedMesh ? 'S' : 'M') + (o.parent?.children.length); c[k] ??= [0, 0]; c[k][0]++; c[k][1] += Math.round(n) } }); return JSON.stringify(c) }
 }) }
 export const go = async (p, f, a) => { await p.evaluate(f, a); await p.waitForTimeout(1300) }
+/** Deja de dibujar entre capturas: la máquina de pruebas va mucho más rápida. Devuelve la función de captura. */
+export const ligero = async (p, foto) => { await p.evaluate(() => { game.r0 = game.post.render; game.post.render = () => {} }); return async n => { await p.evaluate(() => { game.post.render = game.r0 }); await p.waitForTimeout(160); await foto(n); await p.evaluate(() => { game.post.render = () => {} }) } }

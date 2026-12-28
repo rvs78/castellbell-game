@@ -21,6 +21,9 @@
 | `src/systems/arsenal.ts`, `armas.ts`, `caza.ts` | Armas en la mano, puntería asistida, daño por calibre y jabalíes |
 | `src/systems/botin.ts` | Dinero y armas escondidos; los puntos están en `datos/botin.json` |
 | `src/systems/pesca.ts`, `pescar.ts` | Pesca (carga diferida) y sus reglas |
+| `src/juegos/` | Minijuegos con carga diferida: recreativas, tragaperras y pádel |
+| `src/systems/bares.ts`, `copas.ts` | Efecto de la cerveza y máquinas de los bares |
+| `src/places/padel.ts` | Pista provisional; posición en `PADEL` de `ajustes.ts` |
 | `src/places/datos/`, `src/places/salas.ts` | Valores editables e interiores añadidos |
 | `src/audio/`, `src/ui/` | Sonido generado por código y radio; interfaz |
 

@@ -1,10 +1,11 @@
 /** Estado de la partida y reglas puras (sin gráficos): fáciles de probar. */
+import type { Copas } from './copas'
 import type { Look } from '../player/avatar'
 import { consume, desgasta } from './vital'
 import type { Pesca } from './pescar'
 import { anota, perdona, type Falta, type Faltas } from './ley'
 
-export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit'
+export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit' | 'slot' | 'arcade' | 'padel'
 export interface GameEvent { type: EventType; id?: string; n?: number }
 export interface MissionStep { text: string; on: EventType; id?: string; count?: number }
 export interface Mission { id: string; title: string; steps: MissionStep[]; reward: number; next?: string }
@@ -17,6 +18,8 @@ export interface Save {
   faltas?: Faltas
   /** Munición de cada arma encontrada, objeto en la mano, hallazgos (día) y pesca. */
   armas?: Record<string, number>; mano?: string | null; botin?: Record<string, number>; pesca?: Pesca
+  /** Alcohol reciente, efecto reducido y récords de los minijuegos. */
+  copas?: Copas; suave?: boolean; record?: Record<string, number>
   radio?: number; dentro?: boolean; tesoro?: boolean
   /** Moto, bicicleta o patinete propio. */
   dos?: { id: string; color: string; health: number; fuel: number } | null
@@ -66,4 +69,5 @@ export const isFesta = (day: number, hour: number) => { const w = (day - 1) % 7;
 export const WEEK = ['viernes', 'sábado', 'domingo', 'lunes', 'martes', 'miércoles', 'jueves']
 export const poolOpen = (h: number) => h >= 10 && h < 20
 export function jobPay(dist: number, timeLeft: number, damage: number) { return Math.max(5, Math.round(8 + dist * .022 + Math.max(0, timeLeft) * .08 - damage * .15)) }
-export function slot(r: () => number) { const S = ['🍒', '🍋', '🔔', '⭐', '7️⃣'], a = [0, 1, 2].map(() => Math.floor(Math.pow(r(), 1.35) * 5)), w = a[0] === a[1] && a[1] === a[2] ? [5, 8, 12, 20, 50][a[0]] : a.filter(x => x === 0).length === 2 ? 2 : 0; return { reels: a.map(i => S[i]), win: w } }
+export const FIGURAS = ['🍒', '🍋', '🔔', '⭐', '7️⃣']
+export function slot(r: () => number) { const S = FIGURAS, a = [0, 1, 2].map(() => Math.floor(Math.pow(r(), 1.35) * 5)), w = a[0] === a[1] && a[1] === a[2] ? [5, 8, 12, 20, 50][a[0]] : a.filter(x => x === 0).length === 2 ? 2 : 0; return { reels: a.map(i => S[i]), win: w } }

@@ -1,0 +1,37 @@
+/** Pista de pádel provisional en la zona deportiva: la posición real está pendiente de una foto del autor. */
+import * as THREE from 'three'
+import type { Game } from '../game'
+import type { Modulo } from '../systems/registro'
+import { Geo } from '../world/geo'
+import { GLASS, L, METAL, SMOOTH, solid } from '../world/surface'
+import { boxRing } from '../world/map'
+import { PADEL } from './ajustes'
+
+let pista: THREE.Group | null = null
+/** Se construye al acercarse por primera vez y se oculta desde lejos. */
+function monta(g: Game) {
+  const { x: X, z: Z, y: Y } = PADEL, G = new Geo(), V = new Geo(), hierro = '#23303a', choque = (x: number, z: number, hx: number, hz: number, alto = 3) => g.map.addSolid({ r: boxRing(X + x, Z + z, hx, hz), bottom: Y - 1, top: Y + alto })
+  G.layer = L.concrete + 1; G.box(23, .5, 13, 0, -.23, 0, '#b9b5ab'); G.layer = SMOOTH; G.box(20, .06, 10, 0, .02, 0, '#2c6fa8'); G.layer = 0
+  const linea = (w: number, d: number, x: number, z: number) => G.box(w, .012, d, x, .056, z, '#f4f6f6'); for (const s of [-1, 1]) linea(.06, 10, s * 6.95, 0); linea(13.9, .06, 0, 0)
+  G.layer = METAL
+  for (const s of [-1, 1]) {
+    // fondos de cristal con malla encima, y laterales escalonados
+    for (let i = 0; i <= 5; i++) G.box(.08, 4, .08, s * 10.05, 2, -5 + i * 2, hierro); for (const y of [3, 4]) G.box(.06, .06, 10, s * 10.05, y, 0, hierro); choque(s * 10.1, 0, .08, 5.1)
+    for (const t of [-1, 1]) { for (const x of [10, 8, 6]) G.box(.08, x > 7 ? 4 : 3, .08, s * x, x > 7 ? 2 : 1.5, t * 5.05, hierro); G.box(4, .06, .06, s * 8, 3, t * 5.05, hierro); for (const x of [4, 2, 1.1]) G.box(.06, 3, .06, s * x, 1.5, t * 5.05, hierro); G.box(5, .06, .06, s * 3.55, 3, t * 5.05, hierro); choque(s * 5.55, t * 5.1, 4.45, .08) }
+    for (let y = 3.2; y < 4; y += .2) G.box(.02, .012, 10, s * 10.05, y, 0, '#6b757d'); for (let z = -5; z < 5; z += .25) G.box(.012, 1, .012, s * 10.05, 3.5, z, '#6b757d')
+    for (const t of [-1, 1]) { for (let y = .15; y < 3; y += .2) G.box(4.9, .012, .02, s * 3.55, y, t * 5.05, '#6b757d'); for (let x = 1.1; x < 6; x += .25) G.box(.012, 3, .012, s * x, 1.5, t * 5.05, '#6b757d') }
+    // focos
+    for (const t of [-1, 1]) { G.box(.12, 6.2, .12, s * 5, 3.1, t * 5.6, '#c9ced1'); G.box(.7, .12, .35, s * 5, 6.2, t * 5.4, '#f2f4f4') }
+  }
+  G.cyl(.05, .05, 1.02, 0, .5, -5, hierro, 8); G.cyl(.05, .05, 1.02, 0, .5, 5, hierro, 8); G.layer = 0; G.box(.03, .07, 10, 0, .93, 0, '#f4f6f6'); for (let y = .1; y < .9; y += .1) G.box(.012, .012, 10, 0, y, 0, '#1b2226'); for (let z = -5; z < 5; z += .12) G.box(.012, .85, .012, 0, .46, z, '#1b2226')
+  // banco para mirar
+  for (const s of [-1, 1]) { G.layer = L.wood + 1; G.box(1.8, .06, .4, s * 3, .5, 6, '#a8713f'); G.layer = 0; for (const q of [-.7, .7]) G.box(.06, .5, .36, s * 3 + q, .25, 6, hierro); choque(s * 3, 6, .9, .2, .55) }
+  const m = new THREE.Mesh(G.build(), solid); m.castShadow = m.receiveShadow = true
+  V.layer = GLASS; for (const s of [-1, 1]) { V.box(.02, 2.95, 10, s * 10.05, 1.5, 0, '#cfe6ea'); for (const t of [-1, 1]) V.box(4, 2.95, .02, s * 8, 1.5, t * 5.05, '#cfe6ea') }
+  const v = new THREE.Mesh(V.build(), new THREE.MeshStandardMaterial({ color: '#bfe0e6', transparent: true, opacity: .16, roughness: .08, metalness: .1, depthWrite: false })); v.renderOrder = 5
+  pista = new THREE.Group(); pista.add(m, v); pista.position.set(X, Y, Z); g.scene.add(pista)
+}
+export const padel: Modulo = {
+  calle(g, pon) { if (Math.abs(g.x - PADEL.x) < 11.5 && Math.abs(g.z - PADEL.z) < 7) pon('Jugar a pádel', 5, () => import('../juegos/padel').then(m => m.partido(g))) },
+  update(g) { if (g.room) return; const d = Math.hypot(g.x - PADEL.x, g.z - PADEL.z); if (!pista && d < 240) monta(g); if (pista) pista.visible = d < 260 }
+}

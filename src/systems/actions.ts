@@ -1,6 +1,7 @@
 /** Todo lo que se puede hacer: lugares, interiores, puertas, trabajos, menú y misiones. */
 import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos } from './ruta'
 import { MODULOS } from './modulos'
+import { copa } from './bares'
 import { mochila } from './necesidades'
 import { COMIDA, descansa } from './vital'
 import { dibujo } from '../ui/dibujos'
@@ -12,7 +13,7 @@ import { maker } from '../player/creator'
 import { BIKES, CAR_COLORS, Vehicle, conArticulo, modelo, MODELS } from '../vehicles/vehicle'
 import { Place, Door } from '../world/map'
 import { NAMES } from '../world/life'
-import { repairCost, fuelCost, isFesta, poolOpen, jobPay, slot } from './state'
+import { repairCost, fuelCost, isFesta, poolOpen, jobPay } from './state'
 import { MENUS, SHOP, ITEM_NAME, CHAT, DOOR, OFFICE, HERITAGE, TRIPS, STEP_PLACE, CREDITS } from '../places/content'
 import { petanca, dance } from './minigames'
 import { eur, esc, $, Option } from '../ui/ui'
@@ -90,16 +91,12 @@ export class Actions {
   async leave() { const g = this.g, r = g.room, b = this.back; if (!r || !b) return; g.mode = 'busy'; g.audio.play('door'); await this.ui.fade(() => { g.scene.add(g.me.root); g.room = null; r.dispose(); const q = g.free(b.x, b.z); g.x = q[0]; g.z = q[1]; g.y = g.map.ground(q[0], q[1], b.y + 2); g.yaw = g.camYaw = b.yaw; g.camPitch = .22; g.mode = 'walk'; this.cart = {} }); g.save() }
   private roomSpot(id: string) {
     for (const m of MODULOS) { const r = m.sala?.(this.g, id); if (r !== undefined) return r }
-    const p = this.g.room!.place; if (id === 'exit') return this.leave(); if (id === 'order') return this.order(p.id, p.name, MENUS[p.id] ?? MENUS.jackpot); if (id === 'slot') return this.slots(); if (id === 'desk') return this.desk(); if (id === 'checkout') return this.checkout()
+    const p = this.g.room!.place; if (id === 'exit') return this.leave(); if (id === 'order') return this.order(p.id, p.name, MENUS[p.id] ?? MENUS.jackpot); if (id === 'desk') return this.desk(); if (id === 'checkout') return this.checkout()
     if (id.startsWith('sit:')) { const [, x, z, a] = id.split(':').map(Number); const g = this.g; g.x = x; g.z = z; g.y = .02; g.yaw = a; g.mode = 'sit'; g.me.pose = 'sit'; this.s.emit({ type: 'sit' }); return } if (id.startsWith('shop:')) return this.shelf(id.slice(5)); if (id.startsWith('job:')) return this.offer(id.slice(4))
   }
   private async order(id: string, title: string, menu: { id: string; name: string; price: number; drunk?: number; sub?: string }[]) {
-    const g = this.g, i = await this.ui.card(title, '¿Qué te pongo?', menu.map(m => ({ t: m.name, sub: m.sub, price: eur(m.price), icono: dibujo(m.id), off: this.s.d.money < m.price })), { img: `${id}.webp`, close: 'Nada, gracias' }); if (i < 0) return; const m = menu[i]; this.s.pay(m.price); g.audio.play('glass'); const lleva = id === 'forn' && m.id !== 'cafe'; if (lleva) this.s.add(m.id); else { if (g.mode !== 'sit') g.me.pose = 'drink'; this.s.consume(m.id) } if (m.drunk) this.s.drink(m.drunk); this.s.emit({ type: 'buy', id })
-    this.ui.toast(lleva ? `${m.name}, a la mochila` : COMIDA[m.id]?.[0] > 9 ? `${m.name}: hambre al ${Math.round(this.s.d.hambre)} %` : `${m.name}: ${eur(m.price)}`, COMIDA[m.id]?.[0] > 9 && !lleva ? 'good' : ''); if (this.s.d.drunk > .3 && (m.drunk ?? 0) > 0) this.ui.toast('Vas contento. Mejor no conduzcas', 'bad', 3600)
-  }
-  private async slots() {
-    let msg = 'Cada tirada cuesta 1 €. El dinero es del juego, no de verdad.', reels = ['🍒', '🍋', '🔔']
-    for (;;) { const i = await this.ui.card('Tragaperras', msg, [{ t: 'Tirar', price: '1 €', main: true, off: this.s.d.money < 1 }], { html: `<div class="reels" aria-label="${reels.join(' ')}">${reels.map(r => `<span>${r}</span>`).join('')}</div>`, close: 'Dejarlo' }); if (i < 0) return; this.s.pay(1); this.g.audio.play('reel'); await wait(500); const r = slot(Math.random); reels = r.reels; if (r.win) { this.s.earn(r.win); this.g.audio.play('coin') } msg = r.win ? `¡Premio! Ganas ${r.win} €. Tienes ${eur(this.s.d.money)}.` : `Nada esta vez. Te quedan ${eur(this.s.d.money)}.` }
+    const g = this.g, i = await this.ui.card(title, '¿Qué te pongo?', menu.map(m => ({ t: m.name, sub: m.sub, price: eur(m.price), icono: dibujo(m.id), off: this.s.d.money < m.price })), { img: `${id}.webp`, close: 'Nada, gracias' }); if (i < 0) return; const m = menu[i]; this.s.pay(m.price); g.audio.play('glass'); const lleva = id === 'forn' && m.id !== 'cafe'; if (lleva) this.s.add(m.id); else { if (g.mode !== 'sit') g.me.pose = 'drink'; this.s.consume(m.id) } if (m.drunk) { this.s.drink(m.drunk); copa(g) } this.s.emit({ type: 'buy', id })
+    this.ui.toast(lleva ? `${m.name}, a la mochila` : COMIDA[m.id]?.[0] > 9 ? `${m.name}: hambre al ${Math.round(this.s.d.hambre)} %` : `${m.name}: ${eur(m.price)}`, COMIDA[m.id]?.[0] > 9 && !lleva ? 'good' : '')
   }
   private async shelf(id: string): Promise<void> { const s = SHOP[id], i = await this.ui.card(s.title, 'Lo que elijas va al cesto. Se paga en caja.', s.items.map(m => ({ t: m.name, sub: this.cart[m.id] ? `${this.cart[m.id]} en el cesto` : COMIDA[m.id] ? `Sacia ${COMIDA[m.id][0]}` : '', icono: dibujo(m.id), price: eur(m.price) })), { close: 'Seguir mirando' }); if (i < 0) return; const m = s.items[i]; this.cart[m.id] = (this.cart[m.id] ?? 0) + 1; this.g.room?.echa(m.id); this.g.audio.play('click'); this.ui.toast(`${m.name}, al cesto`); return this.shelf(id) }
   private async checkout() {
@@ -222,7 +219,7 @@ export class Actions {
   private unstick(tow: boolean) { const g = this.g; if (tow && g.car) { if (!this.s.pay(20)) this.s.d.fines += 20; g.car.health = Math.max(40, g.car.health); g.car.fuel = Math.max(12, g.car.fuel) } if (g.room) { void this.leave(); return } if (g.mode === 'sit') this.stand(); const r = g.map.nearestRoad(g.x, g.z); if (g.car) { g.car.set(r.x, r.z, r.dir, g.map); g.car.sunk = false } else { const q = g.free(r.x, r.z); g.x = q[0]; g.z = q[1]; g.y = g.map.ground(q[0], q[1], 1e4) } }
   private async album(): Promise<void> { const l = HERITAGE.map(h => ({ t: this.s.d.cards.includes(h.id) ? h.title : `${h.title} (por descubrir)`, off: !this.s.d.cards.includes(h.id) })), i = await this.ui.card('Fichas de patrimonio', 'Lee la placa de cada monumento para guardar su ficha.', l); if (i >= 0) { const h = HERITAGE[i]; await this.ui.card(h.title, h.text, [], { img: `${h.id}.webp`, html: `<p style="font-size:14px">Fuente: ${esc(h.src)}</p>` }); return this.album() } }
   private async settings(): Promise<void> {
-    const g = this.g, d = this.s.d, p = this.ui.card('Ajustes', '', [{ t: 'Calidad de imagen', price: d.quality < 0 ? 'Automática' : ['Baja', 'Media', 'Alta'][d.quality] }], { html: `<label class="field"><span>Música</span><input type="range" id="vm" min="0" max="1" step=".05" value="${d.volume.music}"></label><label class="field"><span>Efectos</span><input type="range" id="vf" min="0" max="1" step=".05" value="${d.volume.fx}"></label>`, close: 'Listo' }), a = $<HTMLInputElement>('#vm'), b = $<HTMLInputElement>('#vf'); a.oninput = b.oninput = () => { d.volume = { music: +a.value, fx: +b.value }; g.audio.setVolume(d.volume) }; b.onchange = () => g.audio.play('coin')
-    if (await p === 0) { d.quality = d.quality >= 2 ? -1 : d.quality + 1; g.setQuality(d.quality < 0 ? 1 : d.quality); return this.settings() } g.save()
+    const g = this.g, d = this.s.d, p = this.ui.card('Ajustes', '', [{ t: 'Calidad de imagen', price: d.quality < 0 ? 'Automática' : ['Baja', 'Media', 'Alta'][d.quality] }, { t: 'Efecto de la cerveza', sub: 'Vista borrosa, balanceo y vibración', price: d.suave ? 'Reducido' : 'Completo' }], { html: `<label class="field"><span>Música</span><input type="range" id="vm" min="0" max="1" step=".05" value="${d.volume.music}"></label><label class="field"><span>Efectos</span><input type="range" id="vf" min="0" max="1" step=".05" value="${d.volume.fx}"></label>`, close: 'Listo' }), a = $<HTMLInputElement>('#vm'), b = $<HTMLInputElement>('#vf'); a.oninput = b.oninput = () => { d.volume = { music: +a.value, fx: +b.value }; g.audio.setVolume(d.volume) }; b.onchange = () => g.audio.play('coin')
+    const r = await p; if (r === 1) { d.suave = !d.suave; return this.settings() } if (r === 0) { d.quality = d.quality >= 2 ? -1 : d.quality + 1; g.setQuality(d.quality < 0 ? 1 : d.quality); return this.settings() } g.save()
   }
 }

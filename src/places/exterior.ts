@@ -8,7 +8,7 @@ import { buildBorras } from './borras'
 import { buildPiscina } from './piscina'
 
 /** Locales con fachada propia, modelada según las fotografías. */
-const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn', 'bonarea', 'taller', 'farmacia', 'cap'])
+const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn', 'bonarea', 'taller', 'farmacia', 'cap', 'padel'])
 
 export interface Seat { place: string; x: number; y: number; z: number; yaw: number; taken?: boolean }
 /** Pistas de petanca y recinto de la fiesta. `a` gira la pista; se lanza hacia su -z local. */

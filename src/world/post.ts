@@ -1,16 +1,18 @@
 /** Pase final: sombra de contacto, resplandor, corrección de color y viñeta en un solo dibujo. */
 import * as THREE from 'three'
 export class Post {
+  /** Vista de quien ha bebido: 0 a 1, versión reducida y reloj. */ ebrio = 0; suave = false; t = 0
   private rt!: THREE.WebGLRenderTarget; private quad: THREE.Mesh; private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private scene = new THREE.Scene(); private mat: THREE.ShaderMaterial; private aoMat: THREE.ShaderMaterial; private aoRt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, format: THREE.RGFormat, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); private size = new THREE.Vector2(); private samples = -1
   constructor(private r: THREE.WebGLRenderer) {
     this.mat = new THREE.ShaderMaterial({
       depthTest: false, depthWrite: false,
-      uniforms: { tC: { value: null }, tD: { value: null }, tA: { value: null }, uP: { value: new THREE.Matrix4() }, uR: { value: new THREE.Vector2() }, uNight: { value: 0 }, uWarm: { value: 0 }, uAo: { value: 1 } },
+      uniforms: { tC: { value: null }, tD: { value: null }, tA: { value: null }, uP: { value: new THREE.Matrix4() }, uR: { value: new THREE.Vector2() }, uNight: { value: 0 }, uWarm: { value: 0 }, uAo: { value: 1 }, uE: { value: new THREE.Vector3() } },
       vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 v;uniform sampler2D tC,tA;uniform highp sampler2D tD;uniform mat4 uP;uniform vec2 uR;uniform float uNight,uWarm,uAo;
+      fragmentShader: `varying vec2 v;uniform sampler2D tC,tA;uniform highp sampler2D tD;uniform mat4 uP;uniform vec2 uR;uniform float uNight,uWarm,uAo;uniform vec3 uE;
       float lz(float d){return uP[3][2]/(d*2.-1.+uP[2][2]);}
       float ao(){float z=lz(textureLod(tD,v,0.).r),s=0.,w=.0001;vec2 e=2./uR;for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec2 q=textureLod(tA,v+(vec2(i,j)-1.5)*e,0.).rg;float k=exp(-abs(q.g*100.-min(z,100.))*4./(1.+z*.12));s+=q.r*k;w+=k;}return w<.01?1.:s/w;}
-      void main(){vec3 c=min(textureLod(tC,v,0.).rgb,vec3(40.));if(!(c.r+c.g+c.b>=0.))c=vec3(0.);
+      void main(){vec3 c=min(textureLod(tC,v,0.).rgb,vec3(40.));if(uE.x>0.){float t=uE.z;vec2 w=v+vec2(sin(v.y*8.+t*1.6),cos(v.x*6.+t*1.2))*.007*uE.y,d=vec2(cos(t*.8),.4*sin(t*1.1))*.016*uE.y;float l=uE.x*(.35+2.3*smoothstep(.1,.5,length(v-.5+vec2(sin(t*.7),cos(t*.5))*.2*uE.y)));c=min((textureLod(tC,w+d,l).rgb+textureLod(tC,w-d,l).rgb)*.5,vec3(40.));}
+        if(!(c.r+c.g+c.b>=0.))c=vec3(0.);
         c*=mix(1.,ao(),uAo);
         vec3 b=vec3(0.);vec2 e=1./uR;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i&1)==0?-1.:1.);b+=max(textureLod(tC,v+o*e*4.,3.).rgb-1.1,0.)*.3+max(textureLod(tC,v+o*e*12.,4.5).rgb-1.,0.)*.4+max(textureLod(tC,v+o*e*30.,6.).rgb-.9,0.)*.3;}
         c+=b*.25*mix(.22,.8,uNight);
@@ -34,6 +36,7 @@ export class Post {
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.quad.frustumCulled = false; this.scene.add(this.quad)
   }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, quality: number, night: number, warm: number) {
+    const e = this.suave ? this.ebrio * .3 : this.ebrio, lienzo = this.r.domElement, f = !quality && e > .05 ? `blur(${(e * 1.8).toFixed(1)}px)` : ''; if (lienzo.style.filter !== f) lienzo.style.filter = f; this.mat.uniforms.uE.value.set(e, this.suave ? 0 : e, this.t)
     if (!quality) { this.r.setRenderTarget(null); this.r.render(scene, cam); return }
     const s = this.r.getDrawingBufferSize(this.size), n = quality > 1 ? 4 : 2
     if (this.samples !== n || !this.rt) { this.rt?.dispose(); this.rt = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples: n, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: new THREE.DepthTexture(s.x, s.y, THREE.UnsignedIntType) }); this.samples = n; this.aoMat.defines.TAPS = quality > 1 ? 12 : 7; this.aoMat.needsUpdate = true } else if (this.rt.width !== s.x || this.rt.height !== s.y) this.rt.setSize(s.x, s.y)

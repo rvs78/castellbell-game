@@ -15,6 +15,7 @@
  {"id":"farmacia","street":"Catalunya","name":"Farmàcia","kind":"pharmacy","lat":41.6293712,"lon":1.8630205,"color":"#2f9e5b"},
  {"id":"taller","street":"Catalunya","name":"Santos Tyres","kind":"garage","lat":41.6292719,"lon":1.8633192,"star":true,"color":"#32465a"},
  {"id":"benzinera","name":"Benzinera","kind":"fuel","lat":41.6365183,"lon":1.8505877,"color":"#c25a1f"},
+ {"id":"padel","name":"Pistes de pàdel","kind":"sport","lat":41.63150,"lon":1.86127,"open":true,"color":"#2c6fa8"},
  {"id":"piscina","name":"Piscina municipal","kind":"pool","lat":41.63185,"lon":1.85716,"star":true,"color":"#1f8fb0"},
  {"id":"forn","street":"Joaquim Borràs","name":"Forn de Cabrianes","kind":"bakery","lat":41.62898,"lon":1.8616,"color":"#4d3f40"},
  {"id":"estanc","street":"Joaquim Borràs","name":"Estanc","kind":"estanc","lat":41.62891,"lon":1.8619,"color":"#5a2f1f"},

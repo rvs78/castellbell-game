@@ -23,6 +23,7 @@ import { Audio, giro } from './audio/audio'
 import { UI, $ } from './ui/ui'
 import { MISSIONS } from './places/content'
 import { Actions } from './systems/actions'
+import type { Marcador } from './juegos/padelReglas'
 import { MODULOS } from './systems/modulos'
 import { cambia as cambiaArma } from './systems/arsenal'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -39,7 +40,9 @@ const ESCONDITE: [number, number, number] = [-593, -827, 2.93]
 export class Game {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, .15, 12000); r: THREE.WebGLRenderer; sky: Sky; terrain!: Terrain; forest!: Forest; ext!: Exterior; life!: Life; input: Input; audio = new Audio(); state!: State; act!: Actions; me!: Hero; fire!: Fireworks; /** Chispas y polvo de cerca. */ chispa!: Fireworks
   mode: Mode = 'home'; room: Room | null = null; x = 0; y = 0; z = 0; vy = 0; yaw = 0; swim = false; air = false; car: Vehicle | null = null; mine: Vehicle | null = null; /** Moto, bici o patinete propio. */ dos: Vehicle | null = null; private caida = 0; private vuelo = [0, 0]; private tic = 0; extras: Vehicle[] = []; paid = false; quality = 2; fps = 60; time = 0
-  camYaw = 0; camPitch = .22; camDist = 4.6; private eye = new V(); private look = 0; private stepT = 0; private tick = 0; private saveT = 0; private last = 0; private slow = 0; private radarT = 0; private drunkT = 0; private seen = false; private bellH = -1; private lamps = [new THREE.PointLight('#ffcf8a', 0, 17, 1.4), new THREE.PointLight('#ffcf8a', 0, 17, 1.4)]; private head = new THREE.SpotLight('#fff0cf', 0, 46, .55, .6, 1.1); private speed = 0; private home = 0; radio = -1; target: { x: number; z: number; name: string } | null = null
+  /** Marcador del partido en curso. */ marcador: Marcador | null = null
+  /** Efecto de la bebida, de 0 a 1. */ ebrio = 0; /** Cámara fija de un minijuego: desde dónde y hacia dónde. */ fija: [THREE.Vector3, THREE.Vector3] | null = null
+  camYaw = 0; camPitch = .22; camDist = 4.6; private eye = new V(); private look = 0; private stepT = 0; private tick = 0; private saveT = 0; private last = 0; private slow = 0; private radarT = 0; private drunkT = 0; private seen = false; private bellH = -1; private lamps = [new THREE.PointLight('#ffcf8a', 0, 17, 1.4), new THREE.PointLight('#ffcf8a', 0, 17, 1.4)]; private head = new THREE.SpotLight('#fff0cf', 0, 46, .55, .6, 1.1); speed = 0; private home = 0; radio = -1; target: { x: number; z: number; name: string } | null = null
   mapGroup = new THREE.Group(); private town!: THREE.Object3D; private roads!: THREE.Object3D; private dancers: Figure[] = []; private limits!: Limits; private post: Post; private roomEnv: THREE.Texture | null = null; private grass!: Grass; private balconies!: Balconies
   constructor(public map: WorldMap, public ui: UI, canvas: HTMLCanvasElement) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2.5, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.02; this.post = new Post(this.r); this.sky = new Sky(this.scene, this.r); this.input = new Input(canvas, $('#stick'), $('#knob'), $('#wheel'))
@@ -214,6 +217,8 @@ export class Game {
     const port = innerWidth < innerHeight, D = port ? 4.6 : 3.4; const alto = (.9 + (l.tall ?? .5) * .2) * (/Female/.test(l.real ?? '') ? 1.6 : 1.68); this.homeCam = dt => { this.me.update(dt); this.foco.position.set(this.x + Math.sin(a + .7) * 4, this.y + 3.2, this.z + Math.cos(a + .7) * 4); this.foco.target.position.set(this.x, this.y + 1.2, this.z); this.foco.target.updateMatrixWorld(); this.plano += ((plano === 'cara' ? 1 : 0) - this.plano) * Math.min(1, dt * 7); const f = this.plano, d = D + (1.25 - D) * f, h = 1.35 + (alto + .03 - 1.35) * f; this.cam.position.set(this.x + Math.sin(a) * d, this.y + h, this.z + Math.cos(a) * d); this.cam.lookAt(this.x, this.y + .98 + (alto - .05 - .98) * f, this.z); const W = innerWidth, H = innerHeight, pw = Math.min(460, W * .56); port ? this.cam.setViewOffset(W, H, 0, H * .27, W, H) : this.cam.setViewOffset(W, H, pw / 2, 0, W, H) }
   }
   private camera(dt: number) {
+    if (this.fija) { const k = 1 - Math.exp(-dt * 7); if (this.eye.distanceTo(this.fija[0]) > 30) this.eye.copy(this.fija[0]); else this.eye.lerp(this.fija[0], k); this.cam.position.copy(this.eye); this.cam.up.set(0, 1, 0); this.cam.lookAt(this.fija[1]); return }
+    this.post.ebrio = this.ebrio; this.post.suave = !!this.state.d.suave; this.post.t = this.time
     if (this.car && this.dentro) {
       const v = this.car, lib = Math.max(-2.3, Math.min(2.3, angle(this.camYaw - this.yawAntes))) * (this.look ? 1 : Math.exp(-dt * 5)); this.yawAntes = v.yaw; this.camYaw = v.yaw + lib; if (!this.look) this.camPitch += (.2 - this.camPitch) * Math.min(1, dt * 4)
       v.root.updateMatrixWorld(); this.cam.position.copy(v.root.localToWorld(new V(...(v.m.d ? ojos(v.m.d) : puesto(v.m.f!).ojo)))); const w = this.state.d.drunk > .3 ? Math.sin(this.time * 1.3) * this.state.d.drunk * .05 : 0; this.cam.quaternion.copy(v.root.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.max(-.5, Math.min(.75, this.camPitch + (v.m.d ? v.m.id === 'mtb' || v.m.id === 'carretera' ? .4 : v.m.id === 'naked' || v.m.id === 'senda' || v.m.tipo === 'patin' ? .27 : v.m.tipo === 'moto' ? .13 : .2 : -.06))), Math.PI + lib - (v.m.d ? 0 : .07), w - (v.m.d ? -v.roll * .45 : 0), 'YXZ'))); return
@@ -229,7 +234,7 @@ export class Game {
       let best = -1, bp = pitch; for (const q of [pitch, pitch + .35, pitch + .7, 1.2, 1.42]) { if (q > 1.45) continue; aim(q); for (let s = .4; s <= dist; s += .3) { const px = tx + dx * s, py = ty + dy * s, pz = tz + dz * s; if (this.map.blocked(px, pz, .22, py) || py < this.map.terrain(px, pz) + .25) { d = Math.max(.6, s - .35); break } } if (d > best + .25) { best = d; bp = q } if (d > Math.min(2.7, dist - .1)) break }
       aim(bp); d = best
     }
-    const e = new V(tx + dx * d, ty + dy * d, tz + dz * d); if (!this.eye.lengthSq() || this.eye.distanceTo(e) > 25) this.eye.copy(e); else { const k = 1 - Math.exp(-dt * (c ? 12 : 16)); this.eye.lerp(e, k) } this.cam.position.copy(this.eye); const w = this.state.d.drunk > .3 ? Math.sin(this.time * 1.3) * this.state.d.drunk * .05 : 0; this.cam.up.set(w, 1, 0); this.cam.lookAt(tx, ty, tz)
+    const e = new V(tx + dx * d, ty + dy * d, tz + dz * d); if (!this.eye.lengthSq() || this.eye.distanceTo(e) > 25) this.eye.copy(e); else { const k = 1 - Math.exp(-dt * (c ? 12 : 16)); this.eye.lerp(e, k) } this.cam.position.copy(this.eye); const w = this.state.d.drunk > .3 ? Math.sin(this.time * 1.3) * this.state.d.drunk * (this.state.d.suave ? .01 : .07) : 0; this.cam.up.set(w, 1, 0); this.cam.lookAt(tx, ty, tz)
   }
   private render(real: number) {
     const home = this.mode === 'home', d = this.state?.d; if (!home) this.camera(real)

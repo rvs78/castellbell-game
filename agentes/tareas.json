@@ -148,7 +148,7 @@
   {
    "id": "JUE-04",
    "titulo": "Cerveza, tragaperras, recreativas y pádel",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Puntos 8, 9, 10 y 29. Detalle en agentes/PLAN-JUEGO.md.",
@@ -169,7 +169,8 @@
    "dependeDe": [
     "JUE-01"
    ],
-   "necesitaDelAutor": "Fotos de las pistas de pádel; hasta entonces, posición provisional"
+   "necesitaDelAutor": "Fotos de las pistas de pádel; hasta entonces, posición provisional",
+   "nota": "Cerveza en copas.ts/bares.ts, minijuegos en src/juegos, pista en places/padel.ts. Pruebas: bares y padel. La posición de la pista es provisional (PADEL en ajustes.ts)."
   },
   {
    "id": "JUE-05",

@@ -6,4 +6,7 @@ import { caza } from './caza'
 import { golpes } from './golpes'
 import { necesidades } from './necesidades'
 
-export const MODULOS: Modulo[] = [necesidades, golpes, arsenal, botin, caza]
+import { bares } from './bares'
+import { padel } from '../places/padel'
+
+export const MODULOS: Modulo[] = [necesidades, golpes, arsenal, botin, caza, bares, padel]
