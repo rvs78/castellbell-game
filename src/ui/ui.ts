@@ -39,6 +39,8 @@ export class UI {
     lista.forEach((n, i) => { const b = el('button', i === activa ? 'on' : ''); b.textContent = n; b.setAttribute('aria-pressed', String(i === activa)); b.onclick = () => { elige(i); this.emisoras(false) }; e.append(b) })
   }
   emisoras(on?: boolean) { const e = $('#emisoras'); e.hidden = on === undefined ? !e.hidden : !on; $('#rDial').setAttribute('aria-expanded', String(!e.hidden)) }
+  /** Adapta los mandos: en moto, bici o patinete no hay palanca ni radio. */
+  vehiculo(t: 'coche' | 'moto' | 'bici' | 'patin', energia: string) { const c = this.hud.classList; c.toggle('dos', t !== 'coche'); c.toggle('sinfuel', energia === 'piernas'); $('#bGas').textContent = t === 'bici' ? 'Pedalear' : 'Gas'; $('#bGas').setAttribute('aria-label', t === 'bici' ? 'Pedalear' : 'Acelerar'); $('#bHorn').setAttribute('aria-label', t === 'bici' || t === 'patin' ? 'Timbre' : 'Claxon'); $('#bCam').setAttribute('aria-label', t === 'coche' ? 'Ver el interior del coche' : 'Ver en primera persona'); $('#dash .fuel').setAttribute('title', energia === 'bateria' ? 'Batería' : 'Gasolina') }
   marcha(m: string) { const g = $('#gear'); if (g.textContent !== m) { g.textContent = m; g.classList.toggle('r', m === 'R'); $('#bGear').classList.toggle('r', m === 'R') } }
   dash(kmh: number, hp: number, fuel: number) { $('#speed').textContent = String(Math.round(kmh)); $('#hp').style.width = hp + '%'; $('#hp').style.background = hp < 35 ? '#e0563f' : '#7fd08e'; $('#fuel').style.width = fuel / .6 + '%' }
 

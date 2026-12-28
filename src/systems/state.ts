@@ -10,6 +10,8 @@ export interface Save {
   stats: Record<string, number>; mission: { id: string; step: number; n: number } | null; done: string[]; pos: [number, number, number]; car: { id: string; color: string; health: number; fuel: number } | null; quality: number; volume: { music: number; fx: number }
   /** Emisora (-1, apagada), vista desde la cabina y hallazgo del coche escondido. */
   radio?: number; dentro?: boolean; tesoro?: boolean
+  /** Moto, bicicleta o patinete propio. */
+  dos?: { id: string; color: string; health: number; fuel: number } | null
 }
 export const newSave = (look: Look): Save => ({ v: 1, look, money: 40, fines: 0, wanted: 0, heat: 0, drunk: 0, hour: 10, day: 1, cards: [], visited: [], bag: {}, stats: {}, mission: null, done: [], pos: [0, 0, 0], car: null, quality: -1, volume: { music: .6, fx: .8 } })
 const KEY = 'castellbell.v1'

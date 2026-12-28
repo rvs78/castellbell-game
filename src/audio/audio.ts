@@ -1,7 +1,7 @@
 /** Todo el sonido se sintetiza con WebAudio; la radio reproduce los MP3 de public/music. */
 export interface Track { file: string; title: string; artist?: string }
 export interface Station { id: string; name: string; tracks: Track[]; fm?: string }
-type Fx = 'step' | 'splash' | 'horn' | 'door' | 'knock' | 'coin' | 'crash' | 'bell' | 'firework' | 'click' | 'fail' | 'win' | 'glass' | 'ratchet' | 'boules' | 'reel' | 'whistle' | 'jump' | 'camera' | 'pip' | 'cambio'
+type Fx = 'step' | 'splash' | 'horn' | 'door' | 'knock' | 'coin' | 'crash' | 'bell' | 'firework' | 'click' | 'fail' | 'win' | 'glass' | 'ratchet' | 'boules' | 'reel' | 'whistle' | 'jump' | 'camera' | 'pip' | 'cambio' | 'timbre' | 'pito' | 'rueda'
 /** Régimen del motor (0–1) según la velocidad y el número de marchas. */
 export const giro = (v: number, max: number, marchas: number) => { const s = Math.abs(v); if (s < .4) return .12; let a = 0; for (let i = 1; i <= marchas; i++) { const b = max * Math.pow(i / marchas, 1.35); if (s <= b || i === marchas) return Math.min(1, .28 + .66 * (s - a) / (b - a) * (i > 1 ? .8 : 1) + (i > 1 ? .13 : 0)); a = b } return 1 }
 const SESIONES = {
@@ -51,17 +51,20 @@ export class Audio {
       case 'boules': T(1500, 0, .09, 'sine', .25 * v, 900); H(2500, 0, .05, .3 * v); break
       case 'reel': for (let i = 0; i < 10; i++) T(700 + (i % 3) * 120, i * .06, .04, 'square', .04); break
       case 'whistle': T(2300, 0, .5, 'sine', .14, 2400); T(2350, 0, .5, 'square', .03); break
+      case 'timbre': for (const t of [0, .16]) { T(2350, t, .5, 'sine', .11); T(3520, t, .35, 'sine', .05) } break
+      case 'pito': T(620, 0, .3, 'square', .07); T(655, 0, .3, 'square', .05); break
+      case 'rueda': H(4200, 0, .014, .07 * v, 5); break
       case 'pip': T(1050, 0, .16, 'sine', .05 * v); break
       case 'cambio': H(1500, 0, .03, .2, 3); T(180, .02, .05, 'triangle', .2, 110); break
       case 'camera': H(3200, 0, .04, .3); H(2100, .08, .05, .3); break
     }
   }
-  engine(on: boolean, speed = 0, gas = 0, m = { base: 42, tono: 62, grano: 1, marchas: 5 }, max = 45) {
+  engine(on: boolean, speed = 0, gas = 0, m: { base: number; tono: number; grano: number; marchas: number; vol?: number } = { base: 42, tono: 62, grano: 1, marchas: 5 }, max = 45) {
     const c = this.ctx; if (!c) return
     if (!on) { if (this.eng) { const { o, p, g } = this.eng; g.gain.setTargetAtTime(0, c.currentTime, .08); o.stop(c.currentTime + .5); p.stop(c.currentTime + .5); this.eng = null } return }
     if (!this.eng) { const o = c.createOscillator(), p = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; p.type = 'square'; f.type = 'lowpass'; g.gain.value = 0; o.connect(f); p.connect(f); f.connect(g).connect(this.fx); o.start(); p.start(); this.eng = { o, p, g, f } }
     const k = giro(speed, max, m.marchas), r = m.base * (.8 + k * .5) + k * m.tono + Math.abs(gas) * 6, t = c.currentTime
-    this.eng.o.frequency.setTargetAtTime(r, t, .07); this.eng.p.frequency.setTargetAtTime(r / 2, t, .07); this.eng.f.frequency.setTargetAtTime((220 + k * m.tono * 9 + Math.abs(gas) * 380) / m.grano, t, .1); this.eng.g.gain.setTargetAtTime((.05 + Math.abs(gas) * .05) * m.grano, t, .1)
+    this.eng.o.frequency.setTargetAtTime(r, t, .07); this.eng.p.frequency.setTargetAtTime(r / 2, t, .07); this.eng.f.frequency.setTargetAtTime((220 + k * m.tono * 9 + Math.abs(gas) * 380) / m.grano, t, .1); this.eng.g.gain.setTargetAtTime((.05 + Math.abs(gas) * .05) * m.grano * (m.vol ?? 1) * (m.vol ? Math.min(1, Math.abs(speed)) : 1), t, .1)
   }
   siren(v: number) {
     const c = this.ctx; if (!c) return

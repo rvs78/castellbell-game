@@ -24,9 +24,10 @@ Se publica solo en GitHub Pages al subir cambios a `main` (`.github/workflows/de
 | Acción | Botón amarillo | E |
 | Saltar o frenar | Botón de flecha o Freno | Espacio |
 | Marcha atrás | Palanca D/R y Gas, o mantener Freno con el coche parado | S, o X para cambiar la palanca |
-| Ver el interior del coche | Botón del ojo | C |
+| Recular en moto, bici o patinete | Mantener Freno en parado | S |
+| Ver el interior del coche o por encima del manillar | Botón del ojo | C |
 | Radio | Flechas, encendido y lista al tocar la pantalla | R |
-| Claxon y bajar | Botones | H y F |
+| Claxon o timbre y bajar | Botones | H y F |
 
 Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángulos y las coordenadas. En desarrollo hay además un botón para exportar el mapa a GLB.
 
@@ -35,6 +36,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - `src/places/places.json`: lugares (nombre, coordenadas, tipo y color).
 - `src/places/content.ts`: cartas de los bares, diálogos, fichas de patrimonio y misiones.
 - `src/vehicles/cars.ts`: medidas, carrocería e interior de cada coche; `vehicle.ts`: velocidad, aceleración y agarre. `tools/coches.html` los enseña todos (`npm run dev` y abrir `/tools/coches.html?v=f`, `r`, `l` o `i`).
+- `src/vehicles/bikes.ts`: motos, bicicletas y patinete (medidas, piezas y puntos de apoyo); `src/player/ik.ts` coloca manos y pies sobre ellos..
 - `public/music/`: canciones de la radio; instrucciones en `LEEME.md`.
 - `tools/bake-map/`: generación del mapa a partir de datos abiertos.
 - `src/player/people.ts`: personas realistas, reparto y poses propias.

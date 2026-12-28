@@ -44,7 +44,7 @@ Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de
 ### D. Tráfico
 - [ ] Coches y furgonetas con carrocería curva, cristales, interior y conductor visible
 - [x] Motos y ciclistas en circulación; los coches frenan ante quien cruza
-- [ ] Que el protagonista pueda conducir motos y bicicletas
+- [x] Que el protagonista pueda conducir motos, bicicletas y patinetes eléctricos
 - [ ] Coche de la policía local con rotativos y patrulla
 - [ ] Ceda el paso, pasos de peatones y aparcamiento
 
@@ -70,7 +70,7 @@ Cada vecino sigue una rutina con horario: origen, destino, tarea y objeto en la 
 - [x] Interior propio según el tipo de coche, con cuadro, volante y radio en funcionamiento; vista desde el asiento
 - [x] Velocidad máxima, aceleración, agarre y sonido de cada modelo; marcha atrás con palanca, luces y cámara trasera
 - [x] Conductores visibles; el tráfico rodea los coches mal aparcados
-- [ ] Conducir motos y bicicletas
+- [x] Conducir motos, bicicletas y patinetes eléctricos: 8 modelos, postura propia, inclinación en curva, caídas sin daño y aparcabicis
 - Aceptación: `tests/vehicles.test.ts` comprueba velocidades, marcha atrás, frenada y medidas
 
 ### F. Imagen

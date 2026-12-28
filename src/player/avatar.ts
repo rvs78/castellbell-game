@@ -1,6 +1,7 @@
 /** Avatar low-poly con esqueleto rígido: una sola malla por personaje. */
 import * as THREE from 'three'
 import { Geo, flat } from '../world/geo'
+import type { Apoyo } from '../vehicles/bikes'
 
 export interface Look { name: string; body: number; height: number; skin: string; hair: number; hairColor: string; beard: number; glasses: number; top: number; topColor: string; bottom: number; bottomColor: string; shoes: string; hat: number; hatColor: string; bag: number; real?: string
   /** Personaje realista: `real` presta la cabeza y `ropa`, el cuerpo vestido; sin tinte se conserva el color original. */
@@ -79,10 +80,10 @@ function geometry(k: Look) {
   g.skin.forEach((v, i) => { si[i * 4] = v; sw[i * 4] = 1 })
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return geo
 }
-export type Pose = 'idle' | 'walk' | 'run' | 'swim' | 'sit' | 'drive' | 'jump' | 'wave' | 'talk' | 'throw' | 'fish' | 'dance' | 'drink' | 'knock' | 'cycle' | 'moto'
+export type Pose = 'idle' | 'walk' | 'run' | 'swim' | 'sit' | 'drive' | 'jump' | 'wave' | 'talk' | 'throw' | 'fish' | 'dance' | 'drink' | 'knock' | 'cycle' | 'moto' | 'patin' | 'caido'
 /** Ángulos de cada articulación según la pose; sirven tanto al muñeco como a las personas realistas. */
 export class Rig {
-  phase = 0; t = Math.random() * 9; tilt = 0; hy = .92; snap = true; cur = new Float32Array(33); private goal = new Float32Array(33)
+  phase = 0; t = Math.random() * 9; tilt = 0; torso = 0; hy = .92; snap = true; cur = new Float32Array(33); private goal = new Float32Array(33)
   step(dt: number, p: Pose, speed: number) {
     this.t += dt; const t = this.t, R = (i: number, x: number, y = 0, z = 0) => { this.goal[i * 3] = x; this.goal[i * 3 + 1] = y; this.goal[i * 3 + 2] = z }
     let hy = .92; if (p === 'walk' && speed > 4) p = 'run'
@@ -95,6 +96,8 @@ export class Rig {
     if (p === 'sit' || p === 'drive') { R(7, -1.5, 0, .1); R(9, -1.5, 0, -.1); R(8, 1.4); R(10, 1.4); hy = .5; if (p === 'drive') { R(3, -.93, 0, 0); R(5, -.93, 0, 0); R(4, -.56, 0, -.1); R(6, -.56, 0, .1) } else { R(3, -.35); R(5, -.35); R(4, -.9); R(6, -.9) } }
     if (p === 'cycle') { const q = this.t * 7 * Math.min(1, speed / 3), u = Math.sin(q), v = Math.cos(q); R(1, .62); R(2, -.45); R(3, -1.35, 0, .02); R(5, -1.35, 0, -.02); R(4, -.12); R(6, -.12); R(7, -1.05 + u * .42); R(9, -1.05 - u * .42); R(8, 1.2 - v * .42 - u * .2); R(10, 1.2 + v * .42 + u * .2); hy = 1.02 }
     if (p === 'moto') { R(1, .2); R(2, -.1); R(3, -1, 0, .12); R(5, -1, 0, -.12); R(4, -.55); R(6, -.55); R(7, -1.3, 0, .16); R(9, -1.3, 0, -.16); R(8, 1.45); R(10, 1.45); hy = .84 }
+    if (p === 'patin') { R(3, -.75, 0, .1); R(5, -.75, 0, -.1); R(4, -.5); R(6, -.5) } if (this.torso && (p === 'patin' || p === 'cycle' || p === 'moto')) { const l = this.torso; R(0, l * .35); R(1, l * .65); R(2, -l * .72) }
+    if (p === 'caido') { R(0, -1.38); R(2, .35); R(3, -.4, 0, 1); R(5, -.7, 0, -.8); R(4, -.5); R(6, -.9); R(7, -.6, 0, .15); R(8, 1); R(9, -.15, 0, -.15); R(10, .35); hy = .17 }
     if (p === 'drink') { R(5, -1.5 - Math.sin(t * 1.4) * .5, 0, -.1); R(6, -1.5) }
     if (p === 'wave') { R(5, -.2, 0, -2.5 + Math.sin(t * 9) * .3); R(6, 0, 0, -.4) }
     if (p === 'talk') { R(3, -.5 + Math.sin(t * 3.1) * .3, 0, .2); R(4, -1); R(5, -.4 + Math.sin(t * 2.3) * .3, 0, -.2); R(6, -1.1); R(2, Math.sin(t * 2.7) * .08, Math.sin(t * 1.3) * .12) }
@@ -108,7 +111,7 @@ export class Rig {
   }
 }
 export class Avatar {
-  root = new THREE.Group(); mesh: THREE.SkinnedMesh; bones: THREE.Bone[] = []; pose: Pose = 'idle'; tilt = 0; private rig = new Rig(); private item: THREE.Object3D | null = null
+  root = new THREE.Group(); mesh: THREE.SkinnedMesh; bones: THREE.Bone[] = []; pose: Pose = 'idle'; tilt = 0; apoyo: Apoyo | null = null; private rig = new Rig(); private item: THREE.Object3D | null = null
   constructor(public look: Look) {
     J.forEach((p, i) => { const b = new THREE.Bone(), q = PARENT[i] < 0 ? [0, 0, 0] : J[PARENT[i]]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); this.bones.push(b); if (i) this.bones[PARENT[i]].add(b) })
     this.mesh = new THREE.SkinnedMesh(geometry(look), flat); this.mesh.castShadow = true; this.mesh.frustumCulled = false
@@ -119,6 +122,6 @@ export class Avatar {
   hold(o: THREE.Object3D | null) { this.item?.removeFromParent(); this.item = o; if (o) this.bones[6].add(o) }
   dispose() { this.mesh.geometry.dispose(); this.mesh.skeleton.dispose(); this.root.removeFromParent() }
   update(dt: number, speed = 0) {
-    const r = this.rig; r.tilt = this.tilt; r.step(dt, this.pose, speed); this.bones.forEach((q, i) => q.rotation.set(r.cur[i * 3], r.cur[i * 3 + 1], r.cur[i * 3 + 2])); this.bones[0].position.y = r.hy
+    const r = this.rig; r.tilt = this.tilt; r.step(dt, this.pose, speed); this.bones.forEach((q, i) => q.rotation.set(r.cur[i * 3], r.cur[i * 3 + 1], r.cur[i * 3 + 2])); this.bones[0].position.y = r.hy; if (this.apoyo) { const s = this.mesh.scale.x; this.mesh.position.set(0, this.apoyo.cadera.y - r.hy * s, this.apoyo.cadera.z) } else this.mesh.position.set(0, 0, 0)
   }
 }

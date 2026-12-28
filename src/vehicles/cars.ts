@@ -19,7 +19,7 @@ export interface Ficha {
   dash: Salpicadero; int: string; seat: string; acc: string; radio: string; volante: number; asiento: number; alto: number; plazas?: 2 | 3; bar?: boolean; aleron?: boolean
 }
 /** Capas del material propio de los coches. */
-const PINTURA = 1, MATE = 2, CROMO = 3, NEGRO = 4, TELA = 5, OPTICA = 6
+export const PINTURA = 1, MATE = 2, CROMO = 3, NEGRO = 4, TELA = 5, OPTICA = 6
 export const chapa = surfaceMaterial({
   attrs: 'attribute float lay; flat varying int vLay;', vars: 'vLay=int(lay+.5);', head: 'flat varying int vLay;', params: { side: THREE.DoubleSide },
   body: 'gRough=vLay==1?.27:vLay==2?.8:vLay==3?.22:vLay==4?.09:vLay==5?.95:.14; gMetal=vLay==1?.22:vLay==3?.85:0.;'
