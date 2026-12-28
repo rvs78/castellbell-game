@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "castellbell-chat",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-05-01",
+  "vars": { "ORIGENES": "https://rvs78.github.io,http://localhost:5173" },
+  "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }] },
+  // El plan gratuito exige almacenamiento SQLite.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
+  // Por IP y minuto. Alto a propósito: una clase entera comparte la misma.
+  "ratelimits": [{ "name": "CONEXIONES", "namespace_id": "5801", "simple": { "limit": 60, "period": 60 } }],
+  // No se registran peticiones: no hay IP ni mensajes en los registros.
+  "observability": { "enabled": false }
+}

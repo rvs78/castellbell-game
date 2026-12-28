@@ -25,6 +25,8 @@ import { MISSIONS } from './places/content'
 import { Actions } from './systems/actions'
 import type { Marcador } from './juegos/padelReglas'
 import { MODULOS } from './systems/modulos'
+import { CHAT_URL } from './ui/chat-url'
+const GLOBO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>'
 import { cambia as cambiaArma } from './systems/arsenal'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Post } from './world/post'
@@ -65,7 +67,7 @@ export class Game {
   private resize() { this.r.setSize(innerWidth, innerHeight, false); this.cam.aspect = innerWidth / innerHeight; this.lente() }
   private wire() {
     const i = this.input, u = this.ui
-    i.hold($('#bJump'), () => { i.jump = true }); i.hold($('#bBag'), () => void this.act.bolsa()); i.hold($('#bUse'), () => { i.use = true }); i.hold($('#bRun'), () => { i.corre = !i.corre; $('#bRun').setAttribute('aria-pressed', String(i.corre)) }); i.hold($('#bExit'), () => { i.exit = true }); i.hold($('#bHorn'), () => { i.horn = true }); i.hold($('#bCam'), () => this.vista()); i.hold($('#bGear'), () => this.cambia()); i.hold($('#rPrev'), () => this.nextRadio(-1)); i.hold($('#rNext'), () => this.nextRadio()); i.hold($('#rOff'), () => this.sintoniza(this.radio < 0 ? this.ultima : -1)); $('#rDial').onclick = () => { this.dial(); u.emisoras() }; i.hold($('#bGas'), () => { i.gas = 1 }, () => { i.gas = 0 }); i.hold($('#bBrake'), () => { i.gas = -1 }, () => { i.gas = 0 }); $('#act').onclick = () => { i.action = true }
+    i.hold($('#bJump'), () => { i.jump = true }); i.hold($('#bBag'), () => void this.act.bolsa()); if (CHAT_URL) { const b = $('#bChat'); b.hidden = false; b.innerHTML = GLOBO; b.onclick = () => void import('./ui/chat').then(m => m.abre(this)).catch(() => this.ui.toast('El chat no se ha podido abrir')) } i.hold($('#bUse'), () => { i.use = true }); i.hold($('#bRun'), () => { i.corre = !i.corre; $('#bRun').setAttribute('aria-pressed', String(i.corre)) }); i.hold($('#bExit'), () => { i.exit = true }); i.hold($('#bHorn'), () => { i.horn = true }); i.hold($('#bCam'), () => this.vista()); i.hold($('#bGear'), () => this.cambia()); i.hold($('#rPrev'), () => this.nextRadio(-1)); i.hold($('#rNext'), () => this.nextRadio()); i.hold($('#rOff'), () => this.sintoniza(this.radio < 0 ? this.ultima : -1)); $('#rDial').onclick = () => { this.dial(); u.emisoras() }; i.hold($('#bGas'), () => { i.gas = 1 }, () => { i.gas = 0 }); i.hold($('#bBrake'), () => { i.gas = -1 }, () => { i.gas = 0 }); $('#act').onclick = () => { i.action = true }
     $('#menu').onclick = () => void this.act.menu(); $('#mini').onclick = () => this.openMap(); addEventListener('keydown', e => { if (u.open || this.mode === 'home' || this.mode === 'busy' || (e.target as HTMLElement).tagName === 'INPUT') return; if (e.code === 'KeyM') this.openMap(); if (e.code === 'KeyI') void this.act.bolsa(); if (e.code === 'KeyQ' && !this.car) cambiaArma(this); if (this.car) { if (e.code === 'KeyR') this.nextRadio(); if (e.code === 'KeyC') this.vista(); if (e.code === 'KeyX') this.cambia() } if (e.code === 'Escape') void this.act.menu() })
     u.onOpen = o => { i.enabled = !o; i.release(); i.keys.clear(); i.take('action') }; u.onClick = () => this.audio.play('click'); this.audio.onTrack = () => this.dial(); document.addEventListener('visibilitychange', () => { if (document.hidden) this.save() })
   }

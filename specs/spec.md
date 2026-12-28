@@ -11,7 +11,10 @@
 6. Compro en bonÀrea, hago trámites y pago multas en el Ajuntament.
 7. Llamo a la puerta de los vecinos: charla, enfado, encargo o nadie.
 8. Descubro cinco fichas de patrimonio, pesco, me baño en el Llobregat, juego a la petanca, bailo en la fiesta mayor y cojo el tren.
-9. Cierro el navegador y al volver continúo donde estaba.
+9. Como y descanso para aguantar, gano dinero y subo de la ropa de marca al helicóptero.
+10. Hablo con vecinos, elijo qué responder y completo encargos: con diez, acabo el juego. Existe un final secreto.
+11. Si quiero, activo el [chat](chat/spec.md) y hablo con quien esté jugando.
+12. Cierro el navegador y al volver continúo donde estaba.
 
 ## Criterios de aceptación
 - Se llega andando desde La Cova a la puerta de todos los lugares.

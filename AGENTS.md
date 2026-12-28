@@ -1,10 +1,12 @@
 # Instrucciones para agentes
 
-Juego 3D de mundo abierto para el navegador del móvil, ambientado en Castellbell i el Vilar. Three.js, TypeScript y Vite, sin servidor. **Cada subida a `main` se publica al momento** en https://rvs78.github.io/castellbell-game/.
+Juego 3D de mundo abierto para el navegador del móvil, ambientado en Castellbell i el Vilar. Three.js, TypeScript y Vite. Solo el chat, opcional, usa un servidor (`servidor/chat`). **Cada subida a `main` se publica al momento** en https://rvs78.github.io/castellbell-game/.
 
 Para trabajo de Three.js consulta las guías locales en `agentes/skills/threejs-<tema>/SKILL.md` según corresponda (performance, lighting, geometry, materials, textures). Son referencias técnicas. Prevalecen las reglas del proyecto. No ejecutes ejemplos de instalación ni cambies la versión del motor por una guía.
 
-Antes de tocar nada, lee [`agentes/README.md`](agentes/README.md). Lo imprescindible:
+Antes de tocar nada, lee [`agentes/README.md`](agentes/README.md). **Si vienes a revisar**, empieza por [`agentes/REVISION.md`](agentes/REVISION.md): los 29 puntos del autor con su archivo, su prueba y sus límites.
+
+Lo imprescindible:
 
 1. `npm run tareas` muestra qué está libre. Elige una y resérvala creando la rama `tarea/<ID>` ([cómo](agentes/coordinacion.md)).
 2. No trabajes en `main` ni hagas fuerza sobre ramas ajenas. Entrega con una solicitud de cambios.
@@ -20,5 +22,6 @@ Antes de tocar nada, lee [`agentes/README.md`](agentes/README.md). Lo imprescind
 - Las fotografías del autor son solo una referencia visual: no se suben, no se usan como textura y no se reproducen personas ni matrículas.
 - Solo recursos con licencia libre, citada en el README.
 - Ni claves, ni correos, ni datos personales en el repositorio: es público.
-- El objetivo final del juego lo decide el autor (`OBJ-01`). No lo inventes.
+- El final lo ha decidido el autor: diez encargos completos, y un final secreto con la armadura. No lo cambies.
+- El chat puede reunir a menores: sin historial, sin mensajes privados, apagado hasta que cada persona lo activa. No aflojes sus reglas.
 - No gastes dinero en servicios de pago sin permiso expreso del autor.

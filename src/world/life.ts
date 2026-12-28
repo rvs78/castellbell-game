@@ -9,7 +9,7 @@ import type { Seat } from '../places/exterior'
 import { Scenes } from './scenes'
 
 export const POSTURA = { moto: 'moto', bici: 'cycle', patin: 'patin' } as const
-export const NAMES = ['Josep', 'Maria', 'Jordi', 'Montserrat', 'Antonio', 'Núria', 'Fatima', 'Marc', 'Carme', 'Mohamed', 'Laia', 'Paquita', 'Xavi', 'Dolors', 'Pol', 'Encarna', 'Arnau', 'Rosa', 'Pep', 'Aina']
+export const NAMES = ['Josep', 'Maria', 'Jordi', 'Montserrat', 'Andrés', 'Núria', 'Fatima', 'Marc', 'Carme', 'Mohamed', 'Laia', 'Conxita', 'Xavi', 'Isabel', 'Gerard', 'Lourdes', 'Eloi', 'Rosa', 'Pep', 'Aina']
 export interface Ped { a: Figure; name: string; road: Road; i: number; dir: 1 | -1; side: number; x: number; y: number; z: number; yaw: number; stop: number; v: number; seat?: Seat; /** Segundos que lleva huyendo del jugador. */ huye?: number }
 export class Graph {
   adj: { to: number; w: number; hw: number }[][]; constructor(public map: WorldMap) { this.adj = map.raw.nodes.map(() => []); for (const [a, b, o, w] of map.raw.edges) { if (![a, b].every(i => map.inside(map.raw.nodes[i][0], map.raw.nodes[i][1], 34))) continue; const l = Math.hypot(map.raw.nodes[a][0] - map.raw.nodes[b][0], map.raw.nodes[a][1] - map.raw.nodes[b][1]); if (o >= 0) this.adj[a].push({ to: b, w: l, hw: w }); if (o <= 0) this.adj[b].push({ to: a, w: l, hw: w }) } }

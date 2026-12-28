@@ -22,6 +22,10 @@ Se publica solo en GitHub Pages al subir cambios a `main` (`.github/workflows/de
 
 El trabajo pendiente, las guías paso a paso y las normas para personas y agentes de IA están en [`agentes/`](agentes/README.md); el resumen, en [`AGENTS.md`](AGENTS.md).
 
+## Chat
+
+Opcional y apagado hasta que cada persona lo activa. No guarda mensajes, salvo los denunciados, que se borran a los siete días. Detalle en [`specs/chat`](specs/chat/spec.md). Mientras no se publique su servidor, el juego no lo muestra.
+
 ## Controles
 
 | | Móvil | Teclado |

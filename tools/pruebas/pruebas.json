@@ -33,5 +33,6 @@
   "futbol": { "que": "Campo, porra, grada y cobro", "esperado": "todo true", "vertical": true },
   "piscina": { "que": "Bañistas según el horario", "esperado": "todo true" },
   "misiones": { "que": "Diálogo, búsqueda, entrega y final a los diez encargos", "esperado": "todo true", "vertical": true },
-  "armadura": { "que": "Garaje, rayos, vuelo, inmunidad, valla y final secreto", "esperado": "todo true", "vertical": true }
+  "armadura": { "que": "Garaje, rayos, vuelo, inmunidad, valla y final secreto", "esperado": "todo true", "vertical": true },
+  "chat": { "que": "Dos personas hablan: apodo, filtro, denuncia, silencio y salida (con el servidor de servidor/chat en marcha)", "esperado": "todo true", "vertical": true }
 }

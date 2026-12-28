@@ -12,7 +12,7 @@ type Prop = 'bolsa' | 'basura' | 'bandeja'
 interface Step { x: number; z: number; t?: number; pose?: Pose; face?: [number, number]; hide?: boolean; prop?: Prop | null; v?: number; y?: number }
 interface Scene { id: string; x: number; z: number; from: number; to: number; steps: Step[]; kid?: boolean; swing?: number; thrower?: boolean; seed: number; until?: number }
 export interface Actor { a: Figure; s: Scene; name: string; i: number; wait: number; stop: number; x: number; y: number; z: number; yaw: number; prop: THREE.Mesh | null; /** Está en el suelo: lo mueve golpes.ts. */ caido?: boolean }
-const NAMES = ['Ramon', 'Teresa', 'Joan', 'Hassan', 'Roser', 'Miquel', 'Sílvia', 'Quim', 'Ona', 'Lluís', 'Yasmina', 'Enric', 'Berta', 'Biel', 'Pilar', 'Oriol']
+const NAMES = ['Ramon', 'Teresa', 'Joan', 'Hassan', 'Assumpta', 'Miquel', 'Sílvia', 'Nil', 'Ona', 'Lluís', 'Yasmina', 'Enric', 'Berta', 'Biel', 'Pilar', 'Oriol']
 export const open = (h: number, a: number, b: number) => a <= b ? h >= a && h < b : h >= a || h < b
 const props = new Map<Prop, THREE.BufferGeometry>()
 function prop(k: Prop) {

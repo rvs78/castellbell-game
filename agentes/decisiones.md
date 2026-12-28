@@ -41,4 +41,6 @@ No las cambies sin consultar al autor.
 | La armadura destruye vehículos, mobiliario y vallas; ni edificios ni el autobús | Romper edificios rompería el mapa; el autobús lleva pasaje |
 | La posición exacta del garaje es provisional | La calle es la que indicó el autor; falta cotejar el número con el Catastro. Se cambia en `GARAJE` |
 | Nadie resulta herido dentro de un vehículo destruido y los niños se apartan | Acción sin sangre ni muertes |
+| Chat en Cloudflare gratuito; Supabase, descartado | El autor no quiere pagar ni usar Supabase |
+| Chat sin mensajes privados, imágenes ni historial, y sin ver a otros en el mapa | Puede haber menores |
 | La lengua de cada persona depende de su nombre | Así habla siempre igual, como pidió el autor |

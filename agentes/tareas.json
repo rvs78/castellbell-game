@@ -261,7 +261,7 @@
   {
    "id": "JUE-08",
    "titulo": "Chat entre jugadores",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Punto 16. Antes de programar, especificación en specs/chat. Detalle en agentes/PLAN-JUEGO.md.",
@@ -279,7 +279,8 @@
    "dependeDe": [
     "JUE-01"
    ],
-   "necesitaDelAutor": "Cuenta gratuita de Cloudflare para publicar el servidor"
+   "necesitaDelAutor": "Cuenta gratuita de Cloudflare para publicar el servidor",
+   "nota": "Servidor en servidor/chat y panel en src/ui/chat.ts, probados en local con dos navegadores. El juego no muestra el chat hasta publicar el servidor (CHAT-01)."
   },
   {
    "id": "BASE-01",
@@ -900,7 +901,7 @@
   {
    "id": "OBJ-01",
    "titulo": "Objetivo final del juego",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "contenido",
    "prioridad": "alta",
    "que": "Definido por el autor: el juego acaba al completar 10 misiones; hay un final secreto con la armadura. Se implementa en JUE-07.",
@@ -912,6 +913,53 @@
     "src/systems/state.ts"
    ],
    "pruebas": [],
+   "dependeDe": [
+    "JUE-07"
+   ],
+   "nota": "Hecho en JUE-07: META en encargos.ts y pantallaFinal en ui/final.ts."
+  },
+  {
+   "id": "CHAT-01",
+   "titulo": "Publicar el servidor del chat",
+   "estado": "bloqueada",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Publicar servidor/chat en Cloudflare y poner su dirección en src/ui/chat-url.ts. Pasos en agentes/flujos/chat.md.",
+   "aceptacion": [
+    "Dos móviles en redes distintas hablan entre sí",
+    "El plan contratado es el gratuito",
+    "El autor ha revisado el aviso de privacidad"
+   ],
+   "archivos": [
+    "src/ui/chat-url.ts",
+    "servidor/chat"
+   ],
+   "pruebas": [
+    "chat"
+   ],
+   "dependeDe": [
+    "JUE-08"
+   ],
+   "necesitaDelAutor": "Cuenta gratuita de Cloudflare"
+  },
+  {
+   "id": "ARM-01",
+   "titulo": "Situar el garaje de la armadura",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "media",
+   "que": "El garaje ocupa de forma provisional el edificio 60, en Joan Grau. Cotejar la finca indicada por el autor con las direcciones del Catastro y corregir GARAJE en armadura.ts y el edificio omitido en exterior.ts.",
+   "aceptacion": [
+    "Está en la finca indicada",
+    "No se ve número, matrícula ni dato que la identifique"
+   ],
+   "archivos": [
+    "src/systems/armadura.ts",
+    "src/places/exterior.ts"
+   ],
+   "pruebas": [
+    "armadura"
+   ],
    "dependeDe": [
     "JUE-07"
    ]

@@ -6,3 +6,5 @@ __pycache__
 capturas
 # originales sin comprimir; al juego va lo que genera npm run audios
 public/audios
+.wrangler
+.dev.vars

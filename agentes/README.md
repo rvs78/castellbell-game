@@ -8,7 +8,8 @@ Esta carpeta contiene lo que necesita una persona o una IA para continuar el pro
 | [`coordinacion.md`](coordinacion.md) | Reservar una tarea, evitar choques, entregar y revisar |
 | [`arquitectura.md`](arquitectura.md) | Cómo está hecho el juego y convenciones que no se deducen a simple vista |
 | [`decisiones.md`](decisiones.md) | Lo que ya se decidió y por qué |
-| [`PLAN-JUEGO.md`](PLAN-JUEGO.md) | **Plan en curso**: los 29 puntos del autor en ocho entregas, `JUE-01` a `JUE-08` |
+| [`REVISION.md`](REVISION.md) | **Para revisar**: cada punto del autor con su archivo, su prueba y lo que queda provisional |
+| [`PLAN-JUEGO.md`](PLAN-JUEGO.md) | Plan aprobado: los 29 puntos del autor en ocho entregas, `JUE-01` a `JUE-08` |
 | [`recomendaciones.md`](recomendaciones.md) | Por dónde seguir, trampas conocidas y medidas de rendimiento |
 | [`flujos/`](flujos) | Guías paso a paso |
 
@@ -25,6 +26,7 @@ La [memoria EXP-01](EXP-01.md) recoge los cambios de exploración, fuentes visua
 | [`escena-vecinal.md`](flujos/escena-vecinal.md) | Dar una rutina nueva a los vecinos |
 | [`lugar.md`](flujos/lugar.md) | Añadir un local, una carta, un diálogo o una misión |
 | [`mision.md`](flujos/mision.md) | Añadir un encargo con diálogo |
+| [`chat.md`](flujos/chat.md) | Probar, publicar y moderar el chat |
 | [`minijuego.md`](flujos/minijuego.md) | Añadir una recreativa o un minijuego en el mundo |
 | [`arma.md`](flujos/arma.md) | Añadir un arma u otro objeto que se use con el botón «Usar» |
 | [`radio.md`](flujos/radio.md) | Añadir canciones |

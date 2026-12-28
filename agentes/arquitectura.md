@@ -30,6 +30,7 @@
 | `src/systems/autobus.ts` | Línea Bauma–Borràs–Vilar (inventada): recorrido sobre la red viaria, paradas, viaje y billete |
 | `src/systems/encargos.ts` | Encargos de vecinos (`datos/encargos.json`): diálogo, búsqueda, entrega, propuestas y meta de diez |
 | `src/systems/armadura.ts` | Garaje, traje (`player/coraza.ts`), rayos, destrozos, vuelo y ruptura de la valla |
+| `src/ui/chat.ts` y `servidor/chat/` | Panel del chat y su servidor en Cloudflare; comparten `reglas.ts` |
 | `src/ui/final.ts` | Las dos pantallas finales |
 | `src/systems/pintadas.ts` | Espráis, tapias pintables (`datos/paredes.json`), racha y premio |
 | `src/juegos/partido.ts` | Partido automático de 22: reglas puras y cuotas de la porra |

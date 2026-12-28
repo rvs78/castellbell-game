@@ -44,7 +44,7 @@ async function candidatura(g: Game) {
 }
 let espera = 4
 export const escala: Modulo = {
-  calle(g, pon) { if (TIENDA.x && Math.hypot(g.x - TIENDA.x, g.z - TIENDA.z) < 2.4) pon('Mirar ropa de marca', 6, () => armario(g, true)) },
+  calle(g, pon) { g.expuesto.tienda = TIENDA; if (TIENDA.x && Math.hypot(g.x - TIENDA.x, g.z - TIENDA.z) < 2.4) pon('Mirar ropa de marca', 6, () => armario(g, true)) },
   sala(g, id) { if (id === 'alcaldia') return candidatura(g) },
   update(g, dt) {
     if ((espera -= dt) > 0) return; espera = 2; const d = g.state.d
