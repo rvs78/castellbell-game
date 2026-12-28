@@ -5,17 +5,29 @@ import { gunzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { WorldMap } from '../src/world/map'
 
-const read = (n: string): ArrayBuffer => { const b = gunzipSync(readFileSync(`public/map/${n}.dat`)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }
+const read = (n: string): ArrayBuffer => {
+  const b = gunzipSync(readFileSync(`public/map/${n}.dat`))
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)
+}
 const m = new WorldMap()
-m.build(JSON.parse(new TextDecoder().decode(read('map'))), new Uint16Array(read('height')), new Uint8Array(read('class')), new Uint16Array(read('far')))
+m.build(
+  JSON.parse(new TextDecoder().decode(read('map'))),
+  new Uint16Array(read('height')),
+  new Uint8Array(read('class')),
+  new Uint16Array(read('far')),
+)
 const door = (p: { x: number; z: number; nx: number; nz: number }) => ({ x: p.x + p.nx * 1.4, z: p.z + p.nz * 1.4 })
 /** Distancia a la vía transitable más cercana, midiendo sobre el tramo. */
 const street = (x: number, z: number) => {
   let b = 1e9
-  for (const r of m.roads) if (r.k !== 'rail') for (let i = 0; i + 5 < r.p.length; i += 3) {
-    const dx = r.p[i + 3] - r.p[i], dz = r.p[i + 5] - r.p[i + 2], t = Math.min(1, Math.max(0, ((x - r.p[i]) * dx + (z - r.p[i + 2]) * dz) / (dx * dx + dz * dz || 1)))
-    b = Math.min(b, Math.hypot(x - r.p[i] - dx * t, z - r.p[i + 2] - dz * t))
-  }
+  for (const r of m.roads)
+    if (r.k !== 'rail')
+      for (let i = 0; i + 5 < r.p.length; i += 3) {
+        const dx = r.p[i + 3] - r.p[i],
+          dz = r.p[i + 5] - r.p[i + 2],
+          t = Math.min(1, Math.max(0, ((x - r.p[i]) * dx + (z - r.p[i + 2]) * dz) / (dx * dx + dz * dz || 1)))
+        b = Math.min(b, Math.hypot(x - r.p[i] - dx * t, z - r.p[i + 2] - dz * t))
+      }
   return b
 }
 
@@ -23,23 +35,60 @@ describe('mapa', () => {
   it('todos los lugares están dentro del área', () => expect(m.places.filter(p => !m.inside(p.x, p.z, 20)).map(p => p.id)).toEqual([]))
   // En la realidad la piscina queda dentro de su recinto y el castillo en lo alto del cerro, lejos de las vías cartografiadas.
   const FAR: Record<string, number> = { padel: 40, futbol: 40, casa: 25, helipuerto: 65, piscina: 60, castell: 30 }
-  it('todos los lugares están a menos de 15 m de una calle, salvo los que no lo están en la realidad', () => expect(m.places.filter(p => street(door(p).x, door(p).z) >= (FAR[p.id] ?? 15)).map(p => p.id)).toEqual([]))
+  it('todos los lugares están a menos de 15 m de una calle, salvo los que no lo están en la realidad', () =>
+    expect(m.places.filter(p => street(door(p).x, door(p).z) >= (FAR[p.id] ?? 15)).map(p => p.id)).toEqual([]))
   it('se llega andando desde La Cova hasta la puerta de cada lugar', () => {
-    const S = 1.5, W = Math.ceil(m.nx * m.s / S), H = Math.ceil(m.nz * m.s / S), seen = new Uint8Array(W * H), c0 = door(m.place('lacova'))
+    const S = 1.5,
+      W = Math.ceil((m.nx * m.s) / S),
+      H = Math.ceil((m.nz * m.s) / S),
+      seen = new Uint8Array(W * H),
+      c0 = door(m.place('lacova'))
     const ij = (x: number, z: number) => [Math.round((x - m.x0) / S), Math.round((z - m.z0) / S)]
-    const q: [number, number, number][] = [[...ij(c0.x, c0.z), m.ground(c0.x, c0.z, 1e4)] as [number, number, number]]; seen[q[0][1] * W + q[0][0]] = 1
+    const q: [number, number, number][] = [[...ij(c0.x, c0.z), m.ground(c0.x, c0.z, 1e4)] as [number, number, number]]
+    seen[q[0][1] * W + q[0][0]] = 1
     for (let k = 0; k < q.length; k++) {
       const [i, j, y] = q[k]
-      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const u = i + a, v = j + b, o = v * W + u; if (u < 1 || v < 1 || u >= W - 1 || v >= H - 1 || seen[o]) continue
-        const x = m.x0 + u * S, z = m.z0 + v * S, g = m.ground(x, z, y); if (Math.abs(g - y) > 2.4 || m.blocked(x, z, .35, g)) continue
-        seen[o] = 1; q.push([u, v, g])
+      for (const [a, b] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const u = i + a,
+          v = j + b,
+          o = v * W + u
+        if (u < 1 || v < 1 || u >= W - 1 || v >= H - 1 || seen[o]) continue
+        const x = m.x0 + u * S,
+          z = m.z0 + v * S,
+          g = m.ground(x, z, y)
+        if (Math.abs(g - y) > 2.4 || m.blocked(x, z, 0.35, g)) continue
+        seen[o] = 1
+        q.push([u, v, g])
       }
     }
-    const near = (x: number, z: number) => { const [i, j] = ij(x, z); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (seen[(j + b) * W + i + a]) return true; return false }
+    const near = (x: number, z: number) => {
+      const [i, j] = ij(x, z)
+      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (seen[(j + b) * W + i + a]) return true
+      return false
+    }
     expect(m.places.filter(p => !near(door(p).x, door(p).z)).map(p => p.id)).toEqual([])
   })
-  it('ningún edificio flota', () => expect(m.buildings.filter(b => { let lo = 1e9; for (let i = 0; i < b.r.length; i += 2) lo = Math.min(lo, m.terrain(b.r[i], b.r[i + 1])); return b.lo > lo + .3 }).length).toBe(0))
-  it('el río siempre desciende', () => { const l = m.raw.water.lev; for (let i = 1; i < l.length; i++) expect(l[i]).toBeLessThanOrEqual(l[i - 1]) })
-  it('la piscina tiene profundidad', () => { const p = m.raw.pools.find(p => p.n)!, x = (p.r[0] + p.r[4]) / 2, z = (p.r[1] + p.r[5]) / 2; expect(m.water(x, z)! - m.ground(x, z, 1e4)).toBeGreaterThan(1.5) })
+  it('ningún edificio flota', () =>
+    expect(
+      m.buildings.filter(b => {
+        let lo = 1e9
+        for (let i = 0; i < b.r.length; i += 2) lo = Math.min(lo, m.terrain(b.r[i], b.r[i + 1]))
+        return b.lo > lo + 0.3
+      }).length,
+    ).toBe(0))
+  it('el río siempre desciende', () => {
+    const l = m.raw.water.lev
+    for (let i = 1; i < l.length; i++) expect(l[i]).toBeLessThanOrEqual(l[i - 1])
+  })
+  it('la piscina tiene profundidad', () => {
+    const p = m.raw.pools.find(p => p.n)!,
+      x = (p.r[0] + p.r[4]) / 2,
+      z = (p.r[1] + p.r[5]) / 2
+    expect(m.water(x, z)! - m.ground(x, z, 1e4)).toBeGreaterThan(1.5)
+  })
 })

@@ -4,19 +4,80 @@ import { guarda, nueva, pelea, sortea, TOPE, valor } from '../src/systems/pescar
 import { delDia, quedan, apunta, POR_DIA } from '../src/systems/botin'
 
 describe('armas', () => {
-  it('el daño depende del calibre y de la distancia', () => { const d = (i: string, m: number) => dano(ARMAS[i], m); expect(d('rifle', 5)).toBeGreaterThan(d('revolver', 5)); expect(d('revolver', 5)).toBeGreaterThan(d('pistola', 5)); expect(d('pistola', 5)).toBeGreaterThan(d('tirachinas', 5)); expect(d('escopeta', 2)).toBeGreaterThan(d('rifle', 2)); expect(d('escopeta', 22)).toBeLessThan(d('rifle', 22)); expect(d('pistola', 100)).toBe(0) })
-  it('una canica no tumba y un disparo sí', () => { expect(dano(ARMAS.tirachinas, 5)).toBeLessThan(CAE); expect(dano(ARMAS.pistola, 5)).toBeGreaterThanOrEqual(CAE); expect(dano(ARMAS.rifle, 60)).toBeGreaterThanOrEqual(GRAVE) })
-  it('la munición tiene tope', () => { expect(recarga(ARMAS.pistola)).toBe(24); expect(recarga(ARMAS.pistola, 80)).toBe(90); expect(deFuego('bate')).toBe(false); expect(deFuego('rifle')).toBe(true) })
+  it('el daño depende del calibre y de la distancia', () => {
+    const d = (i: string, m: number) => dano(ARMAS[i], m)
+    expect(d('rifle', 5)).toBeGreaterThan(d('revolver', 5))
+    expect(d('revolver', 5)).toBeGreaterThan(d('pistola', 5))
+    expect(d('pistola', 5)).toBeGreaterThan(d('tirachinas', 5))
+    expect(d('escopeta', 2)).toBeGreaterThan(d('rifle', 2))
+    expect(d('escopeta', 22)).toBeLessThan(d('rifle', 22))
+    expect(d('pistola', 100)).toBe(0)
+  })
+  it('una canica no tumba y un disparo sí', () => {
+    expect(dano(ARMAS.tirachinas, 5)).toBeLessThan(CAE)
+    expect(dano(ARMAS.pistola, 5)).toBeGreaterThanOrEqual(CAE)
+    expect(dano(ARMAS.rifle, 60)).toBeGreaterThanOrEqual(GRAVE)
+  })
+  it('la munición tiene tope', () => {
+    expect(recarga(ARMAS.pistola)).toBe(24)
+    expect(recarga(ARMAS.pistola, 80)).toBe(90)
+    expect(deFuego('bate')).toBe(false)
+    expect(deFuego('rifle')).toBe(true)
+  })
 })
 describe('escondites', () => {
-  it('cambian cada día y no repiten sitio', () => { const a = delDia(1), b = delDia(2); expect(a).toHaveLength(POR_DIA); expect(new Set(a.map(p => p.id)).size).toBe(POR_DIA); expect(a.map(p => p.x)).not.toEqual(b.map(p => p.x)); expect(delDia(1)).toEqual(a) })
-  it('los fijos se agotan y las armas dan munición a los dos días', () => { const d = { day: 1 } as { day: number; botin?: Record<string, number> }, n = quedan(d).length, f = quedan(d).find(p => p.id === 'f0')!, w = quedan(d).find(p => p.tipo === 'arma')!; expect(n).toBe(40 + 12 + POR_DIA); apunta(d, f); apunta(d, w); expect(quedan(d)).toHaveLength(n - 2); d.day = 3; const q = quedan(d).map(p => p.id); expect(q).not.toContain('f0'); expect(q).toContain(w.id) })
+  it('cambian cada día y no repiten sitio', () => {
+    const a = delDia(1),
+      b = delDia(2)
+    expect(a).toHaveLength(POR_DIA)
+    expect(new Set(a.map(p => p.id)).size).toBe(POR_DIA)
+    expect(a.map(p => p.x)).not.toEqual(b.map(p => p.x))
+    expect(delDia(1)).toEqual(a)
+  })
+  it('los fijos se agotan y las armas dan munición a los dos días', () => {
+    const d = { day: 1 } as { day: number; botin?: Record<string, number> },
+      n = quedan(d).length,
+      f = quedan(d).find(p => p.id === 'f0')!,
+      w = quedan(d).find(p => p.tipo === 'arma')!
+    expect(n).toBe(40 + 12 + POR_DIA)
+    apunta(d, f)
+    apunta(d, w)
+    expect(quedan(d)).toHaveLength(n - 2)
+    d.day = 3
+    const q = quedan(d).map(p => p.id)
+    expect(q).not.toContain('f0')
+    expect(q).toContain(w.id)
+  })
 })
 describe('pesca', () => {
-  it('la quinta captura da la caña y a las cincuenta se acaba', () => { const p = nueva(); for (let i = 0; i < 4; i++) expect(guarda(p, { e: 1, kg: 1 }).cana).toBe(false); expect(guarda(p, { e: 1, kg: 1 }).cana).toBe(true); for (let i = 5; i < TOPE; i++) guarda(p, { e: 0, kg: .1 }); expect(p.total).toBe(50); guarda(p, { e: 0, kg: .1 }); expect([p.total, p.cesta.length]).toEqual([50, 50]) })
-  it('tirar sin parar rompe el sedal, no recoger lo pierde y dosificar lo saca', () => {
-    const lucha = (f: (t: number) => boolean) => { const s = { tension: 35, metros: 7, floja: 0 }; for (let t = 0; t < 60; t += 1 / 30) { const r = pelea(s, 1 / 30, f(s.tension), Math.max(0, Math.sin(t * 1.7) * .7 + Math.sin(t * 4.3) * .4), 1, false); if (r !== 'sigue') return r } return 'sigue' }
-    expect(lucha(() => true)).toBe('rompe'); expect(lucha(() => false)).toBe('escapa'); let on = true; expect(lucha(t => on = t > 75 ? false : t < 30 ? true : on)).toBe('fuera')
+  it('la quinta captura da la caña y a las cincuenta se acaba', () => {
+    const p = nueva()
+    for (let i = 0; i < 4; i++) expect(guarda(p, { e: 1, kg: 1 }).cana).toBe(false)
+    expect(guarda(p, { e: 1, kg: 1 }).cana).toBe(true)
+    for (let i = 5; i < TOPE; i++) guarda(p, { e: 0, kg: 0.1 })
+    expect(p.total).toBe(50)
+    guarda(p, { e: 0, kg: 0.1 })
+    expect([p.total, p.cesta.length]).toEqual([50, 50])
   })
-  it('pesos dentro de la especie y precio positivo', () => { let s = 3; const r = () => (s = s * 16807 % 2147483647) / 2147483647; const L = Array.from({ length: 200 }, () => sortea(r, true)); expect(L.every(c => c.kg > 0 && c.kg <= 5.5)).toBe(true); expect(valor(L.slice(0, 5))).toBeGreaterThan(4) })
+  it('tirar sin parar rompe el sedal, no recoger lo pierde y dosificar lo saca', () => {
+    const lucha = (f: (t: number) => boolean) => {
+      const s = { tension: 35, metros: 7, floja: 0 }
+      for (let t = 0; t < 60; t += 1 / 30) {
+        const r = pelea(s, 1 / 30, f(s.tension), Math.max(0, Math.sin(t * 1.7) * 0.7 + Math.sin(t * 4.3) * 0.4), 1, false)
+        if (r !== 'sigue') return r
+      }
+      return 'sigue'
+    }
+    expect(lucha(() => true)).toBe('rompe')
+    expect(lucha(() => false)).toBe('escapa')
+    let on = true
+    expect(lucha(t => (on = t > 75 ? false : t < 30 ? true : on))).toBe('fuera')
+  })
+  it('pesos dentro de la especie y precio positivo', () => {
+    let s = 3
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647
+    const L = Array.from({ length: 200 }, () => sortea(r, true))
+    expect(L.every(c => c.kg > 0 && c.kg <= 5.5)).toBe(true)
+    expect(valor(L.slice(0, 5))).toBeGreaterThan(4)
+  })
 })

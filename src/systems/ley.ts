@@ -11,8 +11,13 @@ type Reo = { day: number; hour: number; faltas?: Faltas }
 export const vigentes = (d: Reo, k: Falta) => (d.faltas?.[k] ?? []).filter(t => reloj(d) - t < MARGEN).length
 /** Anota una falta y dice cuántas van y si ya toca perseguir. Tras cuatro choques se vuelve a contar; los robos siguen sumando. */
 export function anota(d: Reo, k: Falta) {
-  const f = d.faltas ??= { robos: [], choques: [] }; f[k] = [...f[k].filter(t => reloj(d) - t < MARGEN), reloj(d)]
-  const n = f[k].length, salta = n >= TOPE[k]; if (salta && k === 'choques') f.choques = []
+  const f = (d.faltas ??= { robos: [], choques: [] })
+  f[k] = [...f[k].filter(t => reloj(d) - t < MARGEN), reloj(d)]
+  const n = f[k].length,
+    salta = n >= TOPE[k]
+  if (salta && k === 'choques') f.choques = []
   return { n, salta }
 }
-export const perdona = (d: Reo) => { d.faltas = { robos: [], choques: [] } }
+export const perdona = (d: Reo) => {
+  d.faltas = { robos: [], choques: [] }
+}

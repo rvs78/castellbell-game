@@ -1,14 +1,17 @@
 /** Hambre y energía: reglas puras. Las dos van de 0 (mal) a 100 (bien). */
 import comida from '../places/datos/comida.json'
 
-export interface Vital { hambre: number; energia: number }
+export interface Vital {
+  hambre: number
+  energia: number
+}
 /** Lo que aporta cada alimento: [saciedad, energía]. */
 export const COMIDA = comida as unknown as Record<string, [number, number]>
 const tope = (n: number) => Math.min(100, Math.max(0, n))
 /** Desgaste por segundo de juego. Con el estómago vacío la energía cae mucho más deprisa. */
 export function desgasta(d: Vital, dt: number, corre = false) {
   d.hambre = tope(d.hambre - dt / 15)
-  d.energia = tope(d.energia - dt * (.03 + (corre ? .05 : 0) + (d.hambre <= 0 ? .25 : 0)))
+  d.energia = tope(d.energia - dt * (0.03 + (corre ? 0.05 : 0) + (d.hambre <= 0 ? 0.25 : 0)))
 }
 /** Una hora de descanso: abre el apetito y repone algo de energía. */
 export function descansa(d: Vital, horas: number) {
@@ -24,6 +27,6 @@ export function consume(d: Vital, id: string, cargado = false) {
   return true
 }
 /** Marcha a pie: normal hasta el 30 % y hasta un 45 % más lenta con el depósito vacío. */
-export const ritmo = (d: Vital) => .55 + .45 * Math.min(1, Math.min(d.hambre, d.energia) / 30)
+export const ritmo = (d: Vital) => 0.55 + 0.45 * Math.min(1, Math.min(d.hambre, d.energia) / 30)
 /** 0 bien, 1 aviso, 2 urgente. */
-export const nivel = (n: number) => n <= 10 ? 2 : n <= 30 ? 1 : 0
+export const nivel = (n: number) => (n <= 10 ? 2 : n <= 30 ? 1 : 0)

@@ -18,4 +18,21 @@ import { armadura } from './armadura'
 import { pintadas } from './pintadas'
 import { banistas } from '../places/banistas'
 
-export const MODULOS: Modulo[] = [necesidades, golpes, arsenal, botin, caza, bares, padel, escala, hogar, aire, autobus, futbol, pintadas, banistas, encargos, armadura]
+export const MODULOS: Modulo[] = [
+  necesidades,
+  golpes,
+  arsenal,
+  botin,
+  caza,
+  bares,
+  padel,
+  escala,
+  hogar,
+  aire,
+  autobus,
+  futbol,
+  pintadas,
+  banistas,
+  encargos,
+  armadura,
+]

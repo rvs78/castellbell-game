@@ -6,12 +6,16 @@ import { surfaceMaterial, solid, L } from './surface'
 import { MUROS } from '../places/borras'
 
 export const night = { value: 0 }
-const WALL = ['#e9dcc0', '#dcb98f', '#f2ead9', '#cf9a72', '#e6cdab', '#f4f0e6', '#c08f6c', '#d9d2c2', '#b06d4f', '#e3b9a0', '#eadfa9'].map(c => new THREE.Color(c))
+const WALL = ['#e9dcc0', '#dcb98f', '#f2ead9', '#cf9a72', '#e6cdab', '#f4f0e6', '#c08f6c', '#d9d2c2', '#b06d4f', '#e3b9a0', '#eadfa9'].map(
+  c => new THREE.Color(c),
+)
 const ROOF = ['#b5623f', '#a9573a', '#c07148', '#9c5238'].map(c => new THREE.Color(c))
 const FLAT = ['#b9a48c', '#a8553b', '#c8bda9'].map(c => new THREE.Color(c))
 
 export const facade = surfaceMaterial({
-  attrs: 'attribute vec3 aw; attribute vec4 fuv; flat varying vec3 vAw; varying vec2 vF; flat varying vec2 vM;', vars: 'vAw=aw; vF=fuv.xy; vM=fuv.zw;', uniforms: { uNight: night },
+  attrs: 'attribute vec3 aw; attribute vec4 fuv; flat varying vec3 vAw; varying vec2 vF; flat varying vec2 vM;',
+  vars: 'vAw=aw; vF=fuv.xy; vM=fuv.zw;',
+  uniforms: { uNight: night },
   // aw.x: tipo (0 pared ciega, 1 vivienda, 2 nave, 3 teja, 4 azotea); aw.y: semilla; aw.z: plantas; fuv.zw: ancho de tramo y alto de planta en metros
   head: `flat varying vec3 vAw; varying vec2 vF; flat varying vec2 vM; uniform float uNight;
   vec3 slats(float y,float step,vec3 c,float fade){float t=fract(y/step);gBump=mix(gBump,vec3(0.,(t-.5)*1.1,0.),fade);return c*mix(1.,.62+.5*smoothstep(0.,.35,t),fade);}
@@ -68,72 +72,192 @@ export const facade = surfaceMaterial({
     }
     tint=base;
   }
-  diffuseColor.rgb=tint;`.replace('(void)(d2);', '').replace(/float d2=[^;]+;/, '')
+  diffuseColor.rgb=tint;`
+    .replace('(void)(d2);', '')
+    .replace(/float d2=[^;]+;/, ''),
 })
 
 const CH = 256
 export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) {
-  const bal: number[] = [], root = new THREE.Group(), buckets = new Map<string, { g: Geo; aw: number[]; f: number[]; bal: number[] }>()
+  const bal: number[] = [],
+    root = new THREE.Group(),
+    buckets = new Map<string, { g: Geo; aw: number[]; f: number[]; bal: number[] }>()
   for (const [i, b] of map.buildings.entries()) {
     if (skip.has(b.g)) continue
-    const cx = b.r[0], cz = b.r[1], k = `${Math.floor(cx / CH)},${Math.floor(cz / CH)}`
-    let q = buckets.get(k); if (!q) buckets.set(k, q = { g: new Geo(false), aw: [], f: [], bal })
+    const cx = b.r[0],
+      cz = b.r[1],
+      k = `${Math.floor(cx / CH)},${Math.floor(cz / CH)}`
+    let q = buckets.get(k)
+    if (!q) buckets.set(k, (q = { g: new Geo(false), aw: [], f: [], bal }))
     building(q, b.r, b.y, b.lo, b.f, b.g, shops.has(b.g), map.orto.roofs[i], MUROS[i])
   }
   for (const { g, aw, f } of buckets.values()) {
-    const geo = g.build(); geo.setAttribute('aw', new THREE.Float32BufferAttribute(aw, 3)); geo.setAttribute('fuv', new THREE.Float32BufferAttribute(f, 4))
-    const m = new THREE.Mesh(geo, facade); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m)
+    const geo = g.build()
+    geo.setAttribute('aw', new THREE.Float32BufferAttribute(aw, 3))
+    geo.setAttribute('fuv', new THREE.Float32BufferAttribute(f, 4))
+    const m = new THREE.Mesh(geo, facade)
+    m.castShadow = m.receiveShadow = true
+    m.matrixAutoUpdate = false
+    root.add(m)
   }
   return { root, balconies: bal }
 }
-function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: number[], y: number, lo: number, fl: number, id: number, shop: boolean, hex = 0, muro?: { c: string; s: number; n: [number, number]; todo?: boolean }) {
+function building(
+  q: { g: Geo; aw: number[]; f: number[]; bal: number[] },
+  r: number[],
+  y: number,
+  lo: number,
+  fl: number,
+  id: number,
+  shop: boolean,
+  hex = 0,
+  muro?: { c: string; s: number; n: [number, number]; todo?: boolean },
+) {
   // la foto aérea está a pleno sol: se baja la luminosidad hasta un color propio del material
-  const real = hex ? new THREE.Color(hex).multiplyScalar(.52) : null, tile = !real || (hex >> 16) - (hex & 255) > 34
-  const { g } = q, n = r.length / 2; let area = 0, mx = 0, mz = 0
-  for (let i = 0, j = n - 1; i < n; j = i++) { area += r[j * 2] * r[i * 2 + 1] - r[i * 2] * r[j * 2 + 1]; mx += r[i * 2] / n; mz += r[i * 2 + 1] / n }
-  const ccw = area > 0; area = Math.abs(area) / 2
-  const ind = area > 900 && fl < 4, H = ind ? fl * 5 : fl * 3 + (fl > 1 ? .2 : -.2), top = y + H, seed = rnd(id * 1.37)
-  const wall = WALL[Math.floor(seed * WALL.length)].clone(); if (ind) wall.set(seed > .5 ? '#cfcac0' : '#b98a6c')
+  const real = hex ? new THREE.Color(hex).multiplyScalar(0.52) : null,
+    tile = !real || (hex >> 16) - (hex & 255) > 34
+  const { g } = q,
+    n = r.length / 2
+  let area = 0,
+    mx = 0,
+    mz = 0
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    area += r[j * 2] * r[i * 2 + 1] - r[i * 2] * r[j * 2 + 1]
+    mx += r[i * 2] / n
+    mz += r[i * 2 + 1] / n
+  }
+  const ccw = area > 0
+  area = Math.abs(area) / 2
+  const ind = area > 900 && fl < 4,
+    H = ind ? fl * 5 : fl * 3 + (fl > 1 ? 0.2 : -0.2),
+    top = y + H,
+    seed = rnd(id * 1.37)
+  const wall = WALL[Math.floor(seed * WALL.length)].clone()
+  if (ind) wall.set(seed > 0.5 ? '#cfcac0' : '#b98a6c')
   if (muro) wall.set(muro.c)
   const type = ind ? 2 : area < 22 ? 0 : shop ? 5 : 1
   const quad = (a: number[], b: number[], c: number[], d: number[], col: THREE.Color, fa: number[][], t: number, bw: number) => {
-    const o = g.n; g.pos.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) { g.col.push(col.r, col.g, col.b); q.aw.push(t, muro ? .013 + muro.s / 7.31 : seed, fl); q.f.push(...fa[i], bw, H / fl) }
+    const o = g.n
+    g.pos.push(...a, ...b, ...c, ...d)
+    for (let i = 0; i < 4; i++) {
+      g.col.push(col.r, col.g, col.b)
+      q.aw.push(t, muro ? 0.013 + muro.s / 7.31 : seed, fl)
+      q.f.push(...fa[i], bw, H / fl)
+    }
     g.idx.push(o, o + 1, o + 2, o, o + 2, o + 3)
   }
   const roofTri = (a: number[], b: number[], c: number[], col: THREE.Color, t = 3) => {
     // orienta siempre hacia arriba
     const up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0
-    g.tri(a, up ? b : c, up ? c : b, col); for (let i = 0; i < 3; i++) { q.aw.push(t, seed, fl); q.f.push(0, 0, 1, 1) }
+    g.tri(a, up ? b : c, up ? c : b, col)
+    for (let i = 0; i < 3; i++) {
+      q.aw.push(t, seed, fl)
+      q.f.push(0, 0, 1, 1)
+    }
   }
   for (let i = 0; i < n; i++) {
-    let a = i, b = (i + 1) % n; if (ccw) [a, b] = [b, a]
-    const x0 = r[a * 2], z0 = r[a * 2 + 1], x1 = r[b * 2], z1 = r[b * 2 + 1], L = Math.hypot(x1 - x0, z1 - z0); if (L < .05) continue
-    const bays = L < 2.3 ? 0 : Math.max(1, Math.round(L / (ind ? 6 : 3.3))), own = muro && (muro.todo || ((z0 - z1) * muro.n[0] + (x1 - x0) * muro.n[1]) / L > .3), t = bays && !own ? type === 5 && muro ? 1 : type : 0, u = Math.max(bays, 1), v0 = (lo - y) / (H / fl)
-    quad([x0, lo, z0], [x1, lo, z1], [x1, top, z1], [x0, top, z0], wall, [[0, v0], [u, v0], [u, fl], [0, fl]], t, L / u)
-    if ((t === 1 || t === 5) && (seed * 31) % 1 > .5) for (let k = 0; k < bays; k += 2) for (let e = 1; e < fl; e++) { const m = (k + .5) / bays; q.bal.push(x0 + (x1 - x0) * m, y + e * H / fl, z0 + (z1 - z0) * m, Math.atan2(-(z1 - z0), x1 - x0)) }
+    let a = i,
+      b = (i + 1) % n
+    if (ccw) [a, b] = [b, a]
+    const x0 = r[a * 2],
+      z0 = r[a * 2 + 1],
+      x1 = r[b * 2],
+      z1 = r[b * 2 + 1],
+      L = Math.hypot(x1 - x0, z1 - z0)
+    if (L < 0.05) continue
+    const bays = L < 2.3 ? 0 : Math.max(1, Math.round(L / (ind ? 6 : 3.3))),
+      own = muro && (muro.todo || ((z0 - z1) * muro.n[0] + (x1 - x0) * muro.n[1]) / L > 0.3),
+      t = bays && !own ? (type === 5 && muro ? 1 : type) : 0,
+      u = Math.max(bays, 1),
+      v0 = (lo - y) / (H / fl)
+    quad(
+      [x0, lo, z0],
+      [x1, lo, z1],
+      [x1, top, z1],
+      [x0, top, z0],
+      wall,
+      [
+        [0, v0],
+        [u, v0],
+        [u, fl],
+        [0, fl],
+      ],
+      t,
+      L / u,
+    )
+    if ((t === 1 || t === 5) && (seed * 31) % 1 > 0.5)
+      for (let k = 0; k < bays; k += 2)
+        for (let e = 1; e < fl; e++) {
+          const m = (k + 0.5) / bays
+          q.bal.push(x0 + (x1 - x0) * m, y + (e * H) / fl, z0 + (z1 - z0) * m, Math.atan2(-(z1 - z0), x1 - x0))
+        }
   }
   const P = (i: number, h: number, o = 1) => [mx + (r[i * 2] - mx) * o, h, mz + (r[i * 2 + 1] - mz) * o]
   const d = (i: number, j: number) => Math.hypot(r[i * 2] - r[j * 2], r[i * 2 + 1] - r[j * 2 + 1])
-  if (tile && n === 4 && !ind && fl < 5 && area > 14) { // cubierta a dos aguas de teja
-    const c = real ? real.lerp(ROOF[Math.floor(seed * 71) % 4], .45) : ROOF[Math.floor(seed * 71) % 4], s = d(0, 1) + d(2, 3) < d(1, 2) + d(3, 0) ? 0 : 1, I = [0, 1, 2, 3].map(i => (i + s) % 4), w = Math.min(d(I[0], I[1]), 9), h = top + w * .24
-    const E = I.map(i => P(i, top - .12, 1.05)), m = (a: number[], b: number[]) => [(a[0] + b[0]) / 2, h, (a[2] + b[2]) / 2], A = m(E[0], E[1]), B = m(E[2], E[3])
-    const G = (a: number, b: number) => { const u = P(a, 0), v = P(b, 0); return [(u[0] + v[0]) / 2, h - .06, (u[2] + v[2]) / 2] }
-    roofTri(E[1], E[2], B, c); roofTri(E[1], B, A, c); roofTri(E[3], E[0], A, c); roofTri(E[3], A, B, c)
+  if (tile && n === 4 && !ind && fl < 5 && area > 14) {
+    // cubierta a dos aguas de teja
+    const c = real ? real.lerp(ROOF[Math.floor(seed * 71) % 4], 0.45) : ROOF[Math.floor(seed * 71) % 4],
+      s = d(0, 1) + d(2, 3) < d(1, 2) + d(3, 0) ? 0 : 1,
+      I = [0, 1, 2, 3].map(i => (i + s) % 4),
+      w = Math.min(d(I[0], I[1]), 9),
+      h = top + w * 0.24
+    const E = I.map(i => P(i, top - 0.12, 1.05)),
+      m = (a: number[], b: number[]) => [(a[0] + b[0]) / 2, h, (a[2] + b[2]) / 2],
+      A = m(E[0], E[1]),
+      B = m(E[2], E[3])
+    const G = (a: number, b: number) => {
+      const u = P(a, 0),
+        v = P(b, 0)
+      return [(u[0] + v[0]) / 2, h - 0.06, (u[2] + v[2]) / 2]
+    }
+    roofTri(E[1], E[2], B, c)
+    roofTri(E[1], B, A, c)
+    roofTri(E[3], E[0], A, c)
+    roofTri(E[3], A, B, c)
     // cada cara lleva sus propios vértices: compartidos, las normales opuestas se anulan y el muro sale en blanco
-    for (const [a, b, t] of [[P(I[0], top), P(I[1], top), G(I[0], I[1])], [P(I[2], top), P(I[3], top), G(I[2], I[3])]]) for (const cara of [[a, b, t], [a, t, b]]) { const o = g.n; for (const p of cara) { g.pos.push(...p); g.col.push(wall.r, wall.g, wall.b); q.aw.push(0, seed, fl); q.f.push(0, 0, 1, 1) } g.idx.push(o, o + 1, o + 2) }
+    for (const [a, b, t] of [
+      [P(I[0], top), P(I[1], top), G(I[0], I[1])],
+      [P(I[2], top), P(I[3], top), G(I[2], I[3])],
+    ])
+      for (const cara of [
+        [a, b, t],
+        [a, t, b],
+      ]) {
+        const o = g.n
+        for (const p of cara) {
+          g.pos.push(...p)
+          g.col.push(wall.r, wall.g, wall.b)
+          q.aw.push(0, seed, fl)
+          q.f.push(0, 0, 1, 1)
+        }
+        g.idx.push(o, o + 1, o + 2)
+      }
     return
   }
-  const col = real ?? (ind ? new THREE.Color('#a9a59c') : FLAT[Math.floor(seed * 53) % 3]), pts = []
+  const col = real ?? (ind ? new THREE.Color('#a9a59c') : FLAT[Math.floor(seed * 53) % 3]),
+    pts = []
   for (let i = 0; i < n; i++) pts.push(new THREE.Vector2(r[i * 2], r[i * 2 + 1]))
-  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts, [])) roofTri(P(a, top - (ind ? 0 : .02)), P(b, top - (ind ? 0 : .02)), P(c, top - (ind ? 0 : .02)), col, ind ? 0 : 4)
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts, []))
+    roofTri(P(a, top - (ind ? 0 : 0.02)), P(b, top - (ind ? 0 : 0.02)), P(c, top - (ind ? 0 : 0.02)), col, ind ? 0 : 4)
 }
 
-const RC: Record<string, string> = { track: '#b89c76', path: '#c2a982', footway: '#cfc6b4', steps: '#c4b7a0', pedestrian: '#c9bba4', cycleway: '#c9807c', rail: '#8f8579' }
-const roadMaterial = () => surfaceMaterial({
-  attrs: 'attribute vec4 rd; varying vec4 vR;', vars: 'vR=rd;', params: { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 },
-  // rd: posición transversal en metros, avance en metros, ancho, tipo (0 camino, 1 calle, 2 carretera, 3 vía)
-  head: 'varying vec4 vR; float ln(float d,float w){float a=fwidth(d);return smoothstep(w+a,w-a*.2,abs(d))*clamp(w*3./max(a,.0001),0.,1.);}',
-  body: `vec3 c=diffuseColor.rgb;float x=vR.x,hw=vR.z*.5; vec3 T=vec3(1.,0.,0.),B=vec3(0.,0.,-1.); vec2 p=vec2(vWp.x,-vWp.z); float mc=macro(p*1.7);
+const RC: Record<string, string> = {
+  track: '#b89c76',
+  path: '#c2a982',
+  footway: '#cfc6b4',
+  steps: '#c4b7a0',
+  pedestrian: '#c9bba4',
+  cycleway: '#c9807c',
+  rail: '#8f8579',
+}
+const roadMaterial = () =>
+  surfaceMaterial({
+    attrs: 'attribute vec4 rd; varying vec4 vR;',
+    vars: 'vR=rd;',
+    params: { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 },
+    // rd: posición transversal en metros, avance en metros, ancho, tipo (0 camino, 1 calle, 2 carretera, 3 vía)
+    head: 'varying vec4 vR; float ln(float d,float w){float a=fwidth(d);return smoothstep(w+a,w-a*.2,abs(d))*clamp(w*3./max(a,.0001),0.,1.);}',
+    body: `vec3 c=diffuseColor.rgb;float x=vR.x,hw=vR.z*.5; vec3 T=vec3(1.,0.,0.),B=vec3(0.,0.,-1.); vec2 p=vec2(vWp.x,-vWp.z); float mc=macro(p*1.7);
   if(vR.w>2.5){c*=lay(p,9,2.,1.4,T,B)*1.1;float t=fract(vR.y*1.6),sl=step(abs(x),1.2)*step(.55,t);c=mix(c,vec3(.10,.07,.05)*mc,sl);float ra=max(ln(x-.6,.05),ln(x+.6,.05));c=mix(c,vec3(.45,.42,.40),ra);gRough=mix(gRough,.3,ra);gMetal=ra*.8;gBump*=1.-ra;}
   else if(vR.w>.5){
     c*=lay(p,4,3.4,.8,T,B)*mix(.72,1.12,smoothstep(.75,1.2,mc)); // parches y desgaste
@@ -143,89 +267,243 @@ const roadMaterial = () => surfaceMaterial({
     if(vR.w<1.5){float k=smoothstep(.40,.37,ed);c=mix(c,kerb,k);c*=1.-.45*smoothstep(.12,0.,abs(ed-.42));}
     if(vR.w>1.5){float wr=smoothstep(.62,.95,cr*.6+mc*.4)*.75+.12;c=mix(c,vec3(.78),max(ln(abs(x)-hw+.35,.06),ln(x,.06)*step(.5,fract(vR.y/9.)))*wr);}
   }else c*=lay(p,9,2.8,1.2,T,B)*mc;
-  diffuseColor.rgb=c;`
-})
+  diffuseColor.rgb=c;`,
+  })
 export function buildRoads(map: WorldMap) {
-  const root = new THREE.Group(), buckets = new Map<string, { g: Geo; rd: number[] }>(), c = new THREE.Color(), bridges = new Map<string, Geo>()
+  const root = new THREE.Group(),
+    buckets = new Map<string, { g: Geo; rd: number[] }>(),
+    c = new THREE.Color(),
+    bridges = new Map<string, Geo>()
   for (const r of map.roads) {
-    c.set(RC[r.k] ?? '#77767a'); const p = r.p, n = p.length / 3, hw = r.k === 'rail' ? 1.7 : r.w / 2
+    c.set(RC[r.k] ?? '#77767a')
+    const p = r.p,
+      n = p.length / 3,
+      hw = r.k === 'rail' ? 1.7 : r.w / 2
     const type = r.k === 'rail' ? 3 : RC[r.k] ? 0 : r.w >= 6.5 || r.k.includes('primary') || r.k === 'trunk' ? 2 : 1
-    let s = 0, prev = -1, pk = ''
-    const lift = r.b ? .02 : type === 0 ? .05 : type === 3 ? .12 : .08
+    let s = 0,
+      prev = -1,
+      pk = ''
+    const lift = r.b ? 0.02 : type === 0 ? 0.05 : type === 3 ? 0.12 : 0.08
     for (let i = 0; i < n; i++) {
-      const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); let tx = p[b * 3] - p[a * 3], tz = p[b * 3 + 2] - p[a * 3 + 2]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l
+      const a = Math.max(0, i - 1),
+        b = Math.min(n - 1, i + 1)
+      let tx = p[b * 3] - p[a * 3],
+        tz = p[b * 3 + 2] - p[a * 3 + 2]
+      const l = Math.hypot(tx, tz) || 1
+      tx /= l
+      tz /= l
       if (i) s += Math.hypot(p[i * 3] - p[i * 3 - 3], p[i * 3 + 2] - p[i * 3 - 1])
-      const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]
+      const x = p[i * 3],
+        y = p[i * 3 + 1],
+        z = p[i * 3 + 2]
       const row = (q: { g: Geo; rd: number[] }) => {
         const o = q.g.n
-        for (const u of [-1, 0, 1]) { const vx = x - tz * hw * u, vz = z + tx * hw * u; q.g.pos.push(vx, (r.b ? y : Math.max(map.terrain(vx, vz), u ? 0 : y)) + lift, vz); q.g.col.push(c.r, c.g, c.b); q.rd.push(u * hw, s, r.w, type) }
+        for (const u of [-1, 0, 1]) {
+          const vx = x - tz * hw * u,
+            vz = z + tx * hw * u
+          q.g.pos.push(vx, (r.b ? y : Math.max(map.terrain(vx, vz), u ? 0 : y)) + lift, vz)
+          q.g.col.push(c.r, c.g, c.b)
+          q.rd.push(u * hw, s, r.w, type)
+        }
         return o
       }
-      const k = `${Math.floor(x / CH)},${Math.floor(z / CH)}`; let q = buckets.get(k); if (!q) buckets.set(k, q = { g: new Geo(false), rd: [] })
+      const k = `${Math.floor(x / CH)},${Math.floor(z / CH)}`
+      let q = buckets.get(k)
+      if (!q) buckets.set(k, (q = { g: new Geo(false), rd: [] }))
       if (i && prev >= 0) {
-        const w = buckets.get(pk)!, o = row(w); for (const e of [0, 1]) w.g.idx.push(prev + e, prev + e + 1, o + e, o + e, prev + e + 1, o + e + 1)
+        const w = buckets.get(pk)!,
+          o = row(w)
+        for (const e of [0, 1]) w.g.idx.push(prev + e, prev + e + 1, o + e, o + e, prev + e + 1, o + e + 1)
         prev = k === pk ? o : row(q)
       } else prev = row(q)
       pk = k
     }
     // un sector de 256 m por malla: así solo se dibujan los puentes cercanos
-    if (r.b) { const o = Math.floor(r.p.length / 6) * 3, k = `${Math.floor(r.p[o] / 256)},${Math.floor(r.p[o + 2] / 256)}`; let q = bridges.get(k); if (!q) bridges.set(k, q = new Geo(false)); bridge(q, r, map) }
+    if (r.b) {
+      const o = Math.floor(r.p.length / 6) * 3,
+        k = `${Math.floor(r.p[o] / 256)},${Math.floor(r.p[o + 2] / 256)}`
+      let q = bridges.get(k)
+      if (!q) bridges.set(k, (q = new Geo(false)))
+      bridge(q, r, map)
+    }
   }
   const m = roadMaterial()
   for (const { g, rd } of buckets.values()) {
-    const geo = g.build(); geo.setAttribute('rd', new THREE.Float32BufferAttribute(rd, 4))
-    const e = new THREE.Mesh(geo, m); e.receiveShadow = true; e.matrixAutoUpdate = false; e.renderOrder = 1; root.add(e)
+    const geo = g.build()
+    geo.setAttribute('rd', new THREE.Float32BufferAttribute(rd, 4))
+    const e = new THREE.Mesh(geo, m)
+    e.receiveShadow = true
+    e.matrixAutoUpdate = false
+    e.renderOrder = 1
+    root.add(e)
   }
-  for (const q of bridges.values()) { const b = new THREE.Mesh(q.build(), solid); b.castShadow = b.receiveShadow = true; root.add(b) }
+  for (const q of bridges.values()) {
+    const b = new THREE.Mesh(q.build(), solid)
+    b.castShadow = b.receiveShadow = true
+    root.add(b)
+  }
   return root
 }
 function bridge(g: Geo, r: Road, map: WorldMap) {
-  const p = r.p, stone = r.n === 'el Pont Vell', col = new THREE.Color(stone ? '#c09a74' : r.w < 3 ? '#8b6f55' : '#c4bfb4'), hw = r.w / 2 + .3, th = stone ? 1.6 : r.w < 3 ? .35 : 1
-  g.layer = stone ? L.stone + 1 : L.concrete + 1; let s = 0, next = 14
+  const p = r.p,
+    stone = r.n === 'el Pont Vell',
+    col = new THREE.Color(stone ? '#c09a74' : r.w < 3 ? '#8b6f55' : '#c4bfb4'),
+    hw = r.w / 2 + 0.3,
+    th = stone ? 1.6 : r.w < 3 ? 0.35 : 1
+  g.layer = stone ? L.stone + 1 : L.concrete + 1
+  let s = 0,
+    next = 14
   for (let i = 0; i + 5 < p.length; i += 3) {
-    const a = [p[i], p[i + 1], p[i + 2]], b = [p[i + 3], p[i + 4], p[i + 5]], dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz) || 1, ry = Math.atan2(dx, dz), rx = -Math.atan2(b[1] - a[1], L), len = Math.hypot(L, b[1] - a[1]) + .15
-    const X = (a[0] + b[0]) / 2, Y = (a[1] + b[1]) / 2, Z = (a[2] + b[2]) / 2
-    const put = (w: number, h: number, ox: number, oy: number, c: THREE.ColorRepresentation) => g.add(new THREE.BoxGeometry(w, h, len), c, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')).setPosition(X, Y, Z).multiply(new THREE.Matrix4().makeTranslation(ox, oy, 0)))
-    put(hw * 2, th, 0, -th / 2 - .03, col)
-    if (r.k !== 'rail') for (const e of [-1, 1]) stone ? put(.3, 1, e * hw, .4, '#b38d68') : (put(.08, .09, e * hw, .95, '#6b7a80'), put(.08, .07, e * hw, .5, '#6b7a80'), put(.09, 1, e * hw, .45, '#6b7a80'.replace('6b', '7b')).pos)
+    const a = [p[i], p[i + 1], p[i + 2]],
+      b = [p[i + 3], p[i + 4], p[i + 5]],
+      dx = b[0] - a[0],
+      dz = b[2] - a[2],
+      L = Math.hypot(dx, dz) || 1,
+      ry = Math.atan2(dx, dz),
+      rx = -Math.atan2(b[1] - a[1], L),
+      len = Math.hypot(L, b[1] - a[1]) + 0.15
+    const X = (a[0] + b[0]) / 2,
+      Y = (a[1] + b[1]) / 2,
+      Z = (a[2] + b[2]) / 2
+    const put = (w: number, h: number, ox: number, oy: number, c: THREE.ColorRepresentation) =>
+      g.add(
+        new THREE.BoxGeometry(w, h, len),
+        c,
+        new THREE.Matrix4()
+          .makeRotationFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ'))
+          .setPosition(X, Y, Z)
+          .multiply(new THREE.Matrix4().makeTranslation(ox, oy, 0)),
+      )
+    put(hw * 2, th, 0, -th / 2 - 0.03, col)
+    if (r.k !== 'rail')
+      for (const e of [-1, 1])
+        stone
+          ? put(0.3, 1, e * hw, 0.4, '#b38d68')
+          : (put(0.08, 0.09, e * hw, 0.95, '#6b7a80'),
+            put(0.08, 0.07, e * hw, 0.5, '#6b7a80'),
+            put(0.09, 1, e * hw, 0.45, '#6b7a80'.replace('6b', '7b')).pos)
     s += L
     if (!stone && s > next && r.w > 2) {
-      const gy = map.terrain(b[0], b[2]) - 2, hh = b[1] - th - gy; next = s + 24
-      if (hh > 4) g.add(new THREE.BoxGeometry(hw * 1.3, hh, 1.5), '#b3aea3', new THREE.Matrix4().makeRotationY(ry).setPosition(b[0], gy + hh / 2, b[2]))
+      const gy = map.terrain(b[0], b[2]) - 2,
+        hh = b[1] - th - gy
+      next = s + 24
+      if (hh > 4)
+        g.add(
+          new THREE.BoxGeometry(hw * 1.3, hh, 1.5),
+          '#b3aea3',
+          new THREE.Matrix4().makeRotationY(ry).setPosition(b[0], gy + hh / 2, b[2]),
+        )
     }
   }
   if (stone) arches(g, p, hw, map)
 }
 /** Arcos apuntados y tajamares del Pont Vell. */
 function arches(g: Geo, p: Float32Array, hw: number, map: WorldMap) {
-  const step = .7, span = 17, pier = 4, rise = 6.6; let s = 0
+  const step = 0.7,
+    span = 17,
+    pier = 4,
+    rise = 6.6
+  let s = 0
   for (let i = 0; i + 5 < p.length; i += 3) {
-    const dx = p[i + 3] - p[i], dy = p[i + 4] - p[i + 1], dz = p[i + 5] - p[i + 2], L = Math.hypot(dx, dz) || 1, ry = Math.atan2(dx, dz), n = Math.max(1, Math.round(L / step))
+    const dx = p[i + 3] - p[i],
+      dy = p[i + 4] - p[i + 1],
+      dz = p[i + 5] - p[i + 2],
+      L = Math.hypot(dx, dz) || 1,
+      ry = Math.atan2(dx, dz),
+      n = Math.max(1, Math.round(L / step))
     for (let k = 0; k < n; k++) {
-      const t = (k + .5) / n, q = s + t * L, x = p[i] + dx * t, z = p[i + 2] + dz * t, top = p[i + 1] + dy * t - 1.5, gy = map.terrain(x, z) - 2, m = ((q + span * .25) % span) / span, u = Math.abs(m * span - span / 2) / ((span - pier) / 2), at = (w: number, a: number, b: number, c: string) => { if (b > a) g.add(new THREE.BoxGeometry(w, b - a, L / n + .04), c, new THREE.Matrix4().makeRotationY(ry).setPosition(x, (a + b) / 2, z)) }
-      if (u >= 1) { at(hw * 2, gy, top, '#b38d68'); at(hw * 2 + 2.6 * Math.max(0, 1 - Math.abs(m > .5 ? 1 - m : m) * span / 2), gy, top - rise - 1, '#a67f5c') } else { const soffit = top - .7 - rise * (1 - Math.sqrt(Math.max(0, 1 - u * u * .98 - u * .02))); at(hw * 2, Math.max(gy, soffit), top, '#b89370'); at(hw * 2 + .16, Math.max(gy, soffit), soffit + .6, '#d3b48d') }
-    } s += L
+      const t = (k + 0.5) / n,
+        q = s + t * L,
+        x = p[i] + dx * t,
+        z = p[i + 2] + dz * t,
+        top = p[i + 1] + dy * t - 1.5,
+        gy = map.terrain(x, z) - 2,
+        m = ((q + span * 0.25) % span) / span,
+        u = Math.abs(m * span - span / 2) / ((span - pier) / 2),
+        at = (w: number, a: number, b: number, c: string) => {
+          if (b > a)
+            g.add(new THREE.BoxGeometry(w, b - a, L / n + 0.04), c, new THREE.Matrix4().makeRotationY(ry).setPosition(x, (a + b) / 2, z))
+        }
+      if (u >= 1) {
+        at(hw * 2, gy, top, '#b38d68')
+        at(hw * 2 + 2.6 * Math.max(0, 1 - (Math.abs(m > 0.5 ? 1 - m : m) * span) / 2), gy, top - rise - 1, '#a67f5c')
+      } else {
+        const soffit = top - 0.7 - rise * (1 - Math.sqrt(Math.max(0, 1 - u * u * 0.98 - u * 0.02)))
+        at(hw * 2, Math.max(gy, soffit), top, '#b89370')
+        at(hw * 2 + 0.16, Math.max(gy, soffit), soffit + 0.6, '#d3b48d')
+      }
+    }
+    s += L
   }
 }
 
 export const waterUniforms = { uT: { value: 0 } }
 export function buildWater(map: WorldMap) {
-  const pos: number[] = [], idx: number[] = [], seen = new Map<number, number>()
-  const v = (i: number, j: number) => { const k = j * 1000 + i; let o = seen.get(k); if (o === undefined) { const x = map.x0 + i * 4, z = map.z0 + j * 4; o = pos.length / 3; pos.push(x, lv(x, z), z); seen.set(k, o) } return o }
+  const pos: number[] = [],
+    idx: number[] = [],
+    seen = new Map<number, number>()
+  const v = (i: number, j: number) => {
+    const k = j * 1000 + i
+    let o = seen.get(k)
+    if (o === undefined) {
+      const x = map.x0 + i * 4,
+        z = map.z0 + j * 4
+      o = pos.length / 3
+      pos.push(x, lv(x, z), z)
+      seen.set(k, o)
+    }
+    return o
+  }
   const { line, lev } = map.raw.water
-  const lv = (x: number, z: number) => { let b = 1e9, r = 0; for (let i = 0; i < lev.length; i++) { const d = (line[i * 2] - x) ** 2 + (line[i * 2 + 1] - z) ** 2; if (d < b) { b = d; r = lev[i] } } return r }
-  for (const [j, a, b] of map.raw.water.cells) for (let i = a; i < b; i++) idx.push(v(i, j), v(i, j + 1), v(i + 1, j), v(i + 1, j), v(i, j + 1), v(i + 1, j + 1))
+  const lv = (x: number, z: number) => {
+    let b = 1e9,
+      r = 0
+    for (let i = 0; i < lev.length; i++) {
+      const d = (line[i * 2] - x) ** 2 + (line[i * 2 + 1] - z) ** 2
+      if (d < b) {
+        b = d
+        r = lev[i]
+      }
+    }
+    return r
+  }
+  for (const [j, a, b] of map.raw.water.cells)
+    for (let i = a; i < b; i++) idx.push(v(i, j), v(i, j + 1), v(i + 1, j), v(i + 1, j), v(i, j + 1), v(i + 1, j + 1))
   for (const p of map.raw.pools) {
-    const o = pos.length / 3, pts = []; for (let i = 0; i < p.r.length; i += 2) { pos.push(p.r[i], p.h + .12, p.r[i + 1]); pts.push(new THREE.Vector2(p.r[i], p.r[i + 1])) }
+    const o = pos.length / 3,
+      pts = []
+    for (let i = 0; i < p.r.length; i += 2) {
+      pos.push(p.r[i], p.h + 0.12, p.r[i + 1])
+      pts.push(new THREE.Vector2(p.r[i], p.r[i + 1]))
+    }
     for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts, [])) idx.push(o + a, o + c, o + b, o + a, o + b, o + c)
   }
-  const poolStart = seen.size, kind = new Float32Array(pos.length / 3).fill(1, poolStart)
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('kind', new THREE.BufferAttribute(kind, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx)
-  const m = surfaceMaterial({ attrs: 'attribute float kind;varying float vK;', vars: 'vK=kind;', uniforms: { uT: waterUniforms.uT }, params: { vertexColors: false, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, opacity: .9 },
+  const poolStart = seen.size,
+    kind = new Float32Array(pos.length / 3).fill(1, poolStart)
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('kind', new THREE.BufferAttribute(kind, 1))
+  g.setAttribute(
+    'normal',
+    new THREE.Float32BufferAttribute(
+      pos.map((_, i) => (i % 3 === 1 ? 1 : 0)),
+      3,
+    ),
+  )
+  g.setIndex(idx)
+  const m = surfaceMaterial({
+    attrs: 'attribute float kind;varying float vK;',
+    vars: 'vK=kind;',
+    uniforms: { uT: waterUniforms.uT },
+    params: { vertexColors: false, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, opacity: 0.9 },
     head: `varying float vK;uniform float uT;
     vec2 wv(vec2 p){vec2 n=vec2(0.);float a=.5,f=1.;for(int i=0;i<4;i++){vec2 d=vec2(cos(float(i)*2.4+.6),sin(float(i)*2.4+.6));n+=d*cos(dot(p*f,d)*1.3+uT*(1.1+float(i)*.35)+sin(dot(p*f,d.yx)*.8))*a;a*=.68;f*=1.93;}return n;}`,
     body: `float ds=length(cameraPosition-vWp);vec2 n=wv(vWp.xz)*mix(.075,.035,vK)/(1.+ds*.02);gBump=vec3(n.x,0.,n.y);gRough=.07;vec3 V=normalize(cameraPosition-vWp);float fr=pow(1.-max(V.y,0.),4.);
       float ca=pow(.5+.5*sin(vWp.x*3.1+n.x*30.+uT)*sin(vWp.z*2.7+n.y*30.-uT*.8),6.);vec2 t=abs(fract(vWp.xz*4.)-.5);float jo=step(.46,max(t.x,t.y))*clamp(1.-ds*.05,0.,1.);
-      diffuseColor.rgb=mix(vec3(.055,.085,.05),mix(vec3(.05,.52,.66),vec3(.5,.85,.88),ca*.4)*(1.-.18*jo),vK);diffuseColor.a=mix(mix(.80,.97,fr),mix(.8,.84,fr),vK);` })
-  const e = new THREE.Mesh(g, m); e.renderOrder = 2; e.receiveShadow = true; return e
+      diffuseColor.rgb=mix(vec3(.055,.085,.05),mix(vec3(.05,.52,.66),vec3(.5,.85,.88),ca*.4)*(1.-.18*jo),vK);diffuseColor.a=mix(mix(.80,.97,fr),mix(.8,.84,fr),vK);`,
+  })
+  const e = new THREE.Mesh(g, m)
+  e.renderOrder = 2
+  e.receiveShadow = true
+  return e
 }

@@ -19,208 +19,1300 @@ import { MENUS, SHOP, ITEM_NAME, CHAT, XERRADA, enCatalan, DOOR, OFFICE, HERITAG
 import { petanca, dance } from './minigames'
 import { eur, esc, $, Option } from '../ui/ui'
 
-interface Spot { t: string; p: number; run: () => unknown }
-interface Stop { x: number; z: number; name: string; door?: Door; need?: string }
-interface Job { from: string; title: string; stops: Stop[]; i: number; left: number; total: number; dist: number; pay?: number; done: string }
-const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)], wait = (ms: number) => new Promise(r => setTimeout(r, ms))
+interface Spot {
+  t: string
+  p: number
+  run: () => unknown
+}
+interface Stop {
+  x: number
+  z: number
+  name: string
+  door?: Door
+  need?: string
+}
+interface Job {
+  from: string
+  title: string
+  stops: Stop[]
+  i: number
+  left: number
+  total: number
+  dist: number
+  pay?: number
+  done: string
+}
+const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)],
+  wait = (ms: number) => new Promise(r => setTimeout(r, ms))
 export class Actions {
-  wet = false; damage = 0; lost = false; job: Job | null = null; private spot: Spot | null = null; private t = 0; private cart: Record<string, number> = {}; private knocked = new Map<Door, number>(); private busy = false; private back: { x: number; y: number; z: number; yaw: number } | null = null; private seat: Seat | null = null; private inPool = false; private mm = 0; private warn = 0
+  wet = false
+  damage = 0
+  lost = false
+  job: Job | null = null
+  private spot: Spot | null = null
+  private t = 0
+  private cart: Record<string, number> = {}
+  private knocked = new Map<Door, number>()
+  private busy = false
+  private back: { x: number; y: number; z: number; yaw: number } | null = null
+  private seat: Seat | null = null
+  private inPool = false
+  private mm = 0
+  private warn = 0
   constructor(private g: Game) {}
-  private get s() { return this.g.state } private get ui() { return this.g.ui }
+  private get s() {
+    return this.g.state
+  }
+  private get ui() {
+    return this.g.ui
+  }
 
   update(dt: number, paused: boolean) {
-    if (paused) return; const g = this.g; for (const m of MODULOS) m.update?.(g, dt)
+    if (paused) return
+    const g = this.g
+    for (const m of MODULOS) m.update?.(g, dt)
     if (!this.job && !g.room && g.mode !== 'busy') {
       const aviso = avanzar(this.s, dt)
-      if (aviso) { this.ui.toast(aviso, 'bad', 4000); g.save() }
+      if (aviso) {
+        this.ui.toast(aviso, 'bad', 4000)
+        g.save()
+      }
     }
-    if (this.job) { this.job.left -= dt; if (this.job.left <= 0 && this.job.total) { this.ui.toast('Se ha acabado el tiempo. Encargo perdido', 'bad'); g.audio.play('fail'); this.job = null } }
-    if (g.car && g.audio.sesion) g.audio.band(.5, g.audio.sesion); else if (g.room?.kind === 'bar') g.audio.band(.22); else if (!g.room && isFesta(this.s.d.day, this.s.d.hour)) { const f = SQUARES.festa; g.audio.band(Math.max(0, .9 - Math.hypot(g.x - f.x, g.z - f.z) / 170)) }
-    if (!g.room) this.pool(); this.t -= dt; if (this.t > 0 || g.mode === 'busy') return; this.t = .12; const l = this.spots().sort((a, b) => b.p - a.p); this.spot = l[0] ?? null; this.ui.action(this.spot ? this.spot.t : null)
+    if (this.job) {
+      this.job.left -= dt
+      if (this.job.left <= 0 && this.job.total) {
+        this.ui.toast('Se ha acabado el tiempo. Encargo perdido', 'bad')
+        g.audio.play('fail')
+        this.job = null
+      }
+    }
+    if (g.car && g.audio.sesion) g.audio.band(0.5, g.audio.sesion)
+    else if (g.room?.kind === 'bar') g.audio.band(0.22)
+    else if (!g.room && isFesta(this.s.d.day, this.s.d.hour)) {
+      const f = SQUARES.festa
+      g.audio.band(Math.max(0, 0.9 - Math.hypot(g.x - f.x, g.z - f.z) / 170))
+    }
+    if (!g.room) this.pool()
+    this.t -= dt
+    if (this.t > 0 || g.mode === 'busy') return
+    this.t = 0.12
+    const l = this.spots().sort((a, b) => b.p - a.p)
+    this.spot = l[0] ?? null
+    this.ui.action(this.spot ? this.spot.t : null)
   }
-  async fire() { if (this.busy || this.ui.open || !this.spot) return; this.busy = true; try { await this.spot.run() } finally { this.busy = false; this.t = 0 } }
+  async fire() {
+    if (this.busy || this.ui.open || !this.spot) return
+    this.busy = true
+    try {
+      await this.spot.run()
+    } finally {
+      this.busy = false
+      this.t = 0
+    }
+  }
 
   /** Opciones disponibles aquí y ahora, por prioridad. */
   private spots(): Spot[] {
-    const g = this.g, o: Spot[] = [], add = (t: string, p: number, run: () => unknown) => o.push({ t, p, run }), { x, z, y, map } = g, j = this.job?.stops[this.job.i]
+    const g = this.g,
+      o: Spot[] = [],
+      add = (t: string, p: number, run: () => unknown) => o.push({ t, p, run }),
+      { x, z, y, map } = g,
+      j = this.job?.stops[this.job.i]
     if (!g.room && g.mode === 'walk') {
-      const r = ruta(this.s), e = etapas[r.etapa]
+      const r = ruta(this.s),
+        e = etapas[r.etapa]
       const cerca = (id: string) => {
         const p = map.place(id)
         return p && Math.abs(p.y - y) < 4 && Math.hypot(p.x - x, p.z - z) < 5
       }
-      if (r.activa && !this.job && e && cerca(e.id)) add(e.accion, 35, () => {
-        if (!cerca(e.id)) return
-        const msg = completar(this.s, e.id)
-        if (msg) { this.ui.toast(msg, 'good'); g.save() }
-      })
-      for (const a of secretos) if (!r.secretos.includes(a.id) && cerca(a.id)) add('Examinar escondite', 31, () => {
-        const item = cerca(a.id) && recoger(this.s, a.id)
-        if (item) { this.ui.toast('En la mochila · ' + item, 'good'); g.save() }
-      })
+      if (r.activa && !this.job && e && cerca(e.id))
+        add(e.accion, 35, () => {
+          if (!cerca(e.id)) return
+          const msg = completar(this.s, e.id)
+          if (msg) {
+            this.ui.toast(msg, 'good')
+            g.save()
+          }
+        })
+      for (const a of secretos)
+        if (!r.secretos.includes(a.id) && cerca(a.id))
+          add('Examinar escondite', 31, () => {
+            const item = cerca(a.id) && recoger(this.s, a.id)
+            if (item) {
+              this.ui.toast('En la mochila · ' + item, 'good')
+              g.save()
+            }
+          })
     }
-    if (g.mode === 'sit') { add(g.room ? 'Levantarse' : 'Pedir o levantarse', 9, () => g.room ? this.stand() : this.terrace()); return o }
-    if (g.room) { for (const s of g.room.spots) { const d = Math.hypot(s.x - x, s.z - z); if (d < s.r) add(s.label, 5 - d, () => this.roomSpot(s.id)) } return o }
-    if (j) { const d = Math.hypot(j.x - x, j.z - z); if (d < (g.car ? 9 : 3) && (!j.need || this.s.d.bag[j.need])) add(g.car && j.door ? 'Baja para entregar' : 'Entregar', 20, () => g.car && j.door ? g.exitCar() : this.deliver()) }
-    if (g.car) { const c = g.car; if (Math.abs(c.v) < 3) for (const p of map.places) { const d = Math.hypot(p.x - x, p.z - z); if (p.kind === 'garage' && d < 17) add('Entrar en el taller', 8, () => this.garage(p)); if (p.kind === 'fuel' && d < 20 && c.m.energia !== 'piernas') add(c.m.energia === 'bateria' ? 'Cargar la batería' : 'Repostar', 8, () => this.fuel()) } return o }
+    if (g.mode === 'sit') {
+      add(g.room ? 'Levantarse' : 'Pedir o levantarse', 9, () => (g.room ? this.stand() : this.terrace()))
+      return o
+    }
+    if (g.room) {
+      for (const s of g.room.spots) {
+        const d = Math.hypot(s.x - x, s.z - z)
+        if (d < s.r) add(s.label, 5 - d, () => this.roomSpot(s.id))
+      }
+      return o
+    }
+    if (j) {
+      const d = Math.hypot(j.x - x, j.z - z)
+      if (d < (g.car ? 9 : 3) && (!j.need || this.s.d.bag[j.need]))
+        add(g.car && j.door ? 'Baja para entregar' : 'Entregar', 20, () => (g.car && j.door ? g.exitCar() : this.deliver()))
+    }
+    if (g.car) {
+      const c = g.car
+      if (Math.abs(c.v) < 3)
+        for (const p of map.places) {
+          const d = Math.hypot(p.x - x, p.z - z)
+          if (p.kind === 'garage' && d < 17) add('Entrar en el taller', 8, () => this.garage(p))
+          if (p.kind === 'fuel' && d < 20 && c.m.energia !== 'piernas')
+            add(c.m.energia === 'bateria' ? 'Cargar la batería' : 'Repostar', 8, () => this.fuel())
+        }
+      return o
+    }
     if (g.swim) return o
-    for (const p of map.places) { const d = Math.hypot(p.x + p.nx * .9 - x, p.z + p.nz * .9 - z), r = p.kind === 'sight' ? 6 : p.kind === 'station' || p.kind === 'fuel' ? 7 : 2.4; if (d < (p.id === 'castell' ? 26 : p.id === 'pontvell' ? 16 : r)) this.place(p, d, add) }
-    const b = this.fence(); if (b) add(b.inside ? 'Saltar la valla y salir' : 'Saltar la valla', 4, () => this.hop(b))
-    for (const v of [...g.life.parked, ...g.life.cars.map(c => c.v), ...g.extras]) { if (v.jinete) continue; const [S, C] = v.dir, X = x - v.x, Z = z - v.z, d = Math.hypot(Math.max(0, Math.abs(X * S + Z * C) - v.m.len / 2), Math.max(0, Math.abs(X * C - Z * S) - v.m.wid / 2)); if (d < 1.6 && Math.abs(v.y - y) < 1.5 && Math.abs(v.v) < 5) add(v.owned ? v.m.two ? `Subir a tu ${v.m.name.replace(/^[A-Z].*/, 'moto')}` : 'Subir a tu coche' : `Coger ${conArticulo(v.m)}`, (v.owned ? 5 : 3.5) - d * .3, () => this.take(v)) }
-    for (const p of g.life.peds) { const d = Math.hypot(p.x - x, p.z - z); if (d < 2) add(`Hablar con ${p.name}`, 5 - d * .5, () => { p.stop = 5; this.talk(p.name) }) }
-    for (const p of g.life.scenes.actors) if (p.a.root.visible && Math.hypot(p.x - x, p.z - z) < 1.8) add(`Hablar con ${p.name}`, 4 - Math.hypot(p.x - x, p.z - z) * .5, () => { p.stop = 5; this.talk(p.name) })
-    for (const q of g.life.sitters) { const d = Math.hypot(q.s.x - x, q.s.z - z); if (d < 1.4) add(`Hablar con ${q.name}`, 4 - d * .5, () => this.talk(q.name)) }
-    for (const s of g.ext.seats) if (!s.taken) { const d = Math.hypot(s.x - x, s.z - z); if (d < 1.3) add('Sentarse en la terraza', 4.5 - d, () => this.sit(s)) }
-    for (const d of map.doors) if (Math.abs(d.x - x) < 2 && Math.abs(d.z - z) < 2 && Math.hypot(d.x + d.nx * .6 - x, d.z + d.nz * .6 - z) < 1.5 && !map.places.some(p => Math.hypot(p.x - d.x, p.z - d.z) < 2.5)) { add('Llamar a la puerta', 3, () => this.knock(d)); break }
-    const P = pistaCerca(x, z), F = SQUARES.festa; if (Math.hypot(P.x - x, P.z - z) < 8) add('Jugar a la petanca', 4, () => petanca(g)); if (isFesta(this.s.d.day, this.s.d.hour) && Math.hypot(F.x - x, F.z - z) < 11) add('Bailar', 3.8, () => dance(g))
+    for (const p of map.places) {
+      const d = Math.hypot(p.x + p.nx * 0.9 - x, p.z + p.nz * 0.9 - z),
+        r = p.kind === 'sight' ? 6 : p.kind === 'station' || p.kind === 'fuel' ? 7 : 2.4
+      if (d < (p.id === 'castell' ? 26 : p.id === 'pontvell' ? 16 : r)) this.place(p, d, add)
+    }
+    const b = this.fence()
+    if (b) add(b.inside ? 'Saltar la valla y salir' : 'Saltar la valla', 4, () => this.hop(b))
+    for (const v of [...g.life.parked, ...g.life.cars.map(c => c.v), ...g.extras]) {
+      if (v.jinete) continue
+      const [S, C] = v.dir,
+        X = x - v.x,
+        Z = z - v.z,
+        d = Math.hypot(Math.max(0, Math.abs(X * S + Z * C) - v.m.len / 2), Math.max(0, Math.abs(X * C - Z * S) - v.m.wid / 2))
+      if (d < 1.6 && Math.abs(v.y - y) < 1.5 && Math.abs(v.v) < 5)
+        add(
+          v.owned ? (v.m.two ? `Subir a tu ${v.m.name.replace(/^[A-Z].*/, 'moto')}` : 'Subir a tu coche') : `Coger ${conArticulo(v.m)}`,
+          (v.owned ? 5 : 3.5) - d * 0.3,
+          () => this.take(v),
+        )
+    }
+    for (const p of g.life.peds) {
+      const d = Math.hypot(p.x - x, p.z - z)
+      if (d < 2)
+        add(`Hablar con ${p.name}`, 5 - d * 0.5, () => {
+          p.stop = 5
+          this.talk(p.name)
+        })
+    }
+    for (const p of g.life.scenes.actors)
+      if (p.a.root.visible && Math.hypot(p.x - x, p.z - z) < 1.8)
+        add(`Hablar con ${p.name}`, 4 - Math.hypot(p.x - x, p.z - z) * 0.5, () => {
+          p.stop = 5
+          this.talk(p.name)
+        })
+    for (const q of g.life.sitters) {
+      const d = Math.hypot(q.s.x - x, q.s.z - z)
+      if (d < 1.4) add(`Hablar con ${q.name}`, 4 - d * 0.5, () => this.talk(q.name))
+    }
+    for (const s of g.ext.seats)
+      if (!s.taken) {
+        const d = Math.hypot(s.x - x, s.z - z)
+        if (d < 1.3) add('Sentarse en la terraza', 4.5 - d, () => this.sit(s))
+      }
+    for (const d of map.doors)
+      if (
+        Math.abs(d.x - x) < 2 &&
+        Math.abs(d.z - z) < 2 &&
+        Math.hypot(d.x + d.nx * 0.6 - x, d.z + d.nz * 0.6 - z) < 1.5 &&
+        !map.places.some(p => Math.hypot(p.x - d.x, p.z - d.z) < 2.5)
+      ) {
+        add('Llamar a la puerta', 3, () => this.knock(d))
+        break
+      }
+    const P = pistaCerca(x, z),
+      F = SQUARES.festa
+    if (Math.hypot(P.x - x, P.z - z) < 8) add('Jugar a la petanca', 4, () => petanca(g))
+    if (isFesta(this.s.d.day, this.s.d.hour) && Math.hypot(F.x - x, F.z - z) < 11) add('Bailar', 3.8, () => dance(g))
     for (const m of MODULOS) m.calle?.(g, add)
-    if (!o.length) { const s = Math.sin(g.yaw), c = Math.cos(g.yaw); for (const r of [2, 4, 6]) if (map.classAt(x + s * r, z + c * r) === 4 && y - (map.waterLevelAt(x, z) ?? -99) < 4) { add('Pescar', 1, async () => (await import('./pesca')).pescar(g)); break } }
+    if (!o.length) {
+      const s = Math.sin(g.yaw),
+        c = Math.cos(g.yaw)
+      for (const r of [2, 4, 6])
+        if (map.classAt(x + s * r, z + c * r) === 4 && y - (map.waterLevelAt(x, z) ?? -99) < 4) {
+          add('Pescar', 1, async () => (await import('./pesca')).pescar(g))
+          break
+        }
+    }
     return o
   }
   private place(p: Place, d: number, add: (t: string, p: number, run: () => unknown) => void) {
-    const k = 7 - d * .2; for (const m of MODULOS) m.lugar?.(this.g, p, k, add)
-    if (p.kind === 'bar' || p.kind === 'shop' || p.kind === 'townhall' || p.kind === 'bakery') add(p.kind === 'bakery' ? 'Entrar en el Forn de Cabrianes' : p.kind === 'shop' ? `Comprar en ${p.name}` : p.kind === 'bar' ? `Entrar en ${p.name.replace(/^El /, 'el ').replace(/^La /, 'La ')}` : "Entrar en el Ajuntament", k, () => this.enter(p, p.kind))
-    if (p.kind === 'sight') add('Leer la placa', k, () => this.card(p.id)); if (p.kind === 'pharmacy') add('Entrar en la farmacia', k, () => this.pharmacy()); if (p.kind === 'garage') add('Hablar en el taller', k, () => this.garage(p)); if (p.kind === 'police') add('Hablar con la Guàrdia', k, () => this.police()); if (p.kind === 'station') add('Ver los horarios', k, () => this.station(p)); if (p.kind === 'fuel') add('Comprar algo', k, () => this.order('benzinera', 'Tienda de la gasolinera', [{ id: 'aigua', name: 'Agua fresca', price: 1.5 }, { id: 'refresc', name: 'Refresco', price: 2.2 }]))
+    const k = 7 - d * 0.2
+    for (const m of MODULOS) m.lugar?.(this.g, p, k, add)
+    if (p.kind === 'bar' || p.kind === 'shop' || p.kind === 'townhall' || p.kind === 'bakery')
+      add(
+        p.kind === 'bakery'
+          ? 'Entrar en el Forn de Cabrianes'
+          : p.kind === 'shop'
+            ? `Comprar en ${p.name}`
+            : p.kind === 'bar'
+              ? `Entrar en ${p.name.replace(/^El /, 'el ').replace(/^La /, 'La ')}`
+              : 'Entrar en el Ajuntament',
+        k,
+        () => this.enter(p, p.kind),
+      )
+    if (p.kind === 'sight') add('Leer la placa', k, () => this.card(p.id))
+    if (p.kind === 'pharmacy') add('Entrar en la farmacia', k, () => this.pharmacy())
+    if (p.kind === 'garage') add('Hablar en el taller', k, () => this.garage(p))
+    if (p.kind === 'police') add('Hablar con la Guàrdia', k, () => this.police())
+    if (p.kind === 'station') add('Ver los horarios', k, () => this.station(p))
+    if (p.kind === 'fuel')
+      add('Comprar algo', k, () =>
+        this.order('benzinera', 'Tienda de la gasolinera', [
+          { id: 'aigua', name: 'Agua fresca', price: 1.5 },
+          { id: 'refresc', name: 'Refresco', price: 2.2 },
+        ]),
+      )
     if (p.kind === 'pool' && !this.g.paid) add('Taquilla de la piscina', k, () => this.ticket())
   }
 
   // ---- interiores ----
   async enter(p: Place, kind: string) {
-    const g = this.g; g.mode = 'busy'; g.audio.play('door'); this.back = { x: p.x + p.nx * 1.4, z: p.z + p.nz * 1.4, y: p.y, yaw: Math.atan2(p.nx, p.nz) }
-    await this.ui.fade(() => { const r = g.room = new Room(p, kind); r.scene.add(g.me.root); g.x = r.start.x; g.y = 0; g.z = r.start.z; g.yaw = g.camYaw = r.start.yaw; g.camPitch = .32; g.mode = 'walk'; g.life.chase(0, 0, 0, 0, 0, false, 0, 0) }); this.ui.street(p.name); this.s.emit({ type: 'enter', id: p.id })
+    const g = this.g
+    g.mode = 'busy'
+    g.audio.play('door')
+    this.back = { x: p.x + p.nx * 1.4, z: p.z + p.nz * 1.4, y: p.y, yaw: Math.atan2(p.nx, p.nz) }
+    await this.ui.fade(() => {
+      const r = (g.room = new Room(p, kind))
+      r.scene.add(g.me.root)
+      g.x = r.start.x
+      g.y = 0
+      g.z = r.start.z
+      g.yaw = g.camYaw = r.start.yaw
+      g.camPitch = 0.32
+      g.mode = 'walk'
+      g.life.chase(0, 0, 0, 0, 0, false, 0, 0)
+    })
+    this.ui.street(p.name)
+    this.s.emit({ type: 'enter', id: p.id })
   }
-  async leave() { const g = this.g, r = g.room, b = this.back; if (!r || !b) return; g.mode = 'busy'; g.audio.play('door'); await this.ui.fade(() => { g.scene.add(g.me.root); g.room = null; r.dispose(); const q = g.free(b.x, b.z); g.x = q[0]; g.z = q[1]; g.y = g.map.ground(q[0], q[1], b.y + 2); g.yaw = g.camYaw = b.yaw; g.camPitch = .22; g.mode = 'walk'; this.cart = {} }); g.save() }
+  async leave() {
+    const g = this.g,
+      r = g.room,
+      b = this.back
+    if (!r || !b) return
+    g.mode = 'busy'
+    g.audio.play('door')
+    await this.ui.fade(() => {
+      g.scene.add(g.me.root)
+      g.room = null
+      r.dispose()
+      const q = g.free(b.x, b.z)
+      g.x = q[0]
+      g.z = q[1]
+      g.y = g.map.ground(q[0], q[1], b.y + 2)
+      g.yaw = g.camYaw = b.yaw
+      g.camPitch = 0.22
+      g.mode = 'walk'
+      this.cart = {}
+    })
+    g.save()
+  }
   private roomSpot(id: string) {
-    for (const m of MODULOS) { const r = m.sala?.(this.g, id); if (r !== undefined) return r }
-    const p = this.g.room!.place; if (id === 'exit') return this.leave(); if (id === 'order') return this.order(p.id, p.name, MENUS[p.id] ?? MENUS.jackpot); if (id === 'desk') return this.desk(); if (id === 'checkout') return this.checkout()
-    if (id.startsWith('sit:')) { const [, x, z, a] = id.split(':').map(Number); const g = this.g; g.x = x; g.z = z; g.y = .02; g.yaw = a; g.mode = 'sit'; g.me.pose = 'sit'; this.s.emit({ type: 'sit' }); return } if (id.startsWith('shop:')) return this.shelf(id.slice(5)); if (id.startsWith('job:')) return this.offer(id.slice(4))
+    for (const m of MODULOS) {
+      const r = m.sala?.(this.g, id)
+      if (r !== undefined) return r
+    }
+    const p = this.g.room!.place
+    if (id === 'exit') return this.leave()
+    if (id === 'order') return this.order(p.id, p.name, MENUS[p.id] ?? MENUS.jackpot)
+    if (id === 'desk') return this.desk()
+    if (id === 'checkout') return this.checkout()
+    if (id.startsWith('sit:')) {
+      const [, x, z, a] = id.split(':').map(Number)
+      const g = this.g
+      g.x = x
+      g.z = z
+      g.y = 0.02
+      g.yaw = a
+      g.mode = 'sit'
+      g.me.pose = 'sit'
+      this.s.emit({ type: 'sit' })
+      return
+    }
+    if (id.startsWith('shop:')) return this.shelf(id.slice(5))
+    if (id.startsWith('job:')) return this.offer(id.slice(4))
   }
   private async order(id: string, title: string, menu: { id: string; name: string; price: number; drunk?: number; sub?: string }[]) {
-    const g = this.g, i = await this.ui.card(title, '¿Qué te pongo?', menu.map(m => ({ t: m.name, sub: m.sub, price: eur(m.price), icono: dibujo(m.id), off: this.s.d.money < m.price })), { img: `${id}.webp`, close: 'Nada, gracias' }); if (i < 0) return; const m = menu[i]; this.s.pay(m.price); g.audio.play('glass'); const lleva = id === 'forn' && m.id !== 'cafe'; if (lleva) this.s.add(m.id); else { if (g.mode !== 'sit') g.me.pose = 'drink'; this.s.consume(m.id) } if (m.drunk) { this.s.drink(m.drunk); copa(g) } this.s.emit({ type: 'buy', id })
-    this.ui.toast(lleva ? `${m.name}, a la mochila` : COMIDA[m.id]?.[0] > 9 ? `${m.name}: hambre al ${Math.round(this.s.d.hambre)} %` : `${m.name}: ${eur(m.price)}`, COMIDA[m.id]?.[0] > 9 && !lleva ? 'good' : '')
+    const g = this.g,
+      i = await this.ui.card(
+        title,
+        '¿Qué te pongo?',
+        menu.map(m => ({ t: m.name, sub: m.sub, price: eur(m.price), icono: dibujo(m.id), off: this.s.d.money < m.price })),
+        { img: `${id}.webp`, close: 'Nada, gracias' },
+      )
+    if (i < 0) return
+    const m = menu[i]
+    this.s.pay(m.price)
+    g.audio.play('glass')
+    const lleva = id === 'forn' && m.id !== 'cafe'
+    if (lleva) this.s.add(m.id)
+    else {
+      if (g.mode !== 'sit') g.me.pose = 'drink'
+      this.s.consume(m.id)
+    }
+    if (m.drunk) {
+      this.s.drink(m.drunk)
+      copa(g)
+    }
+    this.s.emit({ type: 'buy', id })
+    this.ui.toast(
+      lleva
+        ? `${m.name}, a la mochila`
+        : COMIDA[m.id]?.[0] > 9
+          ? `${m.name}: hambre al ${Math.round(this.s.d.hambre)} %`
+          : `${m.name}: ${eur(m.price)}`,
+      COMIDA[m.id]?.[0] > 9 && !lleva ? 'good' : '',
+    )
   }
-  private async shelf(id: string): Promise<void> { const s = SHOP[id], i = await this.ui.card(s.title, 'Lo que elijas va al cesto. Se paga en caja.', s.items.map(m => ({ t: m.name, sub: this.cart[m.id] ? `${this.cart[m.id]} en el cesto` : COMIDA[m.id] ? `Sacia ${COMIDA[m.id][0]}` : '', icono: dibujo(m.id), price: eur(m.price) })), { close: 'Seguir mirando' }); if (i < 0) return; const m = s.items[i]; this.cart[m.id] = (this.cart[m.id] ?? 0) + 1; this.g.room?.echa(m.id); this.g.audio.play('click'); this.ui.toast(`${m.name}, al cesto`); return this.shelf(id) }
+  private async shelf(id: string): Promise<void> {
+    const s = SHOP[id],
+      i = await this.ui.card(
+        s.title,
+        'Lo que elijas va al cesto. Se paga en caja.',
+        s.items.map(m => ({
+          t: m.name,
+          sub: this.cart[m.id] ? `${this.cart[m.id]} en el cesto` : COMIDA[m.id] ? `Sacia ${COMIDA[m.id][0]}` : '',
+          icono: dibujo(m.id),
+          price: eur(m.price),
+        })),
+        { close: 'Seguir mirando' },
+      )
+    if (i < 0) return
+    const m = s.items[i]
+    this.cart[m.id] = (this.cart[m.id] ?? 0) + 1
+    this.g.room?.echa(m.id)
+    this.g.audio.play('click')
+    this.ui.toast(`${m.name}, al cesto`)
+    return this.shelf(id)
+  }
   private async checkout() {
-    const P = Object.fromEntries(Object.values(SHOP).flatMap(s => s.items).map(i => [i.id, i.price])), l = Object.entries(this.cart); if (!l.length) { this.ui.say('Toni', 'Aún no llevas nada en el cesto.'); return } const t = Math.round(l.reduce((a, [k, n]) => a + P[k] * n, 0) * 100) / 100
-    const i = await this.ui.card(`Son ${eur(t)}`, '', [{ t: 'Pagar', price: eur(t), main: true, off: this.s.d.money < t }, { t: 'Vaciar el cesto' }], { close: 'Seguir comprando', html: `<ul class="cesto">${l.map(([k, n]) => `<li>${dibujo(k)}<span>${n} × ${esc(ITEM_NAME[k])}</span></li>`).join('')}</ul>` }); if (i === 1) { this.cart = {}; this.g.room?.vacia() }; if (i !== 0) return; this.s.pay(t); for (const [k, n] of l) this.s.add(k, n); this.cart = {}; this.g.room?.vacia(); this.g.audio.play('coin'); this.s.emit({ type: 'buy', id: 'bonarea' }); this.ui.toast('Compra en la mochila', 'good'); this.ui.say('Toni', '¿Bolsa? Gracias, ¡que vaya bien!'); if (this.job?.stops[this.job.i].need) this.advance()
+    const P = Object.fromEntries(
+        Object.values(SHOP)
+          .flatMap(s => s.items)
+          .map(i => [i.id, i.price]),
+      ),
+      l = Object.entries(this.cart)
+    if (!l.length) {
+      this.ui.say('Toni', 'Aún no llevas nada en el cesto.')
+      return
+    }
+    const t = Math.round(l.reduce((a, [k, n]) => a + P[k] * n, 0) * 100) / 100
+    const i = await this.ui.card(
+      `Son ${eur(t)}`,
+      '',
+      [{ t: 'Pagar', price: eur(t), main: true, off: this.s.d.money < t }, { t: 'Vaciar el cesto' }],
+      {
+        close: 'Seguir comprando',
+        html: `<ul class="cesto">${l.map(([k, n]) => `<li>${dibujo(k)}<span>${n} × ${esc(ITEM_NAME[k])}</span></li>`).join('')}</ul>`,
+      },
+    )
+    if (i === 1) {
+      this.cart = {}
+      this.g.room?.vacia()
+    }
+    if (i !== 0) return
+    this.s.pay(t)
+    for (const [k, n] of l) this.s.add(k, n)
+    this.cart = {}
+    this.g.room?.vacia()
+    this.g.audio.play('coin')
+    this.s.emit({ type: 'buy', id: 'bonarea' })
+    this.ui.toast('Compra en la mochila', 'good')
+    this.ui.say('Toni', '¿Bolsa? Gracias, ¡que vaya bien!')
+    if (this.job?.stops[this.job.i].need) this.advance()
   }
   private async desk() {
-    const f = this.s.d.fines, i = await this.ui.card('Ventanilla 1', f ? `Buenos días. Aquí consta una multa pendiente de ${eur(f)}.` : 'Buenos días. ¿En qué puedo ayudarle?', [...(f ? [{ t: 'Pagar la multa', price: eur(f), main: true, off: this.s.d.money < f }] : []), ...OFFICE.map(o => ({ t: o.q }))], { img: 'ajuntament.webp', close: 'Nada más' }); if (i < 0) return; if (f && i === 0) { if (this.s.payFines()) { this.g.audio.play('coin'); this.ui.say('Berta', 'Todo en regla. Que tenga un buen día.') } return } this.s.emit({ type: 'talk', id: 'ajuntament' }); this.ui.say('Berta', OFFICE[i - (f ? 1 : 0)].a)
+    const f = this.s.d.fines,
+      i = await this.ui.card(
+        'Ventanilla 1',
+        f ? `Buenos días. Aquí consta una multa pendiente de ${eur(f)}.` : 'Buenos días. ¿En qué puedo ayudarle?',
+        [...(f ? [{ t: 'Pagar la multa', price: eur(f), main: true, off: this.s.d.money < f }] : []), ...OFFICE.map(o => ({ t: o.q }))],
+        { img: 'ajuntament.webp', close: 'Nada más' },
+      )
+    if (i < 0) return
+    if (f && i === 0) {
+      if (this.s.payFines()) {
+        this.g.audio.play('coin')
+        this.ui.say('Berta', 'Todo en regla. Que tenga un buen día.')
+      }
+      return
+    }
+    this.s.emit({ type: 'talk', id: 'ajuntament' })
+    this.ui.say('Berta', OFFICE[i - (f ? 1 : 0)].a)
   }
 
   // ---- calle ----
-  private talk(n: string) { this.s.emit({ type: 'talk' }); this.ui.say(n, pick(enCatalan(n) ? XERRADA : CHAT)) }
-  private sit(s: Seat) { const g = this.g; g.mode = 'sit'; s.taken = true; this.seat = s; g.x = s.x; g.y = s.y; g.z = s.z; g.yaw = s.yaw; const P = g.map.place(s.place); g.camYaw = Math.atan2(-P.nx, -P.nz) + .5; g.camPitch = .1; g.me.pose = 'sit'; this.s.emit({ type: 'sit', id: s.place }) }
-  private stand() { const g = this.g; if (this.seat) { this.seat.taken = false; this.seat = null; const q = g.free(g.x, g.z); g.x = q[0]; g.z = q[1] } else g.z += .8; g.mode = 'walk' }
+  private talk(n: string) {
+    this.s.emit({ type: 'talk' })
+    this.ui.say(n, pick(enCatalan(n) ? XERRADA : CHAT))
+  }
+  private sit(s: Seat) {
+    const g = this.g
+    g.mode = 'sit'
+    s.taken = true
+    this.seat = s
+    g.x = s.x
+    g.y = s.y
+    g.z = s.z
+    g.yaw = s.yaw
+    const P = g.map.place(s.place)
+    g.camYaw = Math.atan2(-P.nx, -P.nz) + 0.5
+    g.camPitch = 0.1
+    g.me.pose = 'sit'
+    this.s.emit({ type: 'sit', id: s.place })
+  }
+  private stand() {
+    const g = this.g
+    if (this.seat) {
+      this.seat.taken = false
+      this.seat = null
+      const q = g.free(g.x, g.z)
+      g.x = q[0]
+      g.z = q[1]
+    } else g.z += 0.8
+    g.mode = 'walk'
+  }
   private async terrace() {
-    const s = this.seat; if (!s) return this.stand(); const p = this.g.map.place(s.place), i = await this.ui.card(`Terraza de ${p.name}`, 'Se está bien aquí.', [{ t: 'Pedir algo', main: true }, { t: 'Dejar pasar una hora' }, { t: 'Levantarse' }], { close: 'Seguir mirando la calle' }); if (i === 0) return this.order(p.id, p.name, MENUS[p.id]); if (i === 1) { this.pass(1); this.ui.toast('Una hora más de terraza') } if (i === 2) this.stand()
+    const s = this.seat
+    if (!s) return this.stand()
+    const p = this.g.map.place(s.place),
+      i = await this.ui.card(
+        `Terraza de ${p.name}`,
+        'Se está bien aquí.',
+        [{ t: 'Pedir algo', main: true }, { t: 'Dejar pasar una hora' }, { t: 'Levantarse' }],
+        { close: 'Seguir mirando la calle' },
+      )
+    if (i === 0) return this.order(p.id, p.name, MENUS[p.id])
+    if (i === 1) {
+      this.pass(1)
+      this.ui.toast('Una hora más de terraza')
+    }
+    if (i === 2) this.stand()
   }
   /** Deja pasar unas horas. */
-  pass(h: number) { const d = this.s.d; descansa(d, h); d.hour += h; while (d.hour >= 24) { d.hour -= 24; d.day++ } d.drunk = Math.max(0, d.drunk - h * .4); d.heat = d.wanted = 0 }
+  pass(h: number) {
+    const d = this.s.d
+    descansa(d, h)
+    d.hour += h
+    while (d.hour >= 24) {
+      d.hour -= 24
+      d.day++
+    }
+    d.drunk = Math.max(0, d.drunk - h * 0.4)
+    d.heat = d.wanted = 0
+  }
   private async card(id: string) {
-    const h = HERITAGE.find(q => q.id === id); if (!h) return; const nu = !this.s.d.cards.includes(id); this.g.audio.play('camera'); if (nu) { this.s.d.cards.push(id); this.s.earn(10) } this.s.emit({ type: 'card', id }); await this.ui.card(h.title, h.text, [], { img: `${id}.webp`, html: `${(h.mas ?? []).map(([t, x]) => `<h3>${esc(t)}</h3><p>${esc(x)}</p>`).join('')}<p style="font-size:14px">Fuente: ${esc(h.src)}${h.enlace ? `; <a href="${esc(h.enlace[1])}" target="_blank" rel="noopener">${esc(h.enlace[0])}</a>` : ''}</p>`, close: nu ? 'Guardar la ficha y cobrar 10 €' : 'Cerrar' })
+    const h = HERITAGE.find(q => q.id === id)
+    if (!h) return
+    const nu = !this.s.d.cards.includes(id)
+    this.g.audio.play('camera')
+    if (nu) {
+      this.s.d.cards.push(id)
+      this.s.earn(10)
+    }
+    this.s.emit({ type: 'card', id })
+    await this.ui.card(h.title, h.text, [], {
+      img: `${id}.webp`,
+      html: `${(h.mas ?? []).map(([t, x]) => `<h3>${esc(t)}</h3><p>${esc(x)}</p>`).join('')}<p style="font-size:14px">Fuente: ${esc(h.src)}${h.enlace ? `; <a href="${esc(h.enlace[1])}" target="_blank" rel="noopener">${esc(h.enlace[0])}</a>` : ''}</p>`,
+      close: nu ? 'Guardar la ficha y cobrar 10 €' : 'Cerrar',
+    })
   }
   private async knock(d: Door) {
-    const g = this.g, t = this.knocked.get(d) ?? -999; g.mode = 'busy'; g.me.pose = 'knock'; g.yaw = Math.atan2(-d.nx, -d.nz); g.audio.play('knock'); await wait(1100); g.me.pose = 'idle'; g.camYaw = g.yaw + .75; g.camPitch = .14; this.s.emit({ type: 'knock' }); const again = g.time - t < 60; this.knocked.set(d, g.time); const r = again ? .4 : Math.random(), late = this.s.d.hour < 8 || this.s.d.hour > 22.5
-    if (!again && r < .28) { this.ui.toast(pick(DOOR.none)); g.mode = 'walk'; return }
-    g.audio.play('door'); const a = human('adult', Math.random), n = pick(NAMES); a.root.position.set(d.x + d.nx * .12, d.y, d.z + d.nz * .12); a.root.rotation.y = Math.atan2(d.nx, d.nz); a.pose = 'talk'; g.scene.add(a.root); let on = true; const tick = () => { a.update(.016); if (on) requestAnimationFrame(tick) }; tick(); g.mode = 'walk'
-    if (again || late || r < .5) this.ui.say(n, late ? '¿Tú has visto qué hora es?' : again ? pick(DOOR.angry.slice(2, 3)) : pick(DOOR.angry)); else if (r < .72 || this.job) this.ui.say(n, pick(DOOR.chat)); else if (r < .82) { const m = 2 + Math.floor(Math.random() * 5); this.s.earn(m); g.audio.play('coin'); this.ui.say(n, pick(DOOR.gift)); this.ui.toast(`+${m} €`, 'good') } else {
-      const it = pick(Object.values(SHOP).flatMap(s => s.items)), pay = Math.ceil(it.price * 1.6 + 9), i = await this.ui.card(n, pick(DOOR.favor).replace('{i}', it.name.toLowerCase()), [{ t: 'Voy para allá', price: `+${pay} €`, main: true }], { close: 'Ahora no puedo' }); if (i === 0) { const b = g.map.place('bonarea'); this.job = { from: 'vei', title: `${it.name} para ${n}`, stops: [{ x: b.x + b.nx, z: b.z + b.nz, name: `Compra: ${it.name.toLowerCase()}`, need: it.id }, { x: d.x + d.nx * .7, z: d.z + d.nz * .7, name: `Casa de ${n}`, door: d }], i: 0, left: 0, total: 0, dist: 0, pay, done: '¡Qué rapidez! Quédate el cambio.' }; if (this.s.d.bag[it.id]) this.advance() }
+    const g = this.g,
+      t = this.knocked.get(d) ?? -999
+    g.mode = 'busy'
+    g.me.pose = 'knock'
+    g.yaw = Math.atan2(-d.nx, -d.nz)
+    g.audio.play('knock')
+    await wait(1100)
+    g.me.pose = 'idle'
+    g.camYaw = g.yaw + 0.75
+    g.camPitch = 0.14
+    this.s.emit({ type: 'knock' })
+    const again = g.time - t < 60
+    this.knocked.set(d, g.time)
+    const r = again ? 0.4 : Math.random(),
+      late = this.s.d.hour < 8 || this.s.d.hour > 22.5
+    if (!again && r < 0.28) {
+      this.ui.toast(pick(DOOR.none))
+      g.mode = 'walk'
+      return
     }
-    setTimeout(() => { on = false; a.dispose() }, 3800)
+    g.audio.play('door')
+    const a = human('adult', Math.random),
+      n = pick(NAMES)
+    a.root.position.set(d.x + d.nx * 0.12, d.y, d.z + d.nz * 0.12)
+    a.root.rotation.y = Math.atan2(d.nx, d.nz)
+    a.pose = 'talk'
+    g.scene.add(a.root)
+    let on = true
+    const tick = () => {
+      a.update(0.016)
+      if (on) requestAnimationFrame(tick)
+    }
+    tick()
+    g.mode = 'walk'
+    if (again || late || r < 0.5)
+      this.ui.say(n, late ? '¿Tú has visto qué hora es?' : again ? pick(DOOR.angry.slice(2, 3)) : pick(DOOR.angry))
+    else if (r < 0.72 || this.job) this.ui.say(n, pick(DOOR.chat))
+    else if (r < 0.82) {
+      const m = 2 + Math.floor(Math.random() * 5)
+      this.s.earn(m)
+      g.audio.play('coin')
+      this.ui.say(n, pick(DOOR.gift))
+      this.ui.toast(`+${m} €`, 'good')
+    } else {
+      const it = pick(Object.values(SHOP).flatMap(s => s.items)),
+        pay = Math.ceil(it.price * 1.6 + 9),
+        i = await this.ui.card(
+          n,
+          pick(DOOR.favor).replace('{i}', it.name.toLowerCase()),
+          [{ t: 'Voy para allá', price: `+${pay} €`, main: true }],
+          { close: 'Ahora no puedo' },
+        )
+      if (i === 0) {
+        const b = g.map.place('bonarea')
+        this.job = {
+          from: 'vei',
+          title: `${it.name} para ${n}`,
+          stops: [
+            { x: b.x + b.nx, z: b.z + b.nz, name: `Compra: ${it.name.toLowerCase()}`, need: it.id },
+            { x: d.x + d.nx * 0.7, z: d.z + d.nz * 0.7, name: `Casa de ${n}`, door: d },
+          ],
+          i: 0,
+          left: 0,
+          total: 0,
+          dist: 0,
+          pay,
+          done: '¡Qué rapidez! Quédate el cambio.',
+        }
+        if (this.s.d.bag[it.id]) this.advance()
+      }
+    }
+    setTimeout(() => {
+      on = false
+      a.dispose()
+    }, 3800)
   }
   private async take(v: Vehicle) {
-    const g = this.g; if (v.m.raro) g.life.release(v); else if (!v.owned) { const seen = g.life.peds.some(p => Math.hypot(p.x - v.x, p.z - v.z) < 26) || g.life.cars.some(c => c.v === v); g.life.release(v); const r = this.s.falta('robos'); if (r.salta) this.ui.toast('Segundo robo seguido: te busca la policía', 'bad', 3600); else this.ui.toast(`${seen ? '¡Eh, eso no es tuyo!' : 'Nadie te ha visto.'} Si robas otro ahora, te buscará la policía`, seen ? 'bad' : '', 3600) } if (v === g.mine) this.lost = false; g.enterCar(v)
+    const g = this.g
+    if (v.m.raro) g.life.release(v)
+    else if (!v.owned) {
+      const seen = g.life.peds.some(p => Math.hypot(p.x - v.x, p.z - v.z) < 26) || g.life.cars.some(c => c.v === v)
+      g.life.release(v)
+      const r = this.s.falta('robos')
+      if (r.salta) this.ui.toast('Segundo robo seguido: te busca la policía', 'bad', 3600)
+      else
+        this.ui.toast(
+          `${seen ? '¡Eh, eso no es tuyo!' : 'Nadie te ha visto.'} Si robas otro ahora, te buscará la policía`,
+          seen ? 'bad' : '',
+          3600,
+        )
+    }
+    if (v === g.mine) this.lost = false
+    g.enterCar(v)
   }
 
   // ---- piscina ----
-  private async ticket() { const h = this.s.d.hour, open = poolOpen(h), i = await this.ui.card('Piscina municipal', open ? 'Abierta hasta las 20:00. La entrada vale para todo el día.' : 'Cerrada. Abre a las 10:00.\nLa valla no es muy alta, dicho sea de paso.', [{ t: 'Entrada de día', price: '4,50 €', main: true, off: !open || this.s.d.money < 4.5 }], { img: 'piscina.webp', close: 'Ahora no' }); if (i === 0) { this.s.pay(4.5); this.g.paid = true; this.g.ext.openGate(true); this.g.audio.play('coin'); this.ui.toast('Entrada comprada. ¡Al agua!', 'good') } }
-  private local(x: number, z: number) { const b = this.g.ext.poolBox, dx = x - b.x, dz = z - b.z, c = Math.cos(b.a), s = Math.sin(b.a); return [dx * c - dz * s, dx * s + dz * c] }
-  private fence() { const { ext, x, z, paid } = this.g, b = ext.poolBox, [u, v] = this.local(x, z), au = Math.abs(u), av = Math.abs(v); if (au > b.hx + 1.7 || av > b.hz + 1.7) return null; const du = b.hx - au, dv = b.hz - av, inside = du > 0 && dv > 0; if (paid && !inside) return null; const m = inside ? Math.min(du, dv) : Math.max(-du, -dv); if (m > 1.4) return null; const U = Math.abs(du) < Math.abs(dv) && av < b.hz; return { inside, U, u, v } }
-  private async hop(f: { inside: boolean; U: boolean; u: number; v: number }) {
-    const g = this.g, b = g.ext.poolBox, k = f.inside ? 1.1 : -1.1, u = f.U ? Math.sign(f.u) * (b.hx + k) : Math.max(-b.hx + 1.2, Math.min(b.hx - 1.2, f.u)), v = f.U ? Math.max(-b.hz + 1.2, Math.min(b.hz - 1.2, f.v)) : Math.sign(f.v) * (b.hz + k), c = Math.cos(b.a), s = Math.sin(b.a), X = b.x + u * c + v * s, Z = b.z - u * s + v * c, x0 = g.x, z0 = g.z, y0 = g.y, y1 = g.map.ground(X, Z, y0 + 2); g.mode = 'busy'; g.yaw = Math.atan2(X - x0, Z - z0); g.me.pose = 'jump'; g.audio.play('jump'); for (let s0 = performance.now(), t = 0; t < 1; t = (performance.now() - s0) / 480) { g.x = x0 + (X - x0) * t; g.z = z0 + (Z - z0) * t; g.y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 2.3; await wait(16) } g.x = X; g.z = Z; g.y = y1; g.mode = 'walk'; g.audio.play('step', 2)
-    if (!f.inside && !g.paid) { this.s.emit({ type: 'sneak' }); const night = !poolOpen(this.s.d.hour); if (Math.random() < (night ? .3 : .7)) { this.s.multa(20); this.ui.toast('Multa de 20 € por colarte. Se paga en el Ajuntament', 'bad', 3600); this.ui.say(night ? 'Vecina' : 'Socorrista', night ? '¡Hay alguien en la piscina! ¡Llamo a la Guàrdia!' : '¡Oye! ¡La entrada se paga!') } else this.ui.toast('Estás dentro. Nadie se ha enterado', 'good') }
+  private async ticket() {
+    const h = this.s.d.hour,
+      open = poolOpen(h),
+      i = await this.ui.card(
+        'Piscina municipal',
+        open
+          ? 'Abierta hasta las 20:00. La entrada vale para todo el día.'
+          : 'Cerrada. Abre a las 10:00.\nLa valla no es muy alta, dicho sea de paso.',
+        [{ t: 'Entrada de día', price: '4,50 €', main: true, off: !open || this.s.d.money < 4.5 }],
+        { img: 'piscina.webp', close: 'Ahora no' },
+      )
+    if (i === 0) {
+      this.s.pay(4.5)
+      this.g.paid = true
+      this.g.ext.openGate(true)
+      this.g.audio.play('coin')
+      this.ui.toast('Entrada comprada. ¡Al agua!', 'good')
+    }
   }
-  private pool() { const g = this.g, i = g.ext.inPool(g.x, g.z); if (i !== this.inPool) { this.inPool = i; if (i) this.ui.street('Piscina municipal') } }
-  entered(w: number) { this.wet = true; this.g.audio.play('splash', .7); this.s.emit({ type: 'swim', id: this.g.ext.inPool(this.g.x, this.g.z) ? 'piscina' : 'riu' }); void w }
+  private local(x: number, z: number) {
+    const b = this.g.ext.poolBox,
+      dx = x - b.x,
+      dz = z - b.z,
+      c = Math.cos(b.a),
+      s = Math.sin(b.a)
+    return [dx * c - dz * s, dx * s + dz * c]
+  }
+  private fence() {
+    const { ext, x, z, paid } = this.g,
+      b = ext.poolBox,
+      [u, v] = this.local(x, z),
+      au = Math.abs(u),
+      av = Math.abs(v)
+    if (au > b.hx + 1.7 || av > b.hz + 1.7) return null
+    const du = b.hx - au,
+      dv = b.hz - av,
+      inside = du > 0 && dv > 0
+    if (paid && !inside) return null
+    const m = inside ? Math.min(du, dv) : Math.max(-du, -dv)
+    if (m > 1.4) return null
+    const U = Math.abs(du) < Math.abs(dv) && av < b.hz
+    return { inside, U, u, v }
+  }
+  private async hop(f: { inside: boolean; U: boolean; u: number; v: number }) {
+    const g = this.g,
+      b = g.ext.poolBox,
+      k = f.inside ? 1.1 : -1.1,
+      u = f.U ? Math.sign(f.u) * (b.hx + k) : Math.max(-b.hx + 1.2, Math.min(b.hx - 1.2, f.u)),
+      v = f.U ? Math.max(-b.hz + 1.2, Math.min(b.hz - 1.2, f.v)) : Math.sign(f.v) * (b.hz + k),
+      c = Math.cos(b.a),
+      s = Math.sin(b.a),
+      X = b.x + u * c + v * s,
+      Z = b.z - u * s + v * c,
+      x0 = g.x,
+      z0 = g.z,
+      y0 = g.y,
+      y1 = g.map.ground(X, Z, y0 + 2)
+    g.mode = 'busy'
+    g.yaw = Math.atan2(X - x0, Z - z0)
+    g.me.pose = 'jump'
+    g.audio.play('jump')
+    for (let s0 = performance.now(), t = 0; t < 1; t = (performance.now() - s0) / 480) {
+      g.x = x0 + (X - x0) * t
+      g.z = z0 + (Z - z0) * t
+      g.y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 2.3
+      await wait(16)
+    }
+    g.x = X
+    g.z = Z
+    g.y = y1
+    g.mode = 'walk'
+    g.audio.play('step', 2)
+    if (!f.inside && !g.paid) {
+      this.s.emit({ type: 'sneak' })
+      const night = !poolOpen(this.s.d.hour)
+      if (Math.random() < (night ? 0.3 : 0.7)) {
+        this.s.multa(20)
+        this.ui.toast('Multa de 20 € por colarte. Se paga en el Ajuntament', 'bad', 3600)
+        this.ui.say(
+          night ? 'Vecina' : 'Socorrista',
+          night ? '¡Hay alguien en la piscina! ¡Llamo a la Guàrdia!' : '¡Oye! ¡La entrada se paga!',
+        )
+      } else this.ui.toast('Estás dentro. Nadie se ha enterado', 'good')
+    }
+  }
+  private pool() {
+    const g = this.g,
+      i = g.ext.inPool(g.x, g.z)
+    if (i !== this.inPool) {
+      this.inPool = i
+      if (i) this.ui.street('Piscina municipal')
+    }
+  }
+  entered(w: number) {
+    this.wet = true
+    this.g.audio.play('splash', 0.7)
+    this.s.emit({ type: 'swim', id: this.g.ext.inPool(this.g.x, this.g.z) ? 'piscina' : 'riu' })
+    void w
+  }
 
   // ---- servicios ----
   private async garage(p: Place) {
-    const g = this.g, v = g.car, o: (Option & { f: () => unknown })[] = []; const s = this.s
-    if (v) { const c = Math.ceil(repairCost(v.health) * (v.m.two ? .4 : 1)); o.push({ t: c ? 'Reparar el vehículo' : 'Revisión rápida', sub: `Estado: ${Math.round(v.health)} %`, price: eur(c), main: true, off: s.d.money < c, f: async () => { s.pay(c); g.mode = 'busy'; g.audio.play('ratchet'); await wait(900); g.audio.play('ratchet'); await wait(700); v.repara(); g.mode = 'drive'; s.emit({ type: 'repair', id: p.id }); this.ui.toast('Como nuevo', 'good') } }, { t: 'Cambiar el color', price: '25 €', off: s.d.money < 25, f: async () => { s.pay(25); v.color = pick(CAR_COLORS.filter(q => q !== v.color)); v.refresca(); g.audio.play('ratchet'); if (s.d.wanted && !v.owned) { s.d.heat = Math.max(0, s.d.heat - 1); s.d.wanted = Math.ceil(s.d.heat); this.ui.toast('Con otro color, a la Guàrdia le cuesta reconocerte', 'good') } } }) } else {
-      if (!g.mine || Math.hypot(g.mine.x - p.x, g.mine.z - p.z) > 60) { const c = this.lost ? 30 : 15; o.push({ t: 'Traer tu coche aquí', sub: this.lost ? 'Lo sacamos del río' : 'Vamos con la grúa', price: eur(c), off: s.d.money < c, f: () => { s.pay(c); this.lost = false; g.bringCar(p); this.ui.toast('Tu coche está en la calle, junto al taller', 'good') } }) }
-      if (s.d.tesoro) { const m = modelo('testarossa'); o.push({ t: `Traer ${conArticulo(m)}`, sub: `${m.kmh} km/h. Trátalo con cariño`, price: eur(40), off: s.d.money < 40, f: () => { s.pay(40); g.traeTesoro(p); this.ui.toast('El Testarossa te espera en la calle', 'good') } }) }
-      if (s.d.dos && (!g.dos || Math.hypot(g.dos.x - p.x, g.dos.z - p.z) > 60)) { const m = modelo(s.d.dos.id); o.push({ t: `Traer tu ${m.tipo === 'moto' ? 'moto' : m.name}`, sub: m.tipo === 'moto' ? m.name : 'Cabe en la furgoneta', price: eur(8), off: s.d.money < 8, f: () => { s.pay(8); g.bringCar(p, 'dos'); this.ui.toast(`${m.fem ? 'Aparcada' : 'Aparcado'} en la calle, junto al taller`, 'good') } }) }
-      o.push({ t: 'Comprar un coche de segunda mano', sub: 'Te quedamos el tuyo', f: () => this.compraventa(p, MODELS, 'car') }, { t: 'Comprar una moto, una bici o un patinete', sub: s.d.dos ? 'Cambias la que tienes' : 'Aparte del coche', f: () => this.compraventa(p, BIKES, 'dos') })
+    const g = this.g,
+      v = g.car,
+      o: (Option & { f: () => unknown })[] = []
+    const s = this.s
+    if (v) {
+      const c = Math.ceil(repairCost(v.health) * (v.m.two ? 0.4 : 1))
+      o.push(
+        {
+          t: c ? 'Reparar el vehículo' : 'Revisión rápida',
+          sub: `Estado: ${Math.round(v.health)} %`,
+          price: eur(c),
+          main: true,
+          off: s.d.money < c,
+          f: async () => {
+            s.pay(c)
+            g.mode = 'busy'
+            g.audio.play('ratchet')
+            await wait(900)
+            g.audio.play('ratchet')
+            await wait(700)
+            v.repara()
+            g.mode = 'drive'
+            s.emit({ type: 'repair', id: p.id })
+            this.ui.toast('Como nuevo', 'good')
+          },
+        },
+        {
+          t: 'Cambiar el color',
+          price: '25 €',
+          off: s.d.money < 25,
+          f: async () => {
+            s.pay(25)
+            v.color = pick(CAR_COLORS.filter(q => q !== v.color))
+            v.refresca()
+            g.audio.play('ratchet')
+            if (s.d.wanted && !v.owned) {
+              s.d.heat = Math.max(0, s.d.heat - 1)
+              s.d.wanted = Math.ceil(s.d.heat)
+              this.ui.toast('Con otro color, a la Guàrdia le cuesta reconocerte', 'good')
+            }
+          },
+        },
+      )
+    } else {
+      if (!g.mine || Math.hypot(g.mine.x - p.x, g.mine.z - p.z) > 60) {
+        const c = this.lost ? 30 : 15
+        o.push({
+          t: 'Traer tu coche aquí',
+          sub: this.lost ? 'Lo sacamos del río' : 'Vamos con la grúa',
+          price: eur(c),
+          off: s.d.money < c,
+          f: () => {
+            s.pay(c)
+            this.lost = false
+            g.bringCar(p)
+            this.ui.toast('Tu coche está en la calle, junto al taller', 'good')
+          },
+        })
+      }
+      if (s.d.tesoro) {
+        const m = modelo('testarossa')
+        o.push({
+          t: `Traer ${conArticulo(m)}`,
+          sub: `${m.kmh} km/h. Trátalo con cariño`,
+          price: eur(40),
+          off: s.d.money < 40,
+          f: () => {
+            s.pay(40)
+            g.traeTesoro(p)
+            this.ui.toast('El Testarossa te espera en la calle', 'good')
+          },
+        })
+      }
+      if (s.d.dos && (!g.dos || Math.hypot(g.dos.x - p.x, g.dos.z - p.z) > 60)) {
+        const m = modelo(s.d.dos.id)
+        o.push({
+          t: `Traer tu ${m.tipo === 'moto' ? 'moto' : m.name}`,
+          sub: m.tipo === 'moto' ? m.name : 'Cabe en la furgoneta',
+          price: eur(8),
+          off: s.d.money < 8,
+          f: () => {
+            s.pay(8)
+            g.bringCar(p, 'dos')
+            this.ui.toast(`${m.fem ? 'Aparcada' : 'Aparcado'} en la calle, junto al taller`, 'good')
+          },
+        })
+      }
+      o.push(
+        { t: 'Comprar un coche de segunda mano', sub: 'Te quedamos el tuyo', f: () => this.compraventa(p, MODELS, 'car') },
+        {
+          t: 'Comprar una moto, una bici o un patinete',
+          sub: s.d.dos ? 'Cambias la que tienes' : 'Aparte del coche',
+          f: () => this.compraventa(p, BIKES, 'dos'),
+        },
+      )
     }
-    const i = await this.ui.card(p.name, v ? 'Déjalo ahí mismo, que le echo un ojo.' : '¿Qué le ha pasado esta vez?', o, { img: 'taller.webp', close: 'Nada por ahora' }); if (i >= 0) await o[i].f()
+    const i = await this.ui.card(p.name, v ? 'Déjalo ahí mismo, que le echo un ojo.' : '¿Qué le ha pasado esta vez?', o, {
+      img: 'taller.webp',
+      close: 'Nada por ahora',
+    })
+    if (i >= 0) await o[i].f()
   }
   private async compraventa(p: Place, de: typeof MODELS, k: 'car' | 'dos') {
-    const g = this.g, s = this.s, l = de.filter(m => !m.raro && m.id !== s.d[k]?.id).sort((a, b) => a.precio! - b.precio!), i = await this.ui.card(k === 'car' ? 'Coches de segunda mano' : 'Motos, bicis y patinetes', 'Todos con la revisión hecha.', l.map(m => ({ t: m.name[0].toUpperCase() + m.name.slice(1), sub: m.cien ? `${m.kmh} km/h, de 0 a 100 en ${String(m.cien).replace('.', ',')} s` : `Hasta ${m.kmh} km/h${m.energia === 'bateria' ? ', con batería' : m.id === 'electrica' ? ', sube las cuestas sin esfuerzo' : (m.campo ?? 0) > .8 ? ', buena para caminos' : ''}`, price: eur(m.precio!), off: s.d.money < m.precio! })), { close: 'Ahora no' }); if (i < 0) return
-    const m = l[i]; s.pay(m.precio!); s.d[k] = { id: m.id, color: m.id === 'tzr' ? '#b3202a' : pick(CAR_COLORS), health: 100, fuel: k === 'dos' ? 60 : 40 }; g.bringCar(p, k); g.audio.play('win'); this.ui.toast(`Ya es ${m.fem ? 'tuya' : 'tuyo'}. Está en la calle, junto al taller`, 'good')
+    const g = this.g,
+      s = this.s,
+      l = de.filter(m => !m.raro && m.id !== s.d[k]?.id).sort((a, b) => a.precio! - b.precio!),
+      i = await this.ui.card(
+        k === 'car' ? 'Coches de segunda mano' : 'Motos, bicis y patinetes',
+        'Todos con la revisión hecha.',
+        l.map(m => ({
+          t: m.name[0].toUpperCase() + m.name.slice(1),
+          sub: m.cien
+            ? `${m.kmh} km/h, de 0 a 100 en ${String(m.cien).replace('.', ',')} s`
+            : `Hasta ${m.kmh} km/h${m.energia === 'bateria' ? ', con batería' : m.id === 'electrica' ? ', sube las cuestas sin esfuerzo' : (m.campo ?? 0) > 0.8 ? ', buena para caminos' : ''}`,
+          price: eur(m.precio!),
+          off: s.d.money < m.precio!,
+        })),
+        { close: 'Ahora no' },
+      )
+    if (i < 0) return
+    const m = l[i]
+    s.pay(m.precio!)
+    s.d[k] = { id: m.id, color: m.id === 'tzr' ? '#b3202a' : pick(CAR_COLORS), health: 100, fuel: k === 'dos' ? 60 : 40 }
+    g.bringCar(p, k)
+    g.audio.play('win')
+    this.ui.toast(`Ya es ${m.fem ? 'tuya' : 'tuyo'}. Está en la calle, junto al taller`, 'good')
   }
-  private async fuel() { const v = this.g.car!, c = fuelCost(v.fuel); if (v.m.energia === 'bateria') { if (v.fuel > 57) { this.ui.toast('La batería está llena'); return } const i = await this.ui.card('Benzinera', `Batería al ${Math.round(v.fuel / .6)} %.`, [{ t: 'Cargarla mientras te tomas algo', price: '1,50 €', main: true, off: this.s.d.money < 1.5 }], { close: 'Ahora no' }); if (i === 0) { this.s.pay(1.5); v.fuel = 60; this.g.audio.play('coin'); this.ui.toast('Batería cargada', 'good') } return } if (c < 1) { this.ui.toast('El depósito está lleno'); return } const part = Math.min(10, c), i = await this.ui.card('Benzinera', v.m.two ? `Depósito al ${Math.round(v.fuel / .6)} %.` : `Quedan ${Math.round(v.fuel)} litros de 60.`, [{ t: 'Llenar el depósito', price: eur(c), main: true, off: this.s.d.money < c }, { t: 'Solo un poco', price: eur(part), off: this.s.d.money < part }], { close: 'Ahora no' }); if (i < 0) return; this.s.pay(i ? part : c); v.fuel = i ? Math.min(60, v.fuel + part / .55) : 60; this.g.audio.play('coin'); this.s.emit({ type: 'buy', id: 'benzinera' }); this.ui.toast('Repostado', 'good') }
-  private async pharmacy() { const i = await this.ui.card('Farmàcia', '¿Qué necesita?', [{ t: 'Suero de rehidratación', sub: 'Hidrata, pero el alcohol solo se va con el tiempo', price: '4 €', off: this.s.d.money < 4 }, { t: 'Crema solar', price: '9 €', off: this.s.d.money < 9 }], { close: 'Nada, gracias' }); if (i < 0) return; this.s.pay(i ? 9 : 4); this.g.audio.play('coin'); this.s.emit({ type: 'buy', id: 'farmacia' }); this.ui.toast(i ? 'Protegido para la piscina' : 'Bebido despacio, como debe ser') }
-  private async police() { const f = this.s.d.fines, i = await this.ui.card('Guàrdia Municipal', f ? `Tienes ${eur(f)} en multas pendientes. Se pueden pagar aquí o en el Ajuntament.` : 'Todo tranquilo por aquí. Que siga así.', f ? [{ t: 'Pagar', price: eur(f), main: true, off: this.s.d.money < f }] : [], { close: f ? 'Más tarde' : 'Adiós' }); if (i === 0 && this.s.payFines()) { this.g.audio.play('coin'); this.ui.toast('Multas al día', 'good') } }
+  private async fuel() {
+    const v = this.g.car!,
+      c = fuelCost(v.fuel)
+    if (v.m.energia === 'bateria') {
+      if (v.fuel > 57) {
+        this.ui.toast('La batería está llena')
+        return
+      }
+      const i = await this.ui.card(
+        'Benzinera',
+        `Batería al ${Math.round(v.fuel / 0.6)} %.`,
+        [{ t: 'Cargarla mientras te tomas algo', price: '1,50 €', main: true, off: this.s.d.money < 1.5 }],
+        { close: 'Ahora no' },
+      )
+      if (i === 0) {
+        this.s.pay(1.5)
+        v.fuel = 60
+        this.g.audio.play('coin')
+        this.ui.toast('Batería cargada', 'good')
+      }
+      return
+    }
+    if (c < 1) {
+      this.ui.toast('El depósito está lleno')
+      return
+    }
+    const part = Math.min(10, c),
+      i = await this.ui.card(
+        'Benzinera',
+        v.m.two ? `Depósito al ${Math.round(v.fuel / 0.6)} %.` : `Quedan ${Math.round(v.fuel)} litros de 60.`,
+        [
+          { t: 'Llenar el depósito', price: eur(c), main: true, off: this.s.d.money < c },
+          { t: 'Solo un poco', price: eur(part), off: this.s.d.money < part },
+        ],
+        { close: 'Ahora no' },
+      )
+    if (i < 0) return
+    this.s.pay(i ? part : c)
+    v.fuel = i ? Math.min(60, v.fuel + part / 0.55) : 60
+    this.g.audio.play('coin')
+    this.s.emit({ type: 'buy', id: 'benzinera' })
+    this.ui.toast('Repostado', 'good')
+  }
+  private async pharmacy() {
+    const i = await this.ui.card(
+      'Farmàcia',
+      '¿Qué necesita?',
+      [
+        { t: 'Suero de rehidratación', sub: 'Hidrata, pero el alcohol solo se va con el tiempo', price: '4 €', off: this.s.d.money < 4 },
+        { t: 'Crema solar', price: '9 €', off: this.s.d.money < 9 },
+      ],
+      { close: 'Nada, gracias' },
+    )
+    if (i < 0) return
+    this.s.pay(i ? 9 : 4)
+    this.g.audio.play('coin')
+    this.s.emit({ type: 'buy', id: 'farmacia' })
+    this.ui.toast(i ? 'Protegido para la piscina' : 'Bebido despacio, como debe ser')
+  }
+  private async police() {
+    const f = this.s.d.fines,
+      i = await this.ui.card(
+        'Guàrdia Municipal',
+        f ? `Tienes ${eur(f)} en multas pendientes. Se pueden pagar aquí o en el Ajuntament.` : 'Todo tranquilo por aquí. Que siga así.',
+        f ? [{ t: 'Pagar', price: eur(f), main: true, off: this.s.d.money < f }] : [],
+        { close: f ? 'Más tarde' : 'Adiós' },
+      )
+    if (i === 0 && this.s.payFines()) {
+      this.g.audio.play('coin')
+      this.ui.toast('Multas al día', 'good')
+    }
+  }
   private async station(p: Place) {
-    const g = this.g, tr = p.id === 'renfe' && g.life.train.boarding, other = g.map.place(p.id === 'renfe' ? 'fgc' : 'renfe'), T = TRIPS[p.id], i = await this.ui.card(p.name, tr ? 'El tren está en el andén. ¡Sube!' : 'Excursiones de ida y vuelta, o el bus de enlace a la otra estación.', [...T.map(t => ({ t: t.t, sub: `Vuelves en ${t.hours} horas`, price: eur(t.price), off: this.s.d.money < t.price })), { t: `Bus hasta: ${other.name}`, price: '2 €', off: this.s.d.money < 2 }], { img: 'estacio.webp', close: 'Quedarse aquí' }); if (i < 0) return; g.audio.play('whistle')
-    if (i < T.length) { this.s.pay(T[i].price); await this.ui.fade(async () => { this.pass(T[i].hours); await wait(500) }); this.s.emit({ type: 'train', id: p.id }); await this.ui.card('De vuelta', T[i].text, [], { close: 'Bajar al andén' }) } else { this.s.pay(2); await this.ui.fade(() => { this.pass(.3); const q = g.free(other.x + other.nx * 3, other.z + other.nz * 3); g.x = q[0]; g.z = q[1]; g.y = g.map.ground(q[0], q[1], 1e4) }) }
+    const g = this.g,
+      tr = p.id === 'renfe' && g.life.train.boarding,
+      other = g.map.place(p.id === 'renfe' ? 'fgc' : 'renfe'),
+      T = TRIPS[p.id],
+      i = await this.ui.card(
+        p.name,
+        tr ? 'El tren está en el andén. ¡Sube!' : 'Excursiones de ida y vuelta, o el bus de enlace a la otra estación.',
+        [
+          ...T.map(t => ({ t: t.t, sub: `Vuelves en ${t.hours} horas`, price: eur(t.price), off: this.s.d.money < t.price })),
+          { t: `Bus hasta: ${other.name}`, price: '2 €', off: this.s.d.money < 2 },
+        ],
+        { img: 'estacio.webp', close: 'Quedarse aquí' },
+      )
+    if (i < 0) return
+    g.audio.play('whistle')
+    if (i < T.length) {
+      this.s.pay(T[i].price)
+      await this.ui.fade(async () => {
+        this.pass(T[i].hours)
+        await wait(500)
+      })
+      this.s.emit({ type: 'train', id: p.id })
+      await this.ui.card('De vuelta', T[i].text, [], { close: 'Bajar al andén' })
+    } else {
+      this.s.pay(2)
+      await this.ui.fade(() => {
+        this.pass(0.3)
+        const q = g.free(other.x + other.nx * 3, other.z + other.nz * 3)
+        g.x = q[0]
+        g.z = q[1]
+        g.y = g.map.ground(q[0], q[1], 1e4)
+      })
+    }
   }
 
   // ---- trabajos ----
-  private doors(n: number, min: number, max: number) { const g = this.g, o = this.back ?? g, l = g.map.doors.filter(d => { const D = Math.hypot(d.x - o.x, d.z - o.z); return D > min && D < max && Math.abs(d.y - o.y) < 40 && g.map.nearestRoad(d.x, d.z).d < 12 }), r: Door[] = []; while (r.length < n && l.length) r.push(...l.splice(Math.floor(Math.random() * l.length), 1)); return r }
-  private async offer(id: string) {
-    const g = this.g; if (this.job) { const i = await this.ui.card('Ya tienes un encargo', this.job.title, [{ t: 'Abandonarlo' }], { close: 'Seguir con él' }); if (i === 0) { this.job = null; this.ui.toast('Encargo abandonado') } return }
-    const K: Record<string, [string, string, number, number, number, string]> = { hostalnou: ['Reparto de pizzas', 'Tres pizzas, tres casas. Que lleguen calientes.', 3, 120, 520, '¡Por fin! Huele de maravilla.'], lacova: ['Vermut a domicilio', 'Un vecino celebra algo y no puede bajar. Súbele la botella entera, sin golpes.', 1, 200, 700, '¡Salud! Dale las gracias a La Cova.'], bonarea: ['Pedidos de la semana', 'Cuatro bolsas para cuatro casas. Con furgoneta se va mejor.', 4, 150, 800, 'Déjalo ahí, gracias. ¿Llevas los huevos?'], ajuntament: ['Avisos del Ajuntament', 'Hay que entregar dos notificaciones en mano.', 2, 180, 900, '¿Del Ajuntament? A ver qué quieren ahora.'] }
-    const [title, text, n, a, b, done] = K[id], ds = this.doors(n, a, b), o = this.back!; let dist = 0, px = o.x, pz = o.z; const stops = ds.map((d, i) => ({ x: d.x + d.nx * .7, z: d.z + d.nz * .7, name: n > 1 ? `Entrega ${i + 1} de ${n}` : 'Entrega', door: d })); for (const s of stops) { dist += Math.hypot(s.x - px, s.z - pz); px = s.x; pz = s.z } const left = Math.round(45 + dist / 5.2 + n * 14)
-    const i = await this.ui.card(title, `${text}\n${Math.round(dist / 10) * 10} metros en ${Math.floor(left / 60)} min ${left % 60} s.`, [{ t: 'Aceptar', price: `hasta ${jobPay(dist, left * .5, 0)} €`, main: true }], { img: `${id}.webp`, close: 'Ahora no' }); if (i !== 0) return; this.damage = 0; this.job = { from: id, title, stops, i: 0, left, total: left, dist, done }; g.audio.play('coin'); this.ui.toast('Sigue el cuadro amarillo del minimapa')
+  private doors(n: number, min: number, max: number) {
+    const g = this.g,
+      o = this.back ?? g,
+      l = g.map.doors.filter(d => {
+        const D = Math.hypot(d.x - o.x, d.z - o.z)
+        return D > min && D < max && Math.abs(d.y - o.y) < 40 && g.map.nearestRoad(d.x, d.z).d < 12
+      }),
+      r: Door[] = []
+    while (r.length < n && l.length) r.push(...l.splice(Math.floor(Math.random() * l.length), 1))
+    return r
   }
-  private async deliver() { const g = this.g, j = this.job!; if (j.stops[j.i].door) { const d = j.stops[j.i].door!; g.yaw = Math.atan2(-d.nx, -d.nz); g.mode = 'busy'; g.me.pose = 'knock'; g.audio.play('knock'); await wait(800); g.audio.play('door'); g.mode = 'walk'; this.ui.say(pick(NAMES), j.done) } const need = j.stops[0].need; if (need && this.s.d.bag[need]) this.s.add(need, -1); this.advance() }
-  private advance() { const j = this.job!; j.i++; if (j.i < j.stops.length) { this.g.audio.play('coin'); return } const p = j.pay ?? jobPay(j.dist, j.left, this.damage); this.s.earn(p); this.g.audio.play('win'); this.ui.toast(`Encargo completado: +${p} €`, 'good', 3400); this.job = null; this.s.emit({ type: 'deliver', id: j.from }); this.s.emit({ type: 'job', id: j.from }) }
+  private async offer(id: string) {
+    const g = this.g
+    if (this.job) {
+      const i = await this.ui.card('Ya tienes un encargo', this.job.title, [{ t: 'Abandonarlo' }], { close: 'Seguir con él' })
+      if (i === 0) {
+        this.job = null
+        this.ui.toast('Encargo abandonado')
+      }
+      return
+    }
+    const K: Record<string, [string, string, number, number, number, string]> = {
+      hostalnou: ['Reparto de pizzas', 'Tres pizzas, tres casas. Que lleguen calientes.', 3, 120, 520, '¡Por fin! Huele de maravilla.'],
+      lacova: [
+        'Vermut a domicilio',
+        'Un vecino celebra algo y no puede bajar. Súbele la botella entera, sin golpes.',
+        1,
+        200,
+        700,
+        '¡Salud! Dale las gracias a La Cova.',
+      ],
+      bonarea: [
+        'Pedidos de la semana',
+        'Cuatro bolsas para cuatro casas. Con furgoneta se va mejor.',
+        4,
+        150,
+        800,
+        'Déjalo ahí, gracias. ¿Llevas los huevos?',
+      ],
+      ajuntament: [
+        'Avisos del Ajuntament',
+        'Hay que entregar dos notificaciones en mano.',
+        2,
+        180,
+        900,
+        '¿Del Ajuntament? A ver qué quieren ahora.',
+      ],
+    }
+    const [title, text, n, a, b, done] = K[id],
+      ds = this.doors(n, a, b),
+      o = this.back!
+    let dist = 0,
+      px = o.x,
+      pz = o.z
+    const stops = ds.map((d, i) => ({
+      x: d.x + d.nx * 0.7,
+      z: d.z + d.nz * 0.7,
+      name: n > 1 ? `Entrega ${i + 1} de ${n}` : 'Entrega',
+      door: d,
+    }))
+    for (const s of stops) {
+      dist += Math.hypot(s.x - px, s.z - pz)
+      px = s.x
+      pz = s.z
+    }
+    const left = Math.round(45 + dist / 5.2 + n * 14)
+    const i = await this.ui.card(
+      title,
+      `${text}\n${Math.round(dist / 10) * 10} metros en ${Math.floor(left / 60)} min ${left % 60} s.`,
+      [{ t: 'Aceptar', price: `hasta ${jobPay(dist, left * 0.5, 0)} €`, main: true }],
+      { img: `${id}.webp`, close: 'Ahora no' },
+    )
+    if (i !== 0) return
+    this.damage = 0
+    this.job = { from: id, title, stops, i: 0, left, total: left, dist, done }
+    g.audio.play('coin')
+    this.ui.toast('Sigue el cuadro amarillo del minimapa')
+  }
+  private async deliver() {
+    const g = this.g,
+      j = this.job!
+    if (j.stops[j.i].door) {
+      const d = j.stops[j.i].door!
+      g.yaw = Math.atan2(-d.nx, -d.nz)
+      g.mode = 'busy'
+      g.me.pose = 'knock'
+      g.audio.play('knock')
+      await wait(800)
+      g.audio.play('door')
+      g.mode = 'walk'
+      this.ui.say(pick(NAMES), j.done)
+    }
+    const need = j.stops[0].need
+    if (need && this.s.d.bag[need]) this.s.add(need, -1)
+    this.advance()
+  }
+  private advance() {
+    const j = this.job!
+    j.i++
+    if (j.i < j.stops.length) {
+      this.g.audio.play('coin')
+      return
+    }
+    const p = j.pay ?? jobPay(j.dist, j.left, this.damage)
+    this.s.earn(p)
+    this.g.audio.play('win')
+    this.ui.toast(`Encargo completado: +${p} €`, 'good', 3400)
+    this.job = null
+    this.s.emit({ type: 'deliver', id: j.from })
+    this.s.emit({ type: 'job', id: j.from })
+  }
 
   async busted() {
-    const g = this.g; g.mode = 'busy'; const c = g.car; g.audio.siren(0); g.audio.play('fail'); const r = this.s.bust(); g.life.chase(0, 0, 0, 0, 0, false, 0, 0); g.me.pose = 'idle'
-    await this.ui.card('Alto, Guàrdia Municipal', `${pick(['Documentación, por favor.', 'Bájese un momento, si es tan amable.', 'Ya van dos avisos este mes.'])}\n${r.paid ? `Pagas una multa de ${eur(r.fine)}.` : `Multa de ${eur(r.fine)}. No llevas bastante: queda pendiente en el Ajuntament.`}${c && !c.owned ? '\nEl coche vuelve con su dueño.' : ''}`, [], { img: 'guardia.webp', close: 'Entendido' })
-    if (c) { g.exitCar(true); if (!c.owned) { c.root.removeFromParent(); g.extras = g.extras.filter(v => v !== c) } } g.mode = 'walk'; if (g.ext.inPool(g.x, g.z) && !g.paid) { const e = g.ext.gate, q = g.free(e.x + e.nx * 3, e.z + e.nz * 3); g.x = q[0]; g.z = q[1]; g.y = g.map.ground(q[0], q[1], 1e4) } g.save()
+    const g = this.g
+    g.mode = 'busy'
+    const c = g.car
+    g.audio.siren(0)
+    g.audio.play('fail')
+    const r = this.s.bust()
+    g.life.chase(0, 0, 0, 0, 0, false, 0, 0)
+    g.me.pose = 'idle'
+    await this.ui.card(
+      'Alto, Guàrdia Municipal',
+      `${pick(['Documentación, por favor.', 'Bájese un momento, si es tan amable.', 'Ya van dos avisos este mes.'])}\n${r.paid ? `Pagas una multa de ${eur(r.fine)}.` : `Multa de ${eur(r.fine)}. No llevas bastante: queda pendiente en el Ajuntament.`}${c && !c.owned ? '\nEl coche vuelve con su dueño.' : ''}`,
+      [],
+      { img: 'guardia.webp', close: 'Entendido' },
+    )
+    if (c) {
+      g.exitCar(true)
+      if (!c.owned) {
+        c.root.removeFromParent()
+        g.extras = g.extras.filter(v => v !== c)
+      }
+    }
+    g.mode = 'walk'
+    if (g.ext.inPool(g.x, g.z) && !g.paid) {
+      const e = g.ext.gate,
+        q = g.free(e.x + e.nx * 3, e.z + e.nz * 3)
+      g.x = q[0]
+      g.z = q[1]
+      g.y = g.map.ground(q[0], q[1], 1e4)
+    }
+    g.save()
   }
 
   // ---- interfaz ----
   goal(): { x: number; z: number; name: string } | null {
-    const g = this.g, j = this.job?.stops[this.job.i]; if (j) return j; const r = ruta(this.s)
+    const g = this.g,
+      j = this.job?.stops[this.job.i]
+    if (j) return j
+    const r = ruta(this.s)
     if (r.activa) return g.map.place(etapas[r.etapa].id)
-    if (g.target) return g.target; if (g.encargo && !Number.isNaN(g.encargo.x)) return g.encargo; const q = this.s.d.mission, m = q && this.s.missions.get(q.id); if (!q || !m) return null; const s = m.steps[q.step], k = STEP_PLACE[`${s.on}:${s.id ?? ''}`]; if (!k) return null
-    if (k === '@car') return g.mine && { x: g.mine.x, z: g.mine.z, name: 'Tu coche' }; if (k === '@petanca') return { ...pistaCerca(g.x, g.z), name: 'Pista de petanca' }; const p = g.map.place(k); return { x: p.x, z: p.z, name: p.name }
+    if (g.target) return g.target
+    if (g.encargo && !Number.isNaN(g.encargo.x)) return g.encargo
+    const q = this.s.d.mission,
+      m = q && this.s.missions.get(q.id)
+    if (!q || !m) return null
+    const s = m.steps[q.step],
+      k = STEP_PLACE[`${s.on}:${s.id ?? ''}`]
+    if (!k) return null
+    if (k === '@car') return g.mine && { x: g.mine.x, z: g.mine.z, name: 'Tu coche' }
+    if (k === '@petanca') return { ...pistaCerca(g.x, g.z), name: 'Pista de petanca' }
+    const p = g.map.place(k)
+    return { x: p.x, z: p.z, name: p.name }
   }
   hud() {
-    const g = this.g, t = this.goal(), P = this.back && g.room ? this.back : g, d = t ? Math.hypot(t.x - P.x, t.z - P.z) : 0, m = d > 950 ? `${(d / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(d / 5) * 5} m`; if (++this.mm % 3 === 0 && !g.room) this.ui.mini(g.map, g.x, g.z, g.car ? g.car.yaw : g.yaw, g.map.places, t, g.life.cops.map(c => c.v), g.car ? 150 : 95)
-    if (g.mode === 'busy') return; const j = this.job, q = this.s.d.mission, M = q && this.s.missions.get(q.id)
-    if (j) { const l = Math.ceil(j.left); this.ui.goal(j.stops[j.i].name, `${m}${j.total ? `, quedan ${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}` : ''}`); if (j.total && l === 20 && this.warn !== 20) this.ui.toast('Quedan 20 segundos', 'bad'); this.warn = l } else if (this.s.d.ruta?.activa) {
+    const g = this.g,
+      t = this.goal(),
+      P = this.back && g.room ? this.back : g,
+      d = t ? Math.hypot(t.x - P.x, t.z - P.z) : 0,
+      m = d > 950 ? `${(d / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(d / 5) * 5} m`
+    if (++this.mm % 3 === 0 && !g.room)
+      this.ui.mini(
+        g.map,
+        g.x,
+        g.z,
+        g.car ? g.car.yaw : g.yaw,
+        g.map.places,
+        t,
+        g.life.cops.map(c => c.v),
+        g.car ? 150 : 95,
+      )
+    if (g.mode === 'busy') return
+    const j = this.job,
+      q = this.s.d.mission,
+      M = q && this.s.missions.get(q.id)
+    if (j) {
+      const l = Math.ceil(j.left)
+      this.ui.goal(j.stops[j.i].name, `${m}${j.total ? `, quedan ${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}` : ''}`)
+      if (j.total && l === 20 && this.warn !== 20) this.ui.toast('Quedan 20 segundos', 'bad')
+      this.warn = l
+    } else if (this.s.d.ruta?.activa) {
       const r = this.s.d.ruta
       this.ui.goal(t?.name ?? 'Ruta', `${m} · ${Math.ceil(r.segundos)} s · Salud ${r.salud} · ♥ ${r.vidas}`)
-    } else if (g.target) { this.ui.goal(g.target.name, m); if (d < 12) { g.target = null; this.ui.toast('Has llegado', 'good') } } else if (g.encargo) this.ui.goal(g.encargo.name, Number.isNaN(g.encargo.x) ? '' : m); else if (q && M) { const s = M.steps[q.step]; this.ui.goal(s.text, [s.count ? `${q.n} de ${s.count}` : '', t && d > 8 ? m : ''].filter(Boolean).join(', ')) } else this.ui.goal('')
+    } else if (g.target) {
+      this.ui.goal(g.target.name, m)
+      if (d < 12) {
+        g.target = null
+        this.ui.toast('Has llegado', 'good')
+      }
+    } else if (g.encargo) this.ui.goal(g.encargo.name, Number.isNaN(g.encargo.x) ? '' : m)
+    else if (q && M) {
+      const s = M.steps[q.step]
+      this.ui.goal(s.text, [s.count ? `${q.n} de ${s.count}` : '', t && d > 8 ? m : ''].filter(Boolean).join(', '))
+    } else this.ui.goal('')
   }
   /** Botón de la mochila. */
-  async bolsa() { if (this.busy || this.ui.open || this.g.mode === 'busy' || this.g.mode === 'home') return; await mochila(this.g) }
+  async bolsa() {
+    if (this.busy || this.ui.open || this.g.mode === 'busy' || this.g.mode === 'home') return
+    await mochila(this.g)
+  }
   private async reto() {
-    const s = this.s, r = ruta(s), e = etapas[r.etapa]
+    const s = this.s,
+      r = ruta(s),
+      e = etapas[r.etapa]
     const pista = secretos.find(a => !r.secretos.includes(a.id))?.pista ?? 'Todos los escondites encontrados.'
-    const i = await this.ui.card('Ruta del Borràs', [
-      e ? `${e.accion} · ${this.g.map.place(e.id).name} · ${Math.ceil(r.segundos)} s. Acércate a pie.` : 'Ruta completada',
-      'Cada plazo agotado resta 50 de salud. A cero pierdes una vida. Conservas las etapas y los premios.',
-      `Salud ${r.salud} · ♥ ${r.vidas} · Secretos ${r.secretos.length}/3`, pista
-    ].join('\n'), e ? [{ t: r.activa ? 'Pausar ruta' : !r.vidas ? 'Reintentar con 3 vidas' : 'Activar ruta' }] : [])
-    if (i === 0 && e) { if (r.activa) r.activa = false; else iniciar(s); this.g.save() }
+    const i = await this.ui.card(
+      'Ruta del Borràs',
+      [
+        e ? `${e.accion} · ${this.g.map.place(e.id).name} · ${Math.ceil(r.segundos)} s. Acércate a pie.` : 'Ruta completada',
+        'Cada plazo agotado resta 50 de salud. A cero pierdes una vida. Conservas las etapas y los premios.',
+        `Salud ${r.salud} · ♥ ${r.vidas} · Secretos ${r.secretos.length}/3`,
+        pista,
+      ].join('\n'),
+      e ? [{ t: r.activa ? 'Pausar ruta' : !r.vidas ? 'Reintentar con 3 vidas' : 'Activar ruta' }] : [],
+    )
+    if (i === 0 && e) {
+      if (r.activa) r.activa = false
+      else iniciar(s)
+      this.g.save()
+    }
   }
   async menu() {
-    const g = this.g, s = this.s, c = g.car ?? g.mine, broken = !!g.car && (g.car.fuel <= 0 || g.car.health <= 0), i = await this.ui.card('Pausa', `Día ${s.d.day}. Llevas ${eur(s.d.money)}${s.d.fines ? ` y debes ${eur(s.d.fines)} en multas` : ''}.`, [{ t: 'Abrir el mapa', main: true }, { t: 'Fichas de patrimonio', sub: `${s.d.cards.length} de ${HERITAGE.length}` }, { t: 'Mochila', sub: Object.keys(s.d.bag).length ? '' : 'Vacía' }, { t: broken ? 'Llamar a la grúa' : 'Volver a la calle', sub: broken ? 'Repara lo justo y pone gasolina' : 'Si te has quedado atascado', price: broken ? '20 €' : '' }, ...(this.job ? [{ t: 'Abandonar el encargo', sub: this.job.title }] : [{ t: 'Cambiar de aspecto' }]), { t: 'Ajustes' }, { t: 'Sobre el juego' }, { t: 'Ruta del Borràs', sub: 'Reto opcional y escondites' }, { t: 'Tu escala', sub: 'Qué puedes comprar y cuánto te falta' }], { close: 'Seguir jugando' }); void c
-    if (i === 0) g.openMap(); if (i === 1) return this.album(); if (i === 2) return mochila(this.g); if (i === 7) return this.reto(); if (i === 8) return progreso(this.g); if (i === 3) this.unstick(broken)
-    if (i === 4) { if (this.job) { this.job = null; this.ui.toast('Encargo abandonado') } else if (g.mode === 'walk' && !g.room) { const h = g.ui.hud; h.hidden = true; const p = [g.x, g.y, g.z, g.yaw], cam = (g as unknown as { homeCam: unknown }).homeCam; g.mode = 'home'; const l = await maker((k, t, p) => g.showcase(k, t, p), s.d.look); g.cam.clearViewOffset(); [g.x, g.y, g.z, g.yaw] = p; (g as unknown as { homeCam: unknown }).homeCam = cam; s.d.look = l; g.me.setLook(l); g.mode = 'walk'; h.hidden = false; g.save() } else this.ui.toast('Hazlo de pie y en la calle') }
-    if (i === 5) return this.settings(); if (i === 6) await this.ui.card('Sobre el juego', CREDITS)
+    const g = this.g,
+      s = this.s,
+      c = g.car ?? g.mine,
+      broken = !!g.car && (g.car.fuel <= 0 || g.car.health <= 0),
+      i = await this.ui.card(
+        'Pausa',
+        `Día ${s.d.day}. Llevas ${eur(s.d.money)}${s.d.fines ? ` y debes ${eur(s.d.fines)} en multas` : ''}.`,
+        [
+          { t: 'Abrir el mapa', main: true },
+          { t: 'Fichas de patrimonio', sub: `${s.d.cards.length} de ${HERITAGE.length}` },
+          { t: 'Mochila', sub: Object.keys(s.d.bag).length ? '' : 'Vacía' },
+          {
+            t: broken ? 'Llamar a la grúa' : 'Volver a la calle',
+            sub: broken ? 'Repara lo justo y pone gasolina' : 'Si te has quedado atascado',
+            price: broken ? '20 €' : '',
+          },
+          ...(this.job ? [{ t: 'Abandonar el encargo', sub: this.job.title }] : [{ t: 'Cambiar de aspecto' }]),
+          { t: 'Ajustes' },
+          { t: 'Sobre el juego' },
+          { t: 'Ruta del Borràs', sub: 'Reto opcional y escondites' },
+          { t: 'Tu escala', sub: 'Qué puedes comprar y cuánto te falta' },
+        ],
+        { close: 'Seguir jugando' },
+      )
+    void c
+    if (i === 0) g.openMap()
+    if (i === 1) return this.album()
+    if (i === 2) return mochila(this.g)
+    if (i === 7) return this.reto()
+    if (i === 8) return progreso(this.g)
+    if (i === 3) this.unstick(broken)
+    if (i === 4) {
+      if (this.job) {
+        this.job = null
+        this.ui.toast('Encargo abandonado')
+      } else if (g.mode === 'walk' && !g.room) {
+        const h = g.ui.hud
+        h.hidden = true
+        const p = [g.x, g.y, g.z, g.yaw],
+          cam = (g as unknown as { homeCam: unknown }).homeCam
+        g.mode = 'home'
+        const l = await maker((k, t, p) => g.showcase(k, t, p), s.d.look)
+        g.cam.clearViewOffset()
+        ;[g.x, g.y, g.z, g.yaw] = p
+        ;(g as unknown as { homeCam: unknown }).homeCam = cam
+        s.d.look = l
+        g.me.setLook(l)
+        g.mode = 'walk'
+        h.hidden = false
+        g.save()
+      } else this.ui.toast('Hazlo de pie y en la calle')
+    }
+    if (i === 5) return this.settings()
+    if (i === 6) await this.ui.card('Sobre el juego', CREDITS)
   }
-  private unstick(tow: boolean) { const g = this.g; if (tow && g.car) { if (!this.s.pay(20)) this.s.d.fines += 20; g.car.health = Math.max(40, g.car.health); g.car.fuel = Math.max(12, g.car.fuel) } if (g.room) { void this.leave(); return } if (g.mode === 'sit') this.stand(); const r = g.map.nearestRoad(g.x, g.z); if (g.car) { g.car.set(r.x, r.z, r.dir, g.map); g.car.sunk = false } else { const q = g.free(r.x, r.z); g.x = q[0]; g.z = q[1]; g.y = g.map.ground(q[0], q[1], 1e4) } }
-  private async album(): Promise<void> { const l = HERITAGE.map(h => ({ t: this.s.d.cards.includes(h.id) ? h.title : `${h.title} (por descubrir)`, off: !this.s.d.cards.includes(h.id) })), i = await this.ui.card('Fichas de patrimonio', 'Lee la placa de cada monumento para guardar su ficha.', l); if (i >= 0) { const h = HERITAGE[i]; await this.ui.card(h.title, h.text, [], { img: `${h.id}.webp`, html: `<p style="font-size:14px">Fuente: ${esc(h.src)}</p>` }); return this.album() } }
+  private unstick(tow: boolean) {
+    const g = this.g
+    if (tow && g.car) {
+      if (!this.s.pay(20)) this.s.d.fines += 20
+      g.car.health = Math.max(40, g.car.health)
+      g.car.fuel = Math.max(12, g.car.fuel)
+    }
+    if (g.room) {
+      void this.leave()
+      return
+    }
+    if (g.mode === 'sit') this.stand()
+    const r = g.map.nearestRoad(g.x, g.z)
+    if (g.car) {
+      g.car.set(r.x, r.z, r.dir, g.map)
+      g.car.sunk = false
+    } else {
+      const q = g.free(r.x, r.z)
+      g.x = q[0]
+      g.z = q[1]
+      g.y = g.map.ground(q[0], q[1], 1e4)
+    }
+  }
+  private async album(): Promise<void> {
+    const l = HERITAGE.map(h => ({
+        t: this.s.d.cards.includes(h.id) ? h.title : `${h.title} (por descubrir)`,
+        off: !this.s.d.cards.includes(h.id),
+      })),
+      i = await this.ui.card('Fichas de patrimonio', 'Lee la placa de cada monumento para guardar su ficha.', l)
+    if (i >= 0) {
+      const h = HERITAGE[i]
+      await this.ui.card(h.title, h.text, [], { img: `${h.id}.webp`, html: `<p style="font-size:14px">Fuente: ${esc(h.src)}</p>` })
+      return this.album()
+    }
+  }
   private async settings(): Promise<void> {
-    const g = this.g, d = this.s.d, p = this.ui.card('Ajustes', '', [{ t: 'Calidad de imagen', price: d.quality < 0 ? 'Automática' : ['Baja', 'Media', 'Alta'][d.quality] }, { t: 'Efecto de la cerveza', sub: 'Vista borrosa, balanceo y vibración', price: d.suave ? 'Reducido' : 'Completo' }], { html: `<label class="field"><span>Música</span><input type="range" id="vm" min="0" max="1" step=".05" value="${d.volume.music}"></label><label class="field"><span>Efectos</span><input type="range" id="vf" min="0" max="1" step=".05" value="${d.volume.fx}"></label>`, close: 'Listo' }), a = $<HTMLInputElement>('#vm'), b = $<HTMLInputElement>('#vf'); a.oninput = b.oninput = () => { d.volume = { music: +a.value, fx: +b.value }; g.audio.setVolume(d.volume) }; b.onchange = () => g.audio.play('coin')
-    const r = await p; if (r === 1) { d.suave = !d.suave; return this.settings() } if (r === 0) { d.quality = d.quality >= 2 ? -1 : d.quality + 1; g.setQuality(d.quality < 0 ? 1 : d.quality); return this.settings() } g.save()
+    const g = this.g,
+      d = this.s.d,
+      p = this.ui.card(
+        'Ajustes',
+        '',
+        [
+          { t: 'Calidad de imagen', price: d.quality < 0 ? 'Automática' : ['Baja', 'Media', 'Alta'][d.quality] },
+          { t: 'Efecto de la cerveza', sub: 'Vista borrosa, balanceo y vibración', price: d.suave ? 'Reducido' : 'Completo' },
+        ],
+        {
+          html: `<label class="field"><span>Música</span><input type="range" id="vm" min="0" max="1" step=".05" value="${d.volume.music}"></label><label class="field"><span>Efectos</span><input type="range" id="vf" min="0" max="1" step=".05" value="${d.volume.fx}"></label>`,
+          close: 'Listo',
+        },
+      ),
+      a = $<HTMLInputElement>('#vm'),
+      b = $<HTMLInputElement>('#vf')
+    a.oninput = b.oninput = () => {
+      d.volume = { music: +a.value, fx: +b.value }
+      g.audio.setVolume(d.volume)
+    }
+    b.onchange = () => g.audio.play('coin')
+    const r = await p
+    if (r === 1) {
+      d.suave = !d.suave
+      return this.settings()
+    }
+    if (r === 0) {
+      d.quality = d.quality >= 2 ? -1 : d.quality + 1
+      g.setQuality(d.quality < 0 ? 1 : d.quality)
+      return this.settings()
+    }
+    g.save()
   }
 }
