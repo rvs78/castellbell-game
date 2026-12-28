@@ -1,0 +1,13 @@
+<!doctype html><base href="/"><script type="module">
+import * as THREE from 'three'
+import { loadPeople, prepara, Person, heroLook } from '/src/player/people.ts'
+import { GENTE } from '/src/player/wardrobe.ts'
+await loadPeople(); const ids = [...GENTE.f, ...GENTE.m], out = {}
+for (const [k, w, h] of [['cabezas', 120, 132], ['ropa', 120, 200]]) {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(w, h, false); r.toneMapping = THREE.ACESFilmicToneMapping; const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(k === 'cabezas' ? 20 : 24, w / h, .1, 20), c = document.createElement('canvas'); c.width = w * ids.length; c.height = h; const g = c.getContext('2d')
+  S.add(new THREE.HemisphereLight('#fff', '#b8a890', 2.4)); const d = new THREE.DirectionalLight('#fff', 2.4); d.position.set(1.5, 2.5, 3); S.add(d)
+  for (const [i, id] of ids.entries()) { const l = { ...heroLook(0), real: id }; await prepara(l); const a = new Person(id, .1, 1, true, l); a.update(.4); S.add(a.root); a.root.rotation.y = .28; const f = id.startsWith('Female'), y = f ? 1.6 : 1.67; if (k === 'cabezas') { cam.position.set(0, y + .02, 1.02); cam.lookAt(0, y - .01, 0) } else { cam.position.set(0, 1, f ? 3.8 : 4.05); cam.lookAt(0, f ? .78 : .83, 0) } r.render(S, cam); g.drawImage(r.domElement, i * w, 0); a.dispose() }
+  out[k] = c.toDataURL('image/webp', .82)
+}
+window.listo = out
+</script>

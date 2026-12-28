@@ -58,7 +58,7 @@ export class Game {
   /** Empieza o retoma una partida. */
   begin(d: Save, fresh: boolean) {
     this.state = new State(d, localStorage); for (const m of MISSIONS) this.state.missions.set(m.id, m); this.state.onMission = (m, step, end) => { if (end) { this.audio.play('win'); this.ui.toast(`${m.title}: completado, +${m.reward} €`, 'good', 3600) } }
-    this.audio.volume = d.volume; this.audio.start(); this.audio.setVolume(d.volume); if (d.quality >= 0) this.setQuality(d.quality); this.me.setLook(d.look); this.me.tilt = 0; this.me.root.visible = true; const p = this.map.place('lacova')
+    this.audio.volume = d.volume; this.audio.start(); this.audio.setVolume(d.volume); if (d.quality >= 0) this.setQuality(d.quality); this.foco.intensity = 0; this.me.setLook(d.look); this.me.tilt = 0; this.me.root.visible = true; const p = this.map.place('lacova')
     if (fresh) { const q = this.free(p.x + p.nx * 4.6, p.z + p.nz * 4.6); this.x = q[0]; this.z = q[1]; this.y = this.map.ground(this.x, this.z, 1e4); this.yaw = Math.atan2(p.x - this.x, p.z - this.z); d.car = { id: 'classic', color: '#7ab8cf', health: 72, fuel: 34 }; this.state.start('arrivada') } else { [this.x, this.y, this.z] = d.pos; this.yaw = 0; const q = this.free(this.x, this.z); this.x = q[0]; this.z = q[1]; this.y = this.map.ground(this.x, this.z, this.y + 2) }
     this.camYaw = this.yaw; this.mode = 'walk'; this.act = new Actions(this); this.bringCar(); this.cam.clearViewOffset(); this.ui.mode('walk'); this.ui.hud.hidden = false; this.eye.set(0, 0, 0); this.save()
   }
@@ -127,9 +127,12 @@ export class Game {
   // ---- cámara y dibujo ----
   private homeCam(dt: number) { this.home += dt; const p = this.map.place('ajuntament'), a = this.home * .035 + 2.6, R = 150; this.x = p.x; this.z = p.z; this.cam.position.set(p.x + 30 + Math.sin(a) * R, p.y + 62, p.z + Math.cos(a) * R); this.cam.lookAt(p.x + 30, p.y + 4, p.z) }
   /** Encuadre del creador de personaje, con el avatar en el hueco libre. */
-  showcase(l: Look, turn = 0) {
-    const p = this.map.place('lacova'), q = this.free(p.x + p.nx * 4.6, p.z + p.nz * 4.6); this.x = q[0]; this.z = q[1]; this.y = this.map.ground(q[0], q[1], 1e4); this.me.setLook(l); this.me.root.visible = true; this.me.root.position.set(this.x, this.y, this.z); const a = Math.atan2(p.nx, p.nz) + .5; this.yaw = a + turn; this.me.root.rotation.y = this.yaw; this.me.pose = 'idle'
-    const port = innerWidth < innerHeight, D = port ? 4.6 : 3.4; this.homeCam = dt => { this.me.update(dt); this.cam.position.set(this.x + Math.sin(a) * D, this.y + 1.35, this.z + Math.cos(a) * D); this.cam.lookAt(this.x, this.y + .98, this.z); const W = innerWidth, H = innerHeight, pw = Math.min(460, W * .56); port ? this.cam.setViewOffset(W, H, 0, H * .27, W, H) : this.cam.setViewOffset(W, H, pw / 2, 0, W, H) }
+  private plano = 0
+  /** Luz de estudio del creador; se apaga al empezar a jugar. */
+  private foco = new THREE.DirectionalLight('#fff3e0', 0)
+  showcase(l: Look, turn = 0, plano: 'cuerpo' | 'cara' = 'cuerpo') {
+    const p = this.map.place('lacova'), q = this.free(p.x + p.nx * 2.7 + p.nz * 2.6, p.z + p.nz * 2.7 - p.nx * 2.6); this.x = q[0]; this.z = q[1]; this.y = this.map.ground(q[0], q[1], 1e4); this.me.setLook(l); if (!this.foco.parent) this.scene.add(this.foco, this.foco.target); this.foco.intensity = 1.7; this.me.root.visible = true; this.me.root.position.set(this.x, this.y, this.z); const a = Math.atan2(p.nx, p.nz) + .35; this.yaw = a + turn; this.me.root.rotation.y = this.yaw; this.me.pose = 'idle'
+    const port = innerWidth < innerHeight, D = port ? 4.6 : 3.4; const alto = (.9 + (l.tall ?? .5) * .2) * (/Female/.test(l.real ?? '') ? 1.6 : 1.68); this.homeCam = dt => { this.me.update(dt); this.foco.position.set(this.x + Math.sin(a + .7) * 4, this.y + 3.2, this.z + Math.cos(a + .7) * 4); this.foco.target.position.set(this.x, this.y + 1.2, this.z); this.foco.target.updateMatrixWorld(); this.plano += ((plano === 'cara' ? 1 : 0) - this.plano) * Math.min(1, dt * 7); const f = this.plano, d = D + (1.25 - D) * f, h = 1.35 + (alto + .03 - 1.35) * f; this.cam.position.set(this.x + Math.sin(a) * d, this.y + h, this.z + Math.cos(a) * d); this.cam.lookAt(this.x, this.y + .98 + (alto - .05 - .98) * f, this.z); const W = innerWidth, H = innerHeight, pw = Math.min(460, W * .56); port ? this.cam.setViewOffset(W, H, 0, H * .27, W, H) : this.cam.setViewOffset(W, H, pw / 2, 0, W, H) }
   }
   private camera(dt: number) {
     const c = this.car, room = this.room; let tx = this.x, ty = this.y + (this.mode === 'sit' ? 1.15 : this.swim ? 1.2 : 1.55), tz = this.z, dist = room ? 3.4 : this.camDist, pitch = this.camPitch

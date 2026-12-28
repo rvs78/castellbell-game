@@ -1,16 +1,10 @@
 /** Portada y creador de avatar. */
-import * as THREE from 'three'
-import { Avatar, Look, OPT, PRESETS } from './avatar'
-import { HEROES, heroLook } from './people'
+import type { Look } from './avatar'
+import { HEROES, alDia, heroLook } from './people'
+import { GENTE, PIEZAS, TONOS, zona } from './wardrobe'
 import { el, $, esc, UI } from '../ui/ui'
 import { CREDITS } from '../places/content'
 
-function thumbs(): string[] {
-  const c = document.createElement('canvas'); c.width = 132; c.height = 156; const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }), s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, c.width / c.height, .1, 20)
-  cam.position.set(.35, 1.55, 2.25); cam.lookAt(0, 1.32, 0); s.add(new THREE.HemisphereLight('#fff', '#9a8a70', 2)); const d = new THREE.DirectionalLight('#fff', 2.2); d.position.set(2, 3, 4); s.add(d)
-  const out = PRESETS.map(p => { const a = new Avatar(p); a.update(1); s.add(a.root); r.render(s, cam); const u = c.toDataURL('image/png'); a.dispose(); return u }); r.dispose(); r.forceContextLoss(); return out
-}
-let cache: string[] | null = null
 export function home(ui: UI, saved: boolean): Promise<'new' | 'continue'> {
   return new Promise(res => {
     const s = el('div', 'screen', `<div class="plate title"><h1>Castellbell</h1><p>i el Vilar</p></div><div class="go">${saved ? '<button class="big" data-k="continue">Continuar la partida</button>' : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="info">Obra no oficial. Créditos y datos</button></div>`); s.id = 'home'; $('#screens').append(s)
@@ -21,34 +15,45 @@ export function home(ui: UI, saved: boolean): Promise<'new' | 'continue'> {
     }
   })
 }
-/** Devuelve el aspecto elegido. `show` actualiza el modelo 3D en vivo. */
-export function maker(show: (l: Look) => void, start?: Look): Promise<Look> {
+const NOMBRES = { f: ['Montse', 'Aina', 'Laia', 'Mercè', 'Núria', 'Carla', 'Fàtima', 'Rosa'], m: ['Jordi', 'Paco', 'Youssef', 'Moussa', 'Marc', 'Pau', 'Quim', 'Andreu'] }
+const COLOR: Record<string, string> = { '#efece4': 'blanco', '#1f2226': 'negro', '#6e7378': 'gris', '#a32b30': 'rojo', '#23407f': 'azul marino', '#d9a52b': 'mostaza', '#2f6b4c': 'verde', '#c4652a': 'teja', '#6b4590': 'morado', '#d1849a': 'rosa', '#6fa6bf': 'celeste', '#5f4a38': 'marrón', '#8c9468': 'oliva', '#cbb994': 'arena', '#15110f': 'negro', '#33201a': 'castaño oscuro', '#5a3522': 'castaño', '#8a5a35': 'castaño claro', '#b98a4f': 'rubio oscuro', '#e0c48a': 'rubio', '#8f3322': 'pelirrojo', '#8c8c8c': 'gris', '#e2dfd8': 'blanco', '#3a5f9a': 'azul', '#a3487a': 'fucsia' }
+const pick = <T>(l: T[]) => l[Math.floor(Math.random() * l.length)], sexo = (l: Look): 'f' | 'm' => /Female/.test(l.real ?? '') ? 'f' : 'm'
+/** Combinación al azar, con colores que suelen ir juntos. */
+function azar(s: 'f' | 'm'): Look {
+  const neutro = ['#1f2226', '#23407f', '#5f4a38', '#6e7378', '#cbb994'], r = Math.random
+  return { ...heroLook(0), name: pick(NOMBRES[s]), real: pick(GENTE[s]), ropa: pick(GENTE[s]), tall: .25 + r() * .6, wide: .25 + r() * .5, tinte: { skin: r() < .7 ? pick(TONOS.skin) : undefined, hair: r() < .7 ? pick(TONOS.hair.slice(0, 9)) : undefined, top: r() < .7 ? pick(TONOS.ropa) : undefined, bottom: r() < .5 ? pick(neutro) : undefined, shoes: r() < .4 ? pick(neutro) : undefined }, gafas: r() < .35 ? 1 + Math.floor(r() * 4) : 0, gorro: r() < .3 ? 1 + Math.floor(r() * 6) : 0, gorroColor: pick(TONOS.ropa), bolso: r() < .35 ? 1 + Math.floor(r() * 3) : 0, bolsoColor: pick(neutro), extra: r() < .3 ? 1 + Math.floor(r() * 4) : 0 }
+}
+/** Devuelve el aspecto elegido. `show` actualiza el modelo 3D en vivo y encuadra el cuerpo o la cara. */
+export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') => void, start?: Look): Promise<Look> {
   return new Promise(res => {
-    let k: Look = { ...(start ?? heroLook(0)) }, tab = start && !start.real ? 'cara' : 'presets'; cache ??= thumbs(); const pics = cache
-    const s = el('div', 'screen', `<div class="panel"><h2>¿Quién eres?</h2><input type="text" maxlength="14" aria-label="Nombre" autocomplete="off"><div class="tabs" role="tablist"></div><div class="body"></div><button class="big">${start ? 'Guardar cambios' : 'Salir a la calle'}</button></div>`); s.id = 'maker'; $('#screens').append(s)
-    const name = $<HTMLInputElement>('input', s), tabs = $('.tabs', s), body = $('.body', s); name.value = k.name; name.oninput = () => { k.name = name.value }
-    const T: Record<string, string> = { presets: 'Personajes', cuerpo: 'Cuerpo', cara: 'Cara', ropa: 'Ropa', extra: 'Extras' }
-    const chips = (label: string, key: keyof Look, l: string[]) => `<div class="field"><span>${label}</span><div class="chips">${l.map((t, i) => `<button data-key="${key}" data-v="${i}" aria-pressed="${k[key] === i}">${t}</button>`).join('')}</div></div>`
-    const COLOR: Record<string, string> = { '#f2efe6': 'blanco', '#23272e': 'negro', '#b3262e': 'rojo', '#1d3f8f': 'azul', '#f2b632': 'amarillo', '#2f7d5b': 'verde', '#d9772f': 'naranja', '#7b4fa0': 'morado', '#e58fa8': 'rosa', '#7ab8cf': 'celeste', '#6d5a45': 'marrón', '#a7b08a': 'oliva' }
-    const sw = (label: string, key: keyof Look, l: string[]) => `<div class="field"><span>${label}</span><div class="chips">${l.map((c, i) => `<button class="sw" style="background:${c}" data-key="${key}" data-s="${c}" aria-label="${label}, ${COLOR[c] ?? 'tono ' + (i + 1)}" aria-pressed="${k[key] === c}"></button>`).join('')}</div></div>`
-    const range = (label: string, key: 'body' | 'height') => `<label class="field"><span>${label}</span><input type="range" min="0" max="1" step=".05" value="${k[key]}" data-key="${key}"></label>`
+    let k: Look = structuredClone(alDia(start ?? heroLook(0))), tab = start ? 'cabeza' : 'quien', turn = 0, propio = !!start
+    const s = el('div', 'screen', `<div class="giro" aria-label="Arrastra para girar el personaje"></div><div class="panel"><h2>¿Quién eres?</h2><input type="text" maxlength="14" aria-label="Nombre" autocomplete="off"><div class="tabs" role="tablist"></div><div class="body"></div><button class="big">${start ? 'Guardar cambios' : 'Salir a la calle'}</button></div>`); s.id = 'maker'; $('#screens').append(s)
+    const name = $<HTMLInputElement>('input', s), tabs = $('.tabs', s), body = $('.body', s), giro = $('.giro', s); name.value = k.name; name.oninput = () => { k.name = name.value; propio = true }
+    const T: Record<string, string> = { quien: 'Personaje', cabeza: 'Cabeza', cuerpo: 'Cuerpo', ropa: 'Ropa', extra: 'Extras' }, view = () => show(k, turn, tab === 'cabeza' || tab === 'extra' ? 'cara' : 'cuerpo')
+    const lamina = (g: 'f' | 'm', i: number, hoja: string) => { const n = GENTE.f.length + GENTE.m.length, q = (g === 'f' ? 0 : GENTE.f.length) + i; return `<i class="${hoja}" style="background-image:url(./people/${hoja}.webp);background-size:${n * 100}% 100%;background-position-x:${q / (n - 1) * 100}%"></i>` }
+    const grid = (label: string, key: 'real' | 'ropa', hoja: string) => { const g = sexo(k), now = key === 'ropa' ? k.ropa ?? k.real : k.real; return `<div class="field"><span>${label}</span><div class="presets">${GENTE[g].map((id, i) => `<button data-key="${key}" data-id="${id}" aria-label="${label} ${i + 1}" aria-pressed="${now === id}">${lamina(g, i, hoja)}</button>`).join('')}</div></div>` }
+    const sw = (label: string, key: string, now: string | undefined, l: string[], base = true) => `<div class="field"><span>${label}</span><div class="chips">${base ? `<button class="sw base" data-c="${key}" data-s="" aria-label="${label}, el original" aria-pressed="${!now}"></button>` : ''}${l.map((c, i) => `<button class="sw" style="background:${c}" data-c="${key}" data-s="${c}" aria-label="${label}, ${COLOR[c] ?? 'tono ' + (i + 1)}" aria-pressed="${now === c}"></button>`).join('')}</div></div>`
+    const chips = (label: string, key: 'gafas' | 'gorro' | 'bolso' | 'extra') => `<div class="field"><span>${label}</span><div class="chips">${PIEZAS[key].map((t, i) => `<button data-key="${key}" data-v="${i}" aria-pressed="${(k[key] ?? 0) === i}">${t}</button>`).join('')}</div></div>`
+    const range = (label: string, key: 'tall' | 'wide', a: string, b: string) => `<label class="field"><span>${label}</span><input type="range" min="0" max="1" step=".05" value="${k[key] ?? .5}" data-key="${key}"><small class="ends"><b>${a}</b><b>${b}</b></small></label>`
     const draw = () => {
-      tabs.innerHTML = Object.entries(T).map(([i, t]) => `<button role="tab" data-tab="${i}" aria-selected="${i === tab}">${t}</button>`).join('')
-      body.innerHTML = tab === 'presets' ? [['Realistas', HEROES.map((_, i) => heroLook(i)), 0], ['Ilustrados, para personalizar', PRESETS, HEROES.length]].map(([t, l, o]) => `<h3>${t}</h3><div class="presets">${(l as Look[]).map((p, i) => `<button data-p="${i + (o as number)}" aria-pressed="${p.real ? p.real === k.real : !k.real && p.name === k.name}">${p.real ? `<i class="cara" style="background-image:url(./people/retratos.webp);background-position-x:${i / (HEROES.length - 1) * 100}%"></i>` : `<img src="${pics[i]}" alt="">`}${esc(p.name)}</button>`).join('')}</div>`).join('')
-        : tab === 'cuerpo' ? range('Complexión', 'body') + range('Altura', 'height') + sw('Tono de piel', 'skin', OPT.skin)
-        : tab === 'cara' ? chips('Pelo', 'hair', OPT.hair) + sw('Color de pelo', 'hairColor', OPT.hairColor) + chips('Barba', 'beard', OPT.beard) + chips('Gafas', 'glasses', OPT.glasses)
-        : tab === 'ropa' ? chips('Arriba', 'top', OPT.top) + sw('Color de arriba', 'topColor', OPT.color) + chips('Abajo', 'bottom', OPT.bottom) + sw('Color de abajo', 'bottomColor', OPT.color) + sw('Zapatos', 'shoes', OPT.color.slice(0, 6))
-        : chips('Cabeza', 'hat', OPT.hat) + sw('Color del gorro', 'hatColor', OPT.color) + chips('Bolso', 'bag', OPT.bag)
-      show(k)
+      const t = k.tinte ?? {}; tabs.innerHTML = Object.entries(T).map(([i, n]) => `<button role="tab" data-tab="${i}" aria-selected="${i === tab}">${n}</button>`).join('')
+      body.innerHTML = tab === 'quien' ? `<div class="field"><span>Cuerpo</span><div class="chips"><button data-g="f" aria-pressed="${sexo(k) === 'f'}">Mujer</button><button data-g="m" aria-pressed="${sexo(k) === 'm'}">Hombre</button><button data-r="1">Al azar</button></div></div><div class="field"><span>Empieza con alguien y cámbialo a tu gusto</span><div class="presets">${HEROES.map((h, i) => { const g = /Female/.test(h[1]) ? 'f' : 'm'; return `<button data-p="${i}" aria-pressed="${k.real === h[1] && (k.ropa ?? k.real) === h[1]}">${lamina(g, GENTE[g].indexOf(h[1]), 'cabezas')}${esc(h[0])}</button>` }).join('')}</div></div>`
+        : tab === 'cabeza' ? grid('Cara y peinado', 'real', 'cabezas') + sw('Color de pelo', 'hair', t.hair, TONOS.hair) + sw('Tono de piel', 'skin', t.skin, TONOS.skin)
+        : tab === 'cuerpo' ? range('Altura', 'tall', 'Más baja', 'Más alta') + range('Complexión', 'wide', 'Delgada', 'Corpulenta') + sw('Tono de piel', 'skin', t.skin, TONOS.skin)
+        : tab === 'ropa' ? grid('Estilo', 'ropa', 'ropa') + sw('Parte de arriba', 'top', t.top, TONOS.ropa) + (zona(k.ropa ?? k.real!, 'bottom') ? sw('Parte de abajo', 'bottom', t.bottom, TONOS.ropa) : '') + sw('Calzado', 'shoes', t.shoes, TONOS.ropa)
+        : chips('Gafas', 'gafas') + chips('En la cabeza', 'gorro') + sw('Color del gorro o la bufanda', 'gorroColor', k.gorroColor ?? '#23407f', TONOS.ropa, false) + chips('Bolso', 'bolso') + sw('Color del bolso', 'bolsoColor', k.bolsoColor ?? '#1f2226', TONOS.ropa, false) + chips('Detalles', 'extra')
+      view()
     }
+    const nombre = (n: string) => { if (!propio) name.value = k.name = n; else k.name = name.value }
     s.onclick = e => {
       const b = (e.target as HTMLElement).closest('button'); if (!b) return; const d = b.dataset
       if (b.classList.contains('big')) { k.name = name.value.trim() || 'Forastero'; s.remove(); res(k); return }
-      if (d.tab) tab = d.tab; else if (d.p) { k = { ...(+d.p < HEROES.length ? heroLook(+d.p) : PRESETS[+d.p - HEROES.length]) }; name.value = k.name } else if (d.key) { delete k.real; (k as unknown as Record<string, unknown>)[d.key] = d.s ?? +d.v! }
-      const y = d.tab ? 0 : body.scrollTop; draw(); body.scrollTop = y
-      const sel = d.tab ? `[data-tab="${d.tab}"]` : d.p ? `[data-p="${d.p}"]` : `[data-key="${d.key}"][data-${d.s ? 's' : 'v'}="${d.s ?? d.v}"]`; ($(sel, s) as HTMLElement | null)?.focus({ preventScroll: true })
+      let sel = ''; if (d.tab) { tab = d.tab; sel = `[data-tab="${d.tab}"]` } else if (d.p) { k = heroLook(+d.p); nombre(k.name); sel = `[data-p="${d.p}"]` } else if (d.g) { if (d.g !== sexo(k)) { const g = d.g as 'f' | 'm'; k = { ...k, real: GENTE[g][0], ropa: undefined }; nombre(NOMBRES[g][0]) } sel = `[data-g="${d.g}"]` } else if (d.r) { k = azar(sexo(k)); nombre(k.name); sel = '[data-r]' }
+      else if (d.id) { if (d.key === 'real') { k.ropa ??= k.real; k.real = d.id } else k.ropa = d.id; sel = `[data-key="${d.key}"][data-id="${d.id}"]` } else if (d.c) { if (d.c === 'gorroColor' || d.c === 'bolsoColor') k[d.c] = d.s!; else k.tinte = { ...k.tinte, [d.c]: d.s || undefined }; sel = `[data-c="${d.c}"][data-s="${d.s}"]` } else if (d.key) { (k as unknown as Record<string, unknown>)[d.key] = +d.v!; sel = `[data-key="${d.key}"][data-v="${d.v}"]` } else return
+      const y = d.tab ? 0 : body.scrollTop; draw(); body.scrollTop = y; if (sel) ($(sel, s) as HTMLElement | null)?.focus({ preventScroll: true })
     }
-    body.oninput = e => { const t = e.target as HTMLInputElement; if (t.type === 'range') { delete k.real; (k as unknown as Record<string, unknown>)[t.dataset.key!] = +t.value; show(k) } }
+    let wait = 0; body.oninput = e => { const t = e.target as HTMLInputElement; if (t.type === 'range') { (k as unknown as Record<string, unknown>)[t.dataset.key!] = +t.value; clearTimeout(wait); wait = window.setTimeout(view, 60) } }
+    let x0: number | null = null; giro.onpointerdown = e => { x0 = e.clientX; giro.setPointerCapture(e.pointerId) }; giro.onpointermove = e => { if (x0 === null) return; turn += (e.clientX - x0) * .012; x0 = e.clientX; view() }; giro.onpointerup = giro.onpointercancel = () => { x0 = null }
     draw()
   })
 }
