@@ -1,5 +1,7 @@
 # Plan de trabajo: del prototipo a un Borràs realista
 
+Visión general por fases. El detalle de lo pendiente, con criterios y pruebas, está en [`agentes/tareas.json`](../agentes/tareas.json).
+
 Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de un juego de mundo abierto de hace varias generaciones que funcione en un móvil actual. Cada fase termina jugable, con pruebas y capturas de antes y después.
 
 ## 1. Fuentes
@@ -42,10 +44,10 @@ Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de
 - Aceptación: 14 personas a la vez en calidad media sin superar el presupuesto
 
 ### D. Tráfico
-- [ ] Coches y furgonetas con carrocería curva, cristales, interior y conductor visible
+- [x] Coches y furgonetas con carrocería curva, cristales, interior y conductor visible
 - [x] Motos y ciclistas en circulación; los coches frenan ante quien cruza
 - [x] Que el protagonista pueda conducir motos, bicicletas y patinetes eléctricos
-- [ ] Coche de la policía local con rotativos y patrulla
+- [ ] Patrulla de la policía local con rotativos que destellen (el coche ya existe y persigue)
 - [ ] Ceda el paso, pasos de peatones y aparcamiento
 
 ### E. Vida cotidiana
@@ -79,7 +81,8 @@ Cada vecino sigue una rutina con horario: origen, destino, tarea y objeto en la 
 - [ ] Interiores visibles tras los cristales
 
 ### G. Rendimiento, sonido y publicación
-- [ ] Medición en teléfonos reales, música de Suno, repositorio y GitHub Pages
+- [x] Repositorio y GitHub Pages
+- [ ] Medición en teléfonos reales y música de Suno
 - [ ] Objetivo del juego: se pregunta al autor cuando todo lo anterior esté terminado
 
 ## 3. Requisitos nuevos

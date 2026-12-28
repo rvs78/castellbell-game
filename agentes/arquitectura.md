@@ -1,0 +1,35 @@
+# Arquitectura
+
+## Recorrido de un fotograma
+
+`main.ts` carga mapa, texturas y personas y crea `Game`. `game.ts` avanza el mundo y dibuja a través de `post.ts`. Con `?debug`, o en desarrollo, el juego está en `window.game`.
+
+| Módulo | Contenido |
+|---|---|
+| `src/game.ts` | Bucle, modos (a pie, conduciendo, ocupado), cámara, conducción y calidad |
+| `src/world/map.ts` | Terreno, calles, edificios, colisiones y lugares. `Level` es la interfaz que comparten la calle y los interiores |
+| `src/world/town.ts`, `terrain.ts`, `nature.ts`, `detail.ts` | Casas y calles, relieve, cielo y árboles, balcones y hierba |
+| `src/world/life.ts` | Tráfico, peatones, aparcados, aparcabicis, policía y tren |
+| `src/world/scenes.ts` | Rutinas de los vecinos |
+| `src/places/` | Contenido editable y edificios modelados a mano |
+| `src/vehicles/cars.ts`, `bikes.ts` | Formas. `vehicle.ts` contiene modelos, física y partes móviles |
+| `src/player/` | Personas (`people.ts`), poses (`avatar.ts`), manos y pies sobre un vehículo (`ik.ts`), vestidor y mandos |
+| `src/systems/` | Acciones y menús, minijuegos y reglas puras (`state.ts`) |
+| `src/audio/`, `src/ui/` | Sonido generado por código y radio; interfaz |
+
+## Convenciones
+
+- **Coordenadas:** metros; `x` = este, `z` = sur, `y` = altitud. Origen: 41.6290, 1.8620.
+- **Rumbo:** `dirección = [sin(yaw), cos(yaw)]`. Girar a la derecha **reduce** `yaw`.
+- **Vehículos:** morro hacia +z, `x > 0` es su **izquierda**, raíz en el suelo. Un `rotateZ` positivo inclina hacia la derecha.
+- **Fachadas:** `u` hacia la derecha de quien la mira, `y` sobre la acera, `v` hacia la calle.
+- **`Geo`** (`geo.ts`) acumula piezas en una sola malla con color por vértice. `layer` elige el material: en edificios, `L.<material> + 1` o `GLASS`, `METAL`, `CLOTH`, `SMOOTH`; en vehículos, `PINTURA`, `MATE`, `CROMO`, `NEGRO`, `TELA`, `OPTICA`. Devuélvelo a 0 al terminar.
+- **Azar repetible:** usa `rnd(n)` para lo que forma parte del pueblo; `Math.random` solo para lo que cambia en cada partida.
+- **Partida guardada:** `localStorage`, clave `castellbell.v1`. Los campos nuevos de `Save` deben ser opcionales, para no romper partidas existentes. Si retiras un modelo de vehículo, añade su equivalente en `ANTES`.
+- **Calidad:** 0 baja, 1 media (móvil por defecto), 2 alta. Las sombras empiezan en 1.
+- **Personas:** se cargan de forma progresiva. Hasta entonces se ve un `Avatar` sencillo, así que toda pose nueva debe funcionar en `Avatar` y en `Person`.
+- **Índices de edificio:** las fachadas apuntan a posiciones de `map.buildings`. Si se regenera el mapa y cambia el orden, se descolocan todas.
+
+## Funciones útiles en la consola
+
+Con `npm run dev`: `game.map.place('lacova')`, `game.setQuality(1)`, `game.state.d` (partida), `game.bringCar()`, `game.life.cars`. Las pruebas añaden `at(lugar, distancia)` y `tp(x, z, rumbo)` (`tools/pruebas/lib.mjs`).

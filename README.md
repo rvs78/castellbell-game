@@ -11,9 +11,15 @@ npm install
 npm run dev      # desarrollo
 npm test         # pruebas de lógica y del mapa
 npm run build    # versión publicable en dist/
+npm run prueba   # pruebas en el juego real, con capturas
+npm run tareas   # trabajo pendiente
 ```
 
 Se publica solo en GitHub Pages al subir cambios a `main` (`.github/workflows/deploy.yml`). La primera vez hay que elegir *Settings → Pages → Source: GitHub Actions*.
+
+## Colaborar
+
+El trabajo pendiente, las guías paso a paso y las normas para personas y agentes de IA están en [`agentes/`](agentes/README.md); el resumen, en [`AGENTS.md`](AGENTS.md).
 
 ## Controles
 
@@ -45,6 +51,8 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - `src/world/scenes.ts`: rutinas de los vecinos con su horario y parque infantil.
 - `src/world/surround.ts`: Montserrat, vallas del límite y contenedores (posiciones en `CONTAINERS`).
 - `src/world/surface.ts`, `detail.ts` y `post.ts`: materiales, detalle cercano y efectos de imagen.
+- `agentes/`: tareas, coordinación, arquitectura, decisiones, recomendaciones y guías.
+- `tools/pruebas/`: guiones que juegan de verdad y hacen capturas.
 - `specs/`: constitución, especificación, plan y tareas.
 
 ## Datos y licencias

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tareas del juego",
+  "type": "object",
+  "required": [
+    "zonas",
+    "tareas"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "zonas": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "tareas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "titulo",
+          "estado",
+          "zona",
+          "prioridad",
+          "que",
+          "aceptacion",
+          "archivos",
+          "pruebas",
+          "dependeDe"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z]{3,4}-[0-9]{2}$"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "pendiente",
+              "bloqueada",
+              "hecha"
+            ],
+            "description": "«bloqueada» significa que falta algo del autor; las dependencias se calculan aparte. «En curso» no se escribe aquí: lo indica la rama tarea/<ID>."
+          },
+          "zona": {
+            "type": "string"
+          },
+          "prioridad": {
+            "enum": [
+              "alta",
+              "media",
+              "baja"
+            ]
+          },
+          "que": {
+            "type": "string"
+          },
+          "aceptacion": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "archivos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Dónde se trabaja; sirve para detectar choques entre agentes"
+          },
+          "pruebas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Nombres de tools/pruebas/pruebas.json"
+          },
+          "dependeDe": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "necesitaDelAutor": {
+            "type": "string"
+          },
+          "flujo": {
+            "type": "string"
+          },
+          "exclusiva": {
+            "type": "boolean",
+            "description": "Solo se hace sin ninguna otra rama abierta"
+          },
+          "nota": {
+            "type": "string",
+            "description": "Resumen al cerrarla: qué se hizo y qué quedó fuera"
+          }
+        }
+      }
+    }
+  }
+}

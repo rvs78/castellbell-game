@@ -3,3 +3,4 @@ dist
 tools/bake-map/raw/tiles
 __pycache__
 *.log
+capturas

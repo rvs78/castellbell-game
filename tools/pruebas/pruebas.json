@@ -1,0 +1,17 @@
+{
+  "portada": { "que": "Portada, creador de personaje y salida a la calle, sin ayudas de depuración", "esperado": "errores http 0", "publica": true },
+  "conduccion": { "que": "Gas, freno, palanca D/R, teclado, radio, guardado y compra de coche", "esperado": "gas positivo, R+gas negativo, D+freno largo entre -1 y -5, teclas S negativa y W positiva, y al final «Cupra León»" },
+  "cabina": { "que": "Coche por fuera y por dentro, emisoras, marcha atrás y coche escondido", "esperado": "v negativa; seis capturas" },
+  "trafico": { "que": "Coches aparcados y en circulación, en vertical", "esperado": "lista variada de modelos; cuatro capturas", "vertical": true },
+  "dosruedas": { "que": "Postura y primera persona en moto, bici y patinete (IDS=sh,naked… para elegir)", "esperado": "manos en los puños y pies en estribos, pedales o tabla" },
+  "manillar": { "que": "Vista sobre el manillar en marcha", "esperado": "manos y manillar visibles; no se cuela la ropa" },
+  "caida": { "que": "Compra de una moto, caída y guardado", "esperado": "[\"Yamaha MT-07\",400,…], después busy y por último walk, idle" },
+  "aparcabicis": { "que": "Motos y bicis aparcadas en diez lugares, y en circulación", "esperado": "diez lugares en la lista; ninguna bici dentro de una pared" },
+  "compras": { "que": "bonÀrea por dentro, cobro y gasolinera", "esperado": "el dinero baja y el depósito sube a 60" },
+  "policia": { "que": "Persecución corta hasta la multa", "esperado": "carta «Alto, Guàrdia Municipal», dinero 40, busqueda 0 y multas 50" },
+  "persecuciones": { "que": "Diez persecuciones simuladas con semilla fija", "esperado": "llegan al menos 8 de 10" },
+  "rutinas": { "que": "Cuatro minutos de rutinas vecinales y dos de tráfico", "esperado": "dentroDeMuro por debajo del 3 %, atascos 0 o un episodio aislado (menos de 150)" },
+  "limites": { "que": "Nadie sale del mapa y la terraza de La Cova está en la acera de enfrente", "esperado": "fuera 0, nodosFuera 0, mismaAcera 0, enCalzada 0" },
+  "rendimiento": { "que": "Llamadas de dibujo y miles de triángulos junto a La Cova, por calidad y por grupo", "esperado": "q0 cerca de [117,386], q1 de [166,594] y q2 de [250,754]; el presupuesto es [220,500] en q1 y [350,1000] en q2" },
+  "edificios": { "que": "Índices de los edificios cercanos a un lugar (LUGAR=bonarea RADIO=45)", "esperado": "lista de edificios y si ya tienen fachada" }
+}
