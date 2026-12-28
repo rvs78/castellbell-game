@@ -1,708 +1,911 @@
 {
-  "$schema": "./tareas.schema.json",
-  "zonas": {
-    "base": "Formato, estructura y pruebas. Afecta a todo: una sola persona a la vez.",
-    "fachadas": "src/places: fachadas, mobiliario y piscina",
-    "mapa": "tools/bake-map, public/map, src/world/map.ts, terrain.ts y surround.ts",
-    "trafico": "src/world/life.ts y src/vehicles",
-    "vida": "src/world/scenes.ts y poses de src/player",
-    "imagen": "src/world/surface.ts, post.ts, nature.ts y detail.ts",
-    "rendimiento": "Presupuesto de dibujo; suele cruzarse con imagen, trafico y fachadas",
-    "contenido": "Textos, música, ilustraciones y decisiones del autor"
+ "$schema": "./tareas.schema.json",
+ "zonas": {
+  "base": "Formato, estructura y pruebas. Afecta a todo: una sola persona a la vez.",
+  "fachadas": "src/places: fachadas, mobiliario y piscina",
+  "mapa": "tools/bake-map, public/map, src/world/map.ts, terrain.ts y surround.ts",
+  "trafico": "src/world/life.ts y src/vehicles",
+  "vida": "src/world/scenes.ts y poses de src/player",
+  "imagen": "src/world/surface.ts, post.ts, nature.ts y detail.ts",
+  "rendimiento": "Presupuesto de dibujo; suele cruzarse con imagen, trafico y fachadas",
+  "contenido": "Textos, música, ilustraciones y decisiones del autor",
+  "juego": "src/systems y src/places/datos: reglas, minijuegos, misiones y economía"
+ },
+ "tareas": [
+  {
+   "id": "EXP-01",
+   "titulo": "Ruta del Borràs, búsqueda y primer pase visual",
+   "estado": "pendiente",
+   "zona": "vida",
+   "prioridad": "alta",
+   "que": "Integración transversal solicitada por el autor. Ver agentes/EXP-01.md. Reservar por rama y cerrar solo tras revisión visual.",
+   "aceptacion": [
+    "Tres etapas sin repetir recompensas y guardado v1 compatible",
+    "Cinco estrellas, objetos de un uso y reintento sin perder el paseo",
+    "Comprobar el Casino y el vestidor en dos orientaciones y medir el coste de sombras"
+   ],
+   "archivos": [
+    "tools/tareas.mjs",
+    "src/systems/state.ts",
+    "src/ui/ui.ts",
+    "src/ui/style.css",
+    "src/vehicles/vehicle.ts",
+    "src/player/creator.ts",
+    "src/systems/ruta.ts",
+    "src/systems/actions.ts",
+    "src/game.ts",
+    "src/world/nature.ts",
+    "src/places/borras.ts",
+    "src/world/surface.ts",
+    "tests/ruta.test.ts",
+    "tools/pruebas/ruta.mjs",
+    "tools/pruebas/pruebas.json",
+    "src/player/people.ts",
+    "tests/vehicles.test.ts",
+    "agentes/EXP-01.md",
+    "agentes/skills",
+    "specs/workflow.md",
+    "specs/spec.md",
+    "AGENTS.md",
+    "README.md",
+    "agentes/README.md",
+    "agentes/coordinacion.md"
+   ],
+   "pruebas": [
+    "ruta",
+    "portada",
+    "conduccion",
+    "policia",
+    "edificios",
+    "rendimiento"
+   ],
+   "dependeDe": []
   },
-  "tareas": [
-    {
-      "id": "EXP-01",
-      "titulo": "Ruta del Borràs, búsqueda y primer pase visual",
-      "estado": "pendiente",
-      "zona": "vida",
-      "prioridad": "alta",
-      "que": "Integración transversal solicitada por el autor. Ver agentes/EXP-01.md. Reservar por rama y cerrar solo tras revisión visual.",
-      "aceptacion": [
-        "Tres etapas sin repetir recompensas y guardado v1 compatible",
-        "Cinco estrellas, objetos de un uso y reintento sin perder el paseo",
-        "Comprobar el Casino y el vestidor en dos orientaciones y medir el coste de sombras"
-      ],
-      "archivos": [
-        "tools/tareas.mjs",
-        "src/systems/state.ts",
-        "src/ui/ui.ts",
-        "src/ui/style.css",
-        "src/vehicles/vehicle.ts",
-        "src/player/creator.ts",
-        "src/systems/ruta.ts",
-        "src/systems/actions.ts",
-        "src/game.ts",
-        "src/world/nature.ts",
-        "src/places/borras.ts",
-        "src/world/surface.ts",
-        "tests/ruta.test.ts",
-        "tools/pruebas/ruta.mjs",
-        "tools/pruebas/pruebas.json",
-        "src/player/people.ts",
-        "tests/vehicles.test.ts",
-        "agentes/EXP-01.md",
-        "agentes/skills",
-        "specs/workflow.md",
-        "specs/spec.md",
-        "AGENTS.md",
-        "README.md",
-        "agentes/README.md",
-        "agentes/coordinacion.md"
-      ],
-      "pruebas": [
-        "ruta",
-        "portada",
-        "conduccion",
-        "policia",
-        "edificios",
-        "rendimiento"
-      ],
-      "dependeDe": []
-    },
-    {
-      "id": "BASE-01",
-      "titulo": "Formatear el código de una sola vez",
-      "estado": "pendiente",
-      "zona": "base",
-      "prioridad": "alta",
-      "que": "Hay más de 450 líneas de más de 300 caracteres: dos agentes que toquen la misma línea chocarán en Git. Añadir Prettier (sin punto y coma, comillas simples, 140 columnas), aplicarlo en un único commit sin ningún otro cambio y registrar ese commit en .git-blame-ignore-revs.",
-      "aceptacion": [
-        "npm run check, npm test y npm run build pasan",
-        "El commit solo contiene formato",
-        "No hay ramas tarea/* abiertas mientras se hace"
-      ],
-      "archivos": [
-        "src",
-        "tests",
-        "tools",
-        "package.json"
-      ],
-      "pruebas": [
-        "conduccion",
-        "limites"
-      ],
-      "dependeDe": [],
-      "exclusiva": true
-    },
-    {
-      "id": "BASE-02",
-      "titulo": "Repartir las calles en módulos propios",
-      "estado": "pendiente",
-      "zona": "base",
-      "prioridad": "alta",
-      "que": "Fachada, Rotulos y el mobiliario ya están en src/places/fachada.ts, las utilidades de suelo y mobiliario en src/places/suelo.ts, la plaza en src/places/barcelona.ts y la avinguda en src/places/avinguda.ts. Falta repartir borras.ts: que cada calle viva en src/places/calles/<calle>.ts con una función que recibe el mapa y devuelve sus zonas. Así varias personas pueden modelar calles distintas a la vez. Vigilar las láminas de rótulos: cada una lanza un error si se llena; una zona nueva puede crear la suya con new Rotulos(alto).",
-      "aceptacion": [
-        "El Borràs se ve igual antes y después (comparar capturas)",
-        "Añadir una calle no obliga a tocar borras.ts"
-      ],
-      "archivos": [
-        "src/places/borras.ts"
-      ],
-      "pruebas": [
-        "limites",
-        "aparcabicis",
-        "rendimiento"
-      ],
-      "dependeDe": [
-        "BASE-01"
-      ],
-      "exclusiva": true
-    },
-    {
-      "id": "BASE-03",
-      "titulo": "Convertir las pruebas de juego en comprobaciones automáticas",
-      "estado": "pendiente",
-      "zona": "base",
-      "prioridad": "media",
-      "que": "Varios guiones de tools/pruebas solo imprimen datos y capturas, y alguien debe leer el campo «esperado» de pruebas.json. Hacer que cada guion lance un error si el resultado no se cumple.",
-      "aceptacion": [
-        "Romper a propósito la marcha atrás hace fallar «conduccion»",
-        "Las 15 pruebas siguen pasando sin intervención"
-      ],
-      "archivos": [
-        "tools/pruebas"
-      ],
-      "pruebas": [
-        "conduccion",
-        "policia",
-        "rutinas",
-        "limites"
-      ],
-      "dependeDe": []
-    },
-    {
-      "id": "FAC-01",
-      "titulo": "Joaquim Borràs: resto de fachadas",
-      "estado": "bloqueada",
-      "zona": "fachadas",
-      "prioridad": "alta",
-      "que": "Tramos sin modelar a ambos lados de La Cova. Índices de edificio: hacia el este, 74, 70 y 69; en la esquina de Cal Mau, 330, 328, 327, 325 y 326; acera de enfrente, 224, 227, 232, 233 y 238.",
-      "aceptacion": [
-        "El autor reconoce el tramo sin leer los rótulos",
-        "Puertas, terrazas y aparcabicis siguen accesibles",
-        "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
-      ],
-      "archivos": [
-        "src/places/borras.ts"
-      ],
-      "pruebas": [
-        "limites",
-        "edificios",
-        "rendimiento"
-      ],
-      "dependeDe": [
-        "BASE-02"
-      ],
-      "necesitaDelAutor": "Fotos de frente, una por cada dos o tres casas, con calle y número",
-      "flujo": "agentes/flujos/fachada.md"
-    },
-    {
-      "id": "FAC-02",
-      "titulo": "Avinguda de Catalunya: tramo de El Racó",
-      "estado": "bloqueada",
-      "zona": "fachadas",
-      "prioridad": "alta",
-      "que": "Hechos en src/places/avinguda.ts: Santos Tyres, tienda de ropa, farmacia, Grau, parroquia, inicio del paseo, paseo y pisos rojos. Quedan El Racó de Castellbell y su entorno: índices 203, 202, 145, 144 y 143 en un lado; 195, 274, 277, 291 y 278 en el otro. El bloque 205/206 de la acera de enfrente está resuelto con lo poco que se ve en las fotos.",
-      "aceptacion": [
-        "El autor reconoce el tramo sin leer los rótulos",
-        "Puertas, terrazas y aparcabicis siguen accesibles",
-        "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
-      ],
-      "archivos": [
-        "src/places/avinguda.ts"
-      ],
-      "pruebas": [
-        "avinguda",
-        "limites",
-        "edificios",
-        "rendimiento"
-      ],
-      "dependeDe": [
-        "BASE-02"
-      ],
-      "necesitaDelAutor": "Fotos de frente de El Racó y de la acera de los bloques 205 y 206",
-      "flujo": "agentes/flujos/fachada.md"
-    },
-    {
-      "id": "FAC-03",
-      "titulo": "Sant Jeroni: de la plaça de Barcelona a la Bauma",
-      "estado": "bloqueada",
-      "zona": "fachadas",
-      "prioridad": "alta",
-      "que": "La rotonda, el parque y los edificios de su contorno ya están en src/places/barcelona.ts. Quedan las casas del tramo siguiente: índices 414, 415, 413 y 417, y revisar bonÀrea (385) con una foto de frente.",
-      "aceptacion": [
-        "El autor reconoce el tramo sin leer los rótulos",
-        "Puertas, terrazas y aparcabicis siguen accesibles",
-        "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
-      ],
-      "archivos": [
-        "src/places/barcelona.ts"
-      ],
-      "pruebas": [
-        "plaza",
-        "limites",
-        "compras",
-        "rendimiento"
-      ],
-      "dependeDe": [
-        "BASE-02"
-      ],
-      "necesitaDelAutor": "Fotos de frente de bonÀrea y de las casas de Sant Jeroni pasada la plaza",
-      "flujo": "agentes/flujos/fachada.md"
-    },
-    {
-      "id": "FAC-04",
-      "titulo": "Carrer de Sant Geroni",
-      "estado": "bloqueada",
-      "zona": "fachadas",
-      "prioridad": "media",
-      "que": "El Hostal Nou y sus vecinos 610 y 605 ya están; faltan 609, la Braseria Castellbell y el resto del tramo.",
-      "aceptacion": [
-        "El autor reconoce el tramo sin leer los rótulos",
-        "Puertas, terrazas y aparcabicis siguen accesibles",
-        "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
-      ],
-      "archivos": [
-        "src/places/borras.ts"
-      ],
-      "pruebas": [
-        "limites",
-        "edificios",
-        "rendimiento"
-      ],
-      "dependeDe": [
-        "BASE-02"
-      ],
-      "necesitaDelAutor": "Fotos de frente y una general del tramo",
-      "flujo": "agentes/flujos/fachada.md"
-    },
-    {
-      "id": "FAC-05",
-      "titulo": "Calles interiores del Borràs",
-      "estado": "bloqueada",
-      "zona": "fachadas",
-      "prioridad": "baja",
-      "que": "Con menos detalle que las principales: zócalo, colores, puertas, persianas y balcones correctos.",
-      "aceptacion": [
-        "El autor reconoce el tramo sin leer los rótulos",
-        "Puertas, terrazas y aparcabicis siguen accesibles",
-        "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
-      ],
-      "archivos": [
-        "src/places/borras.ts"
-      ],
-      "pruebas": [
-        "limites",
-        "rendimiento"
-      ],
-      "dependeDe": [
-        "BASE-02",
-        "FAC-01",
-        "FAC-02",
-        "FAC-03",
-        "FAC-04"
-      ],
-      "necesitaDelAutor": "Una foto general por calle",
-      "flujo": "agentes/flujos/fachada.md"
-    },
-    {
-      "id": "MOB-01",
-      "titulo": "Mobiliario urbano del Borràs",
-      "estado": "pendiente",
-      "zona": "fachadas",
-      "prioridad": "media",
-      "que": "Joaquim Borràs ya tiene papelera, farolas, marquesina, señales y paso de peatones. El paseo ya tiene bancos, papeleras, árboles y señales. Extender a las demás calles: bancos, bolardos, cables, macetas y árboles de alineación.",
-      "aceptacion": [
-        "Ninguna pieza corta el paso en aceras ni calzada",
-        "Las piezas repetidas se dibujan instanciadas o fundidas"
-      ],
-      "archivos": [
-        "src/places/exterior.ts",
-        "src/places/borras.ts"
-      ],
-      "pruebas": [
-        "limites",
-        "rutinas",
-        "rendimiento"
-      ],
-      "dependeDe": [
-        "BASE-02"
-      ]
-    },
-    {
-      "id": "MAP-01",
-      "titulo": "Ajustar las vallas al término municipal",
-      "estado": "pendiente",
-      "zona": "mapa",
-      "prioridad": "media",
-      "que": "Hoy las vallas de obra siguen el borde del mapa calculado. Llevarlas al límite real de Castellbell i el Vilar donde caiga dentro, y mantener el borde actual donde no.",
-      "aceptacion": [
-        "La prueba «limites» da fuera 0 y nodosFuera 0",
-        "El tráfico no se acumula en los cortes"
-      ],
-      "archivos": [
-        "src/world/surround.ts",
-        "src/world/map.ts"
-      ],
-      "pruebas": [
-        "limites",
-        "rutinas",
-        "persecuciones"
-      ],
-      "dependeDe": []
-    },
-    {
-      "id": "MAP-02",
-      "titulo": "Alturas y cubiertas con el LiDAR del ICGC",
-      "estado": "pendiente",
-      "zona": "mapa",
-      "prioridad": "baja",
-      "que": "Los datos son CC BY 4.0. Sustituir la altura estimada por plantas por la medida, y deducir la orientación de las cubiertas. Es trabajo de tools/bake-map; public/map debe seguir por debajo de 1,5 MB.",
-      "aceptacion": [
-        "npm test pasa: ningún edificio flota",
-        "Atribución al ICGC actualizada"
-      ],
-      "archivos": [
-        "tools/bake-map",
-        "public/map",
-        "src/world/town.ts"
-      ],
-      "pruebas": [
-        "limites",
-        "rendimiento"
-      ],
-      "dependeDe": [],
-      "flujo": "agentes/flujos/mapa.md"
-    },
-    {
-      "id": "MAP-03",
-      "titulo": "Situar los contenedores en su sitio real",
-      "estado": "bloqueada",
-      "zona": "mapa",
-      "prioridad": "baja",
-      "que": "Las posiciones de CONTAINERS son provisionales.",
-      "aceptacion": [
-        "Los vecinos tiran la basura sin atravesar paredes"
-      ],
-      "archivos": [
-        "src/world/surround.ts"
-      ],
-      "pruebas": [
-        "rutinas"
-      ],
-      "dependeDe": [],
-      "necesitaDelAutor": "Calle y número aproximado de cada isla de contenedores"
-    },
-    {
-      "id": "REN-01",
-      "titulo": "Volver al presupuesto de triángulos en La Cova",
-      "estado": "pendiente",
-      "zona": "rendimiento",
-      "prioridad": "alta",
-      "que": "Calidad media: unos 600.000 triángulos frente a 500.000. Lo que más pesa, según la prueba «rendimiento», son las sombras (unos 180.000), el tráfico y los aparcados (unos 95.000) y las personas. Los identificadores de grupo de esa prueba cambian en cada ejecución.",
-      "aceptacion": [
-        "q1 por debajo de [220, 500] en la prueba «rendimiento»",
-        "Sin saltos visibles de detalle a menos de 25 m"
-      ],
-      "archivos": [
-        "src/world",
-        "src/vehicles",
-        "src/player/people.ts"
-      ],
-      "pruebas": [
-        "rendimiento",
-        "trafico"
-      ],
-      "dependeDe": [],
-      "flujo": "agentes/flujos/rendimiento.md"
-    },
-    {
-      "id": "REN-02",
-      "titulo": "Segundo nivel de detalle para personas lejanas",
-      "estado": "pendiente",
-      "zona": "rendimiento",
-      "prioridad": "media",
-      "que": "Mallas reducidas o carteles a partir de unos 25 m. Las personas actuales vienen de tools/people/strip.mjs.",
-      "aceptacion": [
-        "14 personas a la vez en calidad media dentro del presupuesto"
-      ],
-      "archivos": [
-        "src/player/people.ts",
-        "tools/people",
-        "public/people"
-      ],
-      "pruebas": [
-        "rendimiento",
-        "rutinas"
-      ],
-      "dependeDe": []
-    },
-    {
-      "id": "REN-03",
-      "titulo": "Medir en móviles reales",
-      "estado": "bloqueada",
-      "zona": "rendimiento",
-      "prioridad": "alta",
-      "que": "Con ?debug aparecen fotogramas, calidad, llamadas y triángulos. Aquí solo se ha medido con dibujo por software, que no sirve para juzgar la fluidez.",
-      "aceptacion": [
-        "Tabla de modelos y fotogramas en agentes/recomendaciones.md"
-      ],
-      "archivos": [
-        "agentes/recomendaciones.md"
-      ],
-      "pruebas": [],
-      "dependeDe": [],
-      "necesitaDelAutor": "Modelo de móvil y captura con ?debug junto a La Cova"
-    },
-    {
-      "id": "VID-01",
-      "titulo": "Vecinos que pasean al perro",
-      "estado": "pendiente",
-      "zona": "vida",
-      "prioridad": "media",
-      "que": "Escena nueva en scenes.ts, con un perro animado sencillo y correa.",
-      "aceptacion": [
-        "La prueba «rutinas» da menos del 3 % dentro de muros",
-        "Observable en 3 minutos en una calle interior"
-      ],
-      "archivos": [
-        "src/world/scenes.ts"
-      ],
-      "pruebas": [
-        "rutinas",
-        "rendimiento"
-      ],
-      "dependeDe": [],
-      "flujo": "agentes/flujos/escena-vecinal.md"
-    },
-    {
-      "id": "VID-02",
-      "titulo": "Vecinos que barren y riegan",
-      "estado": "pendiente",
-      "zona": "vida",
-      "prioridad": "baja",
-      "que": "Dos escenas de portal con escoba y manguera o regadera, en horario de mañana.",
-      "aceptacion": [
-        "La prueba «rutinas» da menos del 3 % dentro de muros"
-      ],
-      "archivos": [
-        "src/world/scenes.ts",
-        "src/player/avatar.ts"
-      ],
-      "pruebas": [
-        "rutinas"
-      ],
-      "dependeDe": [],
-      "flujo": "agentes/flujos/escena-vecinal.md"
-    },
-    {
-      "id": "TRA-01",
-      "titulo": "Patrulla de la policía local",
-      "estado": "pendiente",
-      "zona": "trafico",
-      "prioridad": "media",
-      "que": "El coche ya existe con su decoración y barra de luces, y aparece al perseguir. Falta que circule de patrulla sin perseguir y que los rotativos destellen.",
-      "aceptacion": [
-        "Un coche patrulla visible en 5 minutos de paseo",
-        "Al ganar búsqueda, la patrulla cercana se une"
-      ],
-      "archivos": [
-        "src/world/life.ts",
-        "src/vehicles/vehicle.ts"
-      ],
-      "pruebas": [
-        "policia",
-        "persecuciones",
-        "rutinas"
-      ],
-      "dependeDe": []
-    },
-    {
-      "id": "TRA-02",
-      "titulo": "Ceda el paso y pasos de peatones",
-      "estado": "pendiente",
-      "zona": "trafico",
-      "prioridad": "media",
-      "que": "El tráfico frena ante quien tiene delante, pero no respeta prioridades en cruces ni cede a quien espera en el paso.",
-      "aceptacion": [
-        "«rutinas» mantiene los atascos en 0 o en un episodio aislado"
-      ],
-      "archivos": [
-        "src/world/life.ts"
-      ],
-      "pruebas": [
-        "rutinas",
-        "trafico"
-      ],
-      "dependeDe": []
-    },
-    {
-      "id": "TRA-03",
-      "titulo": "Persecuciones que no llegan",
-      "estado": "pendiente",
-      "zona": "trafico",
-      "prioridad": "baja",
-      "que": "En una de cada diez simulaciones el coche patrulla se queda trabado junto a varios aparcados (por ejemplo, cerca de -27,-62). Se mejoró de 9 de 14 a 12 de 14 con esquiva y un breve paso sin choque.",
-      "aceptacion": [
-        "«persecuciones» llega a 10 de 10 sin atravesar coches a la vista del jugador"
-      ],
-      "archivos": [
-        "src/world/life.ts"
-      ],
-      "pruebas": [
-        "persecuciones",
-        "policia"
-      ],
-      "dependeDe": []
-    },
-    {
-      "id": "IMG-01",
-      "titulo": "Sombras en cascada y texturas de 1K cerca",
-      "estado": "pendiente",
-      "zona": "imagen",
-      "prioridad": "baja",
-      "que": "Solo en calidad alta.",
-      "aceptacion": [
-        "q2 por debajo de [350, 1000]",
-        "La calidad media no cambia"
-      ],
-      "archivos": [
-        "src/world/nature.ts",
-        "src/world/surface.ts",
-        "src/game.ts"
-      ],
-      "pruebas": [
-        "rendimiento"
-      ],
-      "dependeDe": [
-        "REN-01"
-      ]
-    },
-    {
-      "id": "IMG-02",
-      "titulo": "Suciedad, grietas y charcos tras la lluvia",
-      "estado": "pendiente",
-      "zona": "imagen",
-      "prioridad": "baja",
-      "que": "No existe todavía un sistema de lluvia: hay que decidir si se añade.",
-      "aceptacion": [
-        "Sin coste apreciable con buen tiempo"
-      ],
-      "archivos": [
-        "src/world/surface.ts",
-        "src/world/nature.ts"
-      ],
-      "pruebas": [
-        "rendimiento"
-      ],
-      "dependeDe": [
-        "REN-01"
-      ]
-    },
-    {
-      "id": "IMG-03",
-      "titulo": "Suavizado temporal y luz rebotada en el Borràs",
-      "estado": "pendiente",
-      "zona": "imagen",
-      "prioridad": "baja",
-      "que": "Luz rebotada precalculada; suavizado solo en calidad alta.",
-      "aceptacion": [
-        "Sin estelas detrás de los vehículos"
-      ],
-      "archivos": [
-        "src/world/post.ts",
-        "src/world/town.ts"
-      ],
-      "pruebas": [
-        "rendimiento"
-      ],
-      "dependeDe": [
-        "REN-01"
-      ]
-    },
-    {
-      "id": "IMG-04",
-      "titulo": "Interiores visibles tras los cristales",
-      "estado": "pendiente",
-      "zona": "imagen",
-      "prioridad": "baja",
-      "que": "Interior simulado por sombreador en los escaparates del Borràs.",
-      "aceptacion": [
-        "Sin geometría añadida"
-      ],
-      "archivos": [
-        "src/world/surface.ts",
-        "src/world/town.ts"
-      ],
-      "pruebas": [
-        "rendimiento"
-      ],
-      "dependeDe": []
-    },
-    {
-      "id": "AUD-01",
-      "titulo": "Canciones de la radio",
-      "estado": "hecha",
-      "zona": "contenido",
-      "prioridad": "media",
-      "que": "Tema de la portada y cuatro canciones del autor repartidas por las emisoras.",
-      "aceptacion": [
-        "El tema de Castellbell suena en la portada y cada canción, en la radio del coche",
-        "La carga inicial no crece"
-      ],
-      "archivos": [
-        "public/music"
-      ],
-      "pruebas": [
-        "intro",
-        "radio",
-        "cabina"
-      ],
-      "dependeDe": [],
-      "nota": "La portada usa una versión del tema sin la tercera estrofa; ver decisiones.md. Para añadir canciones, npm run audios.",
-      "flujo": "agentes/flujos/radio.md"
-    },
-    {
-      "id": "ILU-01",
-      "titulo": "Ilustraciones definitivas",
-      "estado": "bloqueada",
-      "zona": "contenido",
-      "prioridad": "baja",
-      "que": "public/img tiene cuatro ilustraciones; la muestra está pendiente de aprobación. Generar imágenes cuesta dinero: no hacerlo sin permiso del autor.",
-      "aceptacion": [
-        "El autor da el visto bueno"
-      ],
-      "archivos": [
-        "public/img"
-      ],
-      "pruebas": [
-        "portada"
-      ],
-      "dependeDe": [],
-      "necesitaDelAutor": "Aprobar o rechazar el estilo de la muestra"
-    },
-    {
-      "id": "VAL-01",
-      "titulo": "Confirmar que el pueblo se reconoce",
-      "estado": "bloqueada",
-      "zona": "contenido",
-      "prioridad": "alta",
-      "que": "Paseo del autor por Joaquim Borràs, avinguda de Catalunya, piscina y Bauma, con lista de errores.",
-      "aceptacion": [
-        "Lista de correcciones convertida en tareas"
-      ],
-      "archivos": [
-        "agentes/tareas.json"
-      ],
-      "pruebas": [],
-      "dependeDe": [],
-      "necesitaDelAutor": "Paseo por el juego y lista de errores"
-    },
-    {
-      "id": "LEG-01",
-      "titulo": "Avisar a los negocios antes de difundir el juego",
-      "estado": "bloqueada",
-      "zona": "contenido",
-      "prioridad": "media",
-      "que": "Aparecen con su nombre real. Conviene informarles y ofrecer retirar el nombre.",
-      "aceptacion": [
-        "El autor confirma que están avisados"
-      ],
-      "archivos": [
-        "src/places/places.json"
-      ],
-      "pruebas": [],
-      "dependeDe": [],
-      "necesitaDelAutor": "Contacto con los negocios"
-    },
-    {
-      "id": "OBJ-01",
-      "titulo": "Objetivo final del juego",
-      "estado": "bloqueada",
-      "zona": "contenido",
-      "prioridad": "alta",
-      "que": "Lo define el autor y se le pregunta cuando lo demás esté terminado: es una petición expresa. El sistema de misiones (MISSIONS en content.ts) ya está preparado. Ningún agente debe inventarlo ni adelantarlo.",
-      "aceptacion": [
-        "El autor ha dado el objetivo por escrito"
-      ],
-      "archivos": [
-        "src/places/content.ts",
-        "src/systems/state.ts"
-      ],
-      "pruebas": [],
-      "dependeDe": [
-        "FAC-01",
-        "FAC-02",
-        "FAC-03",
-        "FAC-04",
-        "FAC-05",
-        "MOB-01",
-        "REN-01",
-        "AUD-01",
-        "VAL-01"
-      ],
-      "necesitaDelAutor": "Definir el objetivo cuando todo lo anterior esté hecho"
-    }
-  ]
+  {
+   "id": "JUE-01",
+   "titulo": "Dinero inicial, hambre, energía, mochila, estanco y centro médico",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Puntos 6, 7, 17 y 22. Detalle en agentes/PLAN-JUEGO.md.",
+   "aceptacion": [
+    "Partida nueva con 100 €; las guardadas se conservan",
+    "Avisos al 30 % y al 10 % y marcha más lenta",
+    "La comida se ve al comprarla y sacia al usarla",
+    "El tabaco y la cerveza restan energía; el centro médico la repone"
+   ],
+   "archivos": [
+    "src/systems/actions.ts",
+    "src/systems/state.ts",
+    "src/game.ts",
+    "src/ui",
+    "src/places/content.ts",
+    "src/places/interior.ts",
+    "src/places/ajustes.ts"
+   ],
+   "pruebas": [
+    "compras"
+   ],
+   "dependeDe": []
+  },
+  {
+   "id": "JUE-02",
+   "titulo": "Golpes, atropellos y reglas de la policía",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Puntos 1 y 5. Detalle en agentes/PLAN-JUEGO.md.",
+   "aceptacion": [
+    "Los coches golpeados se desplazan y giran",
+    "Una persona atropellada cae y se recupera; a los niños no se les hiere",
+    "Estrellas solo por 2 robos seguidos, 4 choques, atropello, agresión o pintada"
+   ],
+   "archivos": [
+    "src/systems/actions.ts",
+    "src/systems/state.ts",
+    "src/game.ts",
+    "src/world/life.ts",
+    "src/vehicles/vehicle.ts"
+   ],
+   "pruebas": [
+    "conduccion",
+    "policia",
+    "persecuciones"
+   ],
+   "dependeDe": [
+    "JUE-01"
+   ]
+  },
+  {
+   "id": "JUE-03",
+   "titulo": "Objetos, armas, caza y pesca",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Puntos 2, 4, 14, 15 y 19. Detalle en agentes/PLAN-JUEGO.md.",
+   "aceptacion": [
+    "Botón de usar y daño según calibre, sin sangre",
+    "Dinero escondido que no se cobra dos veces",
+    "Pesca con peces y cesta visibles, tope de 50 y caña buena a la quinta"
+   ],
+   "archivos": [
+    "src/systems/actions.ts",
+    "src/systems/state.ts",
+    "src/game.ts",
+    "src/systems/minigames.ts",
+    "src/player"
+   ],
+   "pruebas": [
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "JUE-02"
+   ]
+  },
+  {
+   "id": "JUE-04",
+   "titulo": "Cerveza, tragaperras, recreativas y pádel",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Puntos 8, 9, 10 y 29. Detalle en agentes/PLAN-JUEGO.md.",
+   "aceptacion": [
+    "Efecto de dos minutos con opción de reducirlo",
+    "Tragaperras en todos los bares, con dinero ficticio",
+    "Dos recreativas originales y un partido de pádel completo"
+   ],
+   "archivos": [
+    "src/systems/actions.ts",
+    "src/systems/state.ts",
+    "src/game.ts",
+    "src/systems/minigames.ts",
+    "src/places/interior.ts",
+    "src/world/post.ts"
+   ],
+   "pruebas": [],
+   "dependeDe": [
+    "JUE-01"
+   ],
+   "necesitaDelAutor": "Fotos de las pistas de pádel; hasta entonces, posición provisional"
+  },
+  {
+   "id": "JUE-05",
+   "titulo": "Ropa y escala de dinero",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Puntos 3, 11, 12 y 13. Detalle en agentes/PLAN-JUEGO.md.",
+   "aceptacion": [
+    "Ropa con dibujo, marcas solo con su nombre",
+    "Cada peldaño avisa, aparece en el mapa y se guarda",
+    "Con la alcaldía no hay estrellas ni multas"
+   ],
+   "archivos": [
+    "src/systems/actions.ts",
+    "src/systems/state.ts",
+    "src/game.ts",
+    "src/player/wardrobe.ts",
+    "src/vehicles"
+   ],
+   "pruebas": [
+    "dosruedas"
+   ],
+   "dependeDe": [
+    "JUE-01"
+   ]
+  },
+  {
+   "id": "JUE-06",
+   "titulo": "Autobús, pintadas, Bauma, piscina y fútbol",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Puntos 18, 20, 21, 23 y 24. Detalle en agentes/PLAN-JUEGO.md.",
+   "aceptacion": [
+    "El autobús para y lleva al jugador",
+    "Cinco paredes sin detención dan 500 €",
+    "Partido automático que se ve desde la grada, con apuesta previa"
+   ],
+   "archivos": [
+    "src/systems/actions.ts",
+    "src/systems/state.ts",
+    "src/game.ts",
+    "src/world/life.ts",
+    "src/places/exterior.ts",
+    "src/places/content.ts"
+   ],
+   "pruebas": [
+    "trafico",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "JUE-02"
+   ],
+   "necesitaDelAutor": "Foto de las gradas del campo; hasta entonces, posición provisional"
+  },
+  {
+   "id": "JUE-07",
+   "titulo": "Misiones, dos lenguas, armadura y final",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Puntos 25, 26, 27 y 28. Detalle en agentes/PLAN-JUEGO.md.",
+   "aceptacion": [
+    "Diálogos con opciones que cambian el resultado",
+    "Final al completar 10 misiones y final secreto al romper la valla",
+    "La armadura está en el garaje de Joan Grau con la persiana a medio abrir"
+   ],
+   "archivos": [
+    "src/systems/actions.ts",
+    "src/systems/state.ts",
+    "src/game.ts",
+    "src/places/content.ts",
+    "src/world/surround.ts"
+   ],
+   "pruebas": [
+    "limites"
+   ],
+   "dependeDe": [
+    "JUE-03"
+   ]
+  },
+  {
+   "id": "JUE-08",
+   "titulo": "Chat entre jugadores",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Punto 16. Antes de programar, especificación en specs/chat. Detalle en agentes/PLAN-JUEGO.md.",
+   "aceptacion": [
+    "Apagado hasta que cada persona lo activa",
+    "Filtro, límite de mensajes, silenciar y denunciar; sin historial",
+    "Si el servidor falla, el juego sigue igual"
+   ],
+   "archivos": [
+    "src/ui",
+    "index.html",
+    "specs"
+   ],
+   "pruebas": [],
+   "dependeDe": [
+    "JUE-01"
+   ],
+   "necesitaDelAutor": "Cuenta gratuita de Cloudflare para publicar el servidor"
+  },
+  {
+   "id": "BASE-01",
+   "titulo": "Formatear el código de una sola vez",
+   "estado": "pendiente",
+   "zona": "base",
+   "prioridad": "alta",
+   "que": "Hay más de 450 líneas de más de 300 caracteres: dos agentes que toquen la misma línea chocarán en Git. Añadir Prettier (sin punto y coma, comillas simples, 140 columnas), aplicarlo en un único commit sin ningún otro cambio y registrar ese commit en .git-blame-ignore-revs.",
+   "aceptacion": [
+    "npm run check, npm test y npm run build pasan",
+    "El commit solo contiene formato",
+    "No hay ramas tarea/* abiertas mientras se hace"
+   ],
+   "archivos": [
+    "src",
+    "tests",
+    "tools",
+    "package.json"
+   ],
+   "pruebas": [
+    "conduccion",
+    "limites"
+   ],
+   "dependeDe": [],
+   "exclusiva": true
+  },
+  {
+   "id": "BASE-02",
+   "titulo": "Repartir las calles en módulos propios",
+   "estado": "pendiente",
+   "zona": "base",
+   "prioridad": "alta",
+   "que": "Fachada, Rotulos y el mobiliario ya están en src/places/fachada.ts, las utilidades de suelo y mobiliario en src/places/suelo.ts, la plaza en src/places/barcelona.ts y la avinguda en src/places/avinguda.ts. Falta repartir borras.ts: que cada calle viva en src/places/calles/<calle>.ts con una función que recibe el mapa y devuelve sus zonas. Así varias personas pueden modelar calles distintas a la vez. Vigilar las láminas de rótulos: cada una lanza un error si se llena; una zona nueva puede crear la suya con new Rotulos(alto).",
+   "aceptacion": [
+    "El Borràs se ve igual antes y después (comparar capturas)",
+    "Añadir una calle no obliga a tocar borras.ts"
+   ],
+   "archivos": [
+    "src/places/borras.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "aparcabicis",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "BASE-01"
+   ],
+   "exclusiva": true
+  },
+  {
+   "id": "BASE-03",
+   "titulo": "Convertir las pruebas de juego en comprobaciones automáticas",
+   "estado": "pendiente",
+   "zona": "base",
+   "prioridad": "media",
+   "que": "Varios guiones de tools/pruebas solo imprimen datos y capturas, y alguien debe leer el campo «esperado» de pruebas.json. Hacer que cada guion lance un error si el resultado no se cumple.",
+   "aceptacion": [
+    "Romper a propósito la marcha atrás hace fallar «conduccion»",
+    "Las 15 pruebas siguen pasando sin intervención"
+   ],
+   "archivos": [
+    "tools/pruebas"
+   ],
+   "pruebas": [
+    "conduccion",
+    "policia",
+    "rutinas",
+    "limites"
+   ],
+   "dependeDe": []
+  },
+  {
+   "id": "FAC-01",
+   "titulo": "Joaquim Borràs: resto de fachadas",
+   "estado": "bloqueada",
+   "zona": "fachadas",
+   "prioridad": "alta",
+   "que": "Tramos sin modelar a ambos lados de La Cova. Índices de edificio: hacia el este, 74, 70 y 69; en la esquina de Cal Mau, 330, 328, 327, 325 y 326; acera de enfrente, 224, 227, 232, 233 y 238.",
+   "aceptacion": [
+    "El autor reconoce el tramo sin leer los rótulos",
+    "Puertas, terrazas y aparcabicis siguen accesibles",
+    "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
+   ],
+   "archivos": [
+    "src/places/borras.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "edificios",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "BASE-02"
+   ],
+   "necesitaDelAutor": "Fotos de frente, una por cada dos o tres casas, con calle y número",
+   "flujo": "agentes/flujos/fachada.md"
+  },
+  {
+   "id": "FAC-02",
+   "titulo": "Avinguda de Catalunya: tramo de El Racó",
+   "estado": "bloqueada",
+   "zona": "fachadas",
+   "prioridad": "alta",
+   "que": "Hechos en src/places/avinguda.ts: Santos Tyres, tienda de ropa, farmacia, Grau, parroquia, inicio del paseo, paseo y pisos rojos. Quedan El Racó de Castellbell y su entorno: índices 203, 202, 145, 144 y 143 en un lado; 195, 274, 277, 291 y 278 en el otro. El bloque 205/206 de la acera de enfrente está resuelto con lo poco que se ve en las fotos.",
+   "aceptacion": [
+    "El autor reconoce el tramo sin leer los rótulos",
+    "Puertas, terrazas y aparcabicis siguen accesibles",
+    "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
+   ],
+   "archivos": [
+    "src/places/avinguda.ts"
+   ],
+   "pruebas": [
+    "avinguda",
+    "limites",
+    "edificios",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "BASE-02"
+   ],
+   "necesitaDelAutor": "Fotos de frente de El Racó y de la acera de los bloques 205 y 206",
+   "flujo": "agentes/flujos/fachada.md"
+  },
+  {
+   "id": "FAC-03",
+   "titulo": "Sant Jeroni: de la plaça de Barcelona a la Bauma",
+   "estado": "bloqueada",
+   "zona": "fachadas",
+   "prioridad": "alta",
+   "que": "La rotonda, el parque y los edificios de su contorno ya están en src/places/barcelona.ts. Quedan las casas del tramo siguiente: índices 414, 415, 413 y 417, y revisar bonÀrea (385) con una foto de frente.",
+   "aceptacion": [
+    "El autor reconoce el tramo sin leer los rótulos",
+    "Puertas, terrazas y aparcabicis siguen accesibles",
+    "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
+   ],
+   "archivos": [
+    "src/places/barcelona.ts"
+   ],
+   "pruebas": [
+    "plaza",
+    "limites",
+    "compras",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "BASE-02"
+   ],
+   "necesitaDelAutor": "Fotos de frente de bonÀrea y de las casas de Sant Jeroni pasada la plaza",
+   "flujo": "agentes/flujos/fachada.md"
+  },
+  {
+   "id": "FAC-04",
+   "titulo": "Carrer de Sant Geroni",
+   "estado": "bloqueada",
+   "zona": "fachadas",
+   "prioridad": "media",
+   "que": "El Hostal Nou y sus vecinos 610 y 605 ya están; faltan 609, la Braseria Castellbell y el resto del tramo.",
+   "aceptacion": [
+    "El autor reconoce el tramo sin leer los rótulos",
+    "Puertas, terrazas y aparcabicis siguen accesibles",
+    "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
+   ],
+   "archivos": [
+    "src/places/borras.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "edificios",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "BASE-02"
+   ],
+   "necesitaDelAutor": "Fotos de frente y una general del tramo",
+   "flujo": "agentes/flujos/fachada.md"
+  },
+  {
+   "id": "FAC-05",
+   "titulo": "Calles interiores del Borràs",
+   "estado": "bloqueada",
+   "zona": "fachadas",
+   "prioridad": "baja",
+   "que": "Con menos detalle que las principales: zócalo, colores, puertas, persianas y balcones correctos.",
+   "aceptacion": [
+    "El autor reconoce el tramo sin leer los rótulos",
+    "Puertas, terrazas y aparcabicis siguen accesibles",
+    "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
+   ],
+   "archivos": [
+    "src/places/borras.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "BASE-02",
+    "FAC-01",
+    "FAC-02",
+    "FAC-03",
+    "FAC-04"
+   ],
+   "necesitaDelAutor": "Una foto general por calle",
+   "flujo": "agentes/flujos/fachada.md"
+  },
+  {
+   "id": "MOB-01",
+   "titulo": "Mobiliario urbano del Borràs",
+   "estado": "pendiente",
+   "zona": "fachadas",
+   "prioridad": "media",
+   "que": "Joaquim Borràs ya tiene papelera, farolas, marquesina, señales y paso de peatones. El paseo ya tiene bancos, papeleras, árboles y señales. Extender a las demás calles: bancos, bolardos, cables, macetas y árboles de alineación.",
+   "aceptacion": [
+    "Ninguna pieza corta el paso en aceras ni calzada",
+    "Las piezas repetidas se dibujan instanciadas o fundidas"
+   ],
+   "archivos": [
+    "src/places/exterior.ts",
+    "src/places/borras.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "rutinas",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "BASE-02"
+   ]
+  },
+  {
+   "id": "MAP-01",
+   "titulo": "Ajustar las vallas al término municipal",
+   "estado": "pendiente",
+   "zona": "mapa",
+   "prioridad": "media",
+   "que": "Hoy las vallas de obra siguen el borde del mapa calculado. Llevarlas al límite real de Castellbell i el Vilar donde caiga dentro, y mantener el borde actual donde no.",
+   "aceptacion": [
+    "La prueba «limites» da fuera 0 y nodosFuera 0",
+    "El tráfico no se acumula en los cortes"
+   ],
+   "archivos": [
+    "src/world/surround.ts",
+    "src/world/map.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "rutinas",
+    "persecuciones"
+   ],
+   "dependeDe": []
+  },
+  {
+   "id": "MAP-02",
+   "titulo": "Alturas y cubiertas con el LiDAR del ICGC",
+   "estado": "pendiente",
+   "zona": "mapa",
+   "prioridad": "baja",
+   "que": "Los datos son CC BY 4.0. Sustituir la altura estimada por plantas por la medida, y deducir la orientación de las cubiertas. Es trabajo de tools/bake-map; public/map debe seguir por debajo de 1,5 MB.",
+   "aceptacion": [
+    "npm test pasa: ningún edificio flota",
+    "Atribución al ICGC actualizada"
+   ],
+   "archivos": [
+    "tools/bake-map",
+    "public/map",
+    "src/world/town.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "rendimiento"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/mapa.md"
+  },
+  {
+   "id": "MAP-03",
+   "titulo": "Situar los contenedores en su sitio real",
+   "estado": "bloqueada",
+   "zona": "mapa",
+   "prioridad": "baja",
+   "que": "Las posiciones de CONTAINERS son provisionales.",
+   "aceptacion": [
+    "Los vecinos tiran la basura sin atravesar paredes"
+   ],
+   "archivos": [
+    "src/world/surround.ts"
+   ],
+   "pruebas": [
+    "rutinas"
+   ],
+   "dependeDe": [],
+   "necesitaDelAutor": "Calle y número aproximado de cada isla de contenedores"
+  },
+  {
+   "id": "REN-01",
+   "titulo": "Volver al presupuesto de triángulos en La Cova",
+   "estado": "pendiente",
+   "zona": "rendimiento",
+   "prioridad": "alta",
+   "que": "Calidad media: unos 600.000 triángulos frente a 500.000. Lo que más pesa, según la prueba «rendimiento», son las sombras (unos 180.000), el tráfico y los aparcados (unos 95.000) y las personas. Los identificadores de grupo de esa prueba cambian en cada ejecución.",
+   "aceptacion": [
+    "q1 por debajo de [220, 500] en la prueba «rendimiento»",
+    "Sin saltos visibles de detalle a menos de 25 m"
+   ],
+   "archivos": [
+    "src/world",
+    "src/vehicles",
+    "src/player/people.ts"
+   ],
+   "pruebas": [
+    "rendimiento",
+    "trafico"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/rendimiento.md"
+  },
+  {
+   "id": "REN-02",
+   "titulo": "Segundo nivel de detalle para personas lejanas",
+   "estado": "pendiente",
+   "zona": "rendimiento",
+   "prioridad": "media",
+   "que": "Mallas reducidas o carteles a partir de unos 25 m. Las personas actuales vienen de tools/people/strip.mjs.",
+   "aceptacion": [
+    "14 personas a la vez en calidad media dentro del presupuesto"
+   ],
+   "archivos": [
+    "src/player/people.ts",
+    "tools/people",
+    "public/people"
+   ],
+   "pruebas": [
+    "rendimiento",
+    "rutinas"
+   ],
+   "dependeDe": []
+  },
+  {
+   "id": "REN-03",
+   "titulo": "Medir en móviles reales",
+   "estado": "bloqueada",
+   "zona": "rendimiento",
+   "prioridad": "alta",
+   "que": "Con ?debug aparecen fotogramas, calidad, llamadas y triángulos. Aquí solo se ha medido con dibujo por software, que no sirve para juzgar la fluidez.",
+   "aceptacion": [
+    "Tabla de modelos y fotogramas en agentes/recomendaciones.md"
+   ],
+   "archivos": [
+    "agentes/recomendaciones.md"
+   ],
+   "pruebas": [],
+   "dependeDe": [],
+   "necesitaDelAutor": "Modelo de móvil y captura con ?debug junto a La Cova"
+  },
+  {
+   "id": "VID-01",
+   "titulo": "Vecinos que pasean al perro",
+   "estado": "pendiente",
+   "zona": "vida",
+   "prioridad": "media",
+   "que": "Escena nueva en scenes.ts, con un perro animado sencillo y correa.",
+   "aceptacion": [
+    "La prueba «rutinas» da menos del 3 % dentro de muros",
+    "Observable en 3 minutos en una calle interior"
+   ],
+   "archivos": [
+    "src/world/scenes.ts"
+   ],
+   "pruebas": [
+    "rutinas",
+    "rendimiento"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/escena-vecinal.md"
+  },
+  {
+   "id": "VID-02",
+   "titulo": "Vecinos que barren y riegan",
+   "estado": "pendiente",
+   "zona": "vida",
+   "prioridad": "baja",
+   "que": "Dos escenas de portal con escoba y manguera o regadera, en horario de mañana.",
+   "aceptacion": [
+    "La prueba «rutinas» da menos del 3 % dentro de muros"
+   ],
+   "archivos": [
+    "src/world/scenes.ts",
+    "src/player/avatar.ts"
+   ],
+   "pruebas": [
+    "rutinas"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/escena-vecinal.md"
+  },
+  {
+   "id": "TRA-01",
+   "titulo": "Patrulla de la policía local",
+   "estado": "pendiente",
+   "zona": "trafico",
+   "prioridad": "media",
+   "que": "El coche ya existe con su decoración y barra de luces, y aparece al perseguir. Falta que circule de patrulla sin perseguir y que los rotativos destellen.",
+   "aceptacion": [
+    "Un coche patrulla visible en 5 minutos de paseo",
+    "Al ganar búsqueda, la patrulla cercana se une"
+   ],
+   "archivos": [
+    "src/world/life.ts",
+    "src/vehicles/vehicle.ts"
+   ],
+   "pruebas": [
+    "policia",
+    "persecuciones",
+    "rutinas"
+   ],
+   "dependeDe": []
+  },
+  {
+   "id": "TRA-02",
+   "titulo": "Ceda el paso y pasos de peatones",
+   "estado": "pendiente",
+   "zona": "trafico",
+   "prioridad": "media",
+   "que": "El tráfico frena ante quien tiene delante, pero no respeta prioridades en cruces ni cede a quien espera en el paso.",
+   "aceptacion": [
+    "«rutinas» mantiene los atascos en 0 o en un episodio aislado"
+   ],
+   "archivos": [
+    "src/world/life.ts"
+   ],
+   "pruebas": [
+    "rutinas",
+    "trafico"
+   ],
+   "dependeDe": []
+  },
+  {
+   "id": "TRA-03",
+   "titulo": "Persecuciones que no llegan",
+   "estado": "pendiente",
+   "zona": "trafico",
+   "prioridad": "baja",
+   "que": "En una de cada diez simulaciones el coche patrulla se queda trabado junto a varios aparcados (por ejemplo, cerca de -27,-62). Se mejoró de 9 de 14 a 12 de 14 con esquiva y un breve paso sin choque.",
+   "aceptacion": [
+    "«persecuciones» llega a 10 de 10 sin atravesar coches a la vista del jugador"
+   ],
+   "archivos": [
+    "src/world/life.ts"
+   ],
+   "pruebas": [
+    "persecuciones",
+    "policia"
+   ],
+   "dependeDe": []
+  },
+  {
+   "id": "IMG-01",
+   "titulo": "Sombras en cascada y texturas de 1K cerca",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "baja",
+   "que": "Solo en calidad alta.",
+   "aceptacion": [
+    "q2 por debajo de [350, 1000]",
+    "La calidad media no cambia"
+   ],
+   "archivos": [
+    "src/world/nature.ts",
+    "src/world/surface.ts",
+    "src/game.ts"
+   ],
+   "pruebas": [
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "REN-01"
+   ]
+  },
+  {
+   "id": "IMG-02",
+   "titulo": "Suciedad, grietas y charcos tras la lluvia",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "baja",
+   "que": "No existe todavía un sistema de lluvia: hay que decidir si se añade.",
+   "aceptacion": [
+    "Sin coste apreciable con buen tiempo"
+   ],
+   "archivos": [
+    "src/world/surface.ts",
+    "src/world/nature.ts"
+   ],
+   "pruebas": [
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "REN-01"
+   ]
+  },
+  {
+   "id": "IMG-03",
+   "titulo": "Suavizado temporal y luz rebotada en el Borràs",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "baja",
+   "que": "Luz rebotada precalculada; suavizado solo en calidad alta.",
+   "aceptacion": [
+    "Sin estelas detrás de los vehículos"
+   ],
+   "archivos": [
+    "src/world/post.ts",
+    "src/world/town.ts"
+   ],
+   "pruebas": [
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "REN-01"
+   ]
+  },
+  {
+   "id": "IMG-04",
+   "titulo": "Interiores visibles tras los cristales",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "baja",
+   "que": "Interior simulado por sombreador en los escaparates del Borràs.",
+   "aceptacion": [
+    "Sin geometría añadida"
+   ],
+   "archivos": [
+    "src/world/surface.ts",
+    "src/world/town.ts"
+   ],
+   "pruebas": [
+    "rendimiento"
+   ],
+   "dependeDe": []
+  },
+  {
+   "id": "AUD-01",
+   "titulo": "Canciones de la radio",
+   "estado": "hecha",
+   "zona": "contenido",
+   "prioridad": "media",
+   "que": "Tema de la portada y cuatro canciones del autor repartidas por las emisoras.",
+   "aceptacion": [
+    "El tema de Castellbell suena en la portada y cada canción, en la radio del coche",
+    "La carga inicial no crece"
+   ],
+   "archivos": [
+    "public/music"
+   ],
+   "pruebas": [
+    "intro",
+    "radio",
+    "cabina"
+   ],
+   "dependeDe": [],
+   "nota": "La portada usa una versión del tema sin la tercera estrofa; ver decisiones.md. Para añadir canciones, npm run audios.",
+   "flujo": "agentes/flujos/radio.md"
+  },
+  {
+   "id": "ILU-01",
+   "titulo": "Ilustraciones definitivas",
+   "estado": "bloqueada",
+   "zona": "contenido",
+   "prioridad": "baja",
+   "que": "public/img tiene cuatro ilustraciones; la muestra está pendiente de aprobación. Generar imágenes cuesta dinero: no hacerlo sin permiso del autor.",
+   "aceptacion": [
+    "El autor da el visto bueno"
+   ],
+   "archivos": [
+    "public/img"
+   ],
+   "pruebas": [
+    "portada"
+   ],
+   "dependeDe": [],
+   "necesitaDelAutor": "Aprobar o rechazar el estilo de la muestra"
+  },
+  {
+   "id": "VAL-01",
+   "titulo": "Confirmar que el pueblo se reconoce",
+   "estado": "bloqueada",
+   "zona": "contenido",
+   "prioridad": "alta",
+   "que": "Paseo del autor por Joaquim Borràs, avinguda de Catalunya, piscina y Bauma, con lista de errores.",
+   "aceptacion": [
+    "Lista de correcciones convertida en tareas"
+   ],
+   "archivos": [
+    "agentes/tareas.json"
+   ],
+   "pruebas": [],
+   "dependeDe": [],
+   "necesitaDelAutor": "Paseo por el juego y lista de errores"
+  },
+  {
+   "id": "LEG-01",
+   "titulo": "Avisar a los negocios antes de difundir el juego",
+   "estado": "bloqueada",
+   "zona": "contenido",
+   "prioridad": "media",
+   "que": "Aparecen con su nombre real. Conviene informarles y ofrecer retirar el nombre.",
+   "aceptacion": [
+    "El autor confirma que están avisados"
+   ],
+   "archivos": [
+    "src/places/places.json"
+   ],
+   "pruebas": [],
+   "dependeDe": [],
+   "necesitaDelAutor": "Contacto con los negocios"
+  },
+  {
+   "id": "OBJ-01",
+   "titulo": "Objetivo final del juego",
+   "estado": "pendiente",
+   "zona": "contenido",
+   "prioridad": "alta",
+   "que": "Definido por el autor: el juego acaba al completar 10 misiones; hay un final secreto con la armadura. Se implementa en JUE-07.",
+   "aceptacion": [
+    "El autor ha dado el objetivo por escrito"
+   ],
+   "archivos": [
+    "src/places/content.ts",
+    "src/systems/state.ts"
+   ],
+   "pruebas": [],
+   "dependeDe": [
+    "JUE-07"
+   ]
+  }
+ ]
 }

@@ -5,7 +5,8 @@ No las cambies sin consultar al autor.
 | Decisión | Motivo |
 |---|---|
 | Three.js y web estática, no Unity ni Godot | Carga rápida en el móvil y publicación gratuita |
-| Un jugador, sin registro, partida en el dispositivo | Sin servidor ni tratamiento de datos |
+| Un jugador, sin registro, partida en el dispositivo | Sin tratamiento de datos. Excepción: el chat voluntario |
+| Chat en Cloudflare gratuito, texto libre moderado | El autor descarta servicios de pago; permite moderar sin exponer la IP de cada jugador a los demás |
 | Prioridad al Borràs | Es donde el autor quiere el detalle |
 | Mapa cerrado con vallas de obra | Evita mostrar un exterior vacío |
 | Montserrat al fondo | Se ve desde el pueblo |
@@ -21,9 +22,11 @@ No las cambies sin consultar al autor.
 | La parroquia se asienta sobre un terraplén (`PARROQUIA` en `ajustes.ts`) | El modelo de elevaciones casi no recoge el desnivel que se ve en las fotos |
 | La farmacia está en la esquina con el carrer Londres | Así aparece en las fotos; la coordenada de origen la situaba a mitad del bloque |
 | Bar Jackpot abierto en el juego | Petición expresa del autor |
-| Encargos, multas y policía sin violencia | Juego apto para compartir en el pueblo |
+| Acción sin sangre ni muertes; los niños no pueden ser heridos | Decisión del autor: sustituye a «sin violencia» y sigue siendo apto para compartir |
+| Estanco, gradas y pádel en posición provisional | El autor enviará fotos |
+| La armadura está en un garaje de Joan Grau, sin número ni datos que identifiquen la finca | Lugar elegido por el autor; es una propiedad real |
 | Alcohol: solo baja con el tiempo; conducir bebido se multa | Rigor sanitario |
 | Tragaperras con dinero ficticio y ventaja de la casa | No presentar el juego como rentable |
 | Radio con canciones de Suno del autor | Las emisoras sin canciones suenan con música generada por código |
 | El tema de la portada va sin su tercera estrofa | Alude a personas reales reconocibles; solo el autor decide si se restituye |
-| Objetivo del juego, al final | El autor quiere decidirlo con todo terminado |
+| El juego acaba al completar 10 misiones; final secreto con la armadura | Decisión del autor |

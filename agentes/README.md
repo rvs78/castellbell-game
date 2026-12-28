@@ -8,6 +8,7 @@ Esta carpeta contiene lo que necesita una persona o una IA para continuar el pro
 | [`coordinacion.md`](coordinacion.md) | Reservar una tarea, evitar choques, entregar y revisar |
 | [`arquitectura.md`](arquitectura.md) | Cómo está hecho el juego y convenciones que no se deducen a simple vista |
 | [`decisiones.md`](decisiones.md) | Lo que ya se decidió y por qué |
+| [`PLAN-JUEGO.md`](PLAN-JUEGO.md) | **Plan en curso**: los 29 puntos del autor en ocho entregas, `JUE-01` a `JUE-08` |
 | [`recomendaciones.md`](recomendaciones.md) | Por dónde seguir, trampas conocidas y medidas de rendimiento |
 | [`flujos/`](flujos) | Guías paso a paso |
 
