@@ -39,6 +39,7 @@ const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vec
 const ESCONDITE: [number, number, number] = [-593, -827, 2.93]
 export class Game {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, .15, 12000); r: THREE.WebGLRenderer; sky: Sky; terrain!: Terrain; forest!: Forest; ext!: Exterior; life!: Life; input: Input; audio = new Audio(); state!: State; act!: Actions; me!: Hero; fire!: Fireworks; /** Chispas y polvo de cerca. */ chispa!: Fireworks
+  /** Estado que los módulos enseñan a las pruebas de juego. */ expuesto: Record<string, unknown> = {}
   mode: Mode = 'home'; room: Room | null = null; x = 0; y = 0; z = 0; vy = 0; yaw = 0; swim = false; air = false; car: Vehicle | null = null; mine: Vehicle | null = null; /** Moto, bici o patinete propio. */ dos: Vehicle | null = null; private caida = 0; private vuelo = [0, 0]; private tic = 0; extras: Vehicle[] = []; paid = false; quality = 2; fps = 60; time = 0
   /** Marcador del partido en curso. */ marcador: Marcador | null = null
   /** Efecto de la bebida, de 0 a 1. */ ebrio = 0; /** Cámara fija de un minijuego: desde dónde y hacia dónde. */ fija: [THREE.Vector3, THREE.Vector3] | null = null

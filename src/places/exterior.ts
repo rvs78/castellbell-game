@@ -8,7 +8,7 @@ import { buildBorras } from './borras'
 import { buildPiscina } from './piscina'
 
 /** Locales con fachada propia, modelada según las fotografías. */
-const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn', 'bonarea', 'taller', 'farmacia', 'cap', 'padel', 'casa', 'helipuerto'])
+const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn', 'bonarea', 'taller', 'farmacia', 'cap', 'padel', 'casa', 'helipuerto', 'futbol'])
 
 export interface Seat { place: string; x: number; y: number; z: number; yaw: number; taken?: boolean }
 /** Pistas de petanca y recinto de la fiesta. `a` gira la pista; se lanza hacia su -z local. */
@@ -34,7 +34,7 @@ export class Exterior {
   borras: ReturnType<typeof buildBorras>
   constructor(private map: WorldMap) {
     this.borras = buildBorras(map, this.seats); this.group.add(this.borras.group)
-    this.skip.add(map.place('bauma').g); this.skip.add(map.place('castell').g); this.skip.add(map.place('vilar').g); this.skip.add(map.buildings[170].g)
+    this.skip.add(map.place('bauma').g); this.skip.add(map.place('castell').g); this.skip.add(map.place('vilar').g); this.skip.add(map.buildings[170].g); this.skip.add(map.buildings[1251].g) /* bajo las gradas */
     this.signs(); for (const p of map.places) this.place(p); this.lamps(); this.square(); this.fair()
   }
   private mesh(g: Geo) { if (!g.n) return; const m = new THREE.Mesh(g.build(), solid); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; this.group.add(m); return m }
@@ -119,8 +119,8 @@ export class Exterior {
     f.box(g, w, 7, d, 0, 3, -d / 2, st); g.layer = L.roof + 1; f.geo(g, prism(w + .7, 2.6, d + .6), 0, 6.4, -d / 2, '#a9573a'); g.layer = L.stone + 1; f.box(g, 1.6, 2.7, .3, 0, 1.35, .05, '#4b2f1d'); f.geo(g, new THREE.CylinderGeometry(.6, .6, .3, 10).rotateX(Math.PI / 2), 0, 5, .05, '#2d2723')
     f.box(g, 3.2, 12, 3.2, -w / 2 + 1, 5.5, -2.2, '#bd9f7a'); f.box(g, 1, 1.7, 3.3, -w / 2 + 1, 9.6, -2.2, '#2d2723'); f.box(g, 3.3, 1.7, 1, -w / 2 + 1, 9.6, -2.2, '#2d2723'); f.geo(g, new THREE.ConeGeometry(2.5, 2, 4).rotateY(Math.PI / 4), -w / 2 + 1, 12.5, -2.2, '#a9573a')
   }
-  poolBox = { x: 0, z: 0, hx: 19, hz: 15, a: 0, y: 0 }; gate = { x: 0, z: 0, nx: 0, nz: 1 }
-  private pool(g: Geo, p: Place) { const q = buildPiscina(this.map, g, p); this.gateSolid = q.gate; Object.assign(this.poolBox, q.box); Object.assign(this.gate, { x: p.x, z: p.z, nx: p.nx, nz: p.nz }) }
+  poolBox = { x: 0, z: 0, hx: 19, hz: 15, a: 0, y: 0 }; /** Vasos en coordenadas del recinto, el grande primero. */ vasos: { u0: number; u1: number; v0: number; v1: number }[] = []; gate = { x: 0, z: 0, nx: 0, nz: 1 }
+  private pool(g: Geo, p: Place) { const q = buildPiscina(this.map, g, p); this.gateSolid = q.gate; Object.assign(this.poolBox, q.box); this.vasos = q.vasos; Object.assign(this.gate, { x: p.x, z: p.z, nx: p.nx, nz: p.nz }) }
   gateSolid: { r: number[]; bottom: number; top: number } | null = null
   openGate(o: boolean) { if (this.gateSolid) this.gateSolid.top = o ? -1e6 : this.poolBox.y + 2 }
   inPool(x: number, z: number) { const b = this.poolBox, dx = x - b.x, dz = z - b.z, c = Math.cos(b.a), s = Math.sin(b.a); return Math.abs(dx * c - dz * s) < b.hx && Math.abs(dx * s + dz * c) < b.hz }

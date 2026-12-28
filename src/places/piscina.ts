@@ -37,5 +37,5 @@ export function buildPiscina(map: WorldMap, g: Geo, p: Place) {
   for (const e of [-1.7, 1.7]) box(.35, 2.6, .35, -hx, 0, gv + e, '#eceae2', L.plaster + 1); box(.3, .5, 3.9, -hx, 2.6, gv, '#eceae2', L.plaster + 1); box(.32, .3, 3, -hx, 2.7, gv, '#1f7fa8')
   const [x, z] = at(-hx, gv), gate = { r: boxRing(x, z, .12, 1.6, R.a), bottom: Y - 3, top: Y + 2 }; map.addSolid(gate); box(1.5, 2.5, 2, -hx + 2.4, 0, gv + 3.4, '#eceae2', L.plaster + 1); box(.06, .9, 1.4, -hx + 1.63, 1.1, gv + 3.4, '#10161a', GLASS); box(1.9, .12, 2.4, -hx + 2.4, 2.5, gv + 3.4, '#c98b6c', L.roof + 1); { const [a, b] = at(-hx + 2.4, gv + 3.4); map.addSolid({ r: boxRing(a, b, .75, 1, R.a), bottom: Y - 3, top: Y + 2.5 }) }
   Object.assign(p, { x, z, nx: -c, nz: s }); p.y = map.terrain(p.x + p.nx * 1.5, p.z + p.nz * 1.5); void inP
-  return { gate, box: { x: R.x, z: R.z, hx, hz, a: R.a, y: Y } }
+  return { gate, vasos: B, box: { x: R.x, z: R.z, hx, hz, a: R.a, y: Y } }
 }

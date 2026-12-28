@@ -19,7 +19,7 @@ export const SHOP: Record<string, { title: string; items: Item[] }> = {
   rebost: { title: 'Pan y despensa', items: [I('pa', 'Pan de payés', 2.4), I('oli', 'Aceite de oliva', 8.9), I('galetes', 'Galletas', 1.9)] },
   fruita: { title: 'Fruta y bebidas', items: [I('tomaquet', 'Tomates de colgar', 2.6), I('pomes', 'Manzanas', 2.2), I('aigua6', 'Pack de agua', 2.1)] },
 }
-export const ITEM_NAME: Record<string, string> = Object.fromEntries([{ senglar: 'Estofado de jabalí', peixriu: 'Pescado del río', id: 'cigarret', name: 'Cigarrillos' }, { id: 'caramels', name: 'Caramelos de menta' }, ...Object.values(SHOP).flatMap(s => s.items), ...Object.values(MENUS).flat()].map(i => [i.id, i.name]))
+export const ITEM_NAME: Record<string, string> = Object.fromEntries([{ senglar: 'Estofado de jabalí', peixriu: 'Pescado del río', id: 'cigarret', name: 'Cigarrillos' }, { id: 'esprai', name: 'Juego de espráis' }, { id: 'caramels', name: 'Caramelos de menta' }, ...Object.values(SHOP).flatMap(s => s.items), ...Object.values(MENUS).flat()].map(i => [i.id, i.name]))
 export const CHAT = [
   '¿Has visto cómo baja hoy el Llobregat? Después de la lluvia se pone marrón.', 'Si vas a La Cova, pide el vermut fuera. Dentro también, pero fuera se está mejor.', 'Dicen que por la noche hay quien se cuela en la piscina. Yo no he dicho nada.',
   'Desde el castillo se ve Montserrat entero. La subida se hace larga, eso sí.', 'El viernes y el sábado por la noche hay fiesta. Y petardos, para disgusto del perro.', 'Ojo con correr por la avenida, que la Guàrdia Municipal está muy atenta.',
@@ -35,9 +35,13 @@ export const DOOR = {
   favor: ['¿Me harías un favor? Necesito {i} del bonÀrea y tengo la pierna fatal.', 'Estoy con la comida a medias y me falta {i}. ¿Me lo traes del bonÀrea?'],
 }
 export const OFFICE = [{ q: '¿Qué puedo hacer en el pueblo?', a: 'Bañarse en la piscina, subir al castillo, jugar a la petanca… y los viernes y sábados por la noche, fiesta en la plaza.' }, { q: 'Quiero empadronarme.', a: 'Traiga el DNI, el contrato, una factura y paciencia. O vuelva el martes, que está Ferran.' }, { q: '¿Cuándo pasa el tren?', a: 'A su hora. Lo que no le puedo decir es a cuál.' }]
-export interface Heritage { id: string; title: string; text: string; src: string }
+export interface Heritage { id: string; title: string; text: string; src: string; /** Apartados de la ficha ampliada y su fuente. */ mas?: [string, string][]; enlace?: [string, string] }
 export const HERITAGE: Heritage[] = [
-  { id: 'bauma', title: 'Sagrada Família de la Bauma', text: 'Iglesia de la colonia textil de la Bauma, obra modernista del arquitecto Alexandre Soler i March. Se levantó entre 1905 y 1908.\nLa riada de 1971 la dañó gravemente y los propios vecinos la reconstruyeron. En la fachada, la línea azul recuerda aquella crecida.', src: 'Viquipèdia, «La Sagrada Família de la Bauma»' },
+  { id: 'bauma', title: 'Sagrada Família de la Bauma', text: 'Iglesia de la colonia textil de la Bauma, obra modernista del arquitecto Alexandre Soler i March. Se levantó entre 1905 y 1908.\nLa riada de 1971 la dañó gravemente y los propios vecinos la reconstruyeron. En la fachada, la línea azul recuerda aquella crecida.', src: 'Viquipèdia, «La Sagrada Família de la Bauma»', mas: [
+    ['Una iglesia para la colonia', 'La promovió Joan Vial para quienes trabajaban en la fábrica. Las obras empezaron en 1905 y la inauguró el obispo Torras i Bages el 3 de mayo de 1908.'],
+    ['El agua de 1971', 'La crecida del Llobregat dejó su altura marcada en el muro. Vecinos y vecinas pusieron las manos para volver a abrirla.'],
+    ['Cómo está hoy', 'El inventario de patrimonio, con datos de 2016, la describe cerrada por desprendimientos y con los vitrales tapiados. Su estado puede haber cambiado desde entonces.']
+  ], enlace: ['Mapa de Patrimoni Cultural, Diputació de Barcelona', 'https://patrimonicultural.diba.cat/print/pdf/node/45117'] },
   { id: 'castell', title: 'Castell de Castellbell', text: 'Aparece documentado en el año 924 como Castelobello. Se alza sobre un peñasco rodeado por un meandro del Llobregat.\nEn 1719 lo mandó destruir su propio dueño, el segundo marqués de Castellbell, para que no lo ocuparan los miquelets. Es bien cultural de interés nacional.', src: 'Viquipèdia, «Castell de Castellbell»' },
   { id: 'pontvell', title: 'Pont Vell', text: 'Puente medieval en lomo de asno, de sillares de gres. Une las dos orillas del Llobregat a los pies del castillo.\nEn el siglo XVI se cobraba peaje por cruzarlo. Se restauró entre 1984 y 1987.', src: 'Catalunya Medieval, «Pont Vell»' },
   { id: 'vilar', title: 'Santa Maria del Vilar', text: 'Documentada ya en el siglo XI. El edificio actual es del XVIII, con una sola nave y cuatro capillas laterales.\nFue parroquia desde 1859 y el campanario se añadió hacia 1910.', src: 'Viquipèdia, «Santa Maria del Vilar»' },

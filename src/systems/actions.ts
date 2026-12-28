@@ -118,7 +118,7 @@ export class Actions {
   /** Deja pasar unas horas. */
   pass(h: number) { const d = this.s.d; descansa(d, h); d.hour += h; while (d.hour >= 24) { d.hour -= 24; d.day++ } d.drunk = Math.max(0, d.drunk - h * .4); d.heat = d.wanted = 0 }
   private async card(id: string) {
-    const h = HERITAGE.find(q => q.id === id); if (!h) return; const nu = !this.s.d.cards.includes(id); this.g.audio.play('camera'); if (nu) { this.s.d.cards.push(id); this.s.earn(10) } this.s.emit({ type: 'card', id }); await this.ui.card(h.title, h.text, [], { img: `${id}.webp`, html: `<p style="font-size:14px">Fuente: ${esc(h.src)}</p>`, close: nu ? 'Guardar la ficha y cobrar 10 €' : 'Cerrar' })
+    const h = HERITAGE.find(q => q.id === id); if (!h) return; const nu = !this.s.d.cards.includes(id); this.g.audio.play('camera'); if (nu) { this.s.d.cards.push(id); this.s.earn(10) } this.s.emit({ type: 'card', id }); await this.ui.card(h.title, h.text, [], { img: `${id}.webp`, html: `${(h.mas ?? []).map(([t, x]) => `<h3>${esc(t)}</h3><p>${esc(x)}</p>`).join('')}<p style="font-size:14px">Fuente: ${esc(h.src)}${h.enlace ? `; <a href="${esc(h.enlace[1])}" target="_blank" rel="noopener">${esc(h.enlace[0])}</a>` : ''}</p>`, close: nu ? 'Guardar la ficha y cobrar 10 €' : 'Cerrar' })
   }
   private async knock(d: Door) {
     const g = this.g, t = this.knocked.get(d) ?? -999; g.mode = 'busy'; g.me.pose = 'knock'; g.yaw = Math.atan2(-d.nx, -d.nz); g.audio.play('knock'); await wait(1100); g.me.pose = 'idle'; g.camYaw = g.yaw + .75; g.camPitch = .14; this.s.emit({ type: 'knock' }); const again = g.time - t < 60; this.knocked.set(d, g.time); const r = again ? .4 : Math.random(), late = this.s.d.hour < 8 || this.s.d.hour > 22.5

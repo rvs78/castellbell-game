@@ -5,7 +5,7 @@ import { consume, desgasta } from './vital'
 import type { Pesca } from './pescar'
 import { anota, perdona, type Falta, type Faltas } from './ley'
 
-export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit' | 'slot' | 'arcade' | 'padel' | 'hito'
+export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit' | 'slot' | 'arcade' | 'padel' | 'hito' | 'bus' | 'partido' | 'pintada'
 export interface GameEvent { type: EventType; id?: string; n?: number }
 export interface MissionStep { text: string; on: EventType; id?: string; count?: number }
 export interface Mission { id: string; title: string; steps: MissionStep[]; reward: number; next?: string }
@@ -21,6 +21,8 @@ export interface Save {
   /** Alcohol reciente, efecto reducido y récords de los minijuegos. */
   copas?: Copas; suave?: boolean; record?: Record<string, number>
   /** Escala de dinero conseguida, avisos dados, ropa comprada y dónde quedó el helicóptero (x, z, rumbo). */
+  /** Paredes pintadas seguidas sin detención, dibujos (imagen reducida) y si ya se cobró el reto. */
+  racha?: string[]; pintadas?: Record<string, string>; muralista?: boolean
   hitos?: string[]; avisos?: string[]; ropero?: string[]; heli?: [number, number, number]
   radio?: number; dentro?: boolean; tesoro?: boolean
   /** Moto, bicicleta o patinete propio. */
@@ -46,7 +48,7 @@ export class State {
   /** Sin que te vean, la policía se olvida poco a poco de ti. */
   cool(dt: number, seen: boolean) { if (!this.d.wanted || seen) return; this.d.heat = Math.max(0, this.d.heat - dt / 28); this.d.wanted = Math.max(0, Math.ceil(this.d.heat - 1e-6)) + 0; if (!this.d.wanted) perdona(this.d) }
   /** Multa al ser detenido: se paga en el acto o queda pendiente en el Ajuntament. */
-  bust() { const f = [0, 20, 50, 100, 160, 240][this.d.wanted] || 20; this.d.wanted = 0; this.d.heat = 0; perdona(this.d); const paid = this.pay(f); if (!paid) this.d.fines += f; this.emit({ type: 'busted' }); return { fine: f, paid } }
+  bust() { const f = [0, 20, 50, 100, 160, 240][this.d.wanted] || 20; this.d.wanted = 0; this.d.heat = 0; this.d.racha = []; perdona(this.d); const paid = this.pay(f); if (!paid) this.d.fines += f; this.emit({ type: 'busted' }); return { fine: f, paid } }
   payFines() { const f = this.d.fines; if (!f || !this.pay(f)) return false; this.d.fines = 0; this.emit({ type: 'fine' }); return true }
   drink(n: number) { this.d.drunk = Math.min(1, this.d.drunk + n) }
   /** Come o bebe: devuelve falso si no es comestible. */

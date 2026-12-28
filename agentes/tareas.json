@@ -202,7 +202,7 @@
   {
    "id": "JUE-06",
    "titulo": "Autobús, pintadas, Bauma, piscina y fútbol",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Puntos 18, 20, 21, 23 y 24. Detalle en agentes/PLAN-JUEGO.md.",
@@ -226,7 +226,8 @@
    "dependeDe": [
     "JUE-02"
    ],
-   "necesitaDelAutor": "Foto de las gradas del campo; hasta entonces, posición provisional"
+   "necesitaDelAutor": "Foto de las gradas del campo; hasta entonces, posición provisional",
+   "nota": "Autobús con ocho paradas, diez tapias pintables, ficha ampliada de la Bauma, bañistas y campo con partido automático. Provisional: lado de las gradas (falta foto) y recorrido del autobús (inventado). La cota del campo se ha nivelado: el modelo del terreno daba 11 m de desnivel."
   },
   {
    "id": "JUE-07",

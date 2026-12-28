@@ -33,3 +33,8 @@ No las cambies sin consultar al autor.
 | Casa, helipuerto y alcaldía ficticios | No señalar una vivienda ni a un cargo reales; la casa está en un prado sin edificar |
 | Ropa de marca con el nombre en letra neutra | Se piden marcas reales, pero sin logotipos |
 | La alcaldía exige casa y el helicóptero, alcaldía | Mantiene el orden de la escala pedido por el autor |
+| Recorrido del autobús inventado | No consta una línea urbana vigente; no debe presentarse como información real |
+| Las pintadas van sobre tapias añadidas, no sobre fachadas reales; vende los espráis un personaje ficticio | No señalar fincas ni negocios |
+| Primera pintada, una estrella; la quinta sin detención, 500 € (60 € al repetir el reto) | Petición del autor; el segundo importe evita que sea un ingreso infinito |
+| Rival de fútbol ficticio y cuotas con margen para la casa | No aludir a clubes reales ni presentar las apuestas como rentables |
+| Bañistas con bañador corriente; no son objetivo de golpes ni armas | Obra apta para compartir |

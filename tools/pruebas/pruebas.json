@@ -27,5 +27,9 @@
   "bares": { "que": "Tercera cerveza, tragaperras y recreativas", "esperado": "todo true" },
   "padel": { "que": "Partido de pádel con jugador automático", "esperado": "todo true", "vertical": true },
   "escala": { "que": "Ropa de marca, casa, alcaldía y tabla de la escala", "esperado": "todo true" },
-  "helicoptero": { "que": "Helicóptero completo y Yamaha TZR", "esperado": "todo true" }
+  "helicoptero": { "que": "Helicóptero completo y Yamaha TZR", "esperado": "todo true" },
+  "autobus": { "que": "Recorrido, espera, viaje y billete del autobús", "esperado": "todo true", "vertical": true },
+  "pintadas": { "que": "Espráis, primera pared con estrella, detención y premio", "esperado": "todo true", "vertical": true },
+  "futbol": { "que": "Campo, porra, grada y cobro", "esperado": "todo true", "vertical": true },
+  "piscina": { "que": "Bañistas según el horario", "esperado": "todo true" }
 }

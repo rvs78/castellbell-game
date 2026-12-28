@@ -26,7 +26,7 @@ export class Graph {
 }
 interface Driver { v: Vehicle; from: number; to: number; hw: number; route: number[]; stuck: number; cop: boolean; re: number; esq?: number; honk: number; rider?: Figure; /** Destino de una ambulancia. */ aviso?: { x: number; z: number; t: number; llega: () => void } }
 export class Life {
-  group = new THREE.Group(); peds: Ped[] = []; cars: Driver[] = []; parked: Vehicle[] = []; cops: Driver[] = []; graph: Graph; officers: { a: Figure; x: number; y: number; z: number; yaw: number; home: Driver }[] = []; sitters: { a: Figure; s: Seat; name: string }[] = []
+  group = new THREE.Group(); peds: Ped[] = []; cars: Driver[] = []; parked: Vehicle[] = []; cops: Driver[] = []; /** Autobús de línea: lo mueve autobus.ts. */ linea: Vehicle[] = []; graph: Graph; officers: { a: Figure; x: number; y: number; z: number; yaw: number; home: Driver }[] = []; sitters: { a: Figure; s: Seat; name: string }[] = []
   private walk: Road[]; private slots: { x: number; z: number; yaw: number; id: number; used: Vehicle | null; gone: boolean; dos?: string }[] = []; private tick = 0; train: Train; scenes: Scenes; onHonk: () => void = () => {}
   constructor(private map: WorldMap, private seats: Seat[], bins: { x: number; z: number; nx: number; nz: number }[] = []) {
     this.scenes = new Scenes(map, bins, seats); this.group.add(this.scenes.group)
@@ -53,7 +53,7 @@ export class Life {
   /** Deja libre un rincón: ahí no aparcan coches corrientes. */
   despeja(x: number, z: number, r: number) { this.slots = this.slots.filter(s => { if (Math.hypot(s.x - x, s.z - z) > r) return true; if (s.used) { s.used.root.removeFromParent(); this.parked = this.parked.filter(q => q !== s.used) } return false }) }
   release(v: Vehicle) { for (const s of this.slots) if (s.used === v) { s.used = null; s.gone = true } this.parked = this.parked.filter(q => q !== v); const c = this.cars.find(q => q.v === v); if (c) this.cars = this.cars.filter(q => q !== c); return !!c }
-  all(): Vehicle[] { return [...this.parked, ...this.cars.map(c => c.v), ...this.cops.map(c => c.v)] }
+  all(): Vehicle[] { return [...this.parked, ...this.cars.map(c => c.v), ...this.cops.map(c => c.v), ...this.linea] }
   update(dt: number, x: number, z: number, y: number, extra: Vehicle[], quality: number, hour: number, busy = false) {
     this.scenes.update(dt, x, z, quality, hour, busy)
     this.tick -= dt; if (this.tick <= 0) { this.tick = .4; this.population(x, z, quality, hour) }
