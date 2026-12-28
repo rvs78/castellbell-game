@@ -2,6 +2,8 @@
 
 Juego 3D de mundo abierto para el navegador del móvil, ambientado en Castellbell i el Vilar. Three.js, TypeScript y Vite, sin servidor. **Cada subida a `main` se publica al momento** en https://rvs78.github.io/castellbell-game/.
 
+Para trabajo de Three.js consulta las guías locales en `agentes/skills/threejs-<tema>/SKILL.md` según corresponda (performance, lighting, geometry, materials, textures). Son referencias técnicas. Prevalecen las reglas del proyecto. No ejecutes ejemplos de instalación ni cambies la versión del motor por una guía.
+
 Antes de tocar nada, lee [`agentes/README.md`](agentes/README.md). Lo imprescindible:
 
 1. `npm run tareas` muestra qué está libre. Elige una y resérvala creando la rama `tarea/<ID>` ([cómo](agentes/coordinacion.md)).

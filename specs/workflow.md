@@ -75,6 +75,12 @@ Cada vecino sigue una rutina con horario: origen, destino, tarea y objeto en la 
 - [x] Conducir motos, bicicletas y patinetes eléctricos: 8 modelos, postura propia, inclinación en curva, caídas sin daño y aparcabicis
 - Aceptación: `tests/vehicles.test.ts` comprueba velocidades, marcha atrás, frenada y medidas
 
+### E ter. Exploración opcional (EXP-01)
+
+- Ruta del Casino al Ajuntament y al Jackpot, tres escondites y mochila. Probar con partida nueva y anterior.
+- Cinco niveles de alerta. Las patrullas siguen limitadas por calidad.
+- Ver [registro y plan de validación](../agentes/EXP-01.md). La meta final sigue abierta.
+
 ### F. Imagen
 - [ ] Sombras en cascada, texturas de 1K cerca, suciedad y grietas, charcos tras la lluvia
 - [ ] Suavizado temporal y luz rebotada precalculada en el Borràs

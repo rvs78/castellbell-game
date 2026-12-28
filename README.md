@@ -65,3 +65,9 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - Personas y animaciones: Microsoft Rocketbox (MIT), reducidas con `tools/people/strip.mjs`, sin marcas (`sin-marcas.mjs`) y con máscaras de color (`mascaras.mjs`); licencia en `public/people/`.
 - Texturas: [Poly Haven](https://polyhaven.com), dominio público (CC0). Se empaquetan con `tools/textures/bake.py`. Panot, losa, persiana, mampostería, revoco, tarima, lona y granito son propias, generadas con Blender (`tools/blender/texturas.py`).
 - Tipografías: Bowlby One y Barlow Semi Condensed (SIL Open Font License).
+
+## Ruta del Borràs
+
+En Pausa, abre **Ruta del Borràs** para activar el recorrido o consultar una pista. Acércate a cada parada a pie y pulsa la acción. Los escondites se pueden descubrir fuera del reto. Usa sus objetos en **Mochila**. Las tres etapas son opcionales y se guardan en la partida actual.
+
+Guías técnicas de [CloudAI-X](https://github.com/CloudAI-X/threejs-skills/tree/9dd1234d3a3bbc23be6d0d46bce63c2962b940c6) bajo [licencia MIT](agentes/skills/LICENSE-CloudAI-X.txt). Referencias de arquitectura y alcance en [EXP-01](agentes/EXP-01.md). Las fotografías de consulta no se distribuyen.

@@ -10,7 +10,7 @@ export interface CardOpts { img?: string; face?: string; html?: string; close?: 
 
 export class UI {
   hud = $('#hud'); sheet = $('#sheet'); open = false; private acts = $('#act'); private st = 0; private sp = 0; private lastStreet = ''; base!: HTMLCanvasElement; onOpen: (o: boolean) => void = () => {}; onClick: () => void = () => {}
-  constructor() { for (const [id, k] of [['#menu', 'menu'], ['#bJump', 'jump'], ['#bExit', 'exit'], ['#bHorn', 'horn'], ['#bCam', 'cam'], ['#rPrev', 'prev'], ['#rNext', 'next'], ['#rOff', 'off']] as const) $(id).innerHTML = ICON[k]; $('#wanted').innerHTML = '<i></i><i></i><i></i>' }
+  constructor() { for (const [id, k] of [['#menu', 'menu'], ['#bJump', 'jump'], ['#bExit', 'exit'], ['#bHorn', 'horn'], ['#bCam', 'cam'], ['#rPrev', 'prev'], ['#rNext', 'next'], ['#rOff', 'off']] as const) $(id).innerHTML = ICON[k]; $('#wanted').innerHTML = '<i></i>'.repeat(5) }
   mode(m: 'walk' | 'drive' | 'none') { this.hud.className = m }
   toast(t: string, k: '' | 'good' | 'bad' = '', ms = 2600) { const e = el('div', 'toast ' + k); e.textContent = t; const b = $('#toasts'); while (b.children.length > 2) b.firstChild!.remove(); b.append(e); setTimeout(() => e.remove(), ms) }
   say(who: string, t: string, ms = 0) { $('#speech').innerHTML = `<b>${esc(who)}</b>${esc(t)}`; clearTimeout(this.sp); this.sp = window.setTimeout(() => { $('#speech').innerHTML = '' }, ms || 1600 + t.length * 45) }
@@ -32,7 +32,7 @@ export class UI {
       c.append(g); this.sheet.append(c); (g.querySelector('button:not(:disabled)') as HTMLElement).focus({ preventScroll: true })
     })
   }
-  status(money: number, clock: string, wanted: number) { const m = $('#money'), t = eur(money); if (m.textContent !== t) m.textContent = t; const c = $('#clock'); if (c.textContent !== clock) c.textContent = clock; const w = $('#wanted'); w.classList.toggle('on', wanted > 0); [...w.children].forEach((e, i) => e.classList.toggle('on', i < wanted)) }
+  status(money: number, clock: string, wanted: number) { const m = $('#money'), t = eur(money); if (m.textContent !== t) m.textContent = t; const c = $('#clock'); if (c.textContent !== clock) c.textContent = clock; const w = $('#wanted'); w.setAttribute('aria-label', `Búsqueda ${wanted} de 5`); w.classList.toggle('on', wanted > 0); [...w.children].forEach((e, i) => e.classList.toggle('on', i < wanted)) }
   /** Radio del coche: emisora sintonizada y lista desplegable. */
   radio(nombre: string, detalle: string, lista: string[], activa: number, elige: (i: number) => void) {
     const d = $('#rDial'); d.children[0].textContent = nombre; d.children[1].textContent = detalle; $('#radio').classList.toggle('off', activa < 0); const e = $('#emisoras'); e.innerHTML = ''

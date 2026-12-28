@@ -117,7 +117,7 @@ export class Vehicle {
   set(x: number, z: number, yaw: number, map: Level, y = 1e4) { this.x = x; this.z = z; this.yaw = yaw; this.y = map.ground(x, z, y); this.v = 0; this.place(map, 1) }
   get dir() { return [Math.sin(this.yaw), Math.cos(this.yaw)] }
   /** Física arcade. Devuelve la fuerza del impacto, si lo hay. A gran velocidad se subdivide para no atravesar paredes. */
-  step(dt: number, c: Controls, map: WorldMap, others: Vehicle[]) { const n = Math.max(1, Math.ceil(Math.abs(this.v) * dt / .55)); let hit = 0; for (let i = 0; i < n; i++) hit = Math.max(hit, this.paso(dt / n, c, map, others)); return hit }
+  step(dt: number, c: Controls, map: WorldMap, others: Vehicle[]) { const n = Math.max(1, Math.ceil(dt * 60 - 1e-8), Math.ceil(Math.abs(this.v) * dt / .55)); let hit = 0; for (let i = 0; i < n; i++) hit = Math.max(hit, this.paso(dt / n, c, map, others)); return hit }
   private paso(dt: number, c: Controls, map: WorldMap, others: Vehicle[]) {
     const m = this.m, off = ![7, 2, 6].includes(map.classAt(this.x, this.z)) && map.deckAt(this.x, this.z) < this.y - 1, pw = this.health > 0 && (this.fuel > 0 || m.energia === 'piernas') ? 1 : 0, two = !!m.two, y0 = this.yaw
     this.pedalea = m.tipo === 'bici' && c.gas > 0 && !c.brake; const max = m.max * (off ? m.campo ?? .5 : 1) * (this.health < 35 ? .6 : 1)
@@ -128,7 +128,8 @@ export class Vehicle {
     this.frena = c.brake || c.gas * this.v < -.5; this.marchaAtras = !c.brake && c.gas < 0 && this.v < .5 || this.v < -.4
     this.v -= this.v * (off ? m.campo ? .16 : .5 : c.gas ? 0 : two ? m.tipo === 'moto' ? .2 : .05 + Math.abs(this.v) * .006 : .22) * dt; if (Math.abs(this.v) < .12 && !c.gas) this.v = 0
     const d = this.dir, gr = (map.ground(this.x + d[0] * 1.5, this.z + d[1] * 1.5, this.y) - map.ground(this.x - d[0] * 1.5, this.z - d[1] * 1.5, this.y)) / 3
-    if (this.v || Math.abs(gr) > .25) this.v -= gr * (m.cuesta ?? 5) * dt
+    if (c.brake && Math.abs(this.v) < .12) this.v = 0
+    else if (this.v || Math.abs(gr) > .25) this.v -= gr * (m.cuesta ?? 5) * dt
     this.steer += (c.steer - this.steer) * Math.min(1, dt * 8); const sp = Math.abs(this.v)
     this.yaw -= this.steer * Math.sign(this.v) * Math.min(1, sp / (two ? 2.6 : 5)) * Math.min(2.1 / (1 + sp * .045), m.agarre * 1.12 / Math.max(1, sp)) * dt; this.slip = sp > 9 ? Math.abs(this.steer) * (c.brake ? 1 : .35) : 0
     if (c.gas && m.energia !== 'piernas') this.fuel = Math.max(0, this.fuel - dt * (m.energia === 'bateria' ? .07 : two ? .035 : .06) * Math.abs(c.gas))

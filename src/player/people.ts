@@ -90,7 +90,7 @@ export class Person {
 export type Figure = Avatar | Person
 /** Crea un vecino del tipo pedido, eligiendo entre quienes menos se repiten en ese momento. Si la persona realista aún no ha llegado, usa otra ya cargada. */
 export function human(kind: Kind, r: () => number, look: Partial<Look> = {}): Figure {
-  if (sets.size) { const L = CAST[kind].filter(i => pool.has(i)), A = L.length ? L : kind === 'kid' ? [] : CAST.adult.filter(i => pool.has(i)); if (A.length) { const m = Math.min(...A.map(i => use.get(i) ?? 0)), B = A.filter(i => (use.get(i) ?? 0) === m), p = new Person(B[Math.floor(r() * B.length) % B.length], r(), kind === 'kid' ? 1 : .95 + r() * .08); if (look.hat === 4) p.casco(look.bag === 1 ? 'moto' : 'bici', look.hatColor ?? '#f2efe6'); return p } }
+  if (sets.size === 2) { const L = CAST[kind].filter(i => pool.has(i)), A = L.length ? L : kind === 'kid' ? [] : CAST.adult.filter(i => pool.has(i)); if (A.length) { const m = Math.min(...A.map(i => use.get(i) ?? 0)), B = A.filter(i => (use.get(i) ?? 0) === m), p = new Person(B[Math.floor(r() * B.length) % B.length], r(), kind === 'kid' ? 1 : .95 + r() * .08); if (look.hat === 4) p.casco(look.bag === 1 ? 'moto' : 'bici', look.hatColor ?? '#f2efe6'); return p } }
   const a = new Avatar({ ...randomLook(r), ...look, ...(kind === 'kid' ? { beard: 0, body: .15, height: 0 } : {}) }); if (kind === 'kid') a.root.scale.setScalar(.66); return a
 }
 /** Protagonista: cambia entre la persona realista y el personaje a medida. */
@@ -100,7 +100,7 @@ export class Hero {
   private turn = 0
   /** Muestra al momento lo que ya esté cargado y completa el resto en cuanto llega. */
   setLook(l: Look) {
-    l = alDia(l); const n = ++this.turn, L = structuredClone(l), ready = () => sets.size > 0 && pool.has(L.real!) && pool.has(L.ropa ?? L.real!); if (!this.body || ready()) this.mount(L, ready())
+    l = alDia(l); const n = ++this.turn, L = structuredClone(l), ready = () => sets.size === 2 && pool.has(L.real!) && pool.has(L.ropa ?? L.real!); if (!this.body || ready()) this.mount(L, ready())
     prepara(L).then(() => { if (n === this.turn && ready()) this.mount(L, true) }).catch(e => console.warn('Personaje incompleto', e))
   }
   private mount(l: Look, real: boolean) {

@@ -1,4 +1,5 @@
 /** Todo lo que se puede hacer: lugares, interiores, puertas, trabajos, menú y misiones. */
+import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos, usar } from './ruta'
 import type { Game } from '../game'
 import { Room } from '../places/interior'
 import { SQUARES, Seat } from '../places/exterior'
@@ -22,7 +23,12 @@ export class Actions {
   private get s() { return this.g.state } private get ui() { return this.g.ui }
 
   update(dt: number, paused: boolean) {
-    if (paused) return; const g = this.g; if (this.job) { this.job.left -= dt; if (this.job.left <= 0 && this.job.total) { this.ui.toast('Se ha acabado el tiempo. Encargo perdido', 'bad'); g.audio.play('fail'); this.job = null } }
+    if (paused) return; const g = this.g
+    if (!this.job && !g.room && g.mode !== 'busy') {
+      const aviso = avanzar(this.s, dt)
+      if (aviso) { this.ui.toast(aviso, 'bad', 4000); g.save() }
+    }
+    if (this.job) { this.job.left -= dt; if (this.job.left <= 0 && this.job.total) { this.ui.toast('Se ha acabado el tiempo. Encargo perdido', 'bad'); g.audio.play('fail'); this.job = null } }
     if (g.car && g.audio.sesion) g.audio.band(.5, g.audio.sesion); else if (g.room?.kind === 'bar') g.audio.band(.22); else if (!g.room && isFesta(this.s.d.day, this.s.d.hour)) { const f = SQUARES.festa; g.audio.band(Math.max(0, .9 - Math.hypot(g.x - f.x, g.z - f.z) / 170)) }
     if (!g.room) this.pool(); this.t -= dt; if (this.t > 0 || g.mode === 'busy') return; this.t = .12; const l = this.spots().sort((a, b) => b.p - a.p); this.spot = l[0] ?? null; this.ui.action(this.spot ? this.spot.t : null)
   }
@@ -31,6 +37,22 @@ export class Actions {
   /** Opciones disponibles aquí y ahora, por prioridad. */
   private spots(): Spot[] {
     const g = this.g, o: Spot[] = [], add = (t: string, p: number, run: () => unknown) => o.push({ t, p, run }), { x, z, y, map } = g, j = this.job?.stops[this.job.i]
+    if (!g.room && g.mode === 'walk') {
+      const r = ruta(this.s), e = etapas[r.etapa]
+      const cerca = (id: string) => {
+        const p = map.place(id)
+        return p && Math.abs(p.y - y) < 4 && Math.hypot(p.x - x, p.z - z) < 5
+      }
+      if (r.activa && !this.job && e && cerca(e.id)) add(e.accion, 35, () => {
+        if (!cerca(e.id)) return
+        const msg = completar(this.s, e.id)
+        if (msg) { this.ui.toast(msg, 'good'); g.save() }
+      })
+      for (const a of secretos) if (!r.secretos.includes(a.id) && cerca(a.id)) add('Examinar escondite', 31, () => {
+        const item = cerca(a.id) && recoger(this.s, a.id)
+        if (item) { this.ui.toast('En la mochila · ' + item, 'good'); g.save() }
+      })
+    }
     if (g.mode === 'sit') { add(g.room ? 'Levantarse' : 'Pedir o levantarse', 9, () => g.room ? this.stand() : this.terrace()); return o }
     if (g.room) { for (const s of g.room.spots) { const d = Math.hypot(s.x - x, s.z - z); if (d < s.r) add(s.label, 5 - d, () => this.roomSpot(s.id)) } return o }
     if (j) { const d = Math.hypot(j.x - x, j.z - z); if (d < (g.car ? 9 : 3) && (!j.need || this.s.d.bag[j.need])) add(g.car && j.door ? 'Baja para entregar' : 'Entregar', 20, () => g.car && j.door ? g.exitCar() : this.deliver()) }
@@ -159,17 +181,43 @@ export class Actions {
 
   // ---- interfaz ----
   goal(): { x: number; z: number; name: string } | null {
-    const g = this.g, j = this.job?.stops[this.job.i]; if (j) return j; if (g.target) return g.target; const q = this.s.d.mission, m = q && this.s.missions.get(q.id); if (!q || !m) return null; const s = m.steps[q.step], k = STEP_PLACE[`${s.on}:${s.id ?? ''}`]; if (!k) return null
+    const g = this.g, j = this.job?.stops[this.job.i]; if (j) return j; const r = ruta(this.s)
+    if (r.activa) return g.map.place(etapas[r.etapa].id)
+    if (g.target) return g.target; const q = this.s.d.mission, m = q && this.s.missions.get(q.id); if (!q || !m) return null; const s = m.steps[q.step], k = STEP_PLACE[`${s.on}:${s.id ?? ''}`]; if (!k) return null
     if (k === '@car') return g.mine && { x: g.mine.x, z: g.mine.z, name: 'Tu coche' }; if (k === '@petanca') return { ...SQUARES.petanca, name: 'Pista de petanca' }; const p = g.map.place(k); return { x: p.x, z: p.z, name: p.name }
   }
   hud() {
     const g = this.g, t = this.goal(), P = this.back && g.room ? this.back : g, d = t ? Math.hypot(t.x - P.x, t.z - P.z) : 0, m = d > 950 ? `${(d / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(d / 5) * 5} m`; if (++this.mm % 3 === 0 && !g.room) this.ui.mini(g.map, g.x, g.z, g.car ? g.car.yaw : g.yaw, g.map.places, t, g.life.cops.map(c => c.v), g.car ? 150 : 95)
     if (g.mode === 'busy') return; const j = this.job, q = this.s.d.mission, M = q && this.s.missions.get(q.id)
-    if (j) { const l = Math.ceil(j.left); this.ui.goal(j.stops[j.i].name, `${m}${j.total ? `, quedan ${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}` : ''}`); if (j.total && l === 20 && this.warn !== 20) this.ui.toast('Quedan 20 segundos', 'bad'); this.warn = l } else if (g.target) { this.ui.goal(g.target.name, m); if (d < 12) { g.target = null; this.ui.toast('Has llegado', 'good') } } else if (q && M) { const s = M.steps[q.step]; this.ui.goal(s.text, [s.count ? `${q.n} de ${s.count}` : '', t && d > 8 ? m : ''].filter(Boolean).join(', ')) } else this.ui.goal('')
+    if (j) { const l = Math.ceil(j.left); this.ui.goal(j.stops[j.i].name, `${m}${j.total ? `, quedan ${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}` : ''}`); if (j.total && l === 20 && this.warn !== 20) this.ui.toast('Quedan 20 segundos', 'bad'); this.warn = l } else if (this.s.d.ruta?.activa) {
+      const r = this.s.d.ruta
+      this.ui.goal(t?.name ?? 'Ruta', `${m} · ${Math.ceil(r.segundos)} s · Salud ${r.salud} · ♥ ${r.vidas}`)
+    } else if (g.target) { this.ui.goal(g.target.name, m); if (d < 12) { g.target = null; this.ui.toast('Has llegado', 'good') } } else if (q && M) { const s = M.steps[q.step]; this.ui.goal(s.text, [s.count ? `${q.n} de ${s.count}` : '', t && d > 8 ? m : ''].filter(Boolean).join(', ')) } else this.ui.goal('')
+  }
+  private async mochila() {
+    const s = this.s, r = ruta(s)
+    const items = secretos.filter(a => s.d.bag[a.objeto])
+    const lista = Object.entries(s.d.bag).map(([k, n]) => `${n} × ${ITEM_NAME[k] ?? k}`).join('\n')
+    const i = await this.ui.card('Mochila', `Salud ${r.salud} · ♥ ${r.vidas}\n${lista || 'Vacía'}`,
+      items.map(a => ({ t: 'Usar ' + a.objeto })))
+    if (items[i]) {
+      this.ui.toast(usar(s, items[i].objeto) ? `Salud ${r.salud} · ♥ ${r.vidas}` : 'No puedes usarlo ahora')
+      this.g.save()
+    }
+  }
+  private async reto() {
+    const s = this.s, r = ruta(s), e = etapas[r.etapa]
+    const pista = secretos.find(a => !r.secretos.includes(a.id))?.pista ?? 'Todos los escondites encontrados.'
+    const i = await this.ui.card('Ruta del Borràs', [
+      e ? `${e.accion} · ${this.g.map.place(e.id).name} · ${Math.ceil(r.segundos)} s. Acércate a pie.` : 'Ruta completada',
+      'Cada plazo agotado resta 50 de salud. A cero pierdes una vida. Conservas las etapas y los premios.',
+      `Salud ${r.salud} · ♥ ${r.vidas} · Secretos ${r.secretos.length}/3`, pista
+    ].join('\n'), e ? [{ t: r.activa ? 'Pausar ruta' : !r.vidas ? 'Reintentar con 3 vidas' : 'Activar ruta' }] : [])
+    if (i === 0 && e) { if (r.activa) r.activa = false; else iniciar(s); this.g.save() }
   }
   async menu() {
-    const g = this.g, s = this.s, c = g.car ?? g.mine, broken = !!g.car && (g.car.fuel <= 0 || g.car.health <= 0), i = await this.ui.card('Pausa', `Día ${s.d.day}. Llevas ${eur(s.d.money)}${s.d.fines ? ` y debes ${eur(s.d.fines)} en multas` : ''}.`, [{ t: 'Abrir el mapa', main: true }, { t: 'Fichas de patrimonio', sub: `${s.d.cards.length} de ${HERITAGE.length}` }, { t: 'Mochila', sub: Object.keys(s.d.bag).length ? '' : 'Vacía' }, { t: broken ? 'Llamar a la grúa' : 'Volver a la calle', sub: broken ? 'Repara lo justo y pone gasolina' : 'Si te has quedado atascado', price: broken ? '20 €' : '' }, ...(this.job ? [{ t: 'Abandonar el encargo', sub: this.job.title }] : [{ t: 'Cambiar de aspecto' }]), { t: 'Ajustes' }, { t: 'Sobre el juego' }], { close: 'Seguir jugando' }); void c
-    if (i === 0) g.openMap(); if (i === 1) return this.album(); if (i === 2) { await this.ui.card('Mochila', Object.entries(s.d.bag).map(([k, n]) => `${n} × ${ITEM_NAME[k] ?? k}`).join('\n') || 'No llevas nada. En el bonÀrea hay de todo.') } if (i === 3) this.unstick(broken)
+    const g = this.g, s = this.s, c = g.car ?? g.mine, broken = !!g.car && (g.car.fuel <= 0 || g.car.health <= 0), i = await this.ui.card('Pausa', `Día ${s.d.day}. Llevas ${eur(s.d.money)}${s.d.fines ? ` y debes ${eur(s.d.fines)} en multas` : ''}.`, [{ t: 'Abrir el mapa', main: true }, { t: 'Fichas de patrimonio', sub: `${s.d.cards.length} de ${HERITAGE.length}` }, { t: 'Mochila', sub: Object.keys(s.d.bag).length ? '' : 'Vacía' }, { t: broken ? 'Llamar a la grúa' : 'Volver a la calle', sub: broken ? 'Repara lo justo y pone gasolina' : 'Si te has quedado atascado', price: broken ? '20 €' : '' }, ...(this.job ? [{ t: 'Abandonar el encargo', sub: this.job.title }] : [{ t: 'Cambiar de aspecto' }]), { t: 'Ajustes' }, { t: 'Sobre el juego' }, { t: 'Ruta del Borràs', sub: 'Reto opcional y escondites' }], { close: 'Seguir jugando' }); void c
+    if (i === 0) g.openMap(); if (i === 1) return this.album(); if (i === 2) return this.mochila(); if (i === 7) return this.reto(); if (i === 3) this.unstick(broken)
     if (i === 4) { if (this.job) { this.job = null; this.ui.toast('Encargo abandonado') } else if (g.mode === 'walk' && !g.room) { const h = g.ui.hud; h.hidden = true; const p = [g.x, g.y, g.z, g.yaw], cam = (g as unknown as { homeCam: unknown }).homeCam; g.mode = 'home'; const l = await maker((k, t, p) => g.showcase(k, t, p), s.d.look); g.cam.clearViewOffset(); [g.x, g.y, g.z, g.yaw] = p; (g as unknown as { homeCam: unknown }).homeCam = cam; s.d.look = l; g.me.setLook(l); g.mode = 'walk'; h.hidden = false; g.save() } else this.ui.toast('Hazlo de pie y en la calle') }
     if (i === 5) return this.settings(); if (i === 6) await this.ui.card('Sobre el juego', CREDITS)
   }

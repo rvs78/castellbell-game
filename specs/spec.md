@@ -18,7 +18,9 @@
 - Ningún edificio flota y el río siempre desciende.
 - Carga inicial inferior a 15 MB sin música.
 - Consola sin errores en vertical y en horizontal.
-- Objetivo de rendimiento: menos de 150 llamadas de dibujo y 300 000 triángulos.
+- Presupuesto según workflow.md en media de 220 llamadas y 500 000 triángulos, en alta de 350 y 1 000 000.
+- En Pausa se puede activar y pausar la Ruta del Borràs. Los plazos solo afectan al reto. A cero vidas se puede reintentar sin borrar la partida.
+- El indicador de búsqueda tiene cinco estrellas. Las multas son de 20, 50, 100, 160 y 240 euros ficticios.
 
 ## Pendiente de decidir
 - **Objetivo final del juego:** lo define el autor. El sistema de misiones ya está preparado para recibirlo.

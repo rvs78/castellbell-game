@@ -57,5 +57,13 @@ export const GLASS = 101, METAL = 102, CLOTH = 103, SMOOTH = 104
 export const solid = surfaceMaterial({
   attrs: 'attribute float lay; flat varying int vLay;', vars: 'vLay=int(lay+.5);', head: 'flat varying int vLay;', params: { flatShading: true },
   body: `gRough=.72; if(vLay==104){gRough=.55;}else if(vLay==103){gRough=.95;float q=smoothstep(3.,5.5,length(cameraPosition-vWp));if(h21(floor(gl_FragCoord.xy/2.)+.5)>q*1.04-.02)discard;}else if(vLay==101){gRough=.05;}else if(vLay==102){gRough=.38;gMetal=.65;}else if(vLay>0){ int l=vLay-1; vec3 fw=fwidth(vWn);vec3 N=dot(fw,fw)<1e-6?normalize(vWn):normalize(cross(dFdx(vWp),dFdy(vWp))),T,B; vec2 p; if(abs(N.y)>.8){T=vec3(1.,0.,0.);B=vec3(0.,0.,-1.);p=vec2(vWp.x,-vWp.z);}else{T=normalize(vec3(N.z,0.,-N.x));B=cross(N,T);p=vec2(dot(vWp,T),dot(vWp,B));}
-    float sc=l==1?2.4:l==3?3.6:l==11?1.6:l==12?1.6:l==13?1.8:l==14?1.2:l==15?2.2:l==16?2.6:l==17?1.4:l==18?.9:l==19?1.8:3.;if(l==17)p=p.yx; diffuseColor.rgb*=lay(p,l,sc,.8,T,B)*macro(vWp.xz+vWp.y); }`
+    float sc=l==1?2.4:l==3?3.6:l==11?1.6:l==12?1.6:l==13?1.8:l==14?1.2:l==15?2.2:l==16?2.6:l==17?1.4:l==18?.9:l==19?1.8:3.;if(l==17)p=p.yx; diffuseColor.rgb*=lay(p,l,sc,.8,T,B)*macro(vWp.xz+vWp.y);
+    // Veladuras verticales sobre revoco y piedra, con la lámina existente.
+    if(uDet>.5 && (l==0 || l==19) && abs(N.y)<.25){
+      float cerca=1.-smoothstep(12.,42.,distance(vWp,cameraPosition));
+      float veta=textureLod(uCol,vec3(p*vec2(.38,.048),16.),2.).g;
+      float desgaste=cerca*(1.-smoothstep(.06,.45,veta));
+      diffuseColor.rgb*=1.-desgaste*vec3(.09,.115,.14);
+      gRough=mix(gRough,.96,desgaste);
+    } }`
 })

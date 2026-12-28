@@ -8,6 +8,15 @@ const corre = (id: string, gas: number, s: number, cada: (v: Vehicle, t: number)
 const cien = (id: string) => { let q = 0; corre(id, 1, 40, (v, t) => { q = t; return v.v * 3.6 >= 100 }); return q }
 
 describe('vehículos', () => {
+  it('mantiene la aceleración con fotogramas de 50 ms y sujeta el coche en pendiente', () => {
+    const v = new Vehicle(modelo('kadett'), '#fff')
+    for (let i = 0; i < 40; i++) v.step(.05, { gas: 1, steer: 0, brake: false }, llano, [])
+    expect(v.v).toBeCloseTo(corre('kadett', 1, 1.999).v, 4)
+    v.v = 0; v.z = 0; v.y = 0
+    const cuesta = { ...llano, ground: (_x: number, z: number) => z * .3 } as unknown as WorldMap
+    v.step(.05, { gas: 0, steer: 0, brake: true }, cuesta, [])
+    expect(Math.abs(v.v)).toBe(0)
+  })
   it('cada modelo se acerca a su velocidad máxima y no la supera', () => { for (const m of MODELS) { const k = corre(m.id, 1, 90).v * 3.6; expect(k, m.name).toBeLessThanOrEqual(m.kmh! + 1); expect(k, m.name).toBeGreaterThan(m.kmh! * .97) } })
   it('la aceleración ordena los coches como en la realidad', () => { const l = [...MODELS].sort((a, b) => a.cien! - b.cien!).map(m => cien(m.id)); expect([...l].sort((a, b) => a - b)).toEqual(l); expect(l[0]).toBeLessThan(3.5); expect(l.at(-1)).toBeGreaterThan(7) })
   it('todos van marcha atrás, más despacio que hacia delante', () => { for (const m of MODELS) { const v = corre(m.id, -1, 20); expect(v.v, m.name).toBeLessThan(-6); expect(-v.v, m.name).toBeLessThan(12); expect(v.marchaAtras).toBe(true) } })

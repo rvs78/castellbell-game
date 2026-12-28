@@ -1,4 +1,5 @@
 {
+  "ruta": { "que": "Reto desde Pausa, tres paradas y alerta máxima", "esperado": "3 etapas, 5 estrellas", "vertical": true },
   "portada": { "que": "Portada, creador de personaje y salida a la calle, sin ayudas de depuración", "esperado": "errores http 0", "publica": true },
   "conduccion": { "que": "Gas, freno, palanca D/R, teclado, radio, guardado y compra de coche", "esperado": "gas positivo, R+gas negativo, D+freno largo entre -1 y -5, teclas S negativa y W positiva, y al final «Cupra León»" },
   "cabina": { "que": "Coche por fuera y por dentro, emisoras, marcha atrás y coche escondido", "esperado": "v negativa; seis capturas" },

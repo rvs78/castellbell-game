@@ -94,6 +94,13 @@ export function buildBorras(map: WorldMap, seats: Seat[]) {
   // ---- Casino Borràs ----
   const casino = (i: number, n: number, gran: boolean) => { const f = cara(i, N, '#e6d6b4'), w = f.w, top = f.h, c = '#ecdfc2', k = '#dea077', bay = w / n; f.panel(0, 3.9, k); f.plinth(.8, '#b9aa92'); for (let j = 0; j <= n; j++) { const u = Math.max(-w / 2 + .22, Math.min(w / 2 - .22, -w / 2 + j * bay)); f.box(.44, 3.9, .16, u, 0, .08, c, L.plaster + 1); f.box(.54, .5, .22, u, 0, .1, '#b9aa92', L.granite + 1); f.box(.36, top - 4.7, .14, u, 4.3, .07, c); f.box(.5, .2, .24, u, top - .6, .1, c) }
     for (let j = 0; j < n; j++) { const u = -w / 2 + (j + .5) * bay; j === (n >> 1) && gran ? f.door(u, 1.7, 2.9, '#5a3a24', { trim: c }) : f.win(u, .25, Math.min(1.9, bay - 1), 3, { arch: .55, trim: c, c: '#3a2c22' }); f.win(u, 4.62, 1.15, Math.min(2.9, top - 5.6), { arch: 1, trim: c, c: '#5b4030' }); f.add(arco(1.9, .55, .22, .5), u, Math.min(7.75, top - .85), .02, c) }
+    // Casino: vierteaguas, sombra bajo la moldura y remate de piedra sobre el zócalo.
+    f.box(w, .075, .14, 0, .8, .065, '#c8b9a2', L.granite + 1)
+    f.box(w, .09, .24, 0, 3.88, .11, '#ab8165', L.plaster + 1)
+    for (let j = 0; j < n; j++) {
+      const u = -w / 2 + (j + .5) * bay
+      f.box(1.46, .09, .29, u, 4.52, .13, '#d6c6ab', L.granite + 1)
+    }
     f.cornice(3.98, c, .45); f.cornice(top - .12, c, .55); f.box(w, 1, .22, 0, top, .05, c, L.plaster + 1); f.box(w, .12, .34, 0, top + 1, .08, c); for (let j = 0; j <= n; j++) { const u = Math.max(-w / 2 + .3, Math.min(w / 2 - .3, -w / 2 + j * bay)); f.box(.5, 1.35, .42, u, top, .08, c); f.add(new THREE.SphereGeometry(.24, 12, 9), u, top + 1.62, .08, c, SMOOTH) }
     if (gran) { f.balcony(0, 4.35, 5.4, 1, c, { style: 'piedra', rail: '#e4d6b6' }); f.add(arco(4.6, 1.9, .26, .72), 0, top + .9, -.04, c, L.plaster + 1); f.add(new THREE.TorusGeometry(.42, .09, 8, 18), 0, top + 1.75, .26, '#d9c79f', SMOOTH); f.add(new THREE.CylinderGeometry(.34, .34, .06, 18).rotateX(Math.PI / 2), 0, top + 1.75, .23, k) } return f }
   casino(83, 3, true); casino(80, 1, false); casino(82, 3, false)

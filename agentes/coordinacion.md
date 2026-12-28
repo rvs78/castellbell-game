@@ -30,6 +30,12 @@ git push origin tarea/FAC-01                      # si se rechaza, otra persona 
 
 Reparto que funciona bien hoy: un agente en `trafico`, otro en `vida` y otro en `mapa`. Las fachadas en paralelo, solo después de `BASE-01` y `BASE-02`.
 
+## Reparto durante EXP-01
+
+La reserva es `tarea/EXP-01`. Hasta integrar, consultar su lista de archivos en esa rama, ya que el tablero de main todavía no conoce la tarea. Comprobar también las ramas remotas desconocidas antes de elegir trabajo. Si dos ramas necesitan editar el mismo archivo, esperar a integrar la primera. El integrador incorpora los cambios de contratos y el índice común.
+
+El resto puede avanzar en MAP-01 si no toca el mapa binario ni cambia los índices, o preparar referencias por calle en documentos separados. No ejecutar BASE-01 ni BASE-02 mientras haya reservas. Para cada entrega anotar SHA base, archivos, decisiones, pruebas reproducibles, resultados y cuestiones abiertas en un documento propio. No modificar notas de otra rama.
+
 ## Entregar
 
 1. `git fetch origin && git rebase origin/main` en tu propia rama; si ya la habías subido, `git push --force-with-lease`.
