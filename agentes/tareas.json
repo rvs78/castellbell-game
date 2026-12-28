@@ -14,7 +14,7 @@
     {
       "id": "EXP-01",
       "titulo": "Ruta del Borràs, búsqueda y primer pase visual",
-      "estado": "pendiente",
+      "estado": "hecha",
       "zona": "vida",
       "prioridad": "alta",
       "que": "Integración transversal solicitada por el autor. Ver agentes/EXP-01.md. Reservar por rama y cerrar solo tras revisión visual.",
@@ -58,7 +58,88 @@
         "edificios",
         "rendimiento"
       ],
-      "dependeDe": []
+      "dependeDe": [],
+      "nota": "Publicada en main con la PR #1 (6f59da3). Verificación pendiente en CON-01, EXP-02 y REN-01. Ver agentes/EXP-01.md."
+    },
+    {
+      "id": "CON-01",
+      "titulo": "Comprobar la marcha atrás con freno prolongado en D",
+      "estado": "pendiente",
+      "zona": "trafico",
+      "prioridad": "alta",
+      "que": "Reproducir la secuencia completa de conduccion y aislar el pedal desde reposo en llano. Comparar tiempo real y simulado antes de decidir si falla el ensayo o el control. Ver agentes/EXP-01.md.",
+      "aceptacion": [
+        "Registrar velocidad inicial y final en km/h, marcha, pendiente y tiempo simulado al invertir en ambos casos",
+        "Verificar el intervalo de −5 a −1 km/h en la secuencia original sin relajar el criterio para ocultar el fallo. Si resulta incompatible con la física, documentar la discrepancia antes de cambiarlo",
+        "Mantener R con gas, teclas S y W y frenado en pendiente. Añadir una prueba de regresión reproducible"
+      ],
+      "archivos": [
+        "tools/pruebas/conduccion.mjs",
+        "src/game.ts",
+        "src/vehicles/vehicle.ts",
+        "tests/vehicles.test.ts"
+      ],
+      "pruebas": [
+        "conduccion",
+        "cabina",
+        "dosruedas",
+        "manillar",
+        "caida"
+      ],
+      "dependeDe": [
+        "EXP-01"
+      ],
+      "flujo": "agentes/flujos/vehiculo.md"
+    },
+    {
+      "id": "EXP-02",
+      "titulo": "Validar a pie la Ruta del Borràs y la partida v1",
+      "estado": "pendiente",
+      "zona": "vida",
+      "prioridad": "media",
+      "que": "Completar el recorrido continuo desde Pausa sin teletransporte. Usar perfiles de prueba aislados para partida nueva y guardado v1 anterior sin ruta.",
+      "aceptacion": [
+        "Llegar andando a Casino, Ajuntament y Jackpot con el marcador y dentro del tiempo. Registrar tiempos y obstáculos por tramo",
+        "Recargar entre etapas y reintentar sin duplicar premios ni perder inventario o progreso previo",
+        "Revisar el vestidor, avisos y Casino en vertical y horizontal. Adjuntar capturas y distinguir el paseo de la prueba automatizada"
+      ],
+      "archivos": [
+        "tools/pruebas/ruta.mjs",
+        "tests/ruta.test.ts",
+        "src/systems/ruta.ts",
+        "src/systems/actions.ts"
+      ],
+      "pruebas": [
+        "ruta",
+        "portada",
+        "edificios"
+      ],
+      "dependeDe": [
+        "EXP-01"
+      ]
+    },
+    {
+      "id": "DOC-01",
+      "titulo": "Actualizar el relevo tras la publicación de EXP-01",
+      "estado": "hecha",
+      "zona": "base",
+      "prioridad": "media",
+      "que": "Sincronizar las instrucciones y el tablero con la PR #1.",
+      "aceptacion": [
+        "Distinguir lo publicado de las comprobaciones pendientes y validar el tablero"
+      ],
+      "archivos": [
+        "AGENTS.md",
+        "agentes/README.md",
+        "agentes/coordinacion.md",
+        "agentes/EXP-01.md",
+        "agentes/tareas.json"
+      ],
+      "pruebas": [],
+      "dependeDe": [
+        "EXP-01"
+      ],
+      "nota": "Solo documentación y tablero. Sin cambios en el juego."
     },
     {
       "id": "BASE-01",

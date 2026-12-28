@@ -11,7 +11,15 @@ Esta carpeta contiene lo que necesita una persona o una IA para continuar el pro
 | [`recomendaciones.md`](recomendaciones.md) | Por dónde seguir, trampas conocidas y medidas de rendimiento |
 | [`flujos/`](flujos) | Guías paso a paso |
 
-La [memoria EXP-01](EXP-01.md) recoge los cambios de exploración, fuentes visuales, validación y reparto de archivos. Comprueba la rama antes de editar.
+## Relevo tras la publicación de EXP-01
+
+El 28/12/2026 se integró la [PR #1](https://github.com/rvs78/castellbell-game/pull/1) en `main` y se publicó [el juego](https://rvs78.github.io/castellbell-game/). La [memoria EXP-01](EXP-01.md) distingue las pruebas locales de las públicas. Parte de `origin/main` actualizado. Si este relevo sigue en revisión, consulta también el tablero de `tarea/DOC-01` y evita duplicar sus cambios.
+
+**Siguiente paso recomendado** si sigue libre, reservar `CON-01` y ejecutar `npm run prueba -- conduccion` antes de editar. Compara la línea «D+freno largo» con el criterio del tablero. Una consola limpia no valida la velocidad.
+
+- Para rendimiento, consulta `REN-01`. Comparte `src/vehicles` con `CON-01`. Acuerda el orden antes de tocar esos archivos.
+- Para recorrido y guardado, consulta `EXP-02`. El reto es opcional. El objetivo final sigue reservado al autor en `OBJ-01`.
+- Si falla la consulta de ramas, sigue [coordinacion.md](coordinacion.md) antes de reservar. Las prioridades generales de [recomendaciones.md](recomendaciones.md) se aplican cuando se pueda garantizar la exclusividad.
 
 ## Guías
 

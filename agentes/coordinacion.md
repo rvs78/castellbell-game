@@ -30,11 +30,13 @@ git push origin tarea/FAC-01                      # si se rechaza, otra persona 
 
 Reparto que funciona bien hoy: un agente en `trafico`, otro en `vida` y otro en `mapa`. Las fachadas en paralelo, solo después de `BASE-01` y `BASE-02`.
 
-## Reparto durante EXP-01
+## Comprobar reservas después de una integración
 
-La reserva es `tarea/EXP-01`. Hasta integrar, consultar su lista de archivos en esa rama, ya que el tablero de main todavía no conoce la tarea. Comprobar también las ramas remotas desconocidas antes de elegir trabajo. Si dos ramas necesitan editar el mismo archivo, esperar a integrar la primera. El integrador incorpora los cambios de contratos y el índice común.
+La PR #1 ya incorporó EXP-01. En el relevo aún existía `tarea/EXP-01`. El listado omite las tareas hechas y las ramas sin ficha. Antes de una tarea exclusiva comprueba todas las ramas con `git ls-remote --heads origin 'tarea/*'`. Si no hay acceso a Git, consulta las ramas en GitHub. Un aviso de conexión deja las reservas sin verificar.
 
-El resto puede avanzar en MAP-01 si no toca el mapa binario ni cambia los índices, o preparar referencias por calle en documentos separados. No ejecutar BASE-01 ni BASE-02 mientras haya reservas. Para cada entrega anotar SHA base, archivos, decisiones, pruebas reproducibles, resultados y cuestiones abiertas en un documento propio. No modificar notas de otra rama.
+Si persiste una rama integrada, comprueba con `git fetch origin` y `git log --oneline origin/main..origin/tarea/EXP-01` si hay cambios posteriores. Si hay commits, coordínate con su responsable. Si está integrada por completo, corresponde a quien integró la solicitud retirar la rama. No reutilices esa reserva.
+
+Anota en cada entrega la base, los archivos, las decisiones, las pruebas reproducibles, los resultados y las cuestiones abiertas.
 
 ## Entregar
 

@@ -36,4 +36,14 @@ Origen [CloudAI-X](https://github.com/CloudAI-X/threejs-skills/tree/9dd1234d3a3b
 
 Ejecutar npm ci, npm run tareas -- --validar, npm run check, npm test, npm run build y npm run prueba -- ruta portada conduccion policia edificios rendimiento. Para edificios usar servidor de desarrollo. Comprobar ambos formatos y el estado de una partida v1 previa. Revisar las capturas del Casino de día y noche, cambios de sector del bosque y texto de Pausa en pantallas pequeñas. La prueba ruta teletransporta entre paradas, así que falta comprobar el itinerario continuo a pie. Primera verificación en el commit 95a05c7. GitHub Actions aprobó la revisión con el lockfile original. En local pasaron 35 pruebas y la ruta vertical en Chromium. La muestra junto a La Cova en baja, media y alta fue respectivamente 114/376, 178/587 y 242/735 (llamadas/miles de triángulos). Es una muestra sin semilla fija, no demuestra una subida de FPS. En media queda por reducir el coste de las sombras (38 llamadas y 170 mil triángulos en esa muestra). Con el servidor de desarrollo también se comprobó la selección horizontal, el índice de edificios del Casino y la multa de 50 €. Las capturas lentas en software necesitaron 30 s de margen en vez de 6 s. Revisar la solicitud de cambios para el estado final.
 
-El tablero agentes/tareas.json sigue siendo la única cola. El integrador de EXP-01 se ocupa de game.ts, actions.ts y los documentos compartidos. Ver coordinacion.md para reservar. No declarar REN-01 ni las fachadas completas por esta entrega. BASE-01 y BASE-02 requieren exclusividad.
+## Publicación y comprobaciones del 28/12/2026
+
+La [PR #1](https://github.com/rvs78/castellbell-game/pull/1) integró `fb1966b` en `main` mediante `6f59da3`. [GitHub Pages publicó la versión](https://github.com/rvs78/castellbell-game/actions/runs/52323578836). En la web pública se pudo elegir personaje, salir a la calle y ver «Ruta del Borràs» en Pausa. La ejecución automatizada de portada y conducción contra la web se interrumpió al conectar (`ERR_CONNECTION_RESET`), antes de cargar el juego.
+
+| Tarea | Evidencia para continuar |
+|---|---|
+| CON-01 | En desarrollo, D con freno durante 1600 ms dio 0 km/h tras la secuencia de marchas. En llano a 60 pasos/s, la simulación aislada invirtió a los 0,4 s y alcanzó −17,43 km/h a los 1,6 s. Ninguno de estos datos valida el intervalo del ensayo. El guion usa el ratón sobre los controles y espera tiempo real. Comparar con el avance del simulador y probar el gesto en móvil cuando sea posible. |
+| EXP-02 | El guion de ruta sí completó las tres etapas con teletransporte. Queda validar los caminos, el tiempo y la continuidad del guardado anterior. |
+| REN-01 | En calidad media se midieron 178 llamadas y 587 mil triángulos. Repetir con cámara y semilla iguales antes y después. El presupuesto exige menos de 220 llamadas y 500 mil triángulos. Las mediciones en móvil real corresponden a REN-03. |
+
+Consulta [el tablero](tareas.json) para el estado actual y [coordinación](coordinacion.md) para reservar. Las fachadas siguen pendientes de referencias del autor.
