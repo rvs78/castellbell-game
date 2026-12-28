@@ -1,5 +1,6 @@
 /** Datos del mapa real y consultas físicas (alturas, puentes, agua y colisiones). */
 import placesInfo from '../places/places.json'
+import { ajustar } from '../places/ajustes'
 
 export type RoadKind = string
 export interface Road { k: RoadKind; w: number; n: string; b: boolean; g: string; p: Float32Array }
@@ -76,6 +77,7 @@ export class WorldMap implements Level {
       const nx = p.nx ?? 0, nz = p.nz ?? 1
       return { ...i, x: p.x, z: p.z, nx, nz, g: p.g, len: p.len ?? 0, off: p.off ?? 0, y: this.terrain(p.x + nx * 1.5, p.z + nz * 1.5) }
     })
+    ajustar(this)
   }
 
   place(id: string) { return this.places.find(p => p.id === id)! }
@@ -105,8 +107,11 @@ export class WorldMap implements Level {
     return best
   }
   private poolAt(x: number, z: number) { for (const p of this.raw.pools) if (Math.abs(p.r[0] - x) < 60 && Math.abs(p.r[1] - z) < 60 && inPoly(p.r, x, z)) return p; return null }
+  /** Suelo allanado (recinto de la piscina). */
+  llano: (x: number, z: number) => number | null = () => null
   ground(x: number, z: number, y: number) {
     const pool = this.poolAt(x, z); if (pool) return pool.h - 1.7
+    const flat = this.llano(x, z); if (flat !== null) return flat
     const c = this.classAt(x, z), t = this.terrain(x, z) + (c === 7 ? 0.08 : 0), d = this.deckAt(x, z)
     return d > t - 0.6 && d <= y + 1.3 ? Math.max(d, t) : t
   }
@@ -132,6 +137,10 @@ export class WorldMap implements Level {
   }
   /** Superficie plana elevada sobre el terreno. */
   platform(x: number, z: number, hx: number, hz: number, y: number) { const d: Deck = { ax: x - hx, ay: y, az: z, bx: x + hx, by: y, bz: z, hw: hz }; for (let u = Math.floor((x - hx) / 32); u <= Math.floor((x + hx) / 32); u++) for (let v = Math.floor((z - hz) / 32); v <= Math.floor((z + hz) / 32); v++) { const k = key(u + 200, v + 200); let l = this.decks.get(k); if (!l) this.decks.set(k, l = []); l.push(d) } }
+  /** Aceras y tarimas: franjas por las que se camina algo por encima del terreno. */
+  aceras: { p: number[]; hw: number }[] = []
+  strip(p: number[], hw: number) { this.aceras.push({ p, hw }); this.addDeck({ k: 'acera', w: hw * 2 - .8, n: '', b: true, g: '', p: new Float32Array(p) }) }
+  enAcera(x: number, z: number) { return this.aceras.some(({ p, hw }) => { for (let i = 0; i + 5 < p.length; i += 3) { const dx = p[i + 3] - p[i], dz = p[i + 5] - p[i + 2], t = Math.min(1, Math.max(0, ((x - p[i]) * dx + (z - p[i + 2]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - p[i] - dx * t, z - p[i + 2] - dz * t) < hw) return true } return false }) }
   private addDeck(r: Road) {
     const p = r.p
     for (let i = 0; i + 5 < p.length; i += 3) {

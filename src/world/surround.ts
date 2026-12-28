@@ -65,10 +65,10 @@ export class Limits {
 }
 
 /** Islas de contenedores de recogida selectiva. Las posiciones son provisionales: se corrigen en CONTAINERS. */
-export const CONTAINERS: [number, number][] = [[-150, -28], [28, 18], [160, 42], [248, 22], [330, 88], [60, -92]]
+export const CONTAINERS: [number, number][] = [[-150, -28], [160, 42], [248, 22], [330, 88], [60, -92]]
 const BINS: [string, string][] = [['#5c6166', '#3b3f43'], ['#6b4526', '#4d3019'], ['#e0b21c', '#a98410'], ['#2462a8', '#184679'], ['#2f7d4b', '#1f5733']]
-export function buildContainers(map: WorldMap, taken: { x: number; z: number }[]) {
-  const g = new Geo(), sites: { x: number; z: number; nx: number; nz: number }[] = []
+export function buildContainers(map: WorldMap, taken: { x: number; z: number }[], fijos: { x: number; z: number; nx: number; nz: number }[] = []) {
+  const g = new Geo(), sites: { x: number; z: number; nx: number; nz: number }[] = [...fijos]
   for (const [tx, tz] of CONTAINERS) {
     let best: { x: number; z: number; a: number; d: number; fx: number; fz: number } | null = null
     for (const r of map.roads) { if (r.b || !['residential', 'tertiary', 'living_street', 'unclassified', 'secondary'].includes(r.k)) continue; for (let i = 0; i + 5 < r.p.length; i += 3) { const x = r.p[i], z = r.p[i + 2], D = Math.hypot(x - tx, z - tz); if (D > 60 || best && D > best.d) continue; const l = Math.hypot(r.p[i + 3] - x, r.p[i + 5] - z) || 1, dx = (r.p[i + 3] - x) / l, dz = (r.p[i + 5] - z) / l

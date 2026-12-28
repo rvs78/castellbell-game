@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { WorldMap, rnd, Road } from './map'
 import { Geo } from './geo'
 import { surfaceMaterial, solid, L } from './surface'
+import { MUROS } from '../places/borras'
 
 export const night = { value: 0 }
 const WALL = ['#e9dcc0', '#dcb98f', '#f2ead9', '#cf9a72', '#e6cdab', '#f4f0e6', '#c08f6c', '#d9d2c2', '#b06d4f', '#e3b9a0', '#eadfa9'].map(c => new THREE.Color(c))
@@ -77,7 +78,7 @@ export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) 
     if (skip.has(b.g)) continue
     const cx = b.r[0], cz = b.r[1], k = `${Math.floor(cx / CH)},${Math.floor(cz / CH)}`
     let q = buckets.get(k); if (!q) buckets.set(k, q = { g: new Geo(false), aw: [], f: [], bal })
-    building(q, b.r, b.y, b.lo, b.f, b.g, shops.has(b.g), map.orto.roofs[i])
+    building(q, b.r, b.y, b.lo, b.f, b.g, shops.has(b.g), map.orto.roofs[i], MUROS[i])
   }
   for (const { g, aw, f } of buckets.values()) {
     const geo = g.build(); geo.setAttribute('aw', new THREE.Float32BufferAttribute(aw, 3)); geo.setAttribute('fuv', new THREE.Float32BufferAttribute(f, 4))
@@ -85,7 +86,7 @@ export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) 
   }
   return { root, balconies: bal }
 }
-function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: number[], y: number, lo: number, fl: number, id: number, shop: boolean, hex = 0) {
+function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: number[], y: number, lo: number, fl: number, id: number, shop: boolean, hex = 0, muro?: { c: string; s: number; n: [number, number] }) {
   // la foto aérea está a pleno sol: se baja la luminosidad hasta un color propio del material
   const real = hex ? new THREE.Color(hex).multiplyScalar(.52) : null, tile = !real || (hex >> 16) - (hex & 255) > 34
   const { g } = q, n = r.length / 2; let area = 0, mx = 0, mz = 0
@@ -93,9 +94,10 @@ function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: nu
   const ccw = area > 0; area = Math.abs(area) / 2
   const ind = area > 900 && fl < 4, H = ind ? fl * 5 : fl * 3 + (fl > 1 ? .2 : -.2), top = y + H, seed = rnd(id * 1.37)
   const wall = WALL[Math.floor(seed * WALL.length)].clone(); if (ind) wall.set(seed > .5 ? '#cfcac0' : '#b98a6c')
+  if (muro) wall.set(muro.c)
   const type = ind ? 2 : area < 22 ? 0 : shop ? 5 : 1
   const quad = (a: number[], b: number[], c: number[], d: number[], col: THREE.Color, fa: number[][], t: number, bw: number) => {
-    const o = g.n; g.pos.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) { g.col.push(col.r, col.g, col.b); q.aw.push(t, seed, fl); q.f.push(...fa[i], bw, H / fl) }
+    const o = g.n; g.pos.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) { g.col.push(col.r, col.g, col.b); q.aw.push(t, muro ? .013 + muro.s / 7.31 : seed, fl); q.f.push(...fa[i], bw, H / fl) }
     g.idx.push(o, o + 1, o + 2, o, o + 2, o + 3)
   }
   const roofTri = (a: number[], b: number[], c: number[], col: THREE.Color, t = 3) => {
@@ -106,7 +108,7 @@ function building(q: { g: Geo; aw: number[]; f: number[]; bal: number[] }, r: nu
   for (let i = 0; i < n; i++) {
     let a = i, b = (i + 1) % n; if (ccw) [a, b] = [b, a]
     const x0 = r[a * 2], z0 = r[a * 2 + 1], x1 = r[b * 2], z1 = r[b * 2 + 1], L = Math.hypot(x1 - x0, z1 - z0); if (L < .05) continue
-    const bays = L < 2.3 ? 0 : Math.max(1, Math.round(L / (ind ? 6 : 3.3))), t = bays ? type : 0, u = Math.max(bays, 1), v0 = (lo - y) / (H / fl)
+    const bays = L < 2.3 ? 0 : Math.max(1, Math.round(L / (ind ? 6 : 3.3))), own = muro && ((z0 - z1) * muro.n[0] + (x1 - x0) * muro.n[1]) / L > .3, t = bays && !own ? type === 5 && muro ? 1 : type : 0, u = Math.max(bays, 1), v0 = (lo - y) / (H / fl)
     quad([x0, lo, z0], [x1, lo, z1], [x1, top, z1], [x0, top, z0], wall, [[0, v0], [u, v0], [u, fl], [0, fl]], t, L / u)
     if ((t === 1 || t === 5) && (seed * 31) % 1 > .5) for (let k = 0; k < bays; k += 2) for (let e = 1; e < fl; e++) { const m = (k + .5) / bays; q.bal.push(x0 + (x1 - x0) * m, y + e * H / fl, z0 + (z1 - z0) * m, Math.atan2(-(z1 - z0), x1 - x0)) }
   }
@@ -222,6 +224,6 @@ export function buildWater(map: WorldMap) {
     vec2 wv(vec2 p){vec2 n=vec2(0.);float a=.5,f=1.;for(int i=0;i<4;i++){vec2 d=vec2(cos(float(i)*2.4+.6),sin(float(i)*2.4+.6));n+=d*cos(dot(p*f,d)*1.3+uT*(1.1+float(i)*.35)+sin(dot(p*f,d.yx)*.8))*a;a*=.68;f*=1.93;}return n;}`,
     body: `float ds=length(cameraPosition-vWp);vec2 n=wv(vWp.xz)*mix(.075,.035,vK)/(1.+ds*.02);gBump=vec3(n.x,0.,n.y);gRough=.07;vec3 V=normalize(cameraPosition-vWp);float fr=pow(1.-max(V.y,0.),4.);
       float ca=pow(.5+.5*sin(vWp.x*3.1+n.x*30.+uT)*sin(vWp.z*2.7+n.y*30.-uT*.8),6.);vec2 t=abs(fract(vWp.xz*4.)-.5);float jo=step(.46,max(t.x,t.y))*clamp(1.-ds*.05,0.,1.);
-      diffuseColor.rgb=mix(vec3(.055,.085,.05),mix(vec3(.05,.42,.55),vec3(.45,.75,.8),ca*.4)*(1.-.18*jo),vK);diffuseColor.a=mix(mix(.80,.97,fr),mix(.84,.95,fr),vK);` })
+      diffuseColor.rgb=mix(vec3(.055,.085,.05),mix(vec3(.05,.52,.66),vec3(.5,.85,.88),ca*.4)*(1.-.18*jo),vK);diffuseColor.a=mix(mix(.80,.97,fr),mix(.8,.84,fr),vK);` })
   const e = new THREE.Mesh(g, m); e.renderOrder = 2; e.receiveShadow = true; return e
 }

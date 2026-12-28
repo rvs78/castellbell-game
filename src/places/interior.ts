@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { Geo } from '../world/geo'
-import { solid, L, GLASS, METAL } from '../world/surface'
+import { solid, L, GLASS, METAL, SMOOTH } from '../world/surface'
 import { Level, Place, Solid, boxRing, pushOut, rnd } from '../world/map'
 import type { Pose } from '../player/avatar'
 import { human, Figure, Kind } from '../player/people'
@@ -8,18 +8,18 @@ import { human, Figure, Kind } from '../player/people'
 export interface RoomSpot { x: number; z: number; r: number; label: string; id: string }
 export interface Guest { a: Figure; name: string }
 /** Interior pequeño con su propia escena y colisiones. */
-const ROLE: Record<string, Kind> = { bar: 'waiter', pharmacy: 'pharm', garage: 'worker', police: 'police' }
+const ROLE: Record<string, Kind> = { bar: 'waiter', pharmacy: 'pharm', garage: 'worker', police: 'police', bakery: 'waiter' }
 export class Room implements Level {
   scene = new THREE.Scene(); solids: Solid[] = []; spots: RoomSpot[] = []; guests: Guest[] = []; w = 11; d = 9; start = { x: 0, z: 3.4, yaw: Math.PI }; items: Record<string, THREE.Object3D> = {}
   constructor(public place: Place, public kind: string) {
     this.scene.background = new THREE.Color('#1a1512'); this.scene.add(new THREE.HemisphereLight('#fff3dd', '#6b5540', .8)); const l = new THREE.DirectionalLight('#ffe2b5', 1.6); l.position.set(3, 8, 5); this.scene.add(l)
-    const g = new Geo(); if (kind === 'shop') { this.w = 14; this.d = 13; this.start.z = 5.4 } if (kind === 'townhall') { this.w = 13; this.d = 10; this.start.z = 4 }
-    const cova = place.id === 'lacova', bar = kind === 'bar', wall = bar ? new THREE.Color(place.color).lerp(new THREE.Color('#f2e6d0'), .72) : kind === 'shop' ? '#c3cbc8' : '#d8cdb6', { w, d } = this
-    for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) g.box(1, .1, 1, i - w / 2 + .5, -.05, j - d / 2 + .5, (i + j) % 2 ? (cova ? '#5a3d30' : bar ? '#b98a62' : '#aaa69c') : (cova ? '#523729' : bar ? '#a87a55' : '#a09b90'))
-    if (cova) { g.layer = L.stone + 1; g.box(w, 3.2, .2, 0, 1.6, -d / 2 - .1, '#5f5040'); g.box(.6, 3.2, .6, -w / 2 + 1, 1.6, .2, '#6e5e4c'); g.layer = 0; g.box(.4, .5, .03, -w / 2 + 1, 1.7, .52, '#f2efe6'); g.box(.3, .4, .04, -w / 2 + 1, 1.7, .53, '#6d7f86'); this.solid(-w / 2 + 1, .2, .32, .32, 3) }
-    g.layer = L.plaster + 1; if (!cova) g.box(w, 3.2, .2, 0, 1.6, -d / 2 - .1, wall); for (const s of [-1, 1]) g.box(.2, 3.2, d, s * (w / 2 + .1), 1.6, 0, wall); for (const s of [-1, 1]) g.box(w / 2 - .8, 1, .2, s * (w / 4 + .4), .5, d / 2 + .1, wall); g.layer = 0
+    const g = new Geo(); if (kind === 'shop') { this.w = 14; this.d = 13; this.start.z = 5.4 } if (kind === 'bakery') { this.w = 8; this.d = 7; this.start.z = 2.4 } if (kind === 'townhall') { this.w = 13; this.d = 10; this.start.z = 4 }
+    const cova = place.id === 'lacova', bar = kind === 'bar', wall = bar ? new THREE.Color(place.color).lerp(new THREE.Color('#f2e6d0'), .72) : kind === 'shop' ? '#c3cbc8' : kind === 'bakery' ? '#efe4cf' : '#d8cdb6', { w, d } = this
+    g.layer = kind === 'bakery' || bar ? L.losa + 1 : L.concrete + 1; g.box(w, .1, d, 0, -.05, 0, cova ? '#9a7f6c' : bar ? '#b08d6b' : kind === 'bakery' ? '#c9b8a0' : '#aaa69c'); g.layer = 0
+    if (cova) { g.layer = L.rubble + 1; g.box(w, 3.2, .2, 0, 1.6, -d / 2 - .1, '#a08d74'); g.layer = L.losa + 1; g.box(.6, 3.2, .6, -w / 2 + 1, 1.6, .2, '#8a7a6a'); g.layer = 0; for (const [q, y, c] of [[-.12, 1.95, '#6d7f86'], [.14, 1.6, '#a8895f'], [-.1, 1.3, '#7f8f6a']] as const) { g.box(.24, .3, .03, -w / 2 + 1 + q, y, .51, '#2a1c14'); g.box(.18, .24, .03, -w / 2 + 1 + q, y, .52, c) } this.solid(-w / 2 + 1, .2, .32, .32, 3) }
+    g.layer = L.canvas + 1; if (!cova) g.box(w, 3.2, .2, 0, 1.6, -d / 2 - .1, wall); for (const s of [-1, 1]) g.box(.2, 3.2, d, s * (w / 2 + .1), 1.6, 0, wall); for (const s of [-1, 1]) g.box(w / 2 - .8, 1, .2, s * (w / 4 + .4), .5, d / 2 + .1, wall); g.layer = 0
     if (!cova) g.box(w, .9, .04, 0, .45, -d / 2 + .02, bar ? place.color : '#c9bba4'); this.spots.push({ x: 0, z: d / 2 - .7, r: 1.2, label: 'Salir a la calle', id: 'exit' })
-    if (bar) this.bar(g); else if (kind === 'shop') this.shop(g); else this.hall(g)
+    if (bar) this.bar(g); else if (kind === 'bakery') this.bakery(g); else if (kind === 'shop') this.shop(g); else this.hall(g)
     const m = new THREE.Mesh(g.build(), solid); this.scene.add(m)
   }
   private solid(x: number, z: number, hx: number, hz: number, top = 1.2) { this.solids.push({ r: boxRing(x, z, hx, hz), bottom: -1, top }) }
@@ -32,11 +32,20 @@ export class Room implements Level {
     for (let i = 0; i < 4; i++) { g.cyl(.2, .2, .06, -3.9 + i * 1.5, .76, -1.75, '#8c2f39', 8); g.cyl(.03, .16, .74, -3.9 + i * 1.5, .37, -1.75, '#7f868c', 6) }
     this.spots.push({ x: -1.6, z: -1.6, r: 2.3, label: 'Pedir en la barra', id: 'order' }); this.npc(['Quim', 'Rosa', 'Lourdes', 'Hassan', 'Pere'][p.g % 5], -1.6, -3.4, 0, 'talk', p.g * 3.3 + 5)
     const seat = cova ? '#6a2320' : p.id === 'hostalnou' ? '#2f211a' : '#6b4630', T = big ? [[-3.6, 1.2], [-.9, 1.4], [3.6, .4]] : [[-3.4, 1.3], [3.2, 1]]
-    T.forEach(([x, z], i) => { if (p.id === 'hostalnou') { g.box(.98, .08, .98, x, .77, z, '#17171a'); g.box(1, .3, 1, x, .64, z, '#1c1c20'); for (const q of [-1, 1]) { g.cyl(.03, .02, .17, x + q * .22, .9, z - .3, '#dfe9ec', 6); g.box(.14, .03, .2, x + q * .28, .83, z + .1, '#a81f28') } } else g.box(.9, .06, .9, x, .76, z, cova ? '#d8d0c2' : '#8a5a2f'); g.box(.1, .75, .1, x, .37, z, '#3a2a20'); this.solid(x, z, .45, .45); for (const s of [-1, 1]) { g.box(.42, .06, .42, x + s * .85, .46, z, seat); g.box(.36, .45, .36, x + s * .85, .22, z, cova ? '#3f1613' : '#4b3322'); g.box(.05, .5, .42, x + s * 1.05, .75, z, seat) } g.cyl(.05, .04, .16, x + .15, .87, z, '#d9a441', 6); this.npc(['Josep', 'Carme', 'Manel', 'Dolors', 'Kike', 'Núria'][(i + p.g) % 6], x - .85, z, Math.PI / 2, 'sit', i * 11 + p.g); if (i === 0) this.spots.push({ x: x + .85, z, r: .9, label: 'Sentarse', id: 'sit:' + (x + .85) + ':' + z + ':' + -Math.PI / 2 }) })
+    T.forEach(([x, z], i) => { if (p.id === 'hostalnou') { g.box(.98, .08, .98, x, .77, z, '#17171a'); g.box(1, .3, 1, x, .64, z, '#1c1c20'); for (const q of [-1, 1]) { g.cyl(.03, .02, .17, x + q * .22, .9, z - .3, '#dfe9ec', 6); g.box(.14, .03, .2, x + q * .28, .83, z + .1, '#a81f28') } } else { g.layer = SMOOTH; g.box(cova ? .8 : .9, .05, cova ? 1.15 : .9, x, .75, z, cova ? '#e3ddd2' : '#8a5a2f'); if (cova) for (let q = 0; q < 5; q++) g.box(.5 - q * .06, .004, .012, x - .1 + q * .05, .777, z - .45 + q * .21, '#a49c90', q * .5); g.layer = 0 } g.layer = METAL; g.box(.08, .72, .08, x, .37, z, '#33302d'); g.box(.5, .03, .5, x, .02, z, '#33302d'); g.layer = 0; this.solid(x, z, .45, .45); for (const s of [-1, 1]) for (const o of cova ? [-.3, .3] : [0]) this.chair(g, x + s * .85, z + o, s, seat, cova ? '#6b3320' : '#4b3322'); g.cyl(.05, .04, .16, x + .15, .87, z, '#d9a441', 6); this.npc(['Josep', 'Carme', 'Manel', 'Dolors', 'Kike', 'Núria'][(i + p.g) % 6], x - .85, z, Math.PI / 2, 'sit', i * 11 + p.g); if (i === 0) this.spots.push({ x: x + .85, z, r: .9, label: 'Sentarse', id: 'sit:' + (x + .85) + ':' + z + ':' + -Math.PI / 2 }) })
     if (p.id === 'jackpot') { for (const [i, x] of [2.9, 3.9, 4.9].entries()) { g.box(.75, 1.75, .6, x, .88, -d / 2 + .4, ['#b3262e', '#1d3f8f', '#f2b632'][i]); g.box(.55, .4, .05, x, 1.3, -d / 2 + .72, '#fff6cf'); g.box(.6, .2, .1, x, 1.68, -d / 2 + .72, '#f2efe6') } this.solid(3.9, -d / 2 + .4, 1.5, .35, 2); this.spots.push({ x: 3.9, z: -d / 2 + 1.5, r: 1.3, label: 'Jugar a la tragaperras', id: 'slot' }) }
     if (p.id === 'hostalnou') { g.box(2.2, 1.6, 1, 4, .8, -d / 2 + .6, '#a9573a'); g.box(.9, .5, .1, 4, 1.05, -d / 2 + 1.1, '#ffb04a'); g.box(.8, 1.7, .6, 4, 2.4, -d / 2 + .5, '#a9573a'); this.solid(4, -d / 2 + .6, 1.2, .6, 3); this.spots.push({ x: 4, z: -d / 2 + 1.9, r: 1.2, label: 'Repartir pizzas', id: 'job:hostalnou' }) }
     if (p.id === 'lacova') { for (let i = 0; i < 3; i++) g.add(new THREE.CylinderGeometry(.48, .48, .9, 12), '#8a5a2f', new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(2.9 + i * 1.05, .55, -d / 2 + .6)); g.box(3.4, .1, .9, 3.9, .08, -d / 2 + .6, '#4b3322'); this.solid(3.9, -d / 2 + .6, 1.7, .55); this.spots.push({ x: 3.9, z: -d / 2 + 1.8, r: 1.3, label: 'Pedir un encargo', id: 'job:lacova' }); g.box(1.6, .9, .05, 3.9, 2.1, -d / 2 + .05, '#23272e'); g.box(1.4, .06, .06, 3.9, 2.3, -d / 2 + .08, '#f2efe6'); g.box(1, .05, .06, 3.8, 2.1, -d / 2 + .08, '#f2efe6') }
     void w
+  }
+  /** Silla de madera con respaldo de travesaños; s = lado de la mesa. */
+  private chair(g: Geo, x: number, z: number, s: number, seat: string, wood: string) { const w = L.wood + 1; g.layer = SMOOTH; g.box(.42, .05, .42, x, .46, z, seat); g.layer = w; for (const a of [-1, 1]) { g.box(.04, .46, .04, x - s * .18, .23, z + a * .18, wood); g.box(.04, .95, .04, x + s * .2, .475, z + a * .18, wood) } for (const y of [.62, .76, .9]) g.box(.025, .07, .34, x + s * .2, y, z, wood); g.box(.36, .03, .03, x, .2, z + .18, wood); g.box(.36, .03, .03, x, .2, z - .18, wood); g.layer = 0 }
+  private bakery(g: Geo) {
+    const w = this.w, d = this.d, pan = ['#c98a45', '#b8752f', '#d9a45c', '#a9652a']; g.layer = L.wood + 1; g.box(5.4, .62, .8, -.6, .31, -1.2, '#8a5a36'); g.box(w, 1, .06, 0, .5, -d / 2 + .04, '#6b4630'); g.layer = GLASS; g.box(5.3, .6, .75, -.6, .95, -1.2, '#9fc0c6'); g.layer = SMOOTH; g.box(5.5, .05, .85, -.6, 1.27, -1.2, '#e9e4d8'); g.layer = 0; this.solid(-.6, -1.2, 2.8, .5)
+    for (let i = 0; i < 18; i++) { const x = -3 + i * .285; g.ball(.1, x, 1.36, -1.05 - (i % 2) * .25, pan[i % 4], 1.2, .6, 1, 1) }
+    for (const y of [1.15, 1.6, 2.05]) { g.layer = L.wood + 1; g.box(6, .05, .42, -.4, y, -d / 2 + .25, '#7a5236'); g.layer = 0; for (let i = 0; i < 15; i++) { const x = -3.2 + i * .4; y > 2 ? g.add(new THREE.CapsuleGeometry(.05, .5, 3, 7), pan[(i + 1) % 4], new THREE.Matrix4().makeRotationX(1.1).setPosition(x, y + .28, -d / 2 + .3)) : g.ball(.17, x, y + .1, -d / 2 + .26, pan[(i * 3 + (y > 1.5 ? 1 : 0)) % 4], 1.05, .6, .9, 1) } }
+    g.box(1.7, .8, .04, 2.6, 2, -d / 2 + .06, '#2b2422'); for (let i = 0; i < 4; i++) g.box(1.2 - i % 2 * .3, .04, .01, 2.6, 2.25 - i * .16, -d / 2 + .09, '#e9e6df'); g.layer = METAL; g.box(.35, .3, .35, 1.6, 1.45, -1.25, '#b8bcc0'); g.layer = 0
+    this.npc('Montse', -.6, -2.2, 0, 'talk', 23); this.npc('Antònia', 1.4, .6, Math.PI, 'idle', 51); this.spots.push({ x: -.6, z: -.2, r: 2, label: 'Comprar pan', id: 'order' })
   }
   private hall(g: Geo) {
     const d = this.d; g.box(7, 1.05, .8, 0, .52, -2.2, '#7a5a3a'); g.box(7.2, .07, 1, 0, 1.07, -2.2, '#e9e6df'); this.solid(0, -2.2, 3.6, .5); this.npc('Berta', -1.6, -3.1, 0, 'talk', 41); this.npc('Ferran', 1.6, -3.1, 0, 'idle', 77); g.box(1.3, 1.6, .05, 0, 2, -d / 2 + .05, '#f4c430'); for (let i = 0; i < 4; i++) g.box(1.3, .18, .06, 0, 1.4 + i * .4, -d / 2 + .06, '#c1272d')

@@ -16,6 +16,7 @@
  {"id":"taller","street":"Catalunya","name":"Santos Tyres","kind":"garage","lat":41.6292719,"lon":1.8633192,"star":true,"color":"#32465a"},
  {"id":"benzinera","name":"Benzinera","kind":"fuel","lat":41.6365183,"lon":1.8505877,"color":"#c25a1f"},
  {"id":"piscina","name":"Piscina municipal","kind":"pool","lat":41.63185,"lon":1.85716,"star":true,"color":"#1f8fb0"},
+ {"id":"forn","street":"Joaquim Borràs","name":"Forn de Cabrianes","kind":"bakery","lat":41.62898,"lon":1.8616,"color":"#4d3f40"},
  {"id":"policia","name":"Guàrdia Municipal","kind":"police","lat":41.6334993,"lon":1.8537172,"color":"#24457a"},
  {"id":"bauma","name":"Sagrada Família de la Bauma","kind":"sight","lat":41.62259,"lon":1.86665,"star":true,"color":"#a87a2f"},
  {"id":"castell","name":"Castell de Castellbell","kind":"sight","lat":41.64244,"lon":1.85833,"star":true,"color":"#a87a2f"},

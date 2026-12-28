@@ -4,6 +4,7 @@ export interface Item { id: string; name: string; price: number; drunk?: number;
 const I = (id: string, name: string, price: number, drunk = 0, sub = ''): Item => ({ id, name, price, drunk, sub })
 const cafe = I('cafe', 'Café con leche', 1.6), canya = I('canya', 'Caña', 2.2, .18), aigua = I('aigua', 'Agua fresca', 1.5)
 export const MENUS: Record<string, Item[]> = {
+  forn: [{ id: 'pages', name: 'Pan de payés', price: 2.6, sub: 'Media hogaza, corteza crujiente' }, { id: 'coca', name: 'Coca de forner', price: 3.2, sub: 'Con azúcar y anís' }, { id: 'croissant', name: 'Cruasán de mantequilla', price: 1.5 }, { id: 'cafe', name: 'Café con leche', price: 1.6 }],
   lacova: [I('vermut', 'Vermut de la casa con olivas', 3.5, .2, 'Lo que toca en la terraza'), canya, I('braves', 'Patatas bravas', 5.5), I('entrepa', 'Bocadillo de butifarra', 6), cafe, aigua],
   jackpot: [cafe, canya, I('bikini', 'Bikini', 4), I('refresc', 'Refresco', 2.2), aigua],
   hostalnou: [I('pizza', 'Pizza de la casa', 9.5), I('menu', 'Menú del día', 14), I('vi', 'Copa de vino del Bages', 3, .2), cafe, aigua],

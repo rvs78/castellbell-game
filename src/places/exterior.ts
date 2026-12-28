@@ -4,6 +4,11 @@ import { WorldMap, Place, boxRing, rnd } from '../world/map'
 import { Geo, flat, glow } from '../world/geo'
 import { solid, L, GLASS, METAL, CLOTH } from '../world/surface'
 import { night } from '../world/town'
+import { buildBorras } from './borras'
+import { buildPiscina } from './piscina'
+
+/** Locales con fachada propia, modelada según las fotografías. */
+const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn'])
 
 export interface Seat { place: string; x: number; y: number; z: number; yaw: number; taken?: boolean }
 export const SQUARES = { petanca: { x: -459, z: -281 }, festa: { x: 160, z: -62 } }
@@ -20,7 +25,9 @@ const prism = (w: number, h: number, d: number) => { const s = new THREE.Shape([
 
 export class Exterior {
   group = new THREE.Group(); skip = new Set<number>(); seats: Seat[] = []; lampGlow = new THREE.MeshBasicMaterial({ color: '#ffd58a' }); festa = new THREE.Group(); hoops: THREE.Mesh[] = []; private bulbs = new THREE.MeshBasicMaterial({ vertexColors: true })
+  borras: ReturnType<typeof buildBorras>
   constructor(private map: WorldMap) {
+    this.borras = buildBorras(map, this.seats); this.group.add(this.borras.group)
     this.skip.add(map.place('bauma').g); this.skip.add(map.place('castell').g); this.skip.add(map.place('vilar').g)
     this.signs(); for (const p of map.places) this.place(p); this.lamps(); this.square(); this.fair()
   }
@@ -28,7 +35,7 @@ export class Exterior {
   /** Medidas del solar en el marco local. */
   private extent(p: Place) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const q of this.map.buildings) if (q.g === p.g) for (let i = 0; i < q.r.length; i += 2) { const dx = q.r[i] - p.x, dz = q.r[i + 1] - p.z, u = dx * p.nz - dz * p.nx, v = dx * p.nx + dz * p.nz; if (Math.hypot(dx, dz) > 45) continue; a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v) } return { u0: a, u1: b, v0: c, v1: d, uc: (a + b) / 2, vc: (c + d) / 2, w: b - a, d: d - c } }
   private signs() {
-    const L = this.map.places.filter(p => !p.open), c = document.createElement('canvas'); c.width = 1024; c.height = 64 * Math.ceil(L.length / 2); const g = c.getContext('2d')!, pos: number[] = [], uv: number[] = [], idx: number[] = [], H = Math.ceil(L.length / 2)
+    const L = this.map.places.filter(p => !p.open && !PROPIOS.has(p.id)), c = document.createElement('canvas'); c.width = 1024; c.height = 64 * Math.ceil(L.length / 2); const g = c.getContext('2d')!, pos: number[] = [], uv: number[] = [], idx: number[] = [], H = Math.ceil(L.length / 2)
     L.forEach((p, i) => {
       const x = (i % 2) * 512, y = (i >> 1) * 64; g.fillStyle = p.color; g.fillRect(x, y, 512, 64); g.strokeStyle = '#f5f8f9'; g.lineWidth = 3; g.strokeRect(x + 6, y + 6, 500, 52); g.fillStyle = '#f5f8f9'; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = 34; do g.font = `400 ${s--}px "Bowlby One",sans-serif`; while (g.measureText(p.name).width > 470); g.fillText(p.name, x + 256, y + 34)
       const f = new Frame(p), w = p.kind === 'sight' ? 2.6 : Math.min(5.6, Math.max(3, p.len * .9)), h = w / 8, Y = p.kind === 'sight' ? 1.5 : 3.05, V = p.kind === 'sight' ? 1.6 : .22, U = p.kind === 'sight' ? 3.4 : 0, o = pos.length / 3, u0 = (i % 2) / 2, v1 = 1 - (i >> 1) / H
@@ -39,6 +46,7 @@ export class Exterior {
   }
   private signMat!: THREE.MeshStandardMaterial
   private place(p: Place) {
+    if (PROPIOS.has(p.id)) return
     const g = new Geo(), f = new Frame(p)
     if (p.kind === 'bar') {
       const w = Math.min(5.2, Math.max(2.6, p.len * .85))
@@ -103,25 +111,12 @@ export class Exterior {
     f.box(g, 3.2, 12, 3.2, -w / 2 + 1, 5.5, -2.2, '#bd9f7a'); f.box(g, 1, 1.7, 3.3, -w / 2 + 1, 9.6, -2.2, '#2d2723'); f.box(g, 3.3, 1.7, 1, -w / 2 + 1, 9.6, -2.2, '#2d2723'); f.geo(g, new THREE.ConeGeometry(2.5, 2, 4).rotateY(Math.PI / 4), -w / 2 + 1, 12.5, -2.2, '#a9573a')
   }
   poolBox = { x: 0, z: 0, hx: 19, hz: 15, a: 0, y: 0 }; gate = { x: 0, z: 0, nx: 0, nz: 1 }
-  private pool(g: Geo, p: Place) {
-    const map = this.map, qs = map.raw.pools.filter(q => q.n.startsWith('Piscina') && Math.hypot(q.r[0] - p.x, q.r[1] - p.z) < 90); if (!qs.length) return
-    const r = qs[0].r; let bx = 0, L = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length, l = Math.hypot(r[j] - r[i], r[j + 1] - r[i + 1]); if (l > L) { L = l; bx = Math.atan2(-(r[j + 1] - r[i + 1]), r[j] - r[i]) } }
-    const all = qs.flatMap(q => q.r), cx = all.filter((_, i) => i % 2 === 0).reduce((a, b) => a + b) / (all.length / 2), cz = all.filter((_, i) => i % 2).reduce((a, b) => a + b) / (all.length / 2), y = qs[0].h, c = Math.cos(bx), s = Math.sin(bx), at = (u: number, v: number) => [cx + u * c + v * s, cz - u * s + v * c] as const
-    let hx = 0, hz = 0; for (let i = 0; i < all.length; i += 2) { const dx = all[i] - cx, dz = all[i + 1] - cz; hx = Math.max(hx, Math.abs(dx * c - dz * s)); hz = Math.max(hz, Math.abs(dx * s + dz * c)) } hx += 7; hz += 7; Object.assign(this.poolBox, { x: cx, z: cz, hx, hz, a: bx, y })
-    for (const q of qs) for (let i = 0; i < q.r.length; i += 2) { const j = (i + 2) % q.r.length, dx = q.r[j] - q.r[i], dz = q.r[j + 1] - q.r[i + 1], l = Math.hypot(dx, dz); g.box(l + .5, .2, .6, (q.r[i] + q.r[j]) / 2, q.h + .1, (q.r[i + 1] + q.r[j + 1]) / 2, '#f2efe6', Math.atan2(-dz, dx)) }
-    const road = map.nearestRoad(cx, cz), sides = [[0, hz, hx, 0], [0, -hz, hx, 0], [hx, 0, hz, 1], [-hx, 0, hz, 1]].map(q => ({ q, d: Math.hypot(at(q[0], q[1])[0] - road.x, at(q[0], q[1])[1] - road.z) })), front = sides.reduce((a, b) => a.d < b.d ? a : b)
-    for (const o of sides) {
-      const [u, v, h, t] = o.q, seg = (a: number, b: number) => { const m = (a + b) / 2, l = b - a, [x, z] = at(u + (t ? 0 : m), v + (t ? m : 0)), ry = bx + (t ? Math.PI / 2 : 0); for (const k of [.15, 1.95]) g.box(l, .07, .07, x, y + k, z, '#d5dde0', ry); for (let i = a; i <= b; i += .5) { const [px, pz] = at(u + (t ? 0 : i), v + (t ? i : 0)); g.box(.045, 1.9, .045, px, y + 1, pz, '#2f7f9f', bx) } map.addSolid({ r: boxRing(x, z, t ? .12 : l / 2, t ? l / 2 : .12, bx), bottom: y - 3, top: y + 2 }) }
-      if (o === front) { seg(-h, -1.6); seg(1.6, h); const [x, z] = at(u, v), k = Math.hypot(u, v); Object.assign(this.gate, { x, z, nx: (x - cx) / k, nz: (z - cz) / k }); for (const e of [-1.6, 1.6]) { const [px, pz] = at(u + (t ? 0 : e), v + (t ? e : 0)); g.box(.25, 2.7, .25, px, y + 1.3, pz, '#1f8fb0', bx) } g.box(3.6, .5, .12, x, y + 2.75, z, '#1f8fb0', bx + (t ? Math.PI / 2 : 0)); map.addSolid(this.gateSolid = { r: boxRing(x, z, t ? .12 : 1.6, t ? 1.6 : .12, bx), bottom: y - 3, top: y + 2 }) } else seg(-h, h)
-    }
-    for (let i = 0; i < 9; i++) { const [x, z] = at(-hx + 3 + i * (hx * 2 - 6) / 8, -hz + 2.6); g.box(.65, .1, 1.7, x, y + .35, z, '#f2efe6', bx); g.box(.65, .1, .7, x, y + .55, z - .9, '#7ab8cf', bx, 0, .7); if (i % 3 === 0) { g.cyl(.04, .04, 2.4, x + .7, y + 1.2, z, '#d7d9da', 5); g.cyl(.05, 1.3, .4, x + .7, y + 2.4, z, i % 2 ? '#f2b632' : '#b3262e', 8) } }
-    p.x = this.gate.x; p.z = this.gate.z; p.nx = this.gate.nx; p.nz = this.gate.nz; p.y = map.terrain(p.x + p.nx * 1.5, p.z + p.nz * 1.5)
-  }
+  private pool(g: Geo, p: Place) { const q = buildPiscina(this.map, g, p); this.gateSolid = q.gate; Object.assign(this.poolBox, q.box); Object.assign(this.gate, { x: p.x, z: p.z, nx: p.nx, nz: p.nz }) }
   gateSolid: { r: number[]; bottom: number; top: number } | null = null
   openGate(o: boolean) { if (this.gateSolid) this.gateSolid.top = o ? -1e6 : this.poolBox.y + 2 }
   inPool(x: number, z: number) { const b = this.poolBox, dx = x - b.x, dz = z - b.z, c = Math.cos(b.a), s = Math.sin(b.a); return Math.abs(dx * c - dz * s) < b.hx && Math.abs(dx * s + dz * c) < b.hz }
   private lamps() {
-    const map = this.map, m: THREE.Matrix4[] = []; for (const r of map.roads) { if (r.b || !['residential', 'living_street', 'pedestrian', 'tertiary', 'unclassified'].includes(r.k)) continue; let s = 14; for (let i = 3; i + 3 < r.p.length; i += 3) { s += Math.hypot(r.p[i] - r.p[i - 3], r.p[i + 2] - r.p[i - 1]); if (s < 30) continue; const x = r.p[i], z = r.p[i + 2], dx = r.p[i + 3] - x, dz = r.p[i + 5] - z, l = Math.hypot(dx, dz) || 1, sd = m.length % 2 ? 1 : -1, px = x - dz / l * sd * (r.w / 2 + .55), pz = z + dx / l * sd * (r.w / 2 + .55); if (![1, 2, 7].includes(map.classAt(px, pz)) || map.blocked(px, pz, .3, map.terrain(px, pz) + .5)) continue; s = 0; m.push(new THREE.Matrix4().makeRotationY(Math.atan2(dz * sd, -dx * sd)).setPosition(px, map.terrain(px, pz), pz)) } }
+    const map = this.map, m: THREE.Matrix4[] = []; for (const r of map.roads) { if (r.b || !['residential', 'living_street', 'pedestrian', 'tertiary', 'unclassified'].includes(r.k)) continue; let s = 14; for (let i = 3; i + 3 < r.p.length; i += 3) { s += Math.hypot(r.p[i] - r.p[i - 3], r.p[i + 2] - r.p[i - 1]); if (s < 30) continue; const x = r.p[i], z = r.p[i + 2], dx = r.p[i + 3] - x, dz = r.p[i + 5] - z, l = Math.hypot(dx, dz) || 1, sd = m.length % 2 ? 1 : -1, px = x - dz / l * sd * (r.w / 2 + .55), pz = z + dx / l * sd * (r.w / 2 + .55); if (![1, 2, 7].includes(map.classAt(px, pz)) || map.blocked(px, pz, .3, map.terrain(px, pz) + .5) || map.enAcera(px, pz)) continue; s = 0; m.push(new THREE.Matrix4().makeRotationY(Math.atan2(dz * sd, -dx * sd)).setPosition(px, map.terrain(px, pz), pz)) } }
     const a = new Geo(), b = new Geo(); a.cyl(.05, .08, 4.6, 0, 2.3, 0, '#39424a', 5); a.box(.9, .07, .07, .4, 4.55, 0, '#39424a'); a.box(.5, .1, .24, .8, 4.55, 0, '#39424a'); b.box(.42, .05, .2, .8, 4.48, 0, '#ffffff')
     for (const [g, mt] of [[a, flat], [b, this.lampGlow]] as const) { const i = new THREE.InstancedMesh(g.build(), mt, m.length); m.forEach((q, k) => i.setMatrixAt(k, q)); i.frustumCulled = false; this.group.add(i) } this.lampPos = m.map(q => new THREE.Vector3(q.elements[12] + q.elements[0] * .8, q.elements[13] + 4.3, q.elements[14] + q.elements[2] * .8))
   }
@@ -135,6 +130,6 @@ export class Exterior {
     for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, px = x + Math.cos(a) * 8, pz = z + Math.sin(a) * 8, py = this.map.terrain(px, pz); g.cyl(.05, .07, 4.4, px, py + 2.2, pz, '#4a4f55', 5); for (let i = 1; i < 9; i++) { const t = i / 9; l.ball(.1, px + (x - px) * t, py + 4.4 + (y + 5.4 - py - 4.4) * t - Math.sin(t * 3.14) * .7, pz + (z - pz) * t, ['#f4b730', '#e5484d', '#4fa3e0', '#6cc070'][i % 4], 1, 1, 1, 0, 0) } }
     const a = new THREE.Mesh(g.build(), flat), b = new THREE.Mesh(l.build(), this.bulbs); a.castShadow = true; this.festa.add(a, b); this.festa.visible = false; this.group.add(this.festa)
   }
-  update(festa: boolean) { const n = night.value; this.lampGlow.color.set('#6d7278').lerp(new THREE.Color('#ffe0a0'), n); this.signMat.emissiveIntensity = .12 + n * .6; this.festa.visible = festa }
+  update(festa: boolean) { const n = night.value; this.lampGlow.color.set('#6d7278').lerp(new THREE.Color('#ffe0a0'), n); this.signMat.emissiveIntensity = .12 + n * .6; this.festa.visible = festa; this.borras.noche() }
 }
 void glow

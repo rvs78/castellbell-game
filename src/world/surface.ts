@@ -3,16 +3,17 @@ import * as THREE from 'three'
 import MEAN from './texmeans.json'
 
 /** Orden de las capas en las láminas de public/tex. */
-export const L = { plaster: 0, stone: 1, brick: 2, roof: 3, asphalt: 4, paver: 5, grass: 6, forest: 7, rock: 8, gravel: 9, concrete: 10, wood: 11 }
-const blank = (v: number[]) => { const t = new THREE.DataArrayTexture(new Uint8Array(12 * 4).map((_, i) => v[i % 4]), 1, 1, 12); t.needsUpdate = true; return t }
+export const L = { plaster: 0, stone: 1, brick: 2, roof: 3, asphalt: 4, paver: 5, grass: 6, forest: 7, rock: 8, gravel: 9, concrete: 10, wood: 11, panot: 12, losa: 13, persiana: 14, rubble: 15, flaked: 16, deck: 17, canvas: 18, granite: 19 }
+const NL = 20
+const blank = (v: number[]) => { const t = new THREE.DataArrayTexture(new Uint8Array(NL * 4).map((_, i) => v[i % 4]), 1, 1, NL); t.needsUpdate = true; return t }
 export const surf = { uCol: { value: blank([148, 148, 148, 255]) }, uNor: { value: blank([128, 128, 200, 255]) }, uDet: { value: 1 } }
 
 async function sheet(name: string, srgb: boolean) {
   const img = await createImageBitmap(await (await fetch(`${import.meta.env.BASE_URL}tex/${name}.webp`)).blob(), { colorSpaceConversion: 'none' })
   const N = img.width / 4, c = document.createElement('canvas'); c.width = img.width; c.height = img.height
-  const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(img, 0, 0); const out = new Uint8Array(N * N * 4 * 12)
-  for (let i = 0; i < 12; i++) out.set(g.getImageData((i % 4) * N, (i >> 2) * N, N, N).data, i * N * N * 4)
-  const t = new THREE.DataArrayTexture(out, N, N, 12); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4
+  const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(img, 0, 0); const out = new Uint8Array(N * N * 4 * NL)
+  for (let i = 0; i < NL; i++) out.set(g.getImageData((i % 4) * N, (i >> 2) * N, N, N).data, i * N * N * 4)
+  const t = new THREE.DataArrayTexture(out, N, N, NL); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; img.close(); return t
 }
 /** Si las texturas no llegan, el juego sigue con colores lisos. */
@@ -25,7 +26,7 @@ const BODY_V = '#include <begin_vertex>\n\n#ifdef USE_INSTANCING\nmat4 iM=modelM
 const HEAD_F = `#include <common>
 precision highp sampler2DArray;
 varying vec3 vWp; varying vec3 vWn; uniform sampler2DArray uCol,uNor; uniform float uDet;
-const vec3 MEAN[12]=vec3[12](${MEAN.map(m => `vec3(${m.map(v => v.toFixed(4)).join(',')})`).join(',')});
+const vec3 MEAN[20]=vec3[20](${MEAN.map(m => `vec3(${m.map(v => v.toFixed(4)).join(',')})`).join(',')});
 float gRough=.9,gMetal=0.; vec3 gBump=vec3(0.),gEmit=vec3(0.);
 float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float bx(vec2 p,vec2 c,vec2 r,vec2 w){vec2 d=abs(p-c)-r;vec2 e=smoothstep(w,-w,d);return e.x*e.y;}
@@ -33,7 +34,7 @@ vec3 tx(vec2 uv,int l){return texture(uCol,vec3(uv,float(l))).rgb/MEAN[l];}
 /** Manchas grandes para romper la repetición. */
 float macro(vec2 p){return .62+.38*texture(uCol,vec3(p*.021,8.)).g/.2832*.5+.38*texture(uCol,vec3(p*.0083+.3,0.)).g/.3258*.5;}
 /** Color de la capa y relieve en el marco T (derecha) y B (arriba). */
-vec3 lay(vec2 p,int l,float sc,float k,vec3 T,vec3 B){vec2 uv=p/sc;vec3 c=tx(uv,l);if(uDet>.5){vec3 n=texture(uNor,vec3(uv,float(l))).rgb;gBump=(T*(n.r-.5)+B*(n.g-.5))*2.*k;gRough=clamp(n.b,.25,1.);}return c;}
+vec3 lay(vec2 p,int l,float sc,float k,vec3 T,vec3 B){vec2 uv=vec2(p.x,-p.y)/sc;vec3 c=tx(uv,l);if(uDet>.5){vec3 n=texture(uNor,vec3(uv,float(l))).rgb;gBump=(T*(n.r-.5)+B*(n.g-.5))*2.*k;gRough=clamp(n.b,.25,1.);}return c;}
 `
 /** Aplica a un material estándar un fragmento GLSL que puede leer vWp/vWn y escribir diffuseColor, gRough, gMetal, gBump y gEmit. */
 export function surfaceMaterial(o: { attrs?: string; vars?: string; head?: string; body: string; params?: THREE.MeshStandardMaterialParameters; uniforms?: Record<string, THREE.IUniform> }) {
@@ -51,10 +52,10 @@ export function surfaceMaterial(o: { attrs?: string; vars?: string; head?: strin
   m.customProgramCacheKey = () => o.body + (o.head ?? ''); return m
 }
 /** Capas especiales de `solid`: vidrio y metal. */
-export const GLASS = 13, METAL = 14, CLOTH = 15
+export const GLASS = 101, METAL = 102, CLOTH = 103, SMOOTH = 104
 /** Piezas sueltas (iglesia, castillo, puentes, mobiliario): la capa va por vértice; 0 = sin textura. */
 export const solid = surfaceMaterial({
   attrs: 'attribute float lay; flat varying int vLay;', vars: 'vLay=int(lay+.5);', head: 'flat varying int vLay;', params: { flatShading: true },
-  body: `gRough=.72; if(vLay==15){gRough=.95;float q=smoothstep(3.,5.5,length(cameraPosition-vWp));if(h21(floor(gl_FragCoord.xy/2.)+.5)>q*1.04-.02)discard;}else if(vLay==13){gRough=.05;}else if(vLay==14){gRough=.38;gMetal=.65;}else if(vLay>0){ int l=vLay-1; vec3 N=normalize(cross(dFdx(vWp),dFdy(vWp))),T,B; vec2 p; if(abs(N.y)>.8){T=vec3(1.,0.,0.);B=vec3(0.,0.,-1.);p=vec2(vWp.x,-vWp.z);}else{T=normalize(vec3(N.z,0.,-N.x));B=cross(N,T);p=vec2(dot(vWp,T),dot(vWp,B));}
-    float sc=l==1?2.4:l==3?3.6:l==11?1.6:3.; diffuseColor.rgb*=lay(p,l,sc,.8,T,B)*macro(vWp.xz+vWp.y); }`
+  body: `gRough=.72; if(vLay==104){gRough=.55;}else if(vLay==103){gRough=.95;float q=smoothstep(3.,5.5,length(cameraPosition-vWp));if(h21(floor(gl_FragCoord.xy/2.)+.5)>q*1.04-.02)discard;}else if(vLay==101){gRough=.05;}else if(vLay==102){gRough=.38;gMetal=.65;}else if(vLay>0){ int l=vLay-1; vec3 fw=fwidth(vWn);vec3 N=dot(fw,fw)<1e-6?normalize(vWn):normalize(cross(dFdx(vWp),dFdy(vWp))),T,B; vec2 p; if(abs(N.y)>.8){T=vec3(1.,0.,0.);B=vec3(0.,0.,-1.);p=vec2(vWp.x,-vWp.z);}else{T=normalize(vec3(N.z,0.,-N.x));B=cross(N,T);p=vec2(dot(vWp,T),dot(vWp,B));}
+    float sc=l==1?2.4:l==3?3.6:l==11?1.6:l==12?1.6:l==13?1.8:l==14?1.2:l==15?2.2:l==16?2.6:l==17?1.4:l==18?.9:l==19?1.8:3.;if(l==17)p=p.yx; diffuseColor.rgb*=lay(p,l,sc,.8,T,B)*macro(vWp.xz+vWp.y); }`
 })

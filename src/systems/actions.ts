@@ -50,7 +50,7 @@ export class Actions {
   }
   private place(p: Place, d: number, add: (t: string, p: number, run: () => unknown) => void) {
     const k = 7 - d * .2
-    if (p.kind === 'bar' || p.kind === 'shop' || p.kind === 'townhall') add(p.kind === 'shop' ? `Comprar en ${p.name}` : p.kind === 'bar' ? `Entrar en ${p.name.replace(/^El /, 'el ').replace(/^La /, 'La ')}` : "Entrar en el Ajuntament", k, () => this.enter(p, p.kind))
+    if (p.kind === 'bar' || p.kind === 'shop' || p.kind === 'townhall' || p.kind === 'bakery') add(p.kind === 'bakery' ? 'Entrar en el Forn de Cabrianes' : p.kind === 'shop' ? `Comprar en ${p.name}` : p.kind === 'bar' ? `Entrar en ${p.name.replace(/^El /, 'el ').replace(/^La /, 'La ')}` : "Entrar en el Ajuntament", k, () => this.enter(p, p.kind))
     if (p.kind === 'sight') add('Leer la placa', k, () => this.card(p.id)); if (p.kind === 'pharmacy') add('Entrar en la farmacia', k, () => this.pharmacy()); if (p.kind === 'garage') add('Hablar en el taller', k, () => this.garage(p)); if (p.kind === 'police') add('Hablar con la Guàrdia', k, () => this.police()); if (p.kind === 'station') add('Ver los horarios', k, () => this.station(p)); if (p.kind === 'fuel') add('Comprar algo', k, () => this.order('benzinera', 'Tienda de la gasolinera', [{ id: 'aigua', name: 'Agua fresca', price: 1.5 }, { id: 'refresc', name: 'Refresco', price: 2.2 }]))
     if (p.kind === 'pool' && !this.g.paid) add('Taquilla de la piscina', k, () => this.ticket())
   }
