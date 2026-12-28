@@ -1,13 +1,12 @@
 /** Avinguda de Catalunya, parroquia, paseo y pisos del Borràs, según las fotografías del autor. */
 import * as THREE from 'three'
-import { WorldMap, rnd } from '../world/map'
-import { Geo } from '../world/geo'
-import { L, GLASS, METAL, SMOOTH } from '../world/surface'
-import { CALZADA, PARROQUIA } from './ajustes'
-import { MUROS } from './borras'
-import { FONT, Rotulos, Fachada } from './fachada'
-import { TIENDA } from './tienda'
-import { DESPEJES, utiles } from './suelo'
+import { rnd } from '../../world/map'
+import { L, GLASS, METAL, SMOOTH } from '../../world/surface'
+import { CALZADA, PARROQUIA } from '../ajustes'
+import { MUROS, type Obra } from './comun'
+import { FONT, Fachada } from '../fachada'
+import { TIENDA } from '../tienda'
+import { DESPEJES, utiles } from '../suelo'
 
 const BL = '#e9e7e0',
   TEJA = '#a9573a',
@@ -16,9 +15,11 @@ const BL = '#e9e7e0',
   MARINO = '#1c2f4a'
 type P2 = [number, number]
 
-export function buildAvinguda(map: WorldMap, zonaActual: () => Geo, zona: () => void, paint: Geo) {
+export function avinguda(o: Obra) {
+  const { map, zona, paint } = o,
+    zonaActual = () => o.g
   let g = zonaActual()
-  const t = new Rotulos(1536),
+  const t = o.rotulos(1536),
     otra = () => {
       zona()
       g = zonaActual()
@@ -597,7 +598,6 @@ export function buildAvinguda(map: WorldMap, zonaActual: () => Geo, zona: () => 
   // ================= Pisos =================
   otra()
   pisos()
-  return t
 
   function parroquia() {
     const A: P2 = [-22.7, -91.8],

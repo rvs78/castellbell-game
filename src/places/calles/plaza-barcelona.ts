@@ -1,14 +1,14 @@
 /** Rotonda del Jackpot, parque de la plaça de Barcelona y edificios que los rodean, según las fotografías del autor. */
 import * as THREE from 'three'
-import { WorldMap, boxRing, inPoly, rnd } from '../world/map'
-import { Geo } from '../world/geo'
-import { L, GLASS, METAL, SMOOTH, solid } from '../world/surface'
-import { PARQUE, ROTONDA, frente } from './ajustes'
-import { SQUARES, petancaY, type Seat } from './exterior'
-import { FONT, Rotulos, Fachada, mesa, silla } from './fachada'
-import { utiles } from './suelo'
+import { WorldMap, boxRing, inPoly, rnd } from '../../world/map'
+import { Geo } from '../../world/geo'
+import { L, GLASS, METAL, SMOOTH, solid } from '../../world/surface'
+import { PARQUE, ROTONDA, frente } from '../ajustes'
+import { SQUARES, petancaY, type Seat } from '../exterior'
+import { FONT, Rotulos, Fachada, mesa, silla } from '../fachada'
+import { utiles } from '../suelo'
+import type { Obra } from './comun'
 
-type Cara = (i: number, dir: [number, number], muro: string, s?: number, y?: number) => Fachada
 const BLANCO = '#e9e7e0',
   TEJA = '#a9573a'
 
@@ -23,7 +23,9 @@ const COLUMNA = (() => {
   return new THREE.ExtrudeGeometry(s, { depth: 3.7, bevelEnabled: false }).rotateX(-Math.PI / 2)
 })()
 
-export function buildPlaza(map: WorldMap, zonaActual: () => Geo, zona: () => void, t: Rotulos, paint: Geo, cara: Cara, seats: Seat[]) {
+export function plazaBarcelona(o: Obra) {
+  const { map, zona, t, paint, cara } = o,
+    zonaActual = () => o.g
   let g = zonaActual()
   const otra = () => {
     zona()
@@ -492,9 +494,9 @@ export function buildPlaza(map: WorldMap, zonaActual: () => Geo, zona: () => voi
   }
 
   edificios(map, otra, cara, t, () => g)
-  return suelo
+  o.group.add(suelo)
 
-  function edificios(map: WorldMap, otra: () => void, cara: Cara, t: Rotulos, G: () => Geo) {
+  function edificios(map: WorldMap, otra: () => void, cara: Obra['cara'], t: Rotulos, G: () => Geo) {
     /** Mirador curvo acristalado. */
     const mirador = (f: Fachada, u: number, y: number, w: number, h = 2.3) => {
       const c = (r: number, hh: number, col: string, yy: number, lay = 0) =>

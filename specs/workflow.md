@@ -30,7 +30,7 @@ Meta: un mundo abierto cerrado y vivo, centrado en el Borràs, con el acabado de
 - [x] Terraza de La Cova en la acera de enfrente
 - [x] Islas de contenedores (posiciones provisionales)
 - [x] Color de los 2290 tejados y arbolado urbano según la ortofoto
-- [x] La Cova, forn de Cabrianes, Casino, Ajuntament, Jackpot, Hostal Nou y piscina según fotografías (`src/places/borras.ts`, `piscina.ts`)
+- [x] La Cova, forn de Cabrianes, Casino, Ajuntament, Jackpot, Hostal Nou y piscina según fotografías (`src/places/calles/`, `piscina.ts`)
 - [ ] Mismo tratamiento para el resto de fachadas
 - [ ] Mobiliario: papeleras, bancos, farolas, señales, pasos de peatones, bolardos, cables, árboles de alineación, macetas
 - [ ] Orden: Joaquim Borràs, av. Catalunya, pl. Barcelona, Sant Geroni y calles interiores

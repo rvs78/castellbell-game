@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { WorldMap, rnd, Road } from './map'
 import { Geo } from './geo'
 import { surfaceMaterial, solid, L } from './surface'
-import { MUROS } from '../places/borras'
+import { MUROS } from '../places/calles/comun'
 
 export const night = { value: 0 }
 const WALL = ['#e9dcc0', '#dcb98f', '#f2ead9', '#cf9a72', '#e6cdab', '#f4f0e6', '#c08f6c', '#d9d2c2', '#b06d4f', '#e3b9a0', '#eadfa9'].map(

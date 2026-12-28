@@ -21,7 +21,7 @@ git push origin tarea/FAC-01                      # si se rechaza, otra persona 
 
 | Archivo | Por qué | Qué hacer |
 |---|---|---|
-| `src/places/borras.ts` | Las fachadas del Borràs están en una función | Hacer antes `BASE-02`; las zonas nuevas, en su propio archivo, como `barcelona.ts` |
+| `src/places/calles/index.ts` | Lista de calles, en orden | Añade la tuya al final; todo lo demás, en su propio archivo |
 | `src/game.ts` | Bucle, cámara, conducción y estado | Cambios pequeños; no reordenar |
 | `src/systems/actions.ts` | Todos los menús y acciones | Añadir al final de cada bloque |
 | `src/world/life.ts` | Tráfico, peatones y policía | Una sola tarea de la zona `trafico` a la vez |

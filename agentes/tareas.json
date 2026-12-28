@@ -35,7 +35,7 @@
     "src/systems/actions.ts",
     "src/game.ts",
     "src/world/nature.ts",
-    "src/places/borras.ts",
+    "src/places/calles",
     "src/world/surface.ts",
     "tests/ruta.test.ts",
     "tools/pruebas/ruta.mjs",
@@ -311,7 +311,7 @@
   {
    "id": "BASE-02",
    "titulo": "Repartir las calles en módulos propios",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "base",
    "prioridad": "alta",
    "que": "Fachada, Rotulos y el mobiliario ya están en src/places/fachada.ts, las utilidades de suelo y mobiliario en src/places/suelo.ts, la plaza en src/places/barcelona.ts y la avinguda en src/places/avinguda.ts. Falta repartir borras.ts: que cada calle viva en src/places/calles/<calle>.ts con una función que recibe el mapa y devuelve sus zonas. Así varias personas pueden modelar calles distintas a la vez. Vigilar las láminas de rótulos: cada una lanza un error si se llena; una zona nueva puede crear la suya con new Rotulos(alto).",
@@ -330,7 +330,8 @@
    "dependeDe": [
     "BASE-01"
    ],
-   "exclusiva": true
+   "exclusiva": true,
+   "nota": "Una calle por archivo en src/places/calles, con la firma Obra de comun.ts. Geometría, rótulos, colisiones y asientos idénticos antes y después."
   },
   {
    "id": "BASE-03",
@@ -367,7 +368,7 @@
     "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
    ],
    "archivos": [
-    "src/places/borras.ts"
+    "src/places/calles"
    ],
    "pruebas": [
     "limites",
@@ -386,14 +387,14 @@
    "estado": "bloqueada",
    "zona": "fachadas",
    "prioridad": "alta",
-   "que": "Hechos en src/places/avinguda.ts: Santos Tyres, tienda de ropa, farmacia, Grau, parroquia, inicio del paseo, paseo y pisos rojos. Quedan El Racó de Castellbell y su entorno: índices 203, 202, 145, 144 y 143 en un lado; 195, 274, 277, 291 y 278 en el otro. El bloque 205/206 de la acera de enfrente está resuelto con lo poco que se ve en las fotos.",
+   "que": "Hechos en src/places/calles/avinguda.ts: Santos Tyres, tienda de ropa, farmacia, Grau, parroquia, inicio del paseo, paseo y pisos rojos. Quedan El Racó de Castellbell y su entorno: índices 203, 202, 145, 144 y 143 en un lado; 195, 274, 277, 291 y 278 en el otro. El bloque 205/206 de la acera de enfrente está resuelto con lo poco que se ve en las fotos.",
    "aceptacion": [
     "El autor reconoce el tramo sin leer los rótulos",
     "Puertas, terrazas y aparcabicis siguen accesibles",
     "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
    ],
    "archivos": [
-    "src/places/avinguda.ts"
+    "src/places/calles/avinguda.ts"
    ],
    "pruebas": [
     "avinguda",
@@ -413,14 +414,14 @@
    "estado": "bloqueada",
    "zona": "fachadas",
    "prioridad": "alta",
-   "que": "La rotonda, el parque y los edificios de su contorno ya están en src/places/barcelona.ts. Quedan las casas del tramo siguiente: índices 414, 415, 413 y 417, y revisar bonÀrea (385) con una foto de frente.",
+   "que": "La rotonda, el parque y los edificios de su contorno ya están en src/places/calles/plaza-barcelona.ts. Quedan las casas del tramo siguiente: índices 414, 415, 413 y 417, y revisar bonÀrea (385) con una foto de frente.",
    "aceptacion": [
     "El autor reconoce el tramo sin leer los rótulos",
     "Puertas, terrazas y aparcabicis siguen accesibles",
     "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
    ],
    "archivos": [
-    "src/places/barcelona.ts"
+    "src/places/calles/plaza-barcelona.ts"
    ],
    "pruebas": [
     "plaza",
@@ -447,7 +448,7 @@
     "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
    ],
    "archivos": [
-    "src/places/borras.ts"
+    "src/places/calles"
    ],
    "pruebas": [
     "limites",
@@ -473,7 +474,7 @@
     "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos junto a La Cova"
    ],
    "archivos": [
-    "src/places/borras.ts"
+    "src/places/calles"
    ],
    "pruebas": [
     "limites",
@@ -502,7 +503,7 @@
    ],
    "archivos": [
     "src/places/exterior.ts",
-    "src/places/borras.ts"
+    "src/places/calles"
    ],
    "pruebas": [
     "limites",
