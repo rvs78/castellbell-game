@@ -15,7 +15,7 @@ Antes de tocar nada, lee [`agentes/README.md`](agentes/README.md). Lo imprescind
 ## Límites que no se negocian
 
 - Nombres reales sin logotipos, personajes ficticios, ningún negocio en mal lugar y aviso visible de obra no oficial.
-- Sin armas ni violencia. Las caídas y los choques no hieren a nadie.
+- Acción sin sangre ni muertes: nadie muere y a los niños no se les puede herir. Ningún negocio real vende armas.
 - **Nada de Google Maps para modelar**: ni calcar, ni extraer geometría, ni usar sus imágenes. Sus condiciones lo prohíben.
 - Las fotografías del autor son solo una referencia visual: no se suben, no se usan como textura y no se reproducen personas ni matrículas.
 - Solo recursos con licencia libre, citada en el README.

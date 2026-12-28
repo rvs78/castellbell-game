@@ -15,10 +15,11 @@ export const MENUS: Record<string, Item[]> = {
 export const SHOP: Record<string, { title: string; items: Item[] }> = {
   carn: { title: 'Mostrador de carne', items: [I('botifarra', 'Butifarra cruda', 3.9), I('pollastre', 'Pollo', 5.2), I('hamburguesa', 'Hamburguesas', 4.1)] },
   formatge: { title: 'Quesos y fiambre', items: [I('fuet', 'Fuet', 2.9), I('formatge', 'Queso tierno', 4.5), I('pernil', 'Jamón en lonchas', 5.8)] },
+  peix: { title: 'Mostrador de pescado', items: [I('lluc', 'Merluza', 6.9), I('sardines', 'Sardinas', 3.4), I('gambes', 'Gambas', 8.2), I('musclos', 'Mejillones', 3.1)] },
   rebost: { title: 'Pan y despensa', items: [I('pa', 'Pan de payés', 2.4), I('oli', 'Aceite de oliva', 8.9), I('galetes', 'Galletas', 1.9)] },
   fruita: { title: 'Fruta y bebidas', items: [I('tomaquet', 'Tomates de colgar', 2.6), I('pomes', 'Manzanas', 2.2), I('aigua6', 'Pack de agua', 2.1)] },
 }
-export const ITEM_NAME = Object.fromEntries([...Object.values(SHOP).flatMap(s => s.items), ...Object.values(MENUS).flat()].map(i => [i.id, i.name]))
+export const ITEM_NAME: Record<string, string> = Object.fromEntries([{ id: 'cigarret', name: 'Cigarrillos' }, { id: 'caramels', name: 'Caramelos de menta' }, ...Object.values(SHOP).flatMap(s => s.items), ...Object.values(MENUS).flat()].map(i => [i.id, i.name]))
 export const CHAT = [
   '¿Has visto cómo baja hoy el Llobregat? Después de la lluvia se pone marrón.', 'Si vas a La Cova, pide el vermut fuera. Dentro también, pero fuera se está mejor.', 'Dicen que por la noche hay quien se cuela en la piscina. Yo no he dicho nada.',
   'Desde el castillo se ve Montserrat entero. La subida se hace larga, eso sí.', 'El viernes y el sábado por la noche hay fiesta. Y petardos, para disgusto del perro.', 'Ojo con correr por la avenida, que la Guàrdia Municipal está muy atenta.',

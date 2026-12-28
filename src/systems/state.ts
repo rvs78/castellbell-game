@@ -1,5 +1,6 @@
 /** Estado de la partida y reglas puras (sin gráficos): fáciles de probar. */
 import type { Look } from '../player/avatar'
+import { consume, desgasta } from './vital'
 
 export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit'
 export interface GameEvent { type: EventType; id?: string; n?: number }
@@ -7,14 +8,14 @@ export interface MissionStep { text: string; on: EventType; id?: string; count?:
 export interface Mission { id: string; title: string; steps: MissionStep[]; reward: number; next?: string }
 export interface Save {
   v: 1; look: Look; money: number; fines: number; wanted: number; heat: number; drunk: number; hour: number; day: number; cards: string[]; visited: string[]; bag: Record<string, number>
-  stats: Record<string, number>; mission: { id: string; step: number; n: number } | null; done: string[]; pos: [number, number, number]; car: { id: string; color: string; health: number; fuel: number } | null; quality: number; volume: { music: number; fx: number }
+  stats: Record<string, number>; mission: { id: string; step: number; n: number } | null; done: string[]; pos: [number, number, number]; car: { id: string; color: string; health: number; fuel: number } | null; quality: number; /** De 0 a 100; 100 es saciado y descansado. */ hambre: number; energia: number; volume: { music: number; fx: number }
   /** Emisora (-1, apagada), vista desde la cabina y hallazgo del coche escondido. */
   ruta?: { etapa: number; segundos: number; salud: number; vidas: number; secretos: string[]; activa: boolean }
   radio?: number; dentro?: boolean; tesoro?: boolean
   /** Moto, bicicleta o patinete propio. */
   dos?: { id: string; color: string; health: number; fuel: number } | null
 }
-export const newSave = (look: Look): Save => ({ v: 1, look, money: 40, fines: 0, wanted: 0, heat: 0, drunk: 0, hour: 10, day: 1, cards: [], visited: [], bag: {}, stats: {}, mission: null, done: [], pos: [0, 0, 0], car: null, quality: -1, volume: { music: .6, fx: .8 } })
+export const newSave = (look: Look): Save => ({ v: 1, look, money: 100, fines: 0, wanted: 0, heat: 0, drunk: 0, hour: 10, day: 1, cards: [], visited: [], bag: {}, stats: {}, mission: null, done: [], pos: [0, 0, 0], car: null, quality: -1, hambre: 100, energia: 100, volume: { music: .6, fx: .8 } })
 const KEY = 'castellbell.v1'
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 export class State {
@@ -33,7 +34,9 @@ export class State {
   bust() { const f = [0, 20, 50, 100, 160, 240][this.d.wanted] || 20; this.d.wanted = 0; this.d.heat = 0; const paid = this.pay(f); if (!paid) this.d.fines += f; this.emit({ type: 'busted' }); return { fine: f, paid } }
   payFines() { const f = this.d.fines; if (!f || !this.pay(f)) return false; this.d.fines = 0; this.emit({ type: 'fine' }); return true }
   drink(n: number) { this.d.drunk = Math.min(1, this.d.drunk + n) }
-  tick(dt: number) { this.d.hour += dt / 60; if (this.d.hour >= 24) { this.d.hour -= 24; this.d.day++ } this.d.drunk = Math.max(0, this.d.drunk - dt / 150) }
+  /** Come o bebe: devuelve falso si no es comestible. */
+  consume(id: string) { return consume(this.d, id, this.d.drunk > .35) }
+  tick(dt: number, corre = false) { desgasta(this.d, dt, corre); this.d.hour += dt / 60; if (this.d.hour >= 24) { this.d.hour -= 24; this.d.day++ } this.d.drunk = Math.max(0, this.d.drunk - dt / 150) }
   add(item: string, n = 1) { this.d.bag[item] = (this.d.bag[item] ?? 0) + n; if (this.d.bag[item] <= 0) delete this.d.bag[item] }
   emit(e: GameEvent) {
     this.d.stats[e.type] = (this.d.stats[e.type] ?? 0) + (e.n ?? 1); if (e.type === 'visit' && e.id && !this.d.visited.includes(e.id)) this.d.visited.push(e.id)

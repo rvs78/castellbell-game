@@ -1,5 +1,9 @@
 /** Todo lo que se puede hacer: lugares, interiores, puertas, trabajos, menú y misiones. */
-import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos, usar } from './ruta'
+import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos } from './ruta'
+import { MODULOS } from './modulos'
+import { mochila } from './necesidades'
+import { COMIDA, descansa } from './vital'
+import { dibujo } from '../ui/dibujos'
 import type { Game } from '../game'
 import { Room } from '../places/interior'
 import { SQUARES, Seat, pistaCerca } from '../places/exterior'
@@ -23,7 +27,7 @@ export class Actions {
   private get s() { return this.g.state } private get ui() { return this.g.ui }
 
   update(dt: number, paused: boolean) {
-    if (paused) return; const g = this.g
+    if (paused) return; const g = this.g; for (const m of MODULOS) m.update?.(g, dt)
     if (!this.job && !g.room && g.mode !== 'busy') {
       const aviso = avanzar(this.s, dt)
       if (aviso) { this.ui.toast(aviso, 'bad', 4000); g.save() }
@@ -67,38 +71,40 @@ export class Actions {
     for (const s of g.ext.seats) if (!s.taken) { const d = Math.hypot(s.x - x, s.z - z); if (d < 1.3) add('Sentarse en la terraza', 4.5 - d, () => this.sit(s)) }
     for (const d of map.doors) if (Math.abs(d.x - x) < 2 && Math.abs(d.z - z) < 2 && Math.hypot(d.x + d.nx * .6 - x, d.z + d.nz * .6 - z) < 1.5 && !map.places.some(p => Math.hypot(p.x - d.x, p.z - d.z) < 2.5)) { add('Llamar a la puerta', 3, () => this.knock(d)); break }
     const P = pistaCerca(x, z), F = SQUARES.festa; if (Math.hypot(P.x - x, P.z - z) < 8) add('Jugar a la petanca', 4, () => petanca(g)); if (isFesta(this.s.d.day, this.s.d.hour) && Math.hypot(F.x - x, F.z - z) < 11) add('Bailar', 3.8, () => dance(g))
+    for (const m of MODULOS) m.calle?.(g, add)
     if (!o.length) { const s = Math.sin(g.yaw), c = Math.cos(g.yaw); for (const r of [2, 4, 6]) if (map.classAt(x + s * r, z + c * r) === 4 && y - (map.waterLevelAt(x, z) ?? -99) < 4) { add('Pescar', 1, () => fish(g)); break } }
     return o
   }
   private place(p: Place, d: number, add: (t: string, p: number, run: () => unknown) => void) {
-    const k = 7 - d * .2
+    const k = 7 - d * .2; for (const m of MODULOS) m.lugar?.(this.g, p, k, add)
     if (p.kind === 'bar' || p.kind === 'shop' || p.kind === 'townhall' || p.kind === 'bakery') add(p.kind === 'bakery' ? 'Entrar en el Forn de Cabrianes' : p.kind === 'shop' ? `Comprar en ${p.name}` : p.kind === 'bar' ? `Entrar en ${p.name.replace(/^El /, 'el ').replace(/^La /, 'La ')}` : "Entrar en el Ajuntament", k, () => this.enter(p, p.kind))
     if (p.kind === 'sight') add('Leer la placa', k, () => this.card(p.id)); if (p.kind === 'pharmacy') add('Entrar en la farmacia', k, () => this.pharmacy()); if (p.kind === 'garage') add('Hablar en el taller', k, () => this.garage(p)); if (p.kind === 'police') add('Hablar con la Guàrdia', k, () => this.police()); if (p.kind === 'station') add('Ver los horarios', k, () => this.station(p)); if (p.kind === 'fuel') add('Comprar algo', k, () => this.order('benzinera', 'Tienda de la gasolinera', [{ id: 'aigua', name: 'Agua fresca', price: 1.5 }, { id: 'refresc', name: 'Refresco', price: 2.2 }]))
     if (p.kind === 'pool' && !this.g.paid) add('Taquilla de la piscina', k, () => this.ticket())
   }
 
   // ---- interiores ----
-  private async enter(p: Place, kind: string) {
+  async enter(p: Place, kind: string) {
     const g = this.g; g.mode = 'busy'; g.audio.play('door'); this.back = { x: p.x + p.nx * 1.4, z: p.z + p.nz * 1.4, y: p.y, yaw: Math.atan2(p.nx, p.nz) }
     await this.ui.fade(() => { const r = g.room = new Room(p, kind); r.scene.add(g.me.root); g.x = r.start.x; g.y = 0; g.z = r.start.z; g.yaw = g.camYaw = r.start.yaw; g.camPitch = .32; g.mode = 'walk'; g.life.chase(0, 0, 0, 0, 0, false, 0, 0) }); this.ui.street(p.name); this.s.emit({ type: 'enter', id: p.id })
   }
   async leave() { const g = this.g, r = g.room, b = this.back; if (!r || !b) return; g.mode = 'busy'; g.audio.play('door'); await this.ui.fade(() => { g.scene.add(g.me.root); g.room = null; r.dispose(); const q = g.free(b.x, b.z); g.x = q[0]; g.z = q[1]; g.y = g.map.ground(q[0], q[1], b.y + 2); g.yaw = g.camYaw = b.yaw; g.camPitch = .22; g.mode = 'walk'; this.cart = {} }); g.save() }
   private roomSpot(id: string) {
+    for (const m of MODULOS) { const r = m.sala?.(this.g, id); if (r !== undefined) return r }
     const p = this.g.room!.place; if (id === 'exit') return this.leave(); if (id === 'order') return this.order(p.id, p.name, MENUS[p.id] ?? MENUS.jackpot); if (id === 'slot') return this.slots(); if (id === 'desk') return this.desk(); if (id === 'checkout') return this.checkout()
     if (id.startsWith('sit:')) { const [, x, z, a] = id.split(':').map(Number); const g = this.g; g.x = x; g.z = z; g.y = .02; g.yaw = a; g.mode = 'sit'; g.me.pose = 'sit'; this.s.emit({ type: 'sit' }); return } if (id.startsWith('shop:')) return this.shelf(id.slice(5)); if (id.startsWith('job:')) return this.offer(id.slice(4))
   }
   private async order(id: string, title: string, menu: { id: string; name: string; price: number; drunk?: number; sub?: string }[]) {
-    const g = this.g, i = await this.ui.card(title, '¿Qué te pongo?', menu.map(m => ({ t: m.name, sub: m.sub, price: eur(m.price), off: this.s.d.money < m.price })), { img: `${id}.webp`, close: 'Nada, gracias' }); if (i < 0) return; const m = menu[i]; this.s.pay(m.price); g.audio.play('glass'); if (g.mode !== 'sit') g.me.pose = 'drink'; if (m.drunk) this.s.drink(m.drunk); this.s.emit({ type: 'buy', id })
-    this.ui.toast(`${m.name}: ${eur(m.price)}`); if (this.s.d.drunk > .3 && (m.drunk ?? 0) > 0) this.ui.toast('Vas contento. Mejor no conduzcas', 'bad', 3600)
+    const g = this.g, i = await this.ui.card(title, '¿Qué te pongo?', menu.map(m => ({ t: m.name, sub: m.sub, price: eur(m.price), icono: dibujo(m.id), off: this.s.d.money < m.price })), { img: `${id}.webp`, close: 'Nada, gracias' }); if (i < 0) return; const m = menu[i]; this.s.pay(m.price); g.audio.play('glass'); const lleva = id === 'forn' && m.id !== 'cafe'; if (lleva) this.s.add(m.id); else { if (g.mode !== 'sit') g.me.pose = 'drink'; this.s.consume(m.id) } if (m.drunk) this.s.drink(m.drunk); this.s.emit({ type: 'buy', id })
+    this.ui.toast(lleva ? `${m.name}, a la mochila` : COMIDA[m.id]?.[0] > 9 ? `${m.name}: hambre al ${Math.round(this.s.d.hambre)} %` : `${m.name}: ${eur(m.price)}`, COMIDA[m.id]?.[0] > 9 && !lleva ? 'good' : ''); if (this.s.d.drunk > .3 && (m.drunk ?? 0) > 0) this.ui.toast('Vas contento. Mejor no conduzcas', 'bad', 3600)
   }
   private async slots() {
     let msg = 'Cada tirada cuesta 1 €. El dinero es del juego, no de verdad.', reels = ['🍒', '🍋', '🔔']
     for (;;) { const i = await this.ui.card('Tragaperras', msg, [{ t: 'Tirar', price: '1 €', main: true, off: this.s.d.money < 1 }], { html: `<div class="reels" aria-label="${reels.join(' ')}">${reels.map(r => `<span>${r}</span>`).join('')}</div>`, close: 'Dejarlo' }); if (i < 0) return; this.s.pay(1); this.g.audio.play('reel'); await wait(500); const r = slot(Math.random); reels = r.reels; if (r.win) { this.s.earn(r.win); this.g.audio.play('coin') } msg = r.win ? `¡Premio! Ganas ${r.win} €. Tienes ${eur(this.s.d.money)}.` : `Nada esta vez. Te quedan ${eur(this.s.d.money)}.` }
   }
-  private async shelf(id: string): Promise<void> { const s = SHOP[id], i = await this.ui.card(s.title, 'Lo que elijas va al cesto. Se paga en caja.', s.items.map(m => ({ t: m.name, sub: this.cart[m.id] ? `${this.cart[m.id]} en el cesto` : '', price: eur(m.price) })), { close: 'Seguir mirando' }); if (i < 0) return; const m = s.items[i]; this.cart[m.id] = (this.cart[m.id] ?? 0) + 1; this.g.audio.play('click'); this.ui.toast(`${m.name}, al cesto`); return this.shelf(id) }
+  private async shelf(id: string): Promise<void> { const s = SHOP[id], i = await this.ui.card(s.title, 'Lo que elijas va al cesto. Se paga en caja.', s.items.map(m => ({ t: m.name, sub: this.cart[m.id] ? `${this.cart[m.id]} en el cesto` : COMIDA[m.id] ? `Sacia ${COMIDA[m.id][0]}` : '', icono: dibujo(m.id), price: eur(m.price) })), { close: 'Seguir mirando' }); if (i < 0) return; const m = s.items[i]; this.cart[m.id] = (this.cart[m.id] ?? 0) + 1; this.g.room?.echa(m.id); this.g.audio.play('click'); this.ui.toast(`${m.name}, al cesto`); return this.shelf(id) }
   private async checkout() {
     const P = Object.fromEntries(Object.values(SHOP).flatMap(s => s.items).map(i => [i.id, i.price])), l = Object.entries(this.cart); if (!l.length) { this.ui.say('Toni', 'Aún no llevas nada en el cesto.'); return } const t = Math.round(l.reduce((a, [k, n]) => a + P[k] * n, 0) * 100) / 100
-    const i = await this.ui.card(`Son ${eur(t)}`, l.map(([k, n]) => `${n} × ${ITEM_NAME[k]}`).join('\n'), [{ t: 'Pagar', price: eur(t), main: true, off: this.s.d.money < t }, { t: 'Vaciar el cesto' }], { close: 'Seguir comprando' }); if (i === 1) this.cart = {}; if (i !== 0) return; this.s.pay(t); for (const [k, n] of l) this.s.add(k, n); this.cart = {}; this.g.audio.play('coin'); this.s.emit({ type: 'buy', id: 'bonarea' }); this.ui.say('Toni', '¿Bolsa? Gracias, ¡que vaya bien!'); if (this.job?.stops[this.job.i].need) this.advance()
+    const i = await this.ui.card(`Son ${eur(t)}`, '', [{ t: 'Pagar', price: eur(t), main: true, off: this.s.d.money < t }, { t: 'Vaciar el cesto' }], { close: 'Seguir comprando', html: `<ul class="cesto">${l.map(([k, n]) => `<li>${dibujo(k)}<span>${n} × ${esc(ITEM_NAME[k])}</span></li>`).join('')}</ul>` }); if (i === 1) { this.cart = {}; this.g.room?.vacia() }; if (i !== 0) return; this.s.pay(t); for (const [k, n] of l) this.s.add(k, n); this.cart = {}; this.g.room?.vacia(); this.g.audio.play('coin'); this.s.emit({ type: 'buy', id: 'bonarea' }); this.ui.toast('Compra en la mochila', 'good'); this.ui.say('Toni', '¿Bolsa? Gracias, ¡que vaya bien!'); if (this.job?.stops[this.job.i].need) this.advance()
   }
   private async desk() {
     const f = this.s.d.fines, i = await this.ui.card('Ventanilla 1', f ? `Buenos días. Aquí consta una multa pendiente de ${eur(f)}.` : 'Buenos días. ¿En qué puedo ayudarle?', [...(f ? [{ t: 'Pagar la multa', price: eur(f), main: true, off: this.s.d.money < f }] : []), ...OFFICE.map(o => ({ t: o.q }))], { img: 'ajuntament.webp', close: 'Nada más' }); if (i < 0) return; if (f && i === 0) { if (this.s.payFines()) { this.g.audio.play('coin'); this.ui.say('Berta', 'Todo en regla. Que tenga un buen día.') } return } this.s.emit({ type: 'talk', id: 'ajuntament' }); this.ui.say('Berta', OFFICE[i - (f ? 1 : 0)].a)
@@ -111,7 +117,8 @@ export class Actions {
   private async terrace() {
     const s = this.seat; if (!s) return this.stand(); const p = this.g.map.place(s.place), i = await this.ui.card(`Terraza de ${p.name}`, 'Se está bien aquí.', [{ t: 'Pedir algo', main: true }, { t: 'Dejar pasar una hora' }, { t: 'Levantarse' }], { close: 'Seguir mirando la calle' }); if (i === 0) return this.order(p.id, p.name, MENUS[p.id]); if (i === 1) { this.pass(1); this.ui.toast('Una hora más de terraza') } if (i === 2) this.stand()
   }
-  private pass(h: number) { const d = this.s.d; d.hour += h; while (d.hour >= 24) { d.hour -= 24; d.day++ } d.drunk = Math.max(0, d.drunk - h * .4); d.heat = d.wanted = 0 }
+  /** Deja pasar unas horas. */
+  pass(h: number) { const d = this.s.d; descansa(d, h); d.hour += h; while (d.hour >= 24) { d.hour -= 24; d.day++ } d.drunk = Math.max(0, d.drunk - h * .4); d.heat = d.wanted = 0 }
   private async card(id: string) {
     const h = HERITAGE.find(q => q.id === id); if (!h) return; const nu = !this.s.d.cards.includes(id); this.g.audio.play('camera'); if (nu) { this.s.d.cards.push(id); this.s.earn(10) } this.s.emit({ type: 'card', id }); await this.ui.card(h.title, h.text, [], { img: `${id}.webp`, html: `<p style="font-size:14px">Fuente: ${esc(h.src)}</p>`, close: nu ? 'Guardar la ficha y cobrar 10 €' : 'Cerrar' })
   }
@@ -194,17 +201,8 @@ export class Actions {
       this.ui.goal(t?.name ?? 'Ruta', `${m} · ${Math.ceil(r.segundos)} s · Salud ${r.salud} · ♥ ${r.vidas}`)
     } else if (g.target) { this.ui.goal(g.target.name, m); if (d < 12) { g.target = null; this.ui.toast('Has llegado', 'good') } } else if (q && M) { const s = M.steps[q.step]; this.ui.goal(s.text, [s.count ? `${q.n} de ${s.count}` : '', t && d > 8 ? m : ''].filter(Boolean).join(', ')) } else this.ui.goal('')
   }
-  private async mochila() {
-    const s = this.s, r = ruta(s)
-    const items = secretos.filter(a => s.d.bag[a.objeto])
-    const lista = Object.entries(s.d.bag).map(([k, n]) => `${n} × ${ITEM_NAME[k] ?? k}`).join('\n')
-    const i = await this.ui.card('Mochila', `Salud ${r.salud} · ♥ ${r.vidas}\n${lista || 'Vacía'}`,
-      items.map(a => ({ t: 'Usar ' + a.objeto })))
-    if (items[i]) {
-      this.ui.toast(usar(s, items[i].objeto) ? `Salud ${r.salud} · ♥ ${r.vidas}` : 'No puedes usarlo ahora')
-      this.g.save()
-    }
-  }
+  /** Botón de la mochila. */
+  async bolsa() { if (this.busy || this.ui.open || this.g.mode === 'busy' || this.g.mode === 'home') return; await mochila(this.g) }
   private async reto() {
     const s = this.s, r = ruta(s), e = etapas[r.etapa]
     const pista = secretos.find(a => !r.secretos.includes(a.id))?.pista ?? 'Todos los escondites encontrados.'
@@ -217,7 +215,7 @@ export class Actions {
   }
   async menu() {
     const g = this.g, s = this.s, c = g.car ?? g.mine, broken = !!g.car && (g.car.fuel <= 0 || g.car.health <= 0), i = await this.ui.card('Pausa', `Día ${s.d.day}. Llevas ${eur(s.d.money)}${s.d.fines ? ` y debes ${eur(s.d.fines)} en multas` : ''}.`, [{ t: 'Abrir el mapa', main: true }, { t: 'Fichas de patrimonio', sub: `${s.d.cards.length} de ${HERITAGE.length}` }, { t: 'Mochila', sub: Object.keys(s.d.bag).length ? '' : 'Vacía' }, { t: broken ? 'Llamar a la grúa' : 'Volver a la calle', sub: broken ? 'Repara lo justo y pone gasolina' : 'Si te has quedado atascado', price: broken ? '20 €' : '' }, ...(this.job ? [{ t: 'Abandonar el encargo', sub: this.job.title }] : [{ t: 'Cambiar de aspecto' }]), { t: 'Ajustes' }, { t: 'Sobre el juego' }, { t: 'Ruta del Borràs', sub: 'Reto opcional y escondites' }], { close: 'Seguir jugando' }); void c
-    if (i === 0) g.openMap(); if (i === 1) return this.album(); if (i === 2) return this.mochila(); if (i === 7) return this.reto(); if (i === 3) this.unstick(broken)
+    if (i === 0) g.openMap(); if (i === 1) return this.album(); if (i === 2) return mochila(this.g); if (i === 7) return this.reto(); if (i === 3) this.unstick(broken)
     if (i === 4) { if (this.job) { this.job = null; this.ui.toast('Encargo abandonado') } else if (g.mode === 'walk' && !g.room) { const h = g.ui.hud; h.hidden = true; const p = [g.x, g.y, g.z, g.yaw], cam = (g as unknown as { homeCam: unknown }).homeCam; g.mode = 'home'; const l = await maker((k, t, p) => g.showcase(k, t, p), s.d.look); g.cam.clearViewOffset(); [g.x, g.y, g.z, g.yaw] = p; (g as unknown as { homeCam: unknown }).homeCam = cam; s.d.look = l; g.me.setLook(l); g.mode = 'walk'; h.hidden = false; g.save() } else this.ui.toast('Hazlo de pie y en la calle') }
     if (i === 5) return this.settings(); if (i === 6) await this.ui.card('Sobre el juego', CREDITS)
   }

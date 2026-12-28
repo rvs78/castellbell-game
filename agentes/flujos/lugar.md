@@ -9,3 +9,9 @@ Se editan sin tocar los sistemas.
 - **Misiones:** `MISSIONS`. Cada paso espera un suceso (`on`) de la lista `EventType` de `state.ts`; `STEP_PLACE` indica qué señala el minimapa. El objetivo final está reservado (`OBJ-01`).
 
 Después, `npm test` (comprueba que se llega andando a cada puerta) y `npm run prueba -- compras portada`.
+
+## Un interior o una mecánica nuevos
+
+1. Interior: añade una entrada en `SALAS` (`src/places/salas.ts`) con sus medidas y sus puntos (`r.spots`).
+2. Mecánica: crea un archivo en `src/systems/` que exporte un `Modulo` y apúntalo en `modulos.ts`. `necesidades.ts` sirve de ejemplo.
+3. Comida: su valor va en `datos/comida.json` (`[saciedad, energía]`) y su dibujo en `src/ui/dibujos.ts`.

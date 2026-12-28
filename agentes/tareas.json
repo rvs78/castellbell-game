@@ -64,7 +64,7 @@
   {
    "id": "JUE-01",
    "titulo": "Dinero inicial, hambre, energía, mochila, estanco y centro médico",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Puntos 6, 7, 17 y 22. Detalle en agentes/PLAN-JUEGO.md.",
@@ -86,7 +86,8 @@
    "pruebas": [
     "compras"
    ],
-   "dependeDe": []
+   "dependeDe": [],
+   "nota": "Reglas en src/systems/vital.ts, valores en src/places/datos/comida.json, avisos y locales en necesidades.ts, dibujos en src/ui/dibujos.ts. Sin energía hay desmayo y se despierta junto al centro médico. El estanco está en posición provisional (edificio 74)."
   },
   {
    "id": "JUE-02",

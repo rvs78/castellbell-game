@@ -15,6 +15,7 @@ import { Vehicle, modelo } from './vehicles/vehicle'
 import { puesto } from './vehicles/cars'
 import { ojos } from './vehicles/bikes'
 import { Cuadro } from './vehicles/cuadro'
+import { ritmo } from './systems/vital'
 import { State, Save, newSave, isFesta, poolOpen, WEEK } from './systems/state'
 import { Audio, giro } from './audio/audio'
 import { UI, $ } from './ui/ui'
@@ -55,8 +56,8 @@ export class Game {
   private resize() { this.r.setSize(innerWidth, innerHeight, false); this.cam.aspect = innerWidth / innerHeight; this.lente() }
   private wire() {
     const i = this.input, u = this.ui
-    i.hold($('#bJump'), () => { i.jump = true }); i.hold($('#bExit'), () => { i.exit = true }); i.hold($('#bHorn'), () => { i.horn = true }); i.hold($('#bCam'), () => this.vista()); i.hold($('#bGear'), () => this.cambia()); i.hold($('#rPrev'), () => this.nextRadio(-1)); i.hold($('#rNext'), () => this.nextRadio()); i.hold($('#rOff'), () => this.sintoniza(this.radio < 0 ? this.ultima : -1)); $('#rDial').onclick = () => { this.dial(); u.emisoras() }; i.hold($('#bGas'), () => { i.gas = 1 }, () => { i.gas = 0 }); i.hold($('#bBrake'), () => { i.gas = -1 }, () => { i.gas = 0 }); $('#act').onclick = () => { i.action = true }
-    $('#menu').onclick = () => void this.act.menu(); $('#mini').onclick = () => this.openMap(); addEventListener('keydown', e => { if (u.open || this.mode === 'home' || this.mode === 'busy' || (e.target as HTMLElement).tagName === 'INPUT') return; if (e.code === 'KeyM') this.openMap(); if (this.car) { if (e.code === 'KeyR') this.nextRadio(); if (e.code === 'KeyC') this.vista(); if (e.code === 'KeyX') this.cambia() } if (e.code === 'Escape') void this.act.menu() })
+    i.hold($('#bJump'), () => { i.jump = true }); i.hold($('#bBag'), () => void this.act.bolsa()); i.hold($('#bExit'), () => { i.exit = true }); i.hold($('#bHorn'), () => { i.horn = true }); i.hold($('#bCam'), () => this.vista()); i.hold($('#bGear'), () => this.cambia()); i.hold($('#rPrev'), () => this.nextRadio(-1)); i.hold($('#rNext'), () => this.nextRadio()); i.hold($('#rOff'), () => this.sintoniza(this.radio < 0 ? this.ultima : -1)); $('#rDial').onclick = () => { this.dial(); u.emisoras() }; i.hold($('#bGas'), () => { i.gas = 1 }, () => { i.gas = 0 }); i.hold($('#bBrake'), () => { i.gas = -1 }, () => { i.gas = 0 }); $('#act').onclick = () => { i.action = true }
+    $('#menu').onclick = () => void this.act.menu(); $('#mini').onclick = () => this.openMap(); addEventListener('keydown', e => { if (u.open || this.mode === 'home' || this.mode === 'busy' || (e.target as HTMLElement).tagName === 'INPUT') return; if (e.code === 'KeyM') this.openMap(); if (e.code === 'KeyI') void this.act.bolsa(); if (this.car) { if (e.code === 'KeyR') this.nextRadio(); if (e.code === 'KeyC') this.vista(); if (e.code === 'KeyX') this.cambia() } if (e.code === 'Escape') void this.act.menu() })
     u.onOpen = o => { i.enabled = !o; i.release(); i.keys.clear(); i.take('action') }; u.onClick = () => this.audio.play('click'); this.audio.onTrack = () => this.dial(); document.addEventListener('visibilitychange', () => { if (document.hidden) this.save() })
   }
   openMap() { this.ui.bigMap(this.map, this.x, this.z, this.car ? this.car.yaw : this.yaw, this.target, t => { this.target = t; this.ui.toast(t ? `Destino: ${t.name}` : 'Destino quitado') }) }
@@ -97,7 +98,7 @@ export class Game {
   step(dt: number, last = true) {
     this.time += dt; waterUniforms.uT.value = this.time
     if (this.mode === 'home') { this.homeCam(dt); return }
-    const paused = this.ui.open; if (!paused) { this.state.tick(dt); this.input.enabled = this.mode !== 'busy' }
+    const paused = this.ui.open; if (!paused) { this.state.tick(dt, this.mode === 'walk' && this.corre); this.input.enabled = this.mode !== 'busy' }
     peopleEye.copy(this.cam.position); if (last) this.lookInput(dt); if (this.room) { this.room.update(dt); if (!paused && this.mode === 'walk') this.walk(dt, this.room) } else { if (!paused) { if (this.mode === 'walk') this.walk(dt, this.map); else if (this.mode === 'drive') this.drive(dt); this.police(dt) } this.life.update(paused ? 0 : dt, this.x, this.z, this.y, this.extras, this.quality, this.state.d.hour, this.mode === 'busy'); this.fire.update(dt); for (const a of this.dancers) a.update(dt) }
     if (!paused && this.mode === 'sit') { this.input.take('jump') } if (!paused && this.mode !== 'busy' && this.input.take('action')) void this.act.fire()
     this.me.tilt = Math.max(0, this.state.d.drunk - .25) * 4; if (this.caida > 0 && !paused) this.levanta(dt); if (!this.car) { this.me.root.position.set(this.x, this.y, this.z); this.me.root.rotation.y = this.yaw } this.me.update(dt, this.car ? 0 : this.speed)
@@ -105,9 +106,10 @@ export class Game {
   }
   private lookInput(dt: number) { const [dx, dy, dz] = this.input.takeLook(); this.camYaw -= dx * .0055; this.camPitch = Math.max(-.35, Math.min(1.25, this.camPitch + dy * .0042)); this.camDist = Math.max(2.4, Math.min(9, this.camDist + dz)); this.look = dx || dy ? 1.6 : Math.max(0, this.look - dt) }
 
+  private corre = false
   private walk(dt: number, L: Level) {
     const i = this.input.read(), l = Math.min(1, Math.hypot(i.x, i.y)), fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw); let vx = 0, vz = 0; const w = L.water(this.x, this.z), g0 = L.ground(this.x, this.z, this.y); this.swim = w !== null && w - g0 > 1.15 && this.y < w - .7
-    const max = this.swim ? (i.run ? 2.6 : 1.8) : i.run ? 5.6 : 2.3
+    const max = (this.swim ? (i.run ? 2.6 : 1.8) : i.run ? 5.6 : 2.3) * ritmo(this.state.d); this.corre = i.run && l > .12
     if (l > .12) { let dx = fx * i.y - fz * i.x, dz = fz * i.y + fx * i.x; const n = Math.hypot(dx, dz) || 1, dr = this.state.d.drunk > .35 ? Math.sin(this.time * 1.7) * this.state.d.drunk * .7 : 0, a = Math.atan2(dx / n, dz / n) + dr; this.yaw += angle(a - this.yaw) * Math.min(1, dt * 11); this.speed += (max * (i.run ? 1 : Math.max(.45, l)) - this.speed) * Math.min(1, dt * 9); vx = Math.sin(a) * this.speed; vz = Math.cos(a) * this.speed; if (Math.abs(i.x) > .3 && !this.look) this.camYaw += angle(this.yaw - this.camYaw) * dt * .55 } else this.speed = Math.max(0, this.speed - dt * 18)
     let nx = this.x + vx * dt, nz = this.z + vz * dt; const q = L.collide(nx, nz, .32, this.y + .35); nx = q.x; nz = q.z
     if (L === this.map) { for (const v of [...this.life.all(), ...this.extras]) if (Math.abs(v.x - nx) < 5 && Math.abs(v.z - nz) < 5 && Math.abs(v.y - this.y) < 1.4) { const dx = nx - v.x, dz = nz - v.z, [s, c] = v.dir, f = dx * s + dz * c, r = dx * c - dz * s, hw = v.m.wid / 2 + .32, hl = v.m.len / 2 + .32; if (Math.abs(f) < hl && Math.abs(r) < hw) { if (hw - Math.abs(r) < hl - Math.abs(f)) { const k = (Math.sign(r) || 1) * hw - r; nx += c * k; nz -= s * k } else { const k = (Math.sign(f) || 1) * hl - f; nx += s * k; nz += c * k } } } if (!this.map.inside(nx, nz, LIMIT + .6)) { nx = this.x; nz = this.z } }

@@ -65,7 +65,8 @@ function aceras(m: WorldMap) {
 }
 
 export function ajustar(m: WorldMap) {
-  if (!m.places.some(q => q.id === 'forn')) { const i = info.find(q => q.id === 'forn')!; m.places.push({ ...i, x: 0, z: 0, y: 0, nx: -.35, nz: .94, g: 27, len: 0, off: 0 } as Place) }
+  // lugares que no salen del mapa generado; `estanc` va en una posición provisional hasta que el autor confirme la real
+  for (const [id, x, z, nx, nz, g] of [['forn', 0, 0, -.35, .94, 27], ['estanc', 0, 0, -.35, .94, 0], ['cap', -14.35, -119.75, .3, .954, 75]] as const) if (!m.places.some(q => q.id === id)) m.places.push({ ...info.find(q => q.id === id)!, x, z, y: 0, nx, nz, g, len: 0, off: 0 } as Place)
   piscina(m); plaza(m); esglesia(m)
   const c = calle(m), { p } = c, ramp = (u: number) => { const t = Math.min(1, Math.max(0, Math.min((u - VIA.u0 + 8) / 10, (VIA.u1 + 10 - u) / 10))); return t * t * (3 - 2 * t) }, move = (x: number, z: number): [number, number] => { const [u, v] = c.uv(x, z), k = Math.abs(v - 6.3) < 1.6 ? ramp(u) * .85 : 0; return [x - p.nx * k, z - p.nz * k] }
   // los carriles van pegados al norte; al sur queda la franja de aparcamiento
@@ -82,7 +83,8 @@ export function ajustar(m: WorldMap) {
   // puertas: [lugar, edificio, desplazamiento por la fachada, arista opcional]
   const put = (id: string, b: number, du: number, dir?: [number, number]) => { const q = m.places.find(o => o.id === id)!, f = frente(m, b, dir ?? [q.nx, q.nz]); q.x = f.x + f.nz * du; q.z = f.z - f.nx * du; q.nx = f.nx; q.nz = f.nz; q.len = f.w; q.g = m.buildings[b].g; q.y = m.terrain(q.x + q.nx * 1.5, q.z + q.nz * 1.5) }
   m.buildings[611].f = 2; const j = m.places.find(o => o.id === 'jackpot')!
-  put('jackpot', 214, 0, [j.nx * .46 - j.nz * .88, j.nz * .46 + j.nx * .88]); put('hostalnou', 611, 1.2); put('ajuntament', 88, 1.55); put('casino', 83, 0); put('forn', 78, 1.6); put('taller', 353, -3.5); put('farmacia', 359, 1.3)
+  put('jackpot', 214, 0, [j.nx * .46 - j.nz * .88, j.nz * .46 + j.nx * .88]); put('hostalnou', 611, 1.2); put('ajuntament', 88, 1.55); put('casino', 83, 0); put('forn', 78, 1.6); put('taller', 353, -3.5); put('farmacia', 359, 1.3); put('estanc', 74, 0)
+  const s = m.places.find(o => o.id === 'cap')!; s.y = m.terrain(s.x + s.nx * 1.5, s.z + s.nz * 1.5)
   for (const [i, f] of [[353, 4], [359, 3], [363, 3], [366, 3], [187, 2], [188, 2], [206, 3], [45, 3], [52, 3], [57, 3]]) m.buildings[i].f = f
   for (const i of [187, 188]) { const b = m.buildings[i]; b.y = m.terrain(68, -41) - .1; b.lo = Math.min(b.lo, b.y - 3) }
   aceras(m)

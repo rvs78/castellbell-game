@@ -15,6 +15,8 @@
 | `src/vehicles/cars.ts`, `bikes.ts` | Formas. `vehicle.ts` contiene modelos, física y partes móviles |
 | `src/player/` | Personas (`people.ts`), poses (`avatar.ts`), manos y pies sobre un vehículo (`ik.ts`), vestidor y mandos |
 | `src/systems/` | Acciones y menús, minijuegos y reglas puras (`state.ts`) |
+| `src/systems/modulos.ts` | Lista de mecánicas. Cada una es un `Modulo` (`registro.ts`) con sus acciones de calle, de lugar, de interior y su `update`: **lo nuevo va aquí**, no en `actions.ts` ni en `game.ts` |
+| `src/places/datos/`, `src/places/salas.ts` | Valores editables e interiores añadidos |
 | `src/audio/`, `src/ui/` | Sonido generado por código y radio; interfaz |
 
 ## Convenciones

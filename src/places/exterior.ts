@@ -8,7 +8,7 @@ import { buildBorras } from './borras'
 import { buildPiscina } from './piscina'
 
 /** Locales con fachada propia, modelada según las fotografías. */
-const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn', 'bonarea', 'taller', 'farmacia'])
+const PROPIOS = new Set(['lacova', 'jackpot', 'hostalnou', 'ajuntament', 'casino', 'forn', 'bonarea', 'taller', 'farmacia', 'cap'])
 
 export interface Seat { place: string; x: number; y: number; z: number; yaw: number; taken?: boolean }
 /** Pistas de petanca y recinto de la fiesta. `a` gira la pista; se lanza hacia su -z local. */
@@ -67,6 +67,7 @@ export class Exterior {
       const cols = [['#f4c430', '#c1272d'], ['#c1272d', '#f4c430'], ['#1d3f8f', '#f4c430']]; cols.forEach(([a, b], i) => { const u = (i - 1) * 1.3; f.box(g, .05, 2.4, .05, u, 5.4, 1.15, '#e9e6df', .45); f.box(g, .9, .62, .04, u + .1, 5.7, 1.5, a, .2); f.box(g, .92, .14, .05, u + .1, 5.82, 1.51, b, .2); f.box(g, .92, .14, .05, u + .1, 5.55, 1.51, b, .2) })
     } else if (p.kind === 'shop') { g.layer = GLASS; f.box(g, 5, 2.3, .1, 0, 1.2, .05, '#10181b'); g.layer = 0; for (const u of [-2.5, -.8, .8, 2.5]) f.box(g, .1, 2.4, .14, u, 1.2, .06, '#e9e6df'); f.box(g, 5.6, .55, .3, 0, 2.62, .12, p.color); for (let i = 0; i < 4; i++) f.box(g, .55, .8, .8, 3.4, .5, .7 + i * .22, '#aab2b8')
     } else if (p.kind === 'pharmacy') { f.box(g, 1.4, 2.2, .1, 0, 1.1, .05, '#d5ecec'); f.box(g, .12, .9, .3, 1.8, 3.6, .75, '#29c463'); f.box(g, .12, .3, .9, 1.8, 3.6, .75, '#29c463')
+    } else if (p.kind === 'estanc') { f.box(g, 3.4, 2.5, .08, 0, 1.25, .04, '#5a2f1f'); g.layer = GLASS; f.box(g, 1.7, 1.5, .1, -.65, 1.45, .05, '#10181b'); f.box(g, .85, 2.1, .1, 1.05, 1.08, .05, '#18242a'); g.layer = 0; f.box(g, .1, .5, .9, 1.95, 3.1, .6, '#5a2f1f'); f.box(g, .11, .12, .7, 1.95, 3.1, .6, '#f4d58a')
     } else if (p.kind === 'garage') { f.box(g, 4.2, 2.8, .12, 0, 1.4, .06, '#1d2126'); f.box(g, 4.4, .25, .3, 0, 2.85, .12, '#d9dde0'); for (const [u, n] of [[3.2, 4], [3.95, 3], [-3.2, 5]]) for (let i = 0; i < n; i++) f.geo(g, new THREE.TorusGeometry(.27, .12, 6, 10).rotateX(Math.PI / 2), u, .13 + i * .22, .6, '#1b1c1e')
     } else if (p.kind === 'fuel') { f.box(g, 11, .35, 7, 0, 4.7, 6, '#f2efe6'); f.box(g, 11.1, .16, 7.1, 0, 4.62, 6, p.color); for (const u of [-4, 4]) { f.box(g, .35, 4.6, .35, u, 2.3, 6, '#c9ccce'); f.box(g, .8, 1.6, .5, u / 2, .8, 6, p.color); f.box(g, .6, .5, .52, u / 2, 1.2, 6, '#22303a') }
     } else if (p.kind === 'police') { f.box(g, 1.3, 2.2, .1, 0, 1.1, .05, '#1d3f8f'); f.box(g, 6, .3, .08, 0, 3.4, .06, '#1d3f8f'); f.box(g, .3, .3, .3, 1.1, 2.6, .25, '#2b62ff')
