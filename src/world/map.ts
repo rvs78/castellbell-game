@@ -135,6 +135,13 @@ export class WorldMap implements Level {
       const k = key(i + 512, j + 512); let l = this.solids.get(k); if (!l) this.solids.set(k, l = []); l.push(s)
     }
   }
+  /** Mobiliario suelto (nunca edificios) a menos de r: lo retira de las colisiones y lo devuelve. */
+  sueltos(x: number, z: number, r: number, y: number) {
+    this.fijos ??= new Set(this.buildings.map(b => b.r)); const o: Solid[] = []
+    for (const s of this.solids.get(key(Math.floor(x / CELL) + 512, Math.floor(z / CELL) + 512)) ?? []) { if (this.fijos.has(s.r) || s.top - y > 9 || s.top < y - 1 || o.includes(s)) continue; const X = s.r.filter((_, i) => !(i % 2)), Z = s.r.filter((_, i) => i % 2); if (Math.max(...X) - Math.min(...X) < 3.2 && Math.max(...Z) - Math.min(...Z) < 3.2 && pushOut(s.r, x, z, r)) o.push(s) }
+    for (const [k, l] of this.solids) if (o.some(s => l.includes(s))) this.solids.set(k, l.filter(s => !o.includes(s))); return o
+  }
+  private fijos?: Set<number[]>
   /** Superficie plana elevada sobre el terreno. */
   platform(x: number, z: number, hx: number, hz: number, y: number) { const d: Deck = { ax: x - hx, ay: y, az: z, bx: x + hx, by: y, bz: z, hw: hz }; for (let u = Math.floor((x - hx) / 32); u <= Math.floor((x + hx) / 32); u++) for (let v = Math.floor((z - hz) / 32); v <= Math.floor((z + hz) / 32); v++) { const k = key(u + 200, v + 200); let l = this.decks.get(k); if (!l) this.decks.set(k, l = []); l.push(d) } }
   /** Aceras y tarimas: franjas por las que se camina algo por encima del terreno. */

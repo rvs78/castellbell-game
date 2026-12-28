@@ -6,6 +6,7 @@ import { Geo, flat } from '../world/geo'
 import { monta } from './ik'
 import type { Apoyo } from '../vehicles/bikes'
 import { chapa } from '../vehicles/cars'
+import { HUESOS, brillo, pieza } from './coraza'
 import { conMascaras, loadMedidas, tienePiezas, vestir } from './wardrobe'
 
 export type Kind = 'adult' | 'kid' | 'police' | 'waiter' | 'cook' | 'pharm' | 'worker' | 'courier' | 'gardener'
@@ -57,7 +58,13 @@ export class Person {
     if (!geo) { const g = new Geo(), add = (l: number, q: THREE.BufferGeometry, c: string, m?: THREE.Matrix4) => { g.layer = l; g.add(q, c, m) }, S = (r: number, a: number, z: number) => new THREE.SphereGeometry(r, 24, 14, 0, Math.PI * 2, 0, a).scale(.93, 1, 1.12).translate(0, 0, z); if (t === 'moto') { add(1, S(.152, 1.92, -.008), color, new THREE.Matrix4().makeRotationX(-.62).setPosition(0, .085, .008)); add(1, S(.1535, .42, -.008), '#c1272d', new THREE.Matrix4().makeRotationX(-.62).setPosition(0, .085, .008)); add(4, new THREE.SphereGeometry(.16, 24, 8, .3, 2.54, .72, .5).scale(.95, 1, 1.12), '#20303a', new THREE.Matrix4().setPosition(0, .085, .004)) } else { add(1, S(.146, 1.38, 0), color, new THREE.Matrix4().makeRotationX(-.16).setPosition(0, .098, .008)); for (const s of [-2, -1, 0, 1, 2]) add(2, new THREE.TorusGeometry(.139, .012, 5, 14, 1.75).rotateZ(.7).rotateY(Math.PI / 2).scale(1, 1, 1.12), '#22262a', new THREE.Matrix4().makeRotationZ(s * .3).setPosition(0, .098, .006)) } CASCOS.set(k, geo = g.build()) }
     const w = this.order.find(o => o.b === b)!.world, m = this.casq = new THREE.Mesh(geo, chapa); m.quaternion.copy(w).invert(); m.castShadow = true; b.add(m)
   }
-  dispose() { use.set(this.id, use.get(this.id)! - (this.hero ? 3 : 1)); this.off?.(); this.an.dispose(); this.trash.forEach(t => t.dispose()); this.a.dispose(); this.root.removeFromParent() }
+  private placas: THREE.Mesh[] = []
+  /** Armadura completa, pieza a pieza, sobre los huesos. */
+  coraza(on: boolean) {
+    for (const m of this.placas) { m.removeFromParent(); m.geometry.dispose() } this.placas = []; if (!on) return
+    for (const h of Object.keys(HUESOS)) { const o = this.order.find(q => q.b === this.bones.get(h)); if (!o) continue; const [g, l] = pieza(h); for (const [q, t] of [[g, chapa], [l, brillo]] as const) if (q) { const m = new THREE.Mesh(q, t); m.quaternion.copy(o.fix).multiply(o.world).invert(); m.castShadow = t === chapa; o.b.add(m); this.placas.push(m) } }
+  }
+  dispose() { this.coraza(false); use.set(this.id, use.get(this.id)! - (this.hero ? 3 : 1)); this.off?.(); this.an.dispose(); this.trash.forEach(t => t.dispose()); this.a.dispose(); this.root.removeFromParent() }
   private play(name: string, fade = .25) {
     if (this.now === name && !this.proc) return; const c = this.set.clipFor(name, this.a); if (!c) return; this.now = name; this.proc = false; this.off?.(); this.off = null
     const act = this.an.play(c, { fade, inPlace: true, loop: true }); if (!['walk', 'wave', 'knock_door'].includes(name)) act.time = this.rnd() * c.duration; const h = name === 'drink' ? cup() : name === 'phone_text' ? phone() : null; if (h) this.off = attachToHand(this.a, h, 'right', name === 'drink' ? 'cup' : 'phone_screen')
@@ -93,6 +100,8 @@ export function human(kind: Kind, r: () => number, look: Partial<Look> = {}): Fi
   if (sets.size === 2) { const L = CAST[kind].filter(i => pool.has(i)), A = L.length ? L : kind === 'kid' ? [] : CAST.adult.filter(i => pool.has(i)); if (A.length) { const m = Math.min(...A.map(i => use.get(i) ?? 0)), B = A.filter(i => (use.get(i) ?? 0) === m), p = new Person(B[Math.floor(r() * B.length) % B.length], r(), kind === 'kid' ? 1 : .95 + r() * .08); if (look.hat === 4) p.casco(look.bag === 1 ? 'moto' : 'bici', look.hatColor ?? '#f2efe6'); return p } }
   const a = new Avatar({ ...randomLook(r), ...look, ...(kind === 'kid' ? { beard: 0, body: .15, height: 0 } : {}) }); if (kind === 'kid') a.root.scale.setScalar(.66); return a
 }
+/** Una persona concreta del reparto, siempre la misma. Devuelve null mientras se descarga. */
+export function fija(id: string): Figure | null { if (sets.size !== 2) return human('adult', Math.random); if (!pool.has(id)) { void one(id).catch(() => {}); return null } return new Person(id, .4, 1) }
 /** Protagonista: cambia entre la persona realista y el personaje a medida. */
 export class Hero {
   root = new THREE.Group(); body!: Figure; private key = ''
@@ -105,7 +114,7 @@ export class Hero {
   }
   private mount(l: Look, real: boolean) {
     const key = real ? JSON.stringify({ ...l, name: '' }) + tienePiezas(l) : ''; if (this.body && key === this.key) return; const p = this.body?.pose ?? 'idle', t = this.body?.tilt ?? 0; this.body?.dispose(); this.key = key
-    this.body = real ? new Person(l.ropa ?? l.real!, .1, .9 + (l.tall ?? .5) * .2, true, l) : new Avatar(l); this.body.pose = p; this.body.tilt = t; this.root.add(this.body.root); if (this.lleva) this.body.hold(this.lleva)
+    this.body = real ? new Person(l.ropa ?? l.real!, .1, .9 + (l.tall ?? .5) * .2, true, l) : new Avatar(l); this.body.pose = p; this.body.tilt = t; this.root.add(this.body.root); if (this.lleva) this.body.hold(this.lleva); if (this.blindado) this.coraza(true)
   }
   /** En la vista interior del coche la cámara está donde la cabeza: se encoge para que no estorbe. */
   cabeza(on: boolean) { this.body.root.traverse(o => { if (/Head$/.test(o.name) && (o as THREE.Bone).isBone) o.scale.setScalar(on ? 1 : .001) }) }
@@ -113,6 +122,7 @@ export class Hero {
   apoyo: Apoyo | null = null; private lleva: THREE.Object3D | null = null
   /** Objeto en la mano: se conserva al cambiar de ropa. */
   hold(o: THREE.Object3D | null) { this.lleva = o; this.body.hold(o) }
+  private blindado = false; coraza(on: boolean) { this.blindado = on; if (this.body instanceof Person) this.body.coraza(on) }
   casco(t: 'moto' | 'bici' | null) { if (this.body instanceof Person) this.body.casco(t, '#e8e6df') }
   get tilt() { return this.body.tilt } set tilt(t: number) { this.body.tilt = t }
   update(dt: number, speed = 0) { this.body.apoyo = this.apoyo; this.body.update(dt, speed) }

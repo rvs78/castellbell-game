@@ -34,7 +34,7 @@ const PANEL = 3.5
 /** Cierre del mapa: vallas móviles de obra en todo el perímetro y corte señalizado en cada calle. */
 export class Limits {
   group = new THREE.Group(); lamp = new THREE.MeshBasicMaterial({ color: '#ff9a1f' }); private at: THREE.Matrix4[] = []; private pts: number[] = []; private fence: THREE.InstancedMesh; private x = 1e9; private z = 1e9
-  constructor(map: WorldMap) {
+  constructor(private map: WorldMap) {
     const x0 = map.x0 + LIMIT, z0 = map.z0 + LIMIT, x1 = map.x0 + map.nx * map.s - LIMIT, z1 = map.z0 + map.nz * map.s - LIMIT
     const lv = (x: number, z: number) => Math.max(map.terrain(x, z), map.water(x, z) ?? -1e9), rails: number[][] = []
     for (const r of map.roads) if (/rail|train|fgc/.test(r.k)) for (let i = 0; i < r.p.length; i += 3) if (!map.inside(r.p[i], r.p[i + 2], 40)) rails.push([r.p[i], r.p[i + 2]])
@@ -50,7 +50,7 @@ export class Limits {
     const s = document.createElement('canvas'); s.width = 512; s.height = 256; const w = s.getContext('2d')!; w.fillStyle = '#f6c21c'; w.fillRect(0, 0, 512, 256); w.strokeStyle = '#17181a'; w.lineWidth = 14; w.strokeRect(14, 14, 484, 228); w.fillStyle = '#17181a'; w.textAlign = 'center'; w.font = '700 92px "Barlow Semi Condensed", sans-serif'; w.fillText('OBRES', 256, 112); w.font = '700 58px "Barlow Semi Condensed", sans-serif'; w.fillText('Carrer tallat', 256, 194)
     const st = new THREE.CanvasTexture(s); st.colorSpace = THREE.SRGBColorSpace; const sm = new THREE.MeshStandardMaterial({ map: st, roughness: .5, emissive: '#ffffff', emissiveMap: st, emissiveIntensity: .12 })
     for (const r of map.roads) { if (/rail|train|fgc|path|steps/.test(r.k)) continue; for (let i = 0; i + 5 < r.p.length; i += 3) {
-      const A = map.inside(r.p[i], r.p[i + 2], LIMIT + 5), B = map.inside(r.p[i + 3], r.p[i + 5], LIMIT + 5); if (A === B) continue; const [x, y, z] = A ? [r.p[i], r.p[i + 1], r.p[i + 2]] : [r.p[i + 3], r.p[i + 4], r.p[i + 5]]; if (done.some(q => Math.hypot(q[0] - x, q[1] - z) < 7)) continue; done.push([x, z])
+      const A = map.inside(r.p[i], r.p[i + 2], LIMIT + 5), B = map.inside(r.p[i + 3], r.p[i + 5], LIMIT + 5); if (A === B) continue; const [x, y, z] = A ? [r.p[i], r.p[i + 1], r.p[i + 2]] : [r.p[i + 3], r.p[i + 4], r.p[i + 5]]; if (done.some(q => Math.hypot(q[0] - x, q[1] - z) < 7)) continue; done.push([x, z]); this.cortes.push([x, z])
       let dx = r.p[i + 3] - r.p[i], dz = r.p[i + 5] - r.p[i + 2]; const l = Math.hypot(dx, dz) || 1; dx *= (A ? 1 : -1) / l; dz *= (A ? 1 : -1) / l; const a = Math.atan2(dx, dz), hw = r.w / 2 + .6, n = Math.max(2, Math.round(hw * 2 / 1.55))
       for (let j = 0; j < n; j++) { const u = -hw + (j + .5) * hw * 2 / n, X = x + dz * u, Z = z - dx * u, Y = map.ground(X, Z, y + 1), cl = j % 2 ? '#e9e6df' : '#c5301f'; g.layer = 0; g.box(1.48, .3, .5, X, Y + .15, Z, cl, a); g.box(1.48, .55, .24, X, Y + .55, Z, cl, a); if (j % 2) b.ball(.09, X, Y + .95, Z, '#ffffff', 1, 1, 1, 0, 0) }
       map.addSolid({ r: boxRing(x, z, hw, .4, a), bottom: y - 4, top: y + 1.6 })
@@ -58,6 +58,11 @@ export class Limits {
     } }
     if (g.n) { const m = new THREE.Mesh(g.build(), solid); m.castShadow = m.receiveShadow = true; this.group.add(m, new THREE.Mesh(b.build(), this.lamp)) } this.group.add(sg)
   }
+  private cortes: number[][] = []
+  /** Si un punto está a menos de m de la valla o de un corte de calle. */
+  toca(x: number, z: number, m: number) { return !this.map.inside(x, z, LIMIT + m) || this.cortes.some(q => Math.hypot(q[0] - x, q[1] - z) < m + 1.2) }
+  /** Abre un hueco en la valla. */
+  rompe(x: number, z: number, r: number) { const si = (i: number) => Math.hypot(this.pts[i * 2] - x, this.pts[i * 2 + 1] - z) > r, at = this.at.filter((_, i) => si(i)); this.pts = this.pts.filter((_, i) => si(i >> 1)); this.at = at; this.x = 1e9 }
   update(x: number, z: number, t: number) {
     this.lamp.color.set(Math.sin(t * 6) > 0 ? '#ffb02e' : '#5a3410'); if (Math.hypot(x - this.x, z - this.z) < 10) return; this.x = x; this.z = z; let n = 0
     const near: number[][] = []; for (let i = 0; i < this.at.length; i++) { const d = Math.hypot(this.pts[i * 2] - x, this.pts[i * 2 + 1] - z); if (d < 260) near.push([d, i]) } near.sort((a, b) => a[0] - b[0]); for (const [, i] of near.slice(0, 180)) this.fence.setMatrixAt(n++, this.at[i]); this.fence.count = n; this.fence.instanceMatrix.needsUpdate = true

@@ -39,12 +39,13 @@ const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vec
 const ESCONDITE: [number, number, number] = [-593, -827, 2.93]
 export class Game {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, .15, 12000); r: THREE.WebGLRenderer; sky: Sky; terrain!: Terrain; forest!: Forest; ext!: Exterior; life!: Life; input: Input; audio = new Audio(); state!: State; act!: Actions; me!: Hero; fire!: Fireworks; /** Chispas y polvo de cerca. */ chispa!: Fireworks
+  /** Encargo en curso: adónde ir. */ encargo: { x: number; z: number; name: string } | null = null
   /** Estado que los módulos enseñan a las pruebas de juego. */ expuesto: Record<string, unknown> = {}
   mode: Mode = 'home'; room: Room | null = null; x = 0; y = 0; z = 0; vy = 0; yaw = 0; swim = false; air = false; car: Vehicle | null = null; mine: Vehicle | null = null; /** Moto, bici o patinete propio. */ dos: Vehicle | null = null; private caida = 0; private vuelo = [0, 0]; private tic = 0; extras: Vehicle[] = []; paid = false; quality = 2; fps = 60; time = 0
   /** Marcador del partido en curso. */ marcador: Marcador | null = null
   /** Efecto de la bebida, de 0 a 1. */ ebrio = 0; /** Cámara fija de un minijuego: desde dónde y hacia dónde. */ fija: [THREE.Vector3, THREE.Vector3] | null = null
   camYaw = 0; camPitch = .22; camDist = 4.6; private eye = new V(); private look = 0; private stepT = 0; private tick = 0; private saveT = 0; private last = 0; private slow = 0; private radarT = 0; private drunkT = 0; private seen = false; private bellH = -1; private lamps = [new THREE.PointLight('#ffcf8a', 0, 17, 1.4), new THREE.PointLight('#ffcf8a', 0, 17, 1.4)]; private head = new THREE.SpotLight('#fff0cf', 0, 46, .55, .6, 1.1); speed = 0; private home = 0; radio = -1; target: { x: number; z: number; name: string } | null = null
-  mapGroup = new THREE.Group(); private town!: THREE.Object3D; private roads!: THREE.Object3D; private dancers: Figure[] = []; private limits!: Limits; private post: Post; private roomEnv: THREE.Texture | null = null; private grass!: Grass; private balconies!: Balconies
+  mapGroup = new THREE.Group(); private town!: THREE.Object3D; private roads!: THREE.Object3D; private dancers: Figure[] = []; limits!: Limits; private post: Post; private roomEnv: THREE.Texture | null = null; private grass!: Grass; private balconies!: Balconies
   constructor(public map: WorldMap, public ui: UI, canvas: HTMLCanvasElement) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2.5, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.02; this.post = new Post(this.r); this.sky = new Sky(this.scene, this.r); this.input = new Input(canvas, $('#stick'), $('#knob'), $('#wheel'))
     this.scene.add(...this.lamps, this.head, this.head.target); this.setQuality(+(new URLSearchParams(location.search).get('calidad') ?? (matchMedia('(pointer:coarse)').matches ? 1 : 2))); addEventListener('resize', () => this.resize()); this.resize()
@@ -117,7 +118,7 @@ export class Game {
   private corre = false
   private walk(dt: number, L: Level) {
     const i = this.input.read(), l = Math.min(1, Math.hypot(i.x, i.y)), fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw); let vx = 0, vz = 0; const w = L.water(this.x, this.z), g0 = L.ground(this.x, this.z, this.y); this.swim = w !== null && w - g0 > 1.15 && this.y < w - .7
-    const max = (this.swim ? (i.run ? 2.6 : 1.8) : i.run ? 5.6 : 2.3) * ritmo(this.state.d); this.corre = i.run && l > .12
+    const max = (this.swim ? (i.run ? 2.6 : 1.8) : i.run ? 5.6 : 2.3) * (this.brio || ritmo(this.state.d)); this.corre = i.run && l > .12
     if (l > .12) { let dx = fx * i.y - fz * i.x, dz = fz * i.y + fx * i.x; const n = Math.hypot(dx, dz) || 1, dr = this.state.d.drunk > .35 ? Math.sin(this.time * 1.7) * this.state.d.drunk * .7 : 0, a = Math.atan2(dx / n, dz / n) + dr; this.yaw += angle(a - this.yaw) * Math.min(1, dt * 11); this.speed += (max * (i.run ? 1 : Math.max(.45, l)) - this.speed) * Math.min(1, dt * 9); vx = Math.sin(a) * this.speed; vz = Math.cos(a) * this.speed; if (Math.abs(i.x) > .3 && !this.look) this.camYaw += angle(this.yaw - this.camYaw) * dt * .55 } else this.speed = Math.max(0, this.speed - dt * 18)
     let nx = this.x + vx * dt, nz = this.z + vz * dt; const q = L.collide(nx, nz, .32, this.y + .35); nx = q.x; nz = q.z
     if (L === this.map) { for (const v of [...this.life.all(), ...this.extras]) if (Math.abs(v.x - nx) < 5 && Math.abs(v.z - nz) < 5 && Math.abs(v.y - this.y) < 1.4) { const dx = nx - v.x, dz = nz - v.z, [s, c] = v.dir, f = dx * s + dz * c, r = dx * c - dz * s, hw = v.m.wid / 2 + .32, hl = v.m.len / 2 + .32; if (Math.abs(f) < hl && Math.abs(r) < hw) { if (hw - Math.abs(r) < hl - Math.abs(f)) { const k = (Math.sign(r) || 1) * hw - r; nx += c * k; nz -= s * k } else { const k = (Math.sign(f) || 1) * hl - f; nx += s * k; nz += c * k } } } if (!this.map.inside(nx, nz, LIMIT + .6)) { nx = this.x; nz = this.z } }
@@ -126,7 +127,7 @@ export class Game {
     if (this.swim) { const T = Math.max(g, w! - 1.02 + Math.sin(this.time * 2) * .04); this.y += (T - this.y) * Math.min(1, dt * 4); this.vy = 0; this.air = false; this.me.pose = 'swim'; if (jump) { this.audio.play('splash', .4) } if (!this.act.wet) this.act.entered(w!) } else {
       this.act.wet = false; if (jump && !this.air) { this.vy = 6.6; this.air = true; this.audio.play('jump') }
       if (this.air || this.y > g + .45) { this.air = true; this.vy -= 19 * dt; this.y += this.vy * dt; if (this.vy < 0 && w !== null && this.y < w - .75 && w - g > 1.15) { this.audio.play('splash'); this.air = false; this.vy = 0 } else if (this.y <= g) { this.y = g; this.air = false; if (this.vy < -3) this.audio.play('step', 2); this.vy = 0 } } else { this.y += (g - this.y) * Math.min(1, dt * 16); this.vy = 0 }
-      this.me.pose = this.air ? 'jump' : this.speed > .25 ? 'walk' : 'idle'; if (this.gesto && !this.air) { if (this.time < this.gesto.hasta - (this.speed > .25 ? .8 : 0)) this.me.pose = this.gesto.pose; else this.gesto = null } if (!this.air && this.speed > .5) { this.stepT += this.speed * dt; if (this.stepT > (i.run ? 1.9 : 1.1)) { this.stepT = 0; this.audio.play('step') } }
+      this.me.pose = this.air ? this.brio ? 'idle' : 'jump' : this.speed > .25 ? 'walk' : 'idle'; if (this.gesto && !this.air) { if (this.time < this.gesto.hasta - (this.speed > .25 ? .8 : 0)) this.me.pose = this.gesto.pose; else this.gesto = null } if (!this.air && this.speed > .5) { this.stepT += this.speed * dt; if (this.stepT > (i.run ? 1.9 : 1.1)) { this.stepT = 0; this.audio.play('step') } }
     }
     this.input.take('exit'); this.input.take('horn'); if (this.input.take('use') && L === this.map && !this.swim) { const m = this.state.d.mano; if (m) for (const q of MODULOS) if (q.usa?.(this, m)) break }
   }
@@ -158,13 +159,13 @@ export class Game {
     this.ui.toast(v.m.tipo === 'moto' ? 'Al suelo. Menos mal del casco' : 'Al suelo. Solo ha sido el susto', 'bad', 3200)
   }
   /** Tira al suelo al jugador si va a pie. */
-  derriba(vx: number, vz: number) { if (this.mode !== 'walk' || this.room) return; const l = Math.hypot(vx, vz), k = l > 6 ? 6 / l : 1; this.vuelo = [vx * k, vz * k]; this.mode = 'busy'; this.caida = 2; this.me.pose = 'caido'; this.audio.play('crash', .5); navigator.vibrate?.(120) }
+  derriba(vx: number, vz: number) { if (this.inmune || this.mode !== 'walk' || this.room) return; const l = Math.hypot(vx, vz), k = l > 6 ? 6 / l : 1; this.vuelo = [vx * k, vz * k]; this.mode = 'busy'; this.caida = 2; this.me.pose = 'caido'; this.audio.play('crash', .5); navigator.vibrate?.(120) }
   /** Postura puntual (disparar, golpear) por encima de la marcha. */
   gesto: { pose: Pose; hasta: number } | null = null
   /** Se agacha a recoger algo del suelo. */
   async agacha() { this.mode = 'busy'; this.speed = 0; this.me.pose = 'coge'; this.audio.play('step'); await new Promise(r => setTimeout(r, 650)); if (this.mode === 'busy') this.mode = 'walk'; this.me.pose = 'idle' }
   /** Con la armadura nada le afecta. */
-  inmune = false
+  inmune = false; /** Cuánto multiplica la armadura la marcha; 0 sin ella. */ brio = 0
   private levanta(dt: number) {
     this.caida -= dt; const q = this.map.collide(this.x + this.vuelo[0] * dt, this.z + this.vuelo[1] * dt, .4, this.y + .4); this.x = q.x; this.z = q.z; this.y = this.map.ground(this.x, this.z, this.y); this.vuelo = this.vuelo.map(n => n * Math.exp(-dt * 3)); if (this.caida < .5) this.me.pose = 'idle'
     if (this.caida <= 0) { const p = this.free(this.x, this.z); this.x = p[0]; this.z = p[1]; this.y = this.map.ground(p[0], p[1], this.y + .5); this.mode = 'walk' }
@@ -204,7 +205,7 @@ export class Game {
     const info = { ...r.info.render }, b = h.getBoundingClientRect(), y = innerHeight - b.bottom, a = r.autoClear; r.autoClear = false; r.setViewport(b.left, y, b.width, b.height); r.setScissor(b.left, y, b.width, b.height); r.setScissorTest(true); r.render(t.esc, t.orto); Object.assign(r.info.render, info); r.setScissorTest(false); r.setViewport(0, 0, innerWidth, innerHeight); r.autoClear = a
   }
   private police(dt: number) {
-    const d = this.state.d; const c = this.life.chase(dt, Math.min(d.wanted, this.quality ? 3 : 2), this.x, this.y, this.z, !!this.car, this.car?.v ?? 0, d.wanted); this.seen = c.seen; this.audio.siren(d.wanted && c.close < 160 ? Math.max(.1, 1 - c.close / 160) : 0); this.state.cool(dt, c.seen); if (c.caught && this.mode !== 'busy' && d.wanted && !this.ui.open) void this.act.busted()
+    const d = this.state.d; const c = this.life.chase(dt, Math.min(d.wanted, this.quality ? 3 : 2), this.x, this.y, this.z, !!this.car, this.car?.v ?? 0, d.wanted); this.seen = c.seen; this.audio.siren(d.wanted && c.close < 160 ? Math.max(.1, 1 - c.close / 160) : 0); this.state.cool(dt, c.seen); if (c.caught && !this.inmune && this.mode !== 'busy' && d.wanted && !this.ui.open) void this.act.busted()
   }
 
   // ---- cámara y dibujo ----

@@ -13,7 +13,9 @@ import { aire } from './aire'
 import { escala } from './escala'
 import { autobus } from './autobus'
 import { futbol } from './futbol'
+import { encargos } from './encargos'
+import { armadura } from './armadura'
 import { pintadas } from './pintadas'
 import { banistas } from '../places/banistas'
 
-export const MODULOS: Modulo[] = [necesidades, golpes, arsenal, botin, caza, bares, padel, escala, hogar, aire, autobus, futbol, pintadas, banistas]
+export const MODULOS: Modulo[] = [necesidades, golpes, arsenal, botin, caza, bares, padel, escala, hogar, aire, autobus, futbol, pintadas, banistas, encargos, armadura]

@@ -15,7 +15,7 @@ import { BIKES, CAR_COLORS, Vehicle, conArticulo, modelo, MODELS } from '../vehi
 import { Place, Door } from '../world/map'
 import { NAMES } from '../world/life'
 import { repairCost, fuelCost, isFesta, poolOpen, jobPay } from './state'
-import { MENUS, SHOP, ITEM_NAME, CHAT, DOOR, OFFICE, HERITAGE, TRIPS, STEP_PLACE, CREDITS } from '../places/content'
+import { MENUS, SHOP, ITEM_NAME, CHAT, XERRADA, enCatalan, DOOR, OFFICE, HERITAGE, TRIPS, STEP_PLACE, CREDITS } from '../places/content'
 import { petanca, dance } from './minigames'
 import { eur, esc, $, Option } from '../ui/ui'
 
@@ -109,7 +109,7 @@ export class Actions {
   }
 
   // ---- calle ----
-  private talk(n: string) { this.s.emit({ type: 'talk' }); this.ui.say(n, pick(CHAT)) }
+  private talk(n: string) { this.s.emit({ type: 'talk' }); this.ui.say(n, pick(enCatalan(n) ? XERRADA : CHAT)) }
   private sit(s: Seat) { const g = this.g; g.mode = 'sit'; s.taken = true; this.seat = s; g.x = s.x; g.y = s.y; g.z = s.z; g.yaw = s.yaw; const P = g.map.place(s.place); g.camYaw = Math.atan2(-P.nx, -P.nz) + .5; g.camPitch = .1; g.me.pose = 'sit'; this.s.emit({ type: 'sit', id: s.place }) }
   private stand() { const g = this.g; if (this.seat) { this.seat.taken = false; this.seat = null; const q = g.free(g.x, g.z); g.x = q[0]; g.z = q[1] } else g.z += .8; g.mode = 'walk' }
   private async terrace() {
@@ -188,7 +188,7 @@ export class Actions {
   goal(): { x: number; z: number; name: string } | null {
     const g = this.g, j = this.job?.stops[this.job.i]; if (j) return j; const r = ruta(this.s)
     if (r.activa) return g.map.place(etapas[r.etapa].id)
-    if (g.target) return g.target; const q = this.s.d.mission, m = q && this.s.missions.get(q.id); if (!q || !m) return null; const s = m.steps[q.step], k = STEP_PLACE[`${s.on}:${s.id ?? ''}`]; if (!k) return null
+    if (g.target) return g.target; if (g.encargo && !Number.isNaN(g.encargo.x)) return g.encargo; const q = this.s.d.mission, m = q && this.s.missions.get(q.id); if (!q || !m) return null; const s = m.steps[q.step], k = STEP_PLACE[`${s.on}:${s.id ?? ''}`]; if (!k) return null
     if (k === '@car') return g.mine && { x: g.mine.x, z: g.mine.z, name: 'Tu coche' }; if (k === '@petanca') return { ...pistaCerca(g.x, g.z), name: 'Pista de petanca' }; const p = g.map.place(k); return { x: p.x, z: p.z, name: p.name }
   }
   hud() {
@@ -197,7 +197,7 @@ export class Actions {
     if (j) { const l = Math.ceil(j.left); this.ui.goal(j.stops[j.i].name, `${m}${j.total ? `, quedan ${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}` : ''}`); if (j.total && l === 20 && this.warn !== 20) this.ui.toast('Quedan 20 segundos', 'bad'); this.warn = l } else if (this.s.d.ruta?.activa) {
       const r = this.s.d.ruta
       this.ui.goal(t?.name ?? 'Ruta', `${m} · ${Math.ceil(r.segundos)} s · Salud ${r.salud} · ♥ ${r.vidas}`)
-    } else if (g.target) { this.ui.goal(g.target.name, m); if (d < 12) { g.target = null; this.ui.toast('Has llegado', 'good') } } else if (q && M) { const s = M.steps[q.step]; this.ui.goal(s.text, [s.count ? `${q.n} de ${s.count}` : '', t && d > 8 ? m : ''].filter(Boolean).join(', ')) } else this.ui.goal('')
+    } else if (g.target) { this.ui.goal(g.target.name, m); if (d < 12) { g.target = null; this.ui.toast('Has llegado', 'good') } } else if (g.encargo) this.ui.goal(g.encargo.name, Number.isNaN(g.encargo.x) ? '' : m); else if (q && M) { const s = M.steps[q.step]; this.ui.goal(s.text, [s.count ? `${q.n} de ${s.count}` : '', t && d > 8 ? m : ''].filter(Boolean).join(', ')) } else this.ui.goal('')
   }
   /** Botón de la mochila. */
   async bolsa() { if (this.busy || this.ui.open || this.g.mode === 'busy' || this.g.mode === 'home') return; await mochila(this.g) }

@@ -31,5 +31,7 @@
   "autobus": { "que": "Recorrido, espera, viaje y billete del autobús", "esperado": "todo true", "vertical": true },
   "pintadas": { "que": "Espráis, primera pared con estrella, detención y premio", "esperado": "todo true", "vertical": true },
   "futbol": { "que": "Campo, porra, grada y cobro", "esperado": "todo true", "vertical": true },
-  "piscina": { "que": "Bañistas según el horario", "esperado": "todo true" }
+  "piscina": { "que": "Bañistas según el horario", "esperado": "todo true" },
+  "misiones": { "que": "Diálogo, búsqueda, entrega y final a los diez encargos", "esperado": "todo true", "vertical": true },
+  "armadura": { "que": "Garaje, rayos, vuelo, inmunidad, valla y final secreto", "esperado": "todo true", "vertical": true }
 }

@@ -5,7 +5,7 @@ import { consume, desgasta } from './vital'
 import type { Pesca } from './pescar'
 import { anota, perdona, type Falta, type Faltas } from './ley'
 
-export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit' | 'slot' | 'arcade' | 'padel' | 'hito' | 'bus' | 'partido' | 'pintada'
+export type EventType = 'visit' | 'enter' | 'buy' | 'talk' | 'swim' | 'sneak' | 'drive' | 'repair' | 'job' | 'fine' | 'busted' | 'card' | 'fish' | 'petanca' | 'knock' | 'train' | 'dance' | 'deliver' | 'sit' | 'slot' | 'arcade' | 'padel' | 'hito' | 'bus' | 'partido' | 'pintada' | 'encargo'
 export interface GameEvent { type: EventType; id?: string; n?: number }
 export interface MissionStep { text: string; on: EventType; id?: string; count?: number }
 export interface Mission { id: string; title: string; steps: MissionStep[]; reward: number; next?: string }
@@ -23,6 +23,8 @@ export interface Save {
   /** Escala de dinero conseguida, avisos dados, ropa comprada y dónde quedó el helicóptero (x, z, rumbo). */
   /** Paredes pintadas seguidas sin detención, dibujos (imagen reducida) y si ya se cobró el reto. */
   racha?: string[]; pintadas?: Record<string, string>; muralista?: boolean
+  /** Encargos de vecinos, final visto, final secreto y armadura. */
+  encargos?: { hechos: string[]; activo: { id: string; n: number; extra: number } | null; ofrecidos: string[] }; fin?: boolean; truco?: boolean; armadura?: boolean
   hitos?: string[]; avisos?: string[]; ropero?: string[]; heli?: [number, number, number]
   radio?: number; dentro?: boolean; tesoro?: boolean
   /** Moto, bicicleta o patinete propio. */

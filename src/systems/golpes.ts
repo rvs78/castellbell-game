@@ -46,7 +46,7 @@ export function impacto(g: Game, v: Vehicle, f: number) {
   const r = g.state.falta('choques'); if (r.salta) g.ui.toast('Cuatro choques seguidos: te busca la policía', 'bad', 3600); else g.ui.toast(`Choque ${r.n} de 4. Al cuarto te buscará la policía`, 'bad')
 }
 /** Quien iba en moto, bici o patinete sale despedido. */
-function motorista(g: Game, v: Vehicle, por: Vehicle) {
+export function motorista(g: Game, v: Vehicle, por: Pick<Vehicle, 'dir' | 'v'>) {
   const c = g.life.cars.find(q => q.v === v); if (!c?.rider) return; const a = c.rider, [s, k] = por.dir
   g.life.cars = g.life.cars.filter(q => q !== c); g.life.parked.push(v); v.jinete = null; v.activate(false); v.roll = -1.38; g.life.group.add(a.root); if ('apoyo' in a) a.apoyo = null
   tumba(g, { a, x: v.x, y: v.y, z: v.z, nombre: 'Motorista', cae: () => ({ vuelve: () => a.dispose(), marcha: () => a.dispose() }) }, s * por.v, k * por.v, true); g.state.addWanted(1.6)

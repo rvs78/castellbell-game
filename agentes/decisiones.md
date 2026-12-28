@@ -38,3 +38,7 @@ No las cambies sin consultar al autor.
 | Primera pintada, una estrella; la quinta sin detención, 500 € (60 € al repetir el reto) | Petición del autor; el segundo importe evita que sea un ingreso infinito |
 | Rival de fútbol ficticio y cuotas con margen para la casa | No aludir a clubes reales ni presentar las apuestas como rentables |
 | Bañistas con bañador corriente; no son objetivo de golpes ni armas | Obra apta para compartir |
+| La armadura destruye vehículos, mobiliario y vallas; ni edificios ni el autobús | Romper edificios rompería el mapa; el autobús lleva pasaje |
+| La posición exacta del garaje es provisional | La calle es la que indicó el autor; falta cotejar el número con el Catastro. Se cambia en `GARAJE` |
+| Nadie resulta herido dentro de un vehículo destruido y los niños se apartan | Acción sin sangre ni muertes |
+| La lengua de cada persona depende de su nombre | Así habla siempre igual, como pidió el autor |

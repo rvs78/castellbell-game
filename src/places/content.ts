@@ -27,6 +27,13 @@ export const CHAT = [
   'En la iglesia de la Bauma aún se ve hasta dónde llegó el agua en el 71.', 'Busco piso en el pueblo, pero en cuanto sale uno ya está cogido.', 'En el bonÀrea me lío siempre: voy a por pan y salgo con tres fuets.',
   'Si te has pasado con las cañas, deja el coche. Se vive más y sale más barato.', '¿Tú pescas? Aquí en el río, con paciencia, algo cae.', 'El Pont Vell lleva siglos ahí y ni una grieta. Mi terraza, en cambio, tres años.', 'Hoy hace bueno. Mañana ya veremos.',
 ]
+export const XERRADA = [
+  'Has vist com baixa avui el Llobregat? Quan plou es torna marró.', 'Si vas a La Cova, demana el vermut a fora. A dins també, però a fora s’hi està millor.', 'Des del castell es veu Montserrat sencer. La pujada es fa llarga, això sí.',
+  'Divendres i dissabte a la nit hi ha festa. I petards, pobre gos.', 'El tren va amb retard. Bé, el tren va, que ja és molt.', 'La meva àvia va treballar tota la vida a la colònia. Hi va entrar amb catorze anys.',
+  'Al bonÀrea sempre m’embolico: hi vaig a buscar pa i surto amb tres fuets.', 'Si t’has passat amb les canyes, deixa el cotxe. Es viu més i surt més barat.', 'El Pont Vell fa segles que és aquí i ni una esquerda. La meva terrassa, en canvi, tres anys.', 'Avui fa bo. Demà ja ho veurem.'
+]
+/** Cada persona habla siempre la misma lengua: depende solo de su nombre. */
+export const enCatalan = (n: string) => { let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 9973; return h % 2 === 0 }
 export const DOOR = {
   none: ['Nadie contesta. Se oye una tele al fondo.', 'No hay nadie en casa.', 'Un perro ladra, pero no abre.'],
   angry: ['¡Estaba durmiendo la siesta!', 'Ya tenemos luz, gas y fibra. ¡Adiós!', '¿Otra vez tú? Que voy a llamar a la Guàrdia.', 'Si es por el coche de la acera, no es mío.'],

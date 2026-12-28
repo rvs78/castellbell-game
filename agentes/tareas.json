@@ -232,7 +232,7 @@
   {
    "id": "JUE-07",
    "titulo": "Misiones, dos lenguas, armadura y final",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Puntos 25, 26, 27 y 28. Detalle en agentes/PLAN-JUEGO.md.",
@@ -249,11 +249,14 @@
     "src/world/surround.ts"
    ],
    "pruebas": [
-    "limites"
+    "limites",
+    "misiones",
+    "armadura"
    ],
    "dependeDe": [
     "JUE-03"
-   ]
+   ],
+   "nota": "Catorce encargos en encargos.ts y armadura en armadura.ts. Pruebas: misiones y armadura. La posición del garaje en Joan Grau (GARAJE) es provisional hasta cotejarla con el Catastro."
   },
   {
    "id": "JUE-08",

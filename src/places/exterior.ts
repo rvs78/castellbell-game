@@ -34,7 +34,7 @@ export class Exterior {
   borras: ReturnType<typeof buildBorras>
   constructor(private map: WorldMap) {
     this.borras = buildBorras(map, this.seats); this.group.add(this.borras.group)
-    this.skip.add(map.place('bauma').g); this.skip.add(map.place('castell').g); this.skip.add(map.place('vilar').g); this.skip.add(map.buildings[170].g); this.skip.add(map.buildings[1251].g) /* bajo las gradas */
+    this.skip.add(map.place('bauma').g); this.skip.add(map.place('castell').g); this.skip.add(map.place('vilar').g); this.skip.add(map.buildings[170].g); this.skip.add(map.buildings[1251].g) /* bajo las gradas */; { const b = map.buildings[60]; b.g = -60; this.skip.add(-60) } /* garaje de armadura.ts */
     this.signs(); for (const p of map.places) this.place(p); this.lamps(); this.square(); this.fair()
   }
   private mesh(g: Geo) { if (!g.n) return; const m = new THREE.Mesh(g.build(), solid); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; this.group.add(m); return m }
@@ -141,6 +141,14 @@ export class Exterior {
   }
   /** Oculta lo que a esa distancia ya no se distingue: solo piezas de menos de 80 m de radio. */
   private recorta(x: number, z: number) { for (const o of [...this.group.children, ...this.borras.group.children]) if (o instanceof THREE.Mesh && o.name !== 'fijo') { const s = o.geometry.boundingSphere as THREE.Sphere | null; if (s && s.radius < 80) o.visible = Math.hypot(s.center.x - x, s.center.z - z) < 320 + s.radius } }
+  /** Hunde bajo el suelo las piezas que caben enteras en el contorno de un mueble roto. */
+  arrasa(s: { r: number[]; top: number }, y: number) {
+    const X = s.r.filter((_, i) => !(i % 2)), Z = s.r.filter((_, i) => i % 2), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Z), d = Math.max(...Z)
+    for (const o of [...this.group.children, ...this.borras.group.children]) if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && o.geometry.index) {
+      const p = o.geometry.attributes.position as THREE.BufferAttribute, q = o.geometry.boundingSphere as THREE.Sphere | null, I = o.geometry.index.array; if (q && Math.hypot(q.center.x - a, q.center.z - c) > q.radius + 4) continue
+      const dentro = (i: number) => { const h = p.getY(i) - y, m = h > 2 ? 1.1 : .35, x = p.getX(i), z = p.getZ(i); return h > .03 && h < 8 && x > a - m && x < b + m && z > c - m && z < d + m }, fuera = new Set<number>(); for (let i = 0; i < I.length; i += 3) if (dentro(I[i]) && dentro(I[i + 1]) && dentro(I[i + 2])) { fuera.add(I[i]); fuera.add(I[i + 1]); fuera.add(I[i + 2]) } if (fuera.size) { for (const i of fuera) p.setY(i, y - 60); p.needsUpdate = true }
+    }
+  }
   update(festa: boolean, x: number, z: number) { this.recorta(x, z); const n = night.value; this.lampGlow.color.set('#6d7278').lerp(new THREE.Color('#ffe0a0'), n); this.signMat.emissiveIntensity = .12 + n * .6; this.festa.visible = festa; this.borras.noche() }
 }
 void glow

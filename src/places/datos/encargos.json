@@ -1,0 +1,1060 @@
+[
+ {
+  "id": "claus",
+  "quien": "Roser",
+  "cara": "Female_Adult_09",
+  "idioma": "ca",
+  "sitio": {
+   "p": "ajuntament",
+   "d": 2.6,
+   "u": 4
+  },
+  "titulo": "Les claus de la Roser",
+  "resumen": "Busca las llaves junto al Forn Cabrianes",
+  "tarea": {
+   "tipo": "busca",
+   "objeto": "claus",
+   "nombre": "Llaves con un llavero azul",
+   "en": {
+    "p": "forn",
+    "d": 2,
+    "u": 3
+   }
+  },
+  "premio": {
+   "euros": 40
+  },
+  "espera": "Has mirat davant del forn?",
+  "dialogo": {
+   "inicio": {
+    "t": "Perdona! No hauràs vist unes claus amb un clauer blau? No puc entrar a casa.",
+    "r": [
+     [
+      "No, però l’ajudo a buscar-les.",
+      "on"
+     ],
+     [
+      "I què hi guanyo?",
+      "preu"
+     ],
+     [
+      "Ara no puc.",
+      "no"
+     ]
+    ]
+   },
+   "on": {
+    "t": "Quina sort! He passat pel forn i després ja no les tenia. Mira per la vorera.",
+    "r": [
+     [
+      "Hi vaig ara mateix.",
+      "si"
+     ]
+    ]
+   },
+   "preu": {
+    "t": "Home, quaranta euros. És el que em cobraria un manyà només per venir.",
+    "r": [
+     [
+      "D’acord.",
+      "si"
+     ],
+     [
+      "Que siguin cinquanta-cinc.",
+      "si",
+      15
+     ],
+     [
+      "Massa feina.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "Són aquestes! Ja em veia dormint al replà.",
+   "r": [
+    [
+     "Tingui, i vigili el clauer.",
+     0,
+     "Quin sol que ets. Gràcies!"
+    ],
+    [
+     "Eren ben amagades…",
+     5,
+     "Té, per al cafè. T’ho has guanyat."
+    ]
+   ]
+  }
+ },
+ {
+  "id": "barra",
+  "quien": "Antonio",
+  "cara": "Male_Adult_03",
+  "idioma": "es",
+  "sitio": {
+   "p": "jackpot",
+   "d": 2.6,
+   "u": -4
+  },
+  "titulo": "Pan para las tapas",
+  "resumen": "Lleva dos panes de payés al Jackpot",
+  "tarea": {
+   "tipo": "compra",
+   "item": "pa",
+   "n": 2
+  },
+  "premio": {
+   "euros": 32
+  },
+  "espera": "¿Y esos dos panes? La gente ya pregunta.",
+  "dialogo": {
+   "inicio": {
+    "t": "Se me ha acabado el pan y en media hora tengo esto lleno. ¿Me acercas dos de payés?",
+    "r": [
+     [
+      "Claro. ¿De dónde?",
+      "donde"
+     ],
+     [
+      "Si me pagas el viaje, sí.",
+      "trato"
+     ],
+     [
+      "Lo siento, tengo prisa.",
+      "no"
+     ]
+    ]
+   },
+   "donde": {
+    "t": "Del bonÀrea, en la despensa. Y sin pellizcarlos por el camino, que nos conocemos.",
+    "r": [
+     [
+      "Prometido.",
+      "si"
+     ],
+     [
+      "No prometo nada.",
+      "si",
+      -4
+     ]
+    ]
+   },
+   "trato": {
+    "t": "Treinta y dos euros, pan incluido. Es un buen trato.",
+    "r": [
+     [
+      "Hecho.",
+      "si"
+     ],
+     [
+      "Otro día.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "¡Dos panes enteros! No me lo creo.",
+   "r": [
+    [
+     "Uno venía ya empezado de fábrica.",
+     0,
+     "Ya, ya. Toma lo tuyo."
+    ],
+    [
+     "Aquí tienes, crujientes.",
+     6,
+     "Así da gusto. Con propina."
+    ]
+   ]
+  }
+ },
+ {
+  "id": "foto",
+  "quien": "Carmen",
+  "cara": "Female_Adult_05",
+  "idioma": "es",
+  "sitio": {
+   "p": "renfe",
+   "d": 5,
+   "u": 5
+  },
+  "titulo": "La iglesia de la colonia",
+  "resumen": "Lee la placa de la iglesia de la Bauma y cuéntaselo",
+  "tarea": {
+   "tipo": "hecho",
+   "evento": "card",
+   "id": "bauma"
+  },
+  "premio": {
+   "euros": 45
+  },
+  "espera": "La iglesia está siguiendo el río, en la Bauma.",
+  "dialogo": {
+   "inicio": {
+    "t": "Mi madre trabajó en la colonia y yo ya no puedo bajar hasta la iglesia. ¿Irías a ver cómo está?",
+    "r": [
+     [
+      "Voy y le cuento.",
+      "si"
+     ],
+     [
+      "¿Qué quiere saber?",
+      "que"
+     ],
+     [
+      "Hoy no puedo.",
+      "no"
+     ]
+    ]
+   },
+   "que": {
+    "t": "Lo que ponga la placa. Y si aún se ve la marca del agua del setenta y uno.",
+    "r": [
+     [
+      "Lo miro con calma.",
+      "si",
+      5
+     ],
+     [
+      "Queda un poco lejos.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "¿Y bien? ¿Se ve la marca?",
+   "r": [
+    [
+     "Sí, una línea azul en la fachada.",
+     5,
+     "Ahí llegó el agua. Los vecinos la levantaron otra vez, ¿sabes?"
+    ],
+    [
+     "No me fijé mucho, la verdad.",
+     -10,
+     "Bueno. Al menos has ido."
+    ]
+   ]
+  }
+ },
+ {
+  "id": "sopar",
+  "quien": "Quim",
+  "cara": "Male_Adult_07",
+  "idioma": "ca",
+  "sitio": {
+   "p": "pontvell",
+   "d": 5,
+   "u": 0
+  },
+  "titulo": "Sopar de riu",
+  "resumen": "Pesca tres peces",
+  "tarea": {
+   "tipo": "hecho",
+   "evento": "fish",
+   "n": 3
+  },
+  "premio": {
+   "euros": 55,
+   "item": "peixriu"
+  },
+  "espera": "Prova sota el pont, que hi ha corrent.",
+  "dialogo": {
+   "inicio": {
+    "t": "Avui venen els cunyats i els he promès peix del riu. No n’he pescat cap.",
+    "r": [
+     [
+      "Quants en necessites?",
+      "quants"
+     ],
+     [
+      "Compra’n al bonÀrea, home.",
+      "broma"
+     ],
+     [
+      "Bona sort!",
+      "no"
+     ]
+    ]
+   },
+   "quants": {
+    "t": "Amb tres faig el fet. Jo poso les patates.",
+    "r": [
+     [
+      "Vaig per la canya.",
+      "si"
+     ]
+    ]
+   },
+   "broma": {
+    "t": "I que em vegin el tiquet? Ni parlar-ne. Et pago bé.",
+    "r": [
+     [
+      "Va, t’ajudo.",
+      "si",
+      5
+     ],
+     [
+      "No, gràcies.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "Tres! Diré que els he tret jo, si no et fa res.",
+   "r": [
+    [
+     "El secret et costarà deu euros.",
+     10,
+     "Lladre! Però té."
+    ],
+    [
+     "Cap problema.",
+     0,
+     "Ets de bona pasta."
+    ]
+   ]
+  }
+ },
+ {
+  "id": "collar",
+  "quien": "Lucía",
+  "cara": "Female_Adult_12",
+  "idioma": "es",
+  "sitio": {
+   "p": "piscina",
+   "d": 3,
+   "u": 5
+  },
+  "titulo": "El collar de Trufa",
+  "resumen": "Busca el collar rojo junto al campo de fútbol",
+  "tarea": {
+   "tipo": "busca",
+   "objeto": "collar",
+   "nombre": "Collar rojo de perro",
+   "en": {
+    "p": "futbol",
+    "d": 3,
+    "u": -4
+   }
+  },
+  "premio": {
+   "euros": 38
+  },
+  "espera": "Creo que se le cayó cerca de las gradas.",
+  "dialogo": {
+   "inicio": {
+    "t": "Mi perra Trufa ha vuelto sin collar. Estuvimos viendo el fútbol, seguro que está por allí.",
+    "r": [
+     [
+      "Voy a mirar.",
+      "si"
+     ],
+     [
+      "¿Cómo es?",
+      "como"
+     ],
+     [
+      "Ponle una cuerda.",
+      "no"
+     ]
+    ]
+   },
+   "como": {
+    "t": "Rojo, con una chapa en forma de hueso. Nada de brillos: Trufa es muy discreta.",
+    "r": [
+     [
+      "Lo encontraré.",
+      "si"
+     ],
+     [
+      "Suena caro. ¿Hay recompensa?",
+      "si",
+      6
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "¡Es ese! Mira qué contenta se pone.",
+   "r": [
+    [
+     "¿Puedo saludarla?",
+     5,
+     "Dice que sí. Y que eres de fiar."
+    ],
+    [
+     "Aquí tienes.",
+     0,
+     "Muchísimas gracias."
+    ]
+   ]
+  }
+ },
+ {
+  "id": "menta",
+  "quien": "Dolors",
+  "cara": "Female_Adult_14",
+  "idioma": "ca",
+  "sitio": {
+   "p": "cap",
+   "d": 2.6,
+   "u": 4
+  },
+  "titulo": "Caramels per a la sala d’espera",
+  "resumen": "Compra caramelos en el estanco",
+  "tarea": {
+   "tipo": "compra",
+   "item": "caramels",
+   "n": 1
+  },
+  "premio": {
+   "euros": 22
+  },
+  "espera": "A l’estanc en tenen, de menta.",
+  "dialogo": {
+   "inicio": {
+    "t": "Fa tres quarts que espero i tinc la gola seca. Em portaries uns caramels de menta?",
+    "r": [
+     [
+      "És clar que sí.",
+      "si"
+     ],
+     [
+      "I per què no hi va vostè?",
+      "per"
+     ],
+     [
+      "Ho sento, no.",
+      "no"
+     ]
+    ]
+   },
+   "per": {
+    "t": "Perquè si m’aixeco em prenen el torn. Aquí hi ha gent molt viva.",
+    "r": [
+     [
+      "Té raó. Ja hi vaig jo.",
+      "si",
+      3
+     ],
+     [
+      "Doncs paciència.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "Ai, quina alegria. En vols un?",
+   "r": [
+    [
+     "Sí, gràcies.",
+     0,
+     "De menta forta, eh?"
+    ],
+    [
+     "No, tots per a vostè.",
+     4,
+     "Que educat que és el jovent. Tingui, pel favor."
+    ]
+   ]
+  }
+ },
+ {
+  "id": "carta",
+  "quien": "Manolo",
+  "cara": "Male_Adult_09",
+  "idioma": "es",
+  "sitio": {
+   "p": "estanc",
+   "d": 2.4,
+   "u": -3
+  },
+  "titulo": "Una carta para el Vilar",
+  "resumen": "Ve al Vilar en autobús",
+  "tarea": {
+   "tipo": "hecho",
+   "evento": "bus",
+   "id": "vilar"
+  },
+  "premio": {
+   "euros": 42
+  },
+  "espera": "El autobús para delante del Ajuntament.",
+  "dialogo": {
+   "inicio": {
+    "t": "Tengo una carta para mi hermana, que vive en el Vilar. Correos tarda más que yo andando.",
+    "r": [
+     [
+      "Se la llevo en autobús.",
+      "si"
+     ],
+     [
+      "¿Una carta? ¿No tiene móvil?",
+      "movil"
+     ],
+     [
+      "No reparto cartas.",
+      "no"
+     ]
+    ]
+   },
+   "movil": {
+    "t": "Tiene. Pero las cosas importantes se escriben a mano.",
+    "r": [
+     [
+      "Tiene usted razón.",
+      "si",
+      4
+     ],
+     [
+      "Pues mándele un audio.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "¿Se la has dado en mano?",
+   "r": [
+    [
+     "En mano, y le manda un abrazo.",
+     6,
+     "Pues ya he cobrado yo también."
+    ],
+    [
+     "La dejé en el buzón.",
+     0,
+     "Mientras llegue…"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "pilota",
+  "quien": "Pol",
+  "cara": "Male_Adult_16",
+  "idioma": "ca",
+  "sitio": {
+   "p": "futbol",
+   "d": 3,
+   "u": 4
+  },
+  "titulo": "La pilota nova",
+  "resumen": "Busca el balón junto a la pista de pádel",
+  "tarea": {
+   "tipo": "busca",
+   "objeto": "pilota",
+   "nombre": "Balón de entrenamiento",
+   "en": {
+    "p": "padel",
+    "d": 2,
+    "u": 8
+   }
+  },
+  "premio": {
+   "euros": 36
+  },
+  "espera": "Va anar cap a les pistes de pàdel.",
+  "dialogo": {
+   "inicio": {
+    "t": "Entreno els petits i algú ha enviat la pilota bona a l’altra banda del camp.",
+    "r": [
+     [
+      "La vaig a buscar.",
+      "si"
+     ],
+     [
+      "Qui l’ha xutada?",
+      "qui"
+     ],
+     [
+      "Que hi vagi qui l’ha xutada.",
+      "no"
+     ]
+    ]
+   },
+   "qui": {
+    "t": "Jo. Però ells no ho han de saber mai.",
+    "r": [
+     [
+      "El secret està segur.",
+      "si",
+      6
+     ],
+     [
+      "Doncs a córrer, entrenador.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "Aquesta és! Avui ja podem fer partidet.",
+   "r": [
+    [
+     "Apunta millor la pròxima vegada.",
+     0,
+     "Ha estat el vent, eh?"
+    ],
+    [
+     "Necessites porter?",
+     4,
+     "Si vols venir dijous, el lloc és teu."
+    ]
+   ]
+  }
+ },
+ {
+  "id": "petanca",
+  "quien": "Paquita",
+  "cara": "Female_Adult_17",
+  "idioma": "es",
+  "sitio": {
+   "p": "lacova",
+   "d": 2.6,
+   "u": -6
+  },
+  "titulo": "El honor de la peña",
+  "resumen": "Juega una partida de petanca",
+  "tarea": {
+   "tipo": "hecho",
+   "evento": "petanca"
+  },
+  "premio": {
+   "euros": 30
+  },
+  "espera": "La pista está en la plaza.",
+  "dialogo": {
+   "inicio": {
+    "t": "Nos falta gente para la petanca y los de la otra peña ya se están riendo.",
+    "r": [
+     [
+      "Juego yo.",
+      "si"
+     ],
+     [
+      "No he jugado nunca.",
+      "nunca"
+     ],
+     [
+      "Que se rían.",
+      "no"
+     ]
+    ]
+   },
+   "nunca": {
+    "t": "Pues mejor: no te conocen. Tira flojo y cerca de la pequeña.",
+    "r": [
+     [
+      "Voy para allá.",
+      "si",
+      3
+     ],
+     [
+      "Mejor no hago el ridículo.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "Ya me han contado la partida.",
+   "r": [
+    [
+     "¿Bien o mal?",
+     0,
+     "Has ido, que es lo que cuenta."
+    ],
+    [
+     "Ha sido la bola, estaba torcida.",
+     4,
+     "¡Eso digo yo siempre!"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "record",
+  "quien": "Arnau",
+  "cara": "Male_Adult_12",
+  "idioma": "ca",
+  "sitio": {
+   "p": "jackpot",
+   "d": 2.6,
+   "u": 5
+  },
+  "titulo": "La màquina del Jackpot",
+  "resumen": "Juega una partida en la recreativa del Jackpot",
+  "tarea": {
+   "tipo": "hecho",
+   "evento": "arcade"
+  },
+  "premio": {
+   "euros": 28
+  },
+  "espera": "Entra al Jackpot i prova-ho.",
+  "dialogo": {
+   "inicio": {
+    "t": "Diuen que ningú no aguanta ni un minut a la màquina de naus del Jackpot.",
+    "r": [
+     [
+      "Això ho veurem.",
+      "si"
+     ],
+     [
+      "Tu quant has durat?",
+      "quant"
+     ],
+     [
+      "No m’interessa.",
+      "no"
+     ]
+    ]
+   },
+   "quant": {
+    "t": "Quaranta segons. I em tremolaven les mans.",
+    "r": [
+     [
+      "Doncs ara mira.",
+      "si",
+      4
+     ],
+     [
+      "Millor no hi jugo.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "I doncs? Com ha anat?",
+   "r": [
+    [
+     "Bufar i fer ampolles.",
+     0,
+     "Ja. Tens la cara vermella."
+    ],
+    [
+     "És difícil de veritat.",
+     4,
+     "Ho veus? No era jo!"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "rellotge",
+  "quien": "Encarna",
+  "cara": "Female_Adult_06",
+  "idioma": "es",
+  "sitio": {
+   "p": "hostalnou",
+   "d": 2.8,
+   "u": 5
+  },
+  "titulo": "El reloj del castillo",
+  "resumen": "Busca el reloj de bolsillo junto al castillo",
+  "tarea": {
+   "tipo": "busca",
+   "objeto": "rellotge",
+   "nombre": "Reloj de bolsillo",
+   "en": {
+    "p": "castell",
+    "d": 6,
+    "u": 3
+   }
+  },
+  "premio": {
+   "euros": 60
+  },
+  "espera": "Lo dejé cerca de la entrada del castillo.",
+  "dialogo": {
+   "inicio": {
+    "t": "Subí al castillo a ver Montserrat y allí me dejé el reloj de mi padre. Las piernas no me dan para otra subida.",
+    "r": [
+     [
+      "Subo yo.",
+      "si"
+     ],
+     [
+      "¿Funciona todavía?",
+      "func"
+     ],
+     [
+      "Es mucha cuesta.",
+      "no"
+     ]
+    ]
+   },
+   "func": {
+    "t": "Da bien la hora dos veces al día. Pero es de mi padre.",
+    "r": [
+     [
+      "Entonces hay que recuperarlo.",
+      "si",
+      5
+     ],
+     [
+      "Lo siento mucho.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "Es él. Marca las cinco y diez, como siempre.",
+   "r": [
+    [
+     "¿Qué pasó a las cinco y diez?",
+     5,
+     "Que nací yo. Por eso no lo arreglo."
+    ],
+    [
+     "Aquí lo tiene.",
+     0,
+     "Que Dios te lo pague. Y yo también."
+    ]
+   ]
+  }
+ },
+ {
+  "id": "llibre",
+  "quien": "Mercè",
+  "cara": "Female_Adult_08",
+  "idioma": "ca",
+  "sitio": {
+   "p": "farmacia",
+   "d": 2.6,
+   "u": 4
+  },
+  "titulo": "Un llibre de la biblioteca",
+  "resumen": "Busca el libro junto a la iglesia de la Bauma",
+  "tarea": {
+   "tipo": "busca",
+   "objeto": "llibre",
+   "nombre": "Libro de la biblioteca",
+   "en": {
+    "p": "bauma",
+    "d": 7,
+    "u": -3
+   }
+  },
+  "premio": {
+   "euros": 50
+  },
+  "espera": "Me’l vaig deixar a terra, davant de la façana.",
+  "dialogo": {
+   "inicio": {
+    "t": "He de tornar un llibre avui i me’l vaig deixar llegint davant de l’església de la Bauma.",
+    "r": [
+     [
+      "Li porto jo.",
+      "si"
+     ],
+     [
+      "Quin llibre és?",
+      "quin"
+     ],
+     [
+      "Pagui la multa.",
+      "no"
+     ]
+    ]
+   },
+   "quin": {
+    "t": "Una novel·la d’assassinats. No em diguis qui ha estat, que em falten dues pàgines.",
+    "r": [
+     [
+      "Ni una paraula.",
+      "si",
+      4
+     ],
+     [
+      "El majordom, segur.",
+      "si",
+      -4
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "Fantàstic! Encara hi arribo.",
+   "r": [
+    [
+     "Ha estat la tieta.",
+     -5,
+     "Però què fas! M’ho has esguerrat!"
+    ],
+    [
+     "No l’he obert, ho juro.",
+     5,
+     "Una persona de paraula. En queden poques."
+    ]
+   ]
+  }
+ },
+ {
+  "id": "padel",
+  "quien": "Youssef",
+  "cara": "Male_Adult_17",
+  "idioma": "es",
+  "sitio": {
+   "p": "padel",
+   "d": 2.4,
+   "u": 4
+  },
+  "titulo": "Falta pareja",
+  "resumen": "Juega un partido de pádel",
+  "tarea": {
+   "tipo": "hecho",
+   "evento": "padel"
+  },
+  "premio": {
+   "euros": 35
+  },
+  "espera": "La pista está justo aquí.",
+  "dialogo": {
+   "inicio": {
+    "t": "Tengo la pista reservada y mi pareja se ha rajado. ¿Juegas?",
+    "r": [
+     [
+      "Venga.",
+      "si"
+     ],
+     [
+      "¿Contra quién?",
+      "quien"
+     ],
+     [
+      "No tengo pala.",
+      "pala"
+     ]
+    ]
+   },
+   "quien": {
+    "t": "Contra uno que dice que casi fue profesional. Casi.",
+    "r": [
+     [
+      "Me apunto.",
+      "si",
+      4
+     ],
+     [
+      "Uf, paso.",
+      "no"
+     ]
+    ]
+   },
+   "pala": {
+    "t": "Te dejo la mía. Es fea, pero le da a todo.",
+    "r": [
+     [
+      "Entonces sí.",
+      "si"
+     ],
+     [
+      "No, de verdad.",
+      "no"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "¡Menudo partido! ¿Repetimos?",
+   "r": [
+    [
+     "Cuando recupere el aire.",
+     0,
+     "Bebe agua, anda."
+    ],
+    [
+     "La próxima, con apuesta.",
+     4,
+     "Hecho. Te adelanto algo."
+    ]
+   ]
+  }
+ },
+ {
+  "id": "cartera",
+  "quien": "Julián",
+  "cara": "Male_Adult_14",
+  "idioma": "es",
+  "sitio": {
+   "p": "casino",
+   "d": 2.6,
+   "u": 3
+  },
+  "titulo": "La cartera de Julián",
+  "resumen": "Busca la cartera cerca de la estación",
+  "tarea": {
+   "tipo": "busca",
+   "objeto": "cartera",
+   "nombre": "Cartera con 80 €",
+   "en": {
+    "p": "renfe",
+    "d": 6,
+    "u": -6
+   }
+  },
+  "premio": {
+   "euros": 30
+  },
+  "espera": "Fue saliendo de la estación.",
+  "dialogo": {
+   "inicio": {
+    "t": "He perdido la cartera al bajar del tren. Llevaba ochenta euros y la foto de mis nietos.",
+    "r": [
+     [
+      "La busco ahora mismo.",
+      "si"
+     ],
+     [
+      "¿Ochenta euros, dice?",
+      "ojo"
+     ],
+     [
+      "Vaya faena. Suerte.",
+      "no"
+     ]
+    ]
+   },
+   "ojo": {
+    "t": "Sí. Pero a mí lo que me importa es la foto.",
+    "r": [
+     [
+      "Se la traigo con todo dentro.",
+      "si",
+      5
+     ],
+     [
+      "Haré lo que pueda.",
+      "si"
+     ]
+    ]
+   }
+  },
+  "vuelta": {
+   "t": "¡Mi cartera! A ver… ¿está todo?",
+   "r": [
+    [
+     "Todo, hasta el último euro.",
+     40,
+     "Gente así ya no queda. Toma, te lo mereces."
+    ],
+    [
+     "Solo estaba la foto.",
+     0,
+     "Bueno… es lo que quería. (Te quedas los 80 €, pero no te da propina.)",
+     "robo"
+    ]
+   ]
+  }
+ }
+]
