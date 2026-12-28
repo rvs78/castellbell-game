@@ -12,6 +12,55 @@
   },
   "tareas": [
     {
+      "id": "EXP-01",
+      "titulo": "Ruta del Borràs, búsqueda y primer pase visual",
+      "estado": "pendiente",
+      "zona": "vida",
+      "prioridad": "alta",
+      "que": "Integración transversal solicitada por el autor. Ver agentes/EXP-01.md. Reservar por rama y cerrar solo tras revisión visual.",
+      "aceptacion": [
+        "Tres etapas sin repetir recompensas y guardado v1 compatible",
+        "Cinco estrellas, objetos de un uso y reintento sin perder el paseo",
+        "Comprobar el Casino y el vestidor en dos orientaciones y medir el coste de sombras"
+      ],
+      "archivos": [
+        "tools/tareas.mjs",
+        "src/systems/state.ts",
+        "src/ui/ui.ts",
+        "src/ui/style.css",
+        "src/vehicles/vehicle.ts",
+        "src/player/creator.ts",
+        "src/systems/ruta.ts",
+        "src/systems/actions.ts",
+        "src/game.ts",
+        "src/world/nature.ts",
+        "src/places/borras.ts",
+        "src/world/surface.ts",
+        "tests/ruta.test.ts",
+        "tools/pruebas/ruta.mjs",
+        "tools/pruebas/pruebas.json",
+        "src/player/people.ts",
+        "tests/vehicles.test.ts",
+        "agentes/EXP-01.md",
+        "agentes/skills",
+        "specs/workflow.md",
+        "specs/spec.md",
+        "AGENTS.md",
+        "README.md",
+        "agentes/README.md",
+        "agentes/coordinacion.md"
+      ],
+      "pruebas": [
+        "ruta",
+        "portada",
+        "conduccion",
+        "policia",
+        "edificios",
+        "rendimiento"
+      ],
+      "dependeDe": []
+    },
+    {
       "id": "BASE-01",
       "titulo": "Formatear el código de una sola vez",
       "estado": "pendiente",

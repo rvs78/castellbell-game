@@ -50,7 +50,7 @@ export class Game {
     const c = m.place('lacova'); for (let i = 0; i < 40; i++) { this.terrain.update(c.x, c.z, 2); this.forest.update(c.x, c.z, 2) } progress(.95, 'Abriendo los bares…'); await pause(); this.wire(); requestAnimationFrame(t => { this.last = t; this.loop(t) })
   }
   near(id: string) { const p = this.map.place(id); return Math.hypot(p.x - this.x, p.z - this.z) }
-  setQuality(q: number) { this.quality = q; this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q])); this.sky.sun.castShadow = q > 0; surf.uDet.value = q > 0 ? 1 : 0; const sh = this.sky.sun.shadow; if (sh.mapSize.x !== (q > 1 ? 2048 : 1024)) { sh.mapSize.setScalar(q > 1 ? 2048 : 1024); sh.map?.dispose(); sh.map = null } this.sky.fog.far = [2600, 3600, 4200][q] }
+  setQuality(q: number) { this.quality = q; this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q])); this.sky.sun.castShadow = q > 0; surf.uDet.value = q > 0 ? 1 : 0; const sh = this.sky.sun.shadow; sh.normalBias = q > 1 ? .028 : .05; sh.radius = q > 1 ? 1.5 : 1; if (sh.mapSize.x !== (q > 1 ? 2048 : 1024)) { sh.mapSize.setScalar(q > 1 ? 2048 : 1024); sh.map?.dispose(); sh.map = null } this.sky.fog.far = [2600, 3600, 4200][q] }
   private resize() { this.r.setSize(innerWidth, innerHeight, false); this.cam.aspect = innerWidth / innerHeight; this.lente() }
   private wire() {
     const i = this.input, u = this.ui
@@ -219,7 +219,18 @@ export class Game {
     if (this.room) { if (!this.room.scene.environment) { this.roomEnv ??= new THREE.PMREMGenerator(this.r).fromScene(new RoomEnvironment(), .04).texture; this.room.scene.environment = this.roomEnv; this.room.scene.environmentIntensity = .55 } this.post.render(this.room.scene, this.cam, this.quality, 0, .3) } else {
       const cx = this.x, cz = this.z; this.terrain.update(cx, cz, this.quality); this.forest.update(cx, cz, this.quality); this.grass.update(cx, cz, home ? 0 : this.quality); this.balconies.update(cx, cz, this.quality); this.limits.update(cx, cz, this.time); this.sky.update(home ? 18.6 : d.hour, home ? this.cam.position : new V(this.x, this.y, this.z)); if (home) { this.sky.sun.target.position.set(this.x, this.map.place('ajuntament').y, this.z); this.sky.sun.position.sub(this.cam.position).add(this.sky.sun.target.position) }
       const n = night.value; this.head.intensity = this.car && n > .3 ? (this.car.m.tipo && this.car.m.tipo !== 'moto' ? 38 : 90) * n : 0; if (this.car) { const [s, c] = this.car.dir; const l = this.car.m.len / 2 + .1; this.head.position.set(this.x + s * l, this.y + .7, this.z + c * l); this.head.target.position.set(this.x + s * 14, this.y - .4, this.z + c * 14) }
-      if (n > .2 && this.quality > 0 && this.tick < .02) { const L = this.ext.lampPos.map(p => ({ p, d: (p.x - this.x) ** 2 + (p.z - this.z) ** 2 })).sort((a, b) => a.d - b.d); this.lamps.forEach((l, i) => { if (L[i]) l.position.copy(L[i].p) }); if (this.dancers.length) this.lamps[0].position.set(SQUARES.festa.x, this.map.terrain(SQUARES.festa.x, SQUARES.festa.z) + 5, SQUARES.festa.z) } for (const l of this.lamps) l.intensity = n * 26; if (this.dancers.length) this.lamps[0].intensity = 110 * n; this.lamps[0].distance = this.dancers.length ? 30 : 17
+      if (n > .2 && this.quality > 0 && this.tick <= real) { 
+        // Las dos farolas más cercanas, sin ordenar ni reservar objetos por farola.
+        let a = Infinity, b = Infinity
+        const [primera, segunda] = this.lamps
+        for (const p of this.ext.lampPos) {
+          const dist = (p.x - cx) ** 2 + (p.z - cz) ** 2
+          if (dist < a) {
+            b = a; segunda.position.copy(primera.position)
+            a = dist; primera.position.copy(p)
+          } else if (dist < b) { b = dist; segunda.position.copy(p) }
+        }
+        if (this.dancers.length) this.lamps[0].position.set(SQUARES.festa.x, this.map.terrain(SQUARES.festa.x, SQUARES.festa.z) + 5, SQUARES.festa.z) } for (const l of this.lamps) l.intensity = n * 26; if (this.dancers.length) this.lamps[0].intensity = 110 * n; this.lamps[0].distance = this.dancers.length ? 30 : 17
       if (!home) for (const v of this.life.all()) { const p = this.cam.position; v.root.visible = v === this.car || Math.hypot(v.x - p.x, v.z - p.z) > v.m.len * .5 + .5 || p.y > v.y + v.m.h + .4 }
       if (!home) { this.cochesCerca(); this.pinta(real) } this.post.render(this.scene, this.cam, this.quality, night.value, this.sky.warm); if (!home) this.retro()
     }

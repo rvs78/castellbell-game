@@ -11,6 +11,8 @@ Esta carpeta contiene lo que necesita una persona o una IA para continuar el pro
 | [`recomendaciones.md`](recomendaciones.md) | Por dónde seguir, trampas conocidas y medidas de rendimiento |
 | [`flujos/`](flujos) | Guías paso a paso |
 
+La [memoria EXP-01](EXP-01.md) recoge los cambios de exploración, fuentes visuales, validación y reparto de archivos. Comprueba la rama antes de editar.
+
 ## Guías
 
 | Guía | Cuándo |

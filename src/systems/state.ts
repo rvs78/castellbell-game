@@ -9,6 +9,7 @@ export interface Save {
   v: 1; look: Look; money: number; fines: number; wanted: number; heat: number; drunk: number; hour: number; day: number; cards: string[]; visited: string[]; bag: Record<string, number>
   stats: Record<string, number>; mission: { id: string; step: number; n: number } | null; done: string[]; pos: [number, number, number]; car: { id: string; color: string; health: number; fuel: number } | null; quality: number; volume: { music: number; fx: number }
   /** Emisora (-1, apagada), vista desde la cabina y hallazgo del coche escondido. */
+  ruta?: { etapa: number; segundos: number; salud: number; vidas: number; secretos: string[]; activa: boolean }
   radio?: number; dentro?: boolean; tesoro?: boolean
   /** Moto, bicicleta o patinete propio. */
   dos?: { id: string; color: string; health: number; fuel: number } | null
@@ -25,11 +26,11 @@ export class State {
   get canPay() { return (n: number) => this.d.money >= n }
   pay(n: number) { if (this.d.money < n) return false; this.d.money = Math.round((this.d.money - n) * 100) / 100; return true }
   earn(n: number) { this.d.money = Math.round((this.d.money + n) * 100) / 100 }
-  addWanted(n: number) { this.d.heat = Math.min(3, this.d.heat + n); this.d.wanted = Math.min(3, Math.max(this.d.wanted, Math.ceil(this.d.heat - 1e-6))) }
+  addWanted(n: number) { this.d.heat = Math.min(5, this.d.heat + n); this.d.wanted = Math.min(5, Math.max(this.d.wanted, Math.ceil(this.d.heat - 1e-6))) }
   /** Sin que te vean, la policía se olvida poco a poco de ti. */
   cool(dt: number, seen: boolean) { if (!this.d.wanted || seen) return; this.d.heat = Math.max(0, this.d.heat - dt / 28); this.d.wanted = Math.max(0, Math.ceil(this.d.heat - 1e-6)) + 0 }
   /** Multa al ser detenido: se paga en el acto o queda pendiente en el Ajuntament. */
-  bust() { const f = [0, 20, 50, 100][this.d.wanted] || 20; this.d.wanted = 0; this.d.heat = 0; const paid = this.pay(f); if (!paid) this.d.fines += f; this.emit({ type: 'busted' }); return { fine: f, paid } }
+  bust() { const f = [0, 20, 50, 100, 160, 240][this.d.wanted] || 20; this.d.wanted = 0; this.d.heat = 0; const paid = this.pay(f); if (!paid) this.d.fines += f; this.emit({ type: 'busted' }); return { fine: f, paid } }
   payFines() { const f = this.d.fines; if (!f || !this.pay(f)) return false; this.d.fines = 0; this.emit({ type: 'fine' }); return true }
   drink(n: number) { this.d.drunk = Math.min(1, this.d.drunk + n) }
   tick(dt: number) { this.d.hour += dt / 60; if (this.d.hour >= 24) { this.d.hour -= 24; this.d.day++ } this.d.drunk = Math.max(0, this.d.drunk - dt / 150) }

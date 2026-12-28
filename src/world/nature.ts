@@ -6,13 +6,18 @@ import { night } from './town'
 /** Pinar mediterráneo: solo se instancian los sectores próximos. */
 export class Forest {
   group = new THREE.Group(); private cells = new Map<string, THREE.InstancedMesh | null>(); private geo = flora.near; private low = flora.far; private S = 128
+  private sector = ''
   constructor(private map: WorldMap) {}
   update(x: number, z: number, quality: number) {
     const R = quality > 1 ? 3 : quality > 0 ? 2 : 1, ci = Math.floor(x / this.S), cj = Math.floor(z / this.S); let made = 0
-    for (const [k, m] of this.cells) { const [i, j] = k.split(',').map(Number); if (!m) continue; const d = Math.max(Math.abs(i - ci), Math.abs(j - cj)); m.visible = d <= R; m.geometry = d < 2 && quality > 0 ? this.geo : this.low; m.castShadow = d < 1 && quality > 0 }
+    // El nivel de detalle solo cambia al cruzar el límite de sector o ajustar calidad.
+    const sector = ci + ':' + cj + ':' + quality
+    if (this.sector === sector) return
+    for (const [k, m] of this.cells) { const [i, j] = k.split(',').map(Number); if (!m) continue; const d = Math.max(Math.abs(i - ci), Math.abs(j - cj)); m.visible = d <= R; m.geometry = d < quality ? this.geo : this.low; m.castShadow = d < 1 && quality > 0 }
     for (let r = 0; r <= R; r++) for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) {
-      const k = `${i},${j}`; if (this.cells.has(k)) continue; if (made++ > 0) return; this.cells.set(k, this.make(i, j))
+      const k = `${i},${j}`; if (this.cells.has(k)) continue; if (made++ > 0) { this.sector = ''; return }; this.cells.set(k, this.make(i, j))
     }
+    if (!made) this.sector = sector
   }
   private make(ci: number, cj: number) {
     const m4: THREE.Matrix4[] = [], S = this.S, step = 9
@@ -67,7 +72,7 @@ export class Sky {
     const dir = day > .02 ? new THREE.Vector3(Math.cos(a), Math.max(.12, Math.sin(a)), .45) : new THREE.Vector3(-.4, .8, .3)
     dir.normalize(); this.u.sun.value.copy(dir)
     this.sun.color.set('#9db4e8').lerp(new THREE.Color('#fff1d6'), day).lerp(new THREE.Color('#ffb070'), gold * .7); this.sun.intensity = .35 + day * 3.3; this.u.tint.value.copy(this.sun.color); this.warm = gold * .8 + .15 * day
-    this.hemi.intensity = 1.15 - day * .97; this.hemi.color.set('#6377ad').lerp(new THREE.Color('#d6e8ff'), day)
+    this.hemi.intensity = 1.15 - day * .8; this.hemi.groundColor.setRGB(.08 + .21 * day, .09 + .12 * day, .15 - .025 * day); this.hemi.color.set('#6377ad').lerp(new THREE.Color('#d6e8ff'), day)
     this.sun.position.copy(p).addScaledVector(dir, 130); this.sun.target.position.copy(p); this.fog.color.copy(b); this.dome.position.copy(p)
     // la luz ambiental y los reflejos salen del propio cielo
     if (Math.abs(hour - this.envH) > .2) { this.envH = hour; this.u.disc.value = 0; const t = this.pm.fromScene(this.env, 0, .1, 9500); this.u.disc.value = 1; this.scene.environment = t.texture; this.envT?.dispose(); this.envT = t }

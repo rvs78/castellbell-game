@@ -1,7 +1,8 @@
 /** Lista las tareas libres, en curso y bloqueadas. `npm run tareas -- --validar` comprueba agentes/tareas.json. */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-process.chdir(new URL('..', import.meta.url).pathname)
+import { fileURLToPath } from 'node:url'
+process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const lee = f => JSON.parse(readFileSync(f, 'utf8')), { tareas: T, zonas } = lee('agentes/tareas.json'), S = lee('agentes/tareas.schema.json').properties.tareas.items, P = lee('tools/pruebas/pruebas.json'), por = new Map(T.map(t => [t.id, t])), mal = []
 for (const t of T) {
   const e = m => mal.push(`${t.id}: ${m}`)
