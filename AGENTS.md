@@ -11,7 +11,7 @@ Lo imprescindible:
 1. `npm run tareas` muestra qué está libre. Elige una y resérvala creando la rama `tarea/<ID>` ([cómo](agentes/coordinacion.md)).
 2. No trabajes en `main` ni hagas fuerza sobre ramas ajenas. Entrega con una solicitud de cambios.
 3. Antes de entregar: `npm run check`, `npm test`, `npm run build` y las pruebas de juego que indique la tarea (`npm run prueba -- <nombres>`). Mira las capturas: la consola limpia no demuestra que se vea bien.
-4. Cambia lo mínimo. Nada de reformatear archivos de paso: provoca conflictos a los demás.
+4. Cambia lo mínimo. El código va con Prettier: pasa `npm run formato` antes de entregar y no cambies sus reglas.
 5. Interfaz en español con topónimos en catalán. Código, comentarios y confirmaciones, en español.
 
 ## Límites que no se negocian

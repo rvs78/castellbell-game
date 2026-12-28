@@ -285,7 +285,7 @@
   {
    "id": "BASE-01",
    "titulo": "Formatear el código de una sola vez",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "base",
    "prioridad": "alta",
    "que": "Hay más de 450 líneas de más de 300 caracteres: dos agentes que toquen la misma línea chocarán en Git. Añadir Prettier (sin punto y coma, comillas simples, 140 columnas), aplicarlo en un único commit sin ningún otro cambio y registrar ese commit en .git-blame-ignore-revs.",
@@ -305,7 +305,8 @@
     "limites"
    ],
    "dependeDe": [],
-   "exclusiva": true
+   "exclusiva": true,
+   "nota": "Prettier con npm run formato. El JavaScript compilado es idéntico antes y después. El commit de formato está en .git-blame-ignore-revs."
   },
   {
    "id": "BASE-02",

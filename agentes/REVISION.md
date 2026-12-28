@@ -45,4 +45,4 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 1. **Límites de `AGENTS.md`:** nadie muere, a los niños no se les hiere, ningún negocio vende armas, no hay logotipos ni datos personales.
 2. **Rendimiento:** junto a La Cova, la calidad media ronda 200 llamadas y 587.000 triángulos. El presupuesto es 220 y 500.000: **los triángulos lo superan desde antes de este plan**. No añadas más ahí.
 3. **Partidas antiguas:** los campos nuevos de `Save` son opcionales; comprueba que una partida guardada sigue abriendo.
-4. **Densidad:** hay líneas muy largas. Es el estilo del repositorio; no lo reformatees de paso.
+4. **Formato:** todo el código sigue Prettier (`npm run formato`). Para que `git blame` se salte ese cambio: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
