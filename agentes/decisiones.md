@@ -18,5 +18,6 @@ No las cambies sin consultar al autor.
 | Encargos, multas y policía sin violencia | Juego apto para compartir en el pueblo |
 | Alcohol: solo baja con el tiempo; conducir bebido se multa | Rigor sanitario |
 | Tragaperras con dinero ficticio y ventaja de la casa | No presentar el juego como rentable |
-| Radio con canciones de Suno del autor | Mientras no lleguen, música generada por código |
+| Radio con canciones de Suno del autor | Las emisoras sin canciones suenan con música generada por código |
+| El tema de la portada va sin su tercera estrofa | Alude a personas reales reconocibles; solo el autor decide si se restituye |
 | Objetivo del juego, al final | El autor quiere decidirlo con todo terminado |

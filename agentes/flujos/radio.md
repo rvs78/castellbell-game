@@ -7,7 +7,7 @@
    ```json
    { "file": "rumba-de-la-cova.mp3", "title": "Rumba de La Cova", "artist": "Los del Borràs" }
    ```
-5. `npm run prueba -- intro cabina`, y escúchalas en el coche.
+5. `npm run prueba -- intro radio`, y escúchalas en el coche.
 6. Sube solo `public/music/`.
 
 Los navegadores no permiten sonido antes del primer toque: el tema empieza entonces. Se puede silenciar y se apaga al salir a la calle (`src/audio/intro.ts`).

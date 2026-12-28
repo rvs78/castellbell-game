@@ -601,10 +601,10 @@
     {
       "id": "AUD-01",
       "titulo": "Canciones de la radio",
-      "estado": "bloqueada",
+      "estado": "hecha",
       "zona": "contenido",
       "prioridad": "media",
-      "que": "Todo está preparado (npm run audios, tema de la intro y reparto por emisoras); faltan los archivos del autor. Las tres emisoras suenan mientras tanto con música generada por código.",
+      "que": "Tema de la portada y cuatro canciones del autor repartidas por las emisoras.",
       "aceptacion": [
         "El tema de Castellbell suena en la portada y cada canción, en la radio del coche",
         "La carga inicial no crece"
@@ -614,10 +614,11 @@
       ],
       "pruebas": [
         "intro",
+        "radio",
         "cabina"
       ],
       "dependeDe": [],
-      "necesitaDelAutor": "MP3 de Suno, con título y emisora, y plan que permita publicarlos",
+      "nota": "La portada usa una versión del tema sin la tercera estrofa; ver decisiones.md. Para añadir canciones, npm run audios.",
       "flujo": "agentes/flujos/radio.md"
     },
     {

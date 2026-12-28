@@ -1,5 +1,47 @@
-{ "stations": [
-  { "id": "bauma", "name": "Ràdio Bauma", "tracks": [] },
-  { "id": "llobregat", "name": "Llobregat FM", "tracks": [] },
-  { "id": "festa", "name": "Festa Major 24h", "tracks": [] }
-] }
+{
+  "stations": [
+    {
+      "id": "bauma",
+      "name": "Ràdio Bauma",
+      "tracks": [
+        {
+          "file": "neuromuzik-histoires-du-quartier.mp3",
+          "title": "Histoires du Quartier",
+          "artist": "Neuromuzik"
+        }
+      ]
+    },
+    {
+      "id": "llobregat",
+      "name": "Llobregat FM",
+      "tracks": [
+        {
+          "file": "neuromuzik-the-museum.mp3",
+          "title": "The Museum",
+          "artist": "Neuromuzik"
+        },
+        {
+          "file": "neuromuzik-universe-is-not-al.mp3",
+          "title": "Universe is not Al",
+          "artist": "Neuromuzik"
+        }
+      ]
+    },
+    {
+      "id": "festa",
+      "name": "Festa Major 24h",
+      "tracks": [
+        {
+          "file": "neuromuzik-le-automatik.mp3",
+          "title": "Le Automatik",
+          "artist": "Neuromuzik"
+        }
+      ]
+    }
+  ],
+  "intro": {
+    "file": "bso-castellbell-game.mp3",
+    "title": "Castellbell City",
+    "artist": "Neuromuzik"
+  }
+}
