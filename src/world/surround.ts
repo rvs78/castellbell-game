@@ -382,10 +382,10 @@ export class Limits {
   }
 }
 
-/** Islas de contenedores de recogida selectiva. Las posiciones son provisionales: se corrigen en CONTAINERS. */
+/** Islas de contenedores de recogida selectiva. Las dos primeras están donde se ven en las fotos de 2019; las demás son provisionales. Se corrigen en CONTAINERS. */
 export const CONTAINERS: [number, number][] = [
   [-150, -28],
-  [160, 42],
+  [-10, 34],
   [248, 22],
   [330, 88],
   [60, -92],

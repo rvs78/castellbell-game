@@ -14,6 +14,7 @@ const PROPIOS = new Set([
   'lacova',
   'jackpot',
   'hostalnou',
+  'calmau',
   'ajuntament',
   'casino',
   'forn',
@@ -205,9 +206,15 @@ export class Exterior {
   }
   private signMat!: THREE.MeshStandardMaterial
   private place(p: Place) {
-    if (PROPIOS.has(p.id)) return
+    if (PROPIOS.has(p.id) && p.id !== 'calmau') return
     const g = new Geo(),
       f = new Frame(p)
+    if (p.id === 'calmau') {
+      // la fachada está en borras-est.ts: aquí solo las mesas
+      this.terrace(g, p)
+      this.mesh(g)
+      return
+    }
     if (p.kind === 'bar') {
       const w = Math.min(5.2, Math.max(2.6, p.len * 0.85))
       f.box(g, w, 0.06, 1.25, 0, 2.62, 0.62, p.color, 0.28)

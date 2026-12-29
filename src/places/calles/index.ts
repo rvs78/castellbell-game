@@ -7,6 +7,18 @@ import { piscinaVestuarios } from './piscina-vestuarios'
 import { borrasCalle } from './borras-calle'
 import { plazaBarcelona } from './plaza-barcelona'
 import { avinguda } from './avinguda'
+import { borrasEst } from './borras-est'
+import { borrasOest } from './borras-oest'
 
 /** Cada calle empieza en una zona propia. */
-export const CALLES: Calle[] = [borrasCasas, jackpot, hostalNou, piscinaVestuarios, borrasCalle, plazaBarcelona, avinguda]
+export const CALLES: Calle[] = [
+  borrasCasas,
+  jackpot,
+  hostalNou,
+  piscinaVestuarios,
+  borrasCalle,
+  plazaBarcelona,
+  avinguda,
+  borrasEst,
+  borrasOest,
+]
