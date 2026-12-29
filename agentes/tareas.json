@@ -576,10 +576,10 @@
   {
    "id": "FAC-01",
    "titulo": "Joaquim Borràs: resto de fachadas",
-   "estado": "bloqueada",
+   "estado": "pendiente",
    "zona": "fachadas",
    "prioridad": "alta",
-   "que": "Tramos sin modelar a ambos lados de La Cova. Índices de edificio: hacia el este, 74, 70 y 69; en la esquina de Cal Mau, 330, 328, 327, 325 y 326; acera de enfrente, 224, 227, 232, 233 y 238.",
+   "que": "Tramos sin modelar a ambos lados de La Cova. Índices de edificio: hacia el este, 74, 70 y 69; en la esquina de Cal Mau, 330, 328, 327, 325 y 326; acera de enfrente, 224, 227, 232, 233 y 238. Referencia: fotos libres de Mapillary de 2019, con tools/referencias/mapillary.py (x de -560 a 150, z de -160 a 60). Son de hace años: si contradicen una foto o un dato del autor, manda el autor.",
    "aceptacion": [
     "El autor reconoce el tramo sin leer los rótulos",
     "Puertas, terrazas y aparcabicis siguen accesibles",
@@ -596,16 +596,15 @@
    "dependeDe": [
     "BASE-02"
    ],
-   "necesitaDelAutor": "Fotos de frente, una por cada dos o tres casas, con calle y número",
    "flujo": "agentes/flujos/fachada.md"
   },
   {
    "id": "FAC-02",
    "titulo": "Avinguda de Catalunya: tramo de El Racó",
-   "estado": "bloqueada",
+   "estado": "pendiente",
    "zona": "fachadas",
    "prioridad": "alta",
-   "que": "Hechos en src/places/calles/avinguda.ts: Santos Tyres, tienda de ropa, farmacia, Grau, parroquia, inicio del paseo, paseo y pisos rojos. Quedan El Racó de Castellbell y su entorno: índices 203, 202, 145, 144 y 143 en un lado; 195, 274, 277, 291 y 278 en el otro. El bloque 205/206 de la acera de enfrente está resuelto con lo poco que se ve en las fotos.",
+   "que": "Hechos en src/places/calles/avinguda.ts: Santos Tyres, tienda de ropa, farmacia, Grau, parroquia, inicio del paseo, paseo y pisos rojos. Quedan El Racó de Castellbell y su entorno: índices 203, 202, 145, 144 y 143 en un lado; 195, 274, 277, 291 y 278 en el otro. El bloque 205/206 de la acera de enfrente está resuelto con lo poco que se ve en las fotos. Referencia: fotos libres de Mapillary de 2019, con tools/referencias/mapillary.py (x de -400 a 130, z de -200 a 0). Son de hace años: si contradicen una foto o un dato del autor, manda el autor.",
    "aceptacion": [
     "El autor reconoce el tramo sin leer los rótulos",
     "Puertas, terrazas y aparcabicis siguen accesibles",
@@ -623,7 +622,6 @@
    "dependeDe": [
     "BASE-02"
    ],
-   "necesitaDelAutor": "Fotos de frente de El Racó y de la acera de los bloques 205 y 206",
    "flujo": "agentes/flujos/fachada.md"
   },
   {
@@ -682,10 +680,10 @@
   {
    "id": "FAC-05",
    "titulo": "Calles interiores del Borràs",
-   "estado": "bloqueada",
+   "estado": "pendiente",
    "zona": "fachadas",
    "prioridad": "baja",
-   "que": "Con menos detalle que las principales: zócalo, colores, puertas, persianas y balcones correctos.",
+   "que": "Con menos detalle que las principales: zócalo, colores, puertas, persianas y balcones correctos. Referencia: fotos libres de Mapillary de 2019, con tools/referencias/mapillary.py (x de 0 a 420, z de -220 a -60). Son de hace años: si contradicen una foto o un dato del autor, manda el autor.",
    "aceptacion": [
     "El autor reconoce el tramo sin leer los rótulos",
     "Puertas, terrazas y aparcabicis siguen accesibles",
@@ -705,7 +703,6 @@
     "FAC-03",
     "FAC-04"
    ],
-   "necesitaDelAutor": "Una foto general por calle",
    "flujo": "agentes/flujos/fachada.md"
   },
   {

@@ -54,5 +54,6 @@ No las cambies sin consultar al autor.
 | Un toque dispara con ayuda y mantener apunta a mano | En el móvil hace falta una forma rápida |
 | La lengua de cada persona depende de su nombre | Así habla siempre igual, como pidió el autor |
 | Las referencias de edificios y paisajes son vídeos y fotos del autor; los de Google Maps no se abren | Las condiciones de Google prohíben crear datos a partir de Street View |
+| Mapillary como referencia de calle, solo para mirar | Su licencia CC BY-SA lo permite. En el pueblo hay un recorrido de 2019; lo que diga el autor pesa más |
 | Alturas y cubiertas, del LiDAR y la ortofoto del ICGC; el PNOA del IGN no se añade | Los datos del ICGC ya cubren terreno, volúmenes y color de tejados con el mismo nivel de detalle |
 | FastNoise Lite, solo para preparar texturas; Jolt, Effekseer y ozz-animation, descartadas | Jolt añade unos 3 MB y obliga a rehacer la física de conducción; las otras dos duplican partículas y animación que el juego ya tiene |
