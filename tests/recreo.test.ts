@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { bebe, DURA, fuerza, pasa, vacias } from '../src/systems/copas'
-import { slot } from '../src/systems/state'
 import { Naves } from '../src/juegos/naves'
 import { mueve, NIVELES, Saltos, type Cuerpo } from '../src/juegos/saltos'
 import { premio } from '../src/juegos/recreativa'
@@ -19,15 +18,6 @@ describe('cerveza', () => {
     expect(t + 1).toBe(DURA)
     expect(fuerza(c)).toBe(0)
     expect(bebe(c)).toBe('nada')
-  })
-})
-describe('tragaperras', () => {
-  it('a la larga gana la máquina, pero no lo arrasa todo', () => {
-    const r = semilla(7)
-    let g = 0
-    for (let i = 0; i < 60000; i++) g += slot(r).win
-    expect(g / 60000).toBeGreaterThan(0.75)
-    expect(g / 60000).toBeLessThan(1)
   })
 })
 describe('recreativas', () => {

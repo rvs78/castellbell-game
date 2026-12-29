@@ -274,10 +274,3 @@ export const poolOpen = (h: number) => h >= 10 && h < 20
 export function jobPay(dist: number, timeLeft: number, damage: number) {
   return Math.max(5, Math.round(8 + dist * 0.022 + Math.max(0, timeLeft) * 0.08 - damage * 0.15))
 }
-export const FIGURAS = ['🍒', '🍋', '🔔', '⭐', '7️⃣']
-export function slot(r: () => number) {
-  const S = FIGURAS,
-    a = [0, 1, 2].map(() => Math.floor(Math.pow(r(), 1.35) * 5)),
-    w = a[0] === a[1] && a[1] === a[2] ? [5, 8, 12, 20, 50][a[0]] : a.filter(x => x === 0).length === 2 ? 2 : 0
-  return { reels: a.map(i => S[i]), win: w }
-}

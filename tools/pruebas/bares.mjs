@@ -73,18 +73,12 @@ export default async (p, foto) => {
   await shot('rodillos-sala')
   await D(() => {
     game.state.d.money = 50
-    act()
+    void act()
   })
-  await p.waitForSelector('.maquina')
-  await p.keyboard.press('Space')
-  await w(700)
-  await shot('girando')
-  await w(1500)
-  ok('la tirada se resuelve', /Premio|Nada/.test(await p.locator('.maquina p').textContent()))
-  await p.locator('.apuestas button').nth(2).click()
-  await p.locator('.maquina .sec').click()
+  await p.waitForSelector('#sheet:not([hidden]) .opt')
+  ok('ofrece la tragaperras', /Triple 7/.test(await p.locator('#sheet').textContent()))
+  await p.locator('.opt').last().click()
   await w(200)
-  ok('sale andando', await D(() => game.mode === 'walk'))
   for (const [id, tecla] of [
     ['naves', 'Space'],
     ['saltos', 'KeyD'],

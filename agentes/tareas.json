@@ -410,7 +410,7 @@
   {
    "id": "JUE-14",
    "titulo": "Tragaperras en 3D",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Máquina en 3D con tabla de premios, retención y avances. Solo dinero del juego.",
@@ -425,7 +425,8 @@
    ],
    "dependeDe": [
     "JUE-11"
-   ]
+   ],
+   "nota": "Máquina 3D en juegos/tragaperras.ts y reglas en juegos/tragaReglas.ts. Prueba: tragaperras."
   },
   {
    "id": "JUE-15",

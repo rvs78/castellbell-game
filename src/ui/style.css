@@ -1669,125 +1669,6 @@ input[type='text'] {
     align-self: end;
   }
 }
-.maquina {
-  position: fixed;
-  inset: 0;
-  z-index: 18;
-  background: rgba(12, 10, 20, 0.78);
-  display: grid;
-  place-items: center;
-  padding: 10px;
-  overflow: auto;
-}
-.mueble {
-  width: min(100%, 360px);
-  background: #8f1d26;
-  border-radius: 18px 18px 10px 10px;
-  box-shadow:
-    inset 0 0 0 4px #f4b730,
-    0 8px 0 #4d0d13;
-  padding: 16px;
-  display: grid;
-  gap: 10px;
-  color: #fff;
-  text-align: center;
-}
-.mueble h2 {
-  font:
-    400 28px/1 'Bowlby One',
-    sans-serif;
-  color: #ffd66b;
-}
-.luces {
-  display: flex;
-  justify-content: space-between;
-}
-.luces i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #ffd66b;
-}
-.rodillos {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  background: #22070b;
-  padding: 10px;
-  border-radius: 10px;
-}
-.rodillos > div {
-  height: 74px;
-  overflow: hidden;
-  background: linear-gradient(#cfc9b8, #fffdf4 30% 70%, #cfc9b8);
-  border-radius: 6px;
-}
-.tira span {
-  display: grid;
-  place-items: center;
-  height: 74px;
-  font-size: 44px;
-  line-height: 1;
-}
-.mueble p {
-  min-height: 2.8em;
-  display: grid;
-  place-items: center;
-}
-.apuestas {
-  display: flex;
-  gap: 8px;
-}
-.apuestas button {
-  flex: 1;
-  min-height: 44px;
-  border-radius: 9px;
-  background: #5e1118;
-  color: #fff;
-  font-weight: 700;
-}
-.apuestas [aria-pressed='true'] {
-  background: #fff;
-  color: var(--ink);
-}
-.mueble .big {
-  text-align: center;
-}
-.mueble .big:disabled {
-  opacity: 0.5;
-}
-.mueble .sec {
-  min-height: 44px;
-  font-weight: 700;
-  color: #fff;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .premio .luces i {
-    animation: luz 0.3s steps(2) 8;
-  }
-  @keyframes luz {
-    50% {
-      background: #fff;
-    }
-    to {
-      background: #8a5a10;
-    }
-  }
-}
-@media (max-height: 430px) {
-  .mueble {
-    width: min(100%, 620px);
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-  }
-  .mueble h2,
-  .luces {
-    display: none;
-  }
-  .rodillos {
-    grid-row: span 3;
-  }
-}
 .padel {
   position: fixed;
   inset: 0;
@@ -2514,4 +2395,32 @@ input[type='text'] {
 }
 .escenario .palanca {
   inset: 25% 50% 0 0;
+}
+/* Botones bajo los tambores de la tragaperras */
+.escenario .tres {
+  position: absolute;
+  left: 50%;
+  bottom: calc(20px + var(--sb));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(84px, 1fr));
+  gap: 8px;
+}
+.escenario .tres[hidden] {
+  display: none;
+}
+.escenario .tres button {
+  min-height: 48px;
+  border-radius: 9px;
+  background: var(--yolk);
+  font-weight: 700;
+}
+.escenario .tres button[aria-pressed='true'] {
+  background: var(--blue);
+  color: #fff;
+}
+@media (orientation: portrait) {
+  .escenario .tres {
+    bottom: calc(186px + var(--sb));
+  }
 }

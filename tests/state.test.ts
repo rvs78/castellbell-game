@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { State, newSave, repairCost, fuelCost, isFesta, poolOpen, jobPay, slot } from '../src/systems/state'
+import { State, newSave, repairCost, fuelCost, isFesta, poolOpen, jobPay } from '../src/systems/state'
 import { PRESETS } from '../src/player/avatar'
 const mk = () => {
   const m = new Map<string, string>()
@@ -91,14 +91,6 @@ describe('reglas', () => {
   it('los encargos pagan más con distancia y rapidez', () => {
     expect(jobPay(1000, 60, 0)).toBeGreaterThan(jobPay(200, 0, 40))
     expect(jobPay(0, 0, 999)).toBe(5)
-  })
-  it('la tragaperras favorece a la casa', () => {
-    let w = 0,
-      x = 7
-    const r = () => (x = (x * 16807) % 2147483647) / 2147483647
-    for (let i = 0; i < 20000; i++) w += slot(r).win
-    expect(w / 20000).toBeLessThan(1)
-    expect(w / 20000).toBeGreaterThan(0.4)
   })
   it('un día pasa en 24 minutos', () => {
     const { s } = mk()
