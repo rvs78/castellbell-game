@@ -335,6 +335,8 @@ export class WorldMap implements Level {
   }
   /** Aceras y tarimas: franjas por las que se camina algo por encima del terreno. */
   aceras: { p: number[]; hw: number }[] = []
+  /** Piedras de bordillo puestas a mano: extremos de la arista central de arriba, [x, y, z, x, y, z]. */
+  piedras: number[][] = []
   strip(p: number[], hw: number) {
     this.aceras.push({ p, hw })
     this.addDeck({ k: 'acera', w: hw * 2 - 0.8, n: '', b: true, g: '', p: new Float32Array(p) })

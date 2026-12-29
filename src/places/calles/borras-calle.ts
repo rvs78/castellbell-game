@@ -52,19 +52,12 @@ export function borrasCalle(o: Obra) {
   const F = new Fachada(g, t, P.x, 0, P.z, P.nx, P.nz),
     bordillo = (u0: number, u1: number, v: number) => {
       for (let u = u0; u < u1; u++) {
-        const y = (suelo(u, v) + suelo(u + 1, v)) / 2
-        F.box(
-          0.985,
-          0.5,
-          0.2,
-          u + 0.5,
-          y - 0.36,
-          v + C.skew(u + 0.5),
-          '#a8a49b',
-          L.granite + 1,
-          0,
-          Math.atan2(suelo(u + 1, v) - suelo(u, v), 1),
+        const y = (suelo(u, v) + suelo(u + 1, v)) / 2,
+          w = v + C.skew(u + 0.5)
+        map.piedras.push(
+          [u + 0.008, u + 0.992].flatMap((k, i) => [P.x + P.nz * k + P.nx * w, suelo(u + i, v) + 0.14, P.z - P.nx * k + P.nz * w]),
         )
+        F.box(0.985, 0.5, 0.2, u + 0.5, y - 0.36, w, '#a8a49b', L.granite + 1, 0, Math.atan2(suelo(u + 1, v) - suelo(u, v), 1))
       }
     }
   franja(A0, A1, -0.3, VIA.norte, 0.13, '#b7ae9f', L.panot + 1)

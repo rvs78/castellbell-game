@@ -11,6 +11,8 @@ const WALL = ['#e9dcc0', '#dcb98f', '#f2ead9', '#cf9a72', '#e6cdab', '#f4f0e6', 
 )
 const CAL = new THREE.Color(1.42, 1.32, 1.2)
 const ROOF = ['#b5623f', '#a9573a', '#c07148', '#9c5238'].map(c => new THREE.Color(c))
+/** Tierra apagada con la que se rebaja el color del canto de las tejas. */
+const TIERRA = new THREE.Color('#a58d78')
 const FLAT = ['#b9a48c', '#a8553b', '#c8bda9'].map(c => new THREE.Color(c))
 
 export const facade = surfaceMaterial({
@@ -86,10 +88,24 @@ export const facade = surfaceMaterial({
 const CH = 256
 /** Las calzadas pesan poco: sectores mayores, menos llamadas. */
 const CR = 512
+/** Coronación de una casa genérica, para darle volumen de cerca: contorno del muro y, con cubierta inclinada, del vuelo; ambos en x, y, z y con los mismos vértices. */
+export interface Remate {
+  x: number
+  z: number
+  planta: number[]
+  muro: number[]
+  vuelo?: number[]
+  tono: THREE.Color
+  teja: THREE.Color
+  nave: boolean
+  /** Escala del vuelo: menor en tapias y cobertizos. */
+  k: number
+}
 export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) {
   const bal: number[] = [],
     root = new THREE.Group(),
-    buckets = new Map<string, { g: Geo; aw: number[]; f: number[]; bal: number[] }>()
+    buckets = new Map<string, { g: Geo; aw: number[]; f: number[]; bal: number[] }>(),
+    remates: Remate[] = []
   for (const [i, b] of map.buildings.entries()) {
     if (skip.has(b.g)) continue
     const cx = b.r[0],
@@ -97,7 +113,7 @@ export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) 
       k = `${Math.floor(cx / CH)},${Math.floor(cz / CH)}`
     let q = buckets.get(k)
     if (!q) buckets.set(k, (q = { g: new Geo(false), aw: [], f: [], bal }))
-    building(q, b.r, b.y, b.lo, b.f, b.g, shops.has(b.g), map.orto.roofs[i], MUROS[i], b.m)
+    building(q, b.r, b.y, b.lo, b.f, b.g, shops.has(b.g), map.orto.roofs[i], MUROS[i], b.m, remates)
   }
   for (const { g, aw, f } of buckets.values()) {
     const geo = g.build()
@@ -108,7 +124,7 @@ export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) 
     m.matrixAutoUpdate = false
     root.add(m)
   }
-  return { root, balconies: bal }
+  return { root, balconies: bal, remates }
 }
 function building(
   q: { g: Geo; aw: number[]; f: number[]; bal: number[] },
@@ -121,6 +137,7 @@ function building(
   hex = 0,
   muro?: { c: string; s: number; n: [number, number]; todo?: boolean },
   med?: number[],
+  remates: Remate[] = [],
 ) {
   // la foto aérea está a pleno sol: se baja la luminosidad hasta un color propio del material
   const real = hex ? new THREE.Color(hex).multiplyScalar(0.52) : null,
@@ -207,6 +224,21 @@ function building(
           q.bal.push(x0 + (x1 - x0) * m, y + (e * H) / fl, z0 + (z1 - z0) * m, Math.atan2(-(z1 - z0), x1 - x0))
         }
   }
+  /** Las fachadas modeladas a mano ya llevan su cornisa. */
+  const remata = (muro3: number[], vuelo: number[] | undefined, teja: THREE.Color) => {
+    if (!muro)
+      remates.push({
+        x: mx,
+        z: mz,
+        planta: r,
+        muro: muro3,
+        vuelo,
+        tono: wall.clone().multiplyScalar(1.08),
+        teja: teja.clone().lerp(TIERRA, 0.35),
+        nave: ind,
+        k: H < 3.5 ? 0.6 : 1,
+      })
+  }
   const P = (i: number, h: number, o = 1) => [mx + (r[i * 2] - mx) * o, h, mz + (r[i * 2 + 1] - mz) * o]
   if (m5?.[4]) {
     const g5 = (m5[2] * Math.PI) / 180,
@@ -253,6 +285,24 @@ function building(
         }
         for (let i = 2; i < o.length; i++) roofTri(o[0], o[i - 1], o[i], c, tile && !ind ? 3 : 0)
       }
+    const w3: number[] = [],
+      v3: number[] = []
+    for (let i = 0; i < n; i++) {
+      const a = R[i],
+        b = R[(i + 1) % n],
+        ta = T(a.x, a.y),
+        tb = T(b.x, b.y),
+        cruza = ta * tb < -0.01 ? [0, ta / (ta - tb)] : [0]
+      for (const t of cruza) {
+        const x = a.x + (b.x - a.x) * t,
+          z = a.y + (b.y - a.y) * t,
+          X = mx + (x - mx) / vuelo,
+          Z = mz + (z - mz) / vuelo
+        v3.push(x, cum - k * Math.abs(T(x, z)), z)
+        w3.push(X, cum - k * Math.abs(T(X, Z)), Z)
+      }
+    }
+    remata(w3, v3, c)
     return
   }
   const d = (i: number, j: number) => Math.hypot(r[i * 2] - r[j * 2], r[i * 2 + 1] - r[j * 2 + 1])
@@ -294,6 +344,12 @@ function building(
         }
         g.idx.push(o, o + 1, o + 2)
       }
+    const v3 = [E[0], A, E[1], E[2], B, E[3]]
+    remata(
+      v3.flatMap(p => [mx + (p[0] - mx) / 1.05, p[1] + (h - p[1]) / 21, mz + (p[2] - mz) / 1.05]),
+      v3.flat(),
+      c,
+    )
     return
   }
   const col = real ?? (ind ? new THREE.Color('#a9a59c') : FLAT[Math.floor(seed * 53) % 3]),
@@ -307,6 +363,11 @@ function building(
       col,
       ind ? 0 : m5 && tile && real ? 3 : 4,
     )
+  remata(
+    pts.flatMap(p => [p.x, top, p.y]),
+    undefined,
+    col,
+  )
 }
 
 const RC: Record<string, string> = {
@@ -348,6 +409,27 @@ const roadMaterial = () =>
   }else{c*=lay(p,9,2.8,1.2,T,B)*mc;if(uDet>.5){float r=texture(uRui,p*.06).r,h=smoothstep(.5,.2,r);c*=mix(vec3(1.),vec3(1.12,1.07,.97),smoothstep(.5,.8,r))*(1.-.24*h);gRough=clamp(gRough-.14*h,.3,1.);grano(p*.9,.9,T,B);}}
   diffuseColor.rgb=c;`,
   })
+/** Tipo de vía para el sombreador: 0 camino, 1 calle con bordillo, 2 carretera, 3 vía de tren. */
+export const tipoVia = (r: Road) => (r.k === 'rail' ? 3 : RC[r.k] ? 0 : r.w >= 6.5 || r.k.includes('primary') || r.k === 'trunk' ? 2 : 1)
+/** Borde, eje y borde de la calzada en el punto `i`, tal como se dibujan. */
+export function filaCalzada(map: WorldMap, r: Road, i: number) {
+  const p = r.p,
+    n = p.length / 3,
+    hw = r.k === 'rail' ? 1.7 : r.w / 2,
+    type = tipoVia(r),
+    lift = r.b ? 0.02 : type === 0 ? 0.05 : type === 3 ? 0.12 : 0.08,
+    a = Math.max(0, i - 1),
+    b = Math.min(n - 1, i + 1),
+    tx = p[b * 3] - p[a * 3],
+    tz = p[b * 3 + 2] - p[a * 3 + 2],
+    l = Math.hypot(tx, tz) || 1,
+    y = p[i * 3 + 1]
+  return [-1, 0, 1].map((u): [number, number, number] => {
+    const vx = p[i * 3] - (tz / l) * hw * u,
+      vz = p[i * 3 + 2] + (tx / l) * hw * u
+    return [vx, (r.b ? y : Math.max(map.terrain(vx, vz), u ? 0 : y)) + lift, vz]
+  })
+}
 export function buildRoads(map: WorldMap) {
   const root = new THREE.Group(),
     buckets = new Map<string, { g: Geo; rd: number[] }>(),
@@ -358,32 +440,22 @@ export function buildRoads(map: WorldMap) {
     const p = r.p,
       n = p.length / 3,
       hw = r.k === 'rail' ? 1.7 : r.w / 2
-    const type = r.k === 'rail' ? 3 : RC[r.k] ? 0 : r.w >= 6.5 || r.k.includes('primary') || r.k === 'trunk' ? 2 : 1
+    const type = tipoVia(r)
     let s = 0,
       prev = -1,
       pk = ''
-    const lift = r.b ? 0.02 : type === 0 ? 0.05 : type === 3 ? 0.12 : 0.08
     for (let i = 0; i < n; i++) {
-      const a = Math.max(0, i - 1),
-        b = Math.min(n - 1, i + 1)
-      let tx = p[b * 3] - p[a * 3],
-        tz = p[b * 3 + 2] - p[a * 3 + 2]
-      const l = Math.hypot(tx, tz) || 1
-      tx /= l
-      tz /= l
       if (i) s += Math.hypot(p[i * 3] - p[i * 3 - 3], p[i * 3 + 2] - p[i * 3 - 1])
       const x = p[i * 3],
-        y = p[i * 3 + 1],
-        z = p[i * 3 + 2]
+        z = p[i * 3 + 2],
+        fila = filaCalzada(map, r, i)
       const row = (q: { g: Geo; rd: number[] }) => {
         const o = q.g.n
-        for (const u of [-1, 0, 1]) {
-          const vx = x - tz * hw * u,
-            vz = z + tx * hw * u
-          q.g.pos.push(vx, (r.b ? y : Math.max(map.terrain(vx, vz), u ? 0 : y)) + lift, vz)
+        fila.forEach((v, u) => {
+          q.g.pos.push(...v)
           q.g.col.push(c.r, c.g, c.b)
-          q.rd.push(u * hw, s, r.w, type)
-        }
+          q.rd.push((u - 1) * hw, s, r.w, type)
+        })
         return o
       }
       const k = `${Math.floor(x / CR)},${Math.floor(z / CR)}`

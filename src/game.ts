@@ -34,6 +34,7 @@ import { cambia as cambiaArma } from './systems/arsenal'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Post, tonos } from './world/post'
 import { Grass, Balconies } from './world/detail'
+import { Cerca } from './world/cerca'
 import { SombraLejana } from './world/lejos'
 import { Reflejo } from './world/reflejo'
 import { surf, loadSurfaces, cotaSuelo, luzRebotada, vitrina } from './world/surface'
@@ -115,6 +116,7 @@ export class Game {
   private roomEnv: THREE.Texture | null = null
   private grass!: Grass
   private balconies!: Balconies
+  private volumen!: Cerca
   constructor(
     public map: WorldMap,
     public ui: UI,
@@ -145,13 +147,18 @@ export class Game {
     cotaSuelo(m)
     progress(0.5, 'Construyendo las casas…')
     await pause()
-    const { root: town, balconies } = buildTown(
+    const {
+      root: town,
+      balconies,
+      remates,
+    } = buildTown(
       m,
       this.ext.skip,
       new Set(m.places.filter(p => ['bar', 'shop', 'pharmacy', 'garage', 'police'].includes(p.kind)).map(p => p.g)),
     )
     this.town = town
     this.balconies = new Balconies(m, balconies)
+    this.volumen = new Cerca(m, remates)
     this.grass = new Grass(m)
     progress(0.7, 'Asfaltando las calles…')
     await pause()
@@ -173,7 +180,8 @@ export class Game {
     this.fire = new Fireworks(this.scene)
     this.chispa = new Fireworks(this.scene, 0.11)
     this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group)
-    this.scene.add(this.grass.mesh, this.balconies.group, this.mapGroup, this.forest.group, this.life.group)
+    this.mapGroup.add(this.volumen.aleros)
+    this.scene.add(this.volumen.bordes, this.grass.mesh, this.balconies.group, this.mapGroup, this.forest.group, this.life.group)
     this.lejana = new SombraLejana(this.scene, this.sky.sun, [this.mapGroup, this.forest.group])
     this.reflejo = new Reflejo(this.scene, m, water, [this.mapGroup], this.forest.group)
     this.setQuality(this.quality)
@@ -1434,6 +1442,7 @@ export class Game {
       this.forest.update(cx, cz, this.quality)
       this.grass.update(cx, cz, home ? 0 : this.quality)
       this.balconies.update(cx, cz, this.quality)
+      this.volumen.update(cx, cz, this.quality)
       this.limits.update(cx, cz, this.time)
       this.sky.update(
         home ? (this.portada?.hora ?? 18.6) : d.hour,
