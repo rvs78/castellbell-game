@@ -368,7 +368,7 @@
   {
    "id": "JUE-12",
    "titulo": "Pesca en pantalla propia",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Orilla propia: cebo, lanzamiento con fuerza, clavar y pelear el pez. Conserva las reglas de pesca.ts.",
@@ -383,7 +383,8 @@
    ],
    "dependeDe": [
     "JUE-11"
-   ]
+   ],
+   "nota": "Río propio en juegos/pesca.ts con cebos y zonas de systems/pescar.ts. Prueba: pesca."
   },
   {
    "id": "JUE-13",

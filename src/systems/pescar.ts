@@ -24,6 +24,39 @@ export function sortea(r: () => number, buena: boolean): Captura {
     [a, b] = ESPECIES[e].kg
   return { e, kg: Math.round((a + (b - a) * Math.pow(r(), buena ? 1.1 : 1.8)) * 100) / 100 }
 }
+/** Cuánto atrae cada cebo a cada especie, en el orden de `ESPECIES`. */
+export const CEBOS = [
+  { t: 'Lombriz', gusta: [1, 1.5, 0.5, 2.2] },
+  { t: 'Pan', gusta: [1.7, 0.5, 2, 0.05] },
+  { t: 'Maíz', gusta: [0.2, 1.5, 2.2, 0.05] },
+]
+/** Dónde vive cada especie. */
+export const ZONAS = [
+  { t: 'corriente', gusta: [1.2, 1.7, 0.35, 0.4] },
+  { t: 'remanso', gusta: [0.8, 0.5, 2.4, 0.5] },
+  { t: 'rocas', gusta: [0.6, 1, 0.5, 3.4] },
+]
+/** Probabilidad de cada especie con ese cebo en esa zona; suma 1. */
+export function reparto(buena: boolean, cebo: number, zona: number) {
+  const P = [buena ? 0.22 : 0.42, buena ? 0.52 : 0.32, 0.18, 0.08].map((p, e) => p * CEBOS[cebo].gusta[e] * ZONAS[zona].gusta[e]),
+    s = P.reduce((a, b) => a + b)
+  return P.map(p => p / s)
+}
+export function sorteaEn(r: () => number, buena: boolean, cebo: number, zona: number): Captura {
+  const P = reparto(buena, cebo, zona)
+  let q = r(),
+    e = 0
+  while (e < 3 && (q -= P[e]) > 0) e++
+  const [a, b] = ESPECIES[e].kg
+  return { e, kg: Math.round((a + (b - a) * Math.pow(r(), buena ? 1.1 : 1.8)) * 100) / 100 }
+}
+/** Longitud aproximada en centímetros: el peso crece con el cubo de la talla. */
+export const talla = (c: Captura) => {
+  const q = ESPECIES[c.e]
+  return Math.round(q.largo * 100 * Math.cbrt(c.kg / ((q.kg[0] + q.kg[1]) / 2)))
+}
+/** Tirón que llega al sedal: inclinar la caña al lado contrario del pez lo frena; al mismo, lo dobla. Lados de -1 a 1. */
+export const contra = (tira: number, pez: number, cana: number) => tira * (1 + 0.55 * pez * cana)
 /** Guarda la captura. Avisa al ganar la caña buena y al llegar al tope. */
 export function guarda(p: Pesca, c: Captura) {
   if (p.total >= TOPE) return { cana: false, fin: true }

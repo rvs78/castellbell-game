@@ -1529,50 +1529,6 @@ input[type='text'] {
 #mira.on::after {
   background: #ff5a43;
 }
-.pesca {
-  position: fixed;
-  left: 50%;
-  bottom: calc(14px + var(--sb));
-  transform: translateX(-50%);
-  width: min(92vw, 440px);
-  z-index: 6;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px 10px;
-  color: #fff;
-  font-weight: 600;
-  text-shadow:
-    0 1px 3px #0a1230,
-    0 0 2px #0a1230;
-  touch-action: none;
-}
-.pesca > p,
-.pesca > .tension,
-.pesca > span {
-  grid-column: 1/-1;
-}
-.pesca > p {
-  font-size: 18px;
-}
-.pesca > span {
-  font-size: 14px;
-  order: 9;
-}
-.pesca .big {
-  text-align: center;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.pesca .sec {
-  grid-column: 2;
-  border-radius: 12px;
-  background: var(--white);
-  color: var(--ink);
-  font-weight: 600;
-  padding: 0 14px;
-  min-height: 50px;
-}
 .tension {
   height: 20px;
   border-radius: 10px;
@@ -2541,5 +2497,18 @@ input[type='text'] {
   }
   .escenario > p {
     top: calc(116px + var(--st));
+  }
+}
+.escenario .tension {
+  position: absolute;
+  left: 50%;
+  bottom: calc(30px + var(--sb));
+  transform: translateX(-50%);
+  width: min(42vw, 320px);
+}
+@media (orientation: portrait) {
+  .escenario .tension {
+    bottom: calc(136px + var(--sb));
+    width: min(80vw, 340px);
   }
 }

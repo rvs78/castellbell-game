@@ -85,7 +85,7 @@ export async function mochila(g: Game): Promise<void> {
   if (i >= items.length) {
     const a = armas[i - items.length]
     if (a) cambia(g, s.d.mano === a[0] ? null : a[0])
-    else await (await import('./pesca')).vende(g)
+    else await (await import('../juegos/pesca')).vende(g)
     return
   }
   const id = items[i][0]

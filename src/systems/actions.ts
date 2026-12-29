@@ -288,7 +288,7 @@ export class Actions {
         c = Math.cos(g.yaw)
       for (const r of [2, 4, 6])
         if (map.classAt(x + s * r, z + c * r) === 4 && y - (map.waterLevelAt(x, z) ?? -99) < 4) {
-          add('Pescar', 1, async () => (await import('./pesca')).pescar(g))
+          add('Pescar', 1, async () => (await import('../juegos/pesca')).pescar(g))
           break
         }
     }

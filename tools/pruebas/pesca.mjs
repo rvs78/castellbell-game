@@ -1,21 +1,7 @@
-// Pesca completa: lance, picada, tensión, cesta y caña buena.
-import { start } from './lib.mjs'
-export default async (p, foto0) => {
+// Pesca en su escena: lance con fuerza, picada, pelea con la caña, cesta y caña buena.
+import { start, ligero } from './lib.mjs'
+export default async (p, foto) => {
   await start(p)
-  await p.evaluate(() => {
-    game.r0 = game.post.render
-    game.post.render = () => {}
-  })
-  const shot = async n => {
-    await p.evaluate(() => {
-      game.post.render = game.r0
-    })
-    await p.waitForTimeout(110)
-    await foto0(n)
-    await p.evaluate(() => {
-      game.post.render = () => {}
-    })
-  } // sin dibujar entre capturas va más rápido
   const mal = [],
     ok = (n, v) => {
       console.log(n, v)
@@ -50,51 +36,60 @@ export default async (p, foto0) => {
   console.log('orilla', JSON.stringify(sitio))
   await w(900)
   ok('se ofrece pescar', (await D(() => label()))?.includes('Pescar'))
+  await D(() => void act())
+  await p.waitForSelector('#sheet:not([hidden]) .opt')
+  await foto('ficha')
+  await p.getByRole('button', { name: /Empezar a pescar/ }).click()
+  await p.waitForFunction(() => game.expuesto.pesca?.fase === 'lance', null, { timeout: 20000 })
+  await w(1500)
+  await foto('orilla')
+  const c = await D(() => ({ ...game.r.info.render }))
+  ok('coste', c.calls < 120 && c.triangles < 350000)
+  console.log('llamadas', c.calls, 'triángulos', c.triangles)
+  const shot = await ligero(p, foto)
+  // quien juega: mantiene «Lanzar», clava al picar y dosifica la tensión con la caña al lado contrario
   await D(() => {
-    let s = 5
-    window.R0 = Math.random
-    act()
-  })
-  await p.waitForSelector('.pesca')
-  await w(900)
-  await shot('orilla')
-  // jugador automático: espera la picada y dosifica la tensión
-  const una = async foto => {
-    const n = await D(() => game.state.d.pesca.total)
-    let clavado = false,
-      vista = false
-    for (let i = 0; i < 700; i++) {
-      const t = await D(() => [
-        document.querySelector('.pesca p')?.textContent ?? '',
-        document.querySelector('.pesca .big')?.textContent,
-        parseFloat(document.querySelector('.tension i')?.style.width || 0),
-        game.state.d.pesca.total,
-      ])
-      if (t[3] > n) return true
-      const tecla = k => p.keyboard[k]('KeyE')
-      if (t[1] === 'Lanzar' && t[0].startsWith('Mira')) {
-        await p.keyboard.up('KeyE')
-        await p.keyboard.press('KeyE')
-        clavado = false
-      } else if (t[0].startsWith('¡Pica')) {
-        if (foto) await shot('pica')
-        await p.keyboard.press('KeyE')
-        clavado = true
-      } else if (t[1] === 'Recoger') {
-        await tecla(t[2] > 66 ? 'up' : 'down')
-        if (foto && !vista && i > 5 && t[2] > 40) {
-          vista = true
-          await shot('pelea')
+    window.auto = () => {
+      const x = game.expuesto.pesca,
+        t = (k, on) => dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: k, bubbles: true }))
+      window.pescador = { visto: {}, para: false, n: 0 }
+      const q = window.pescador
+      let antes = ''
+      q.id = setInterval(() => {
+        if (!game.expuesto.pesca || q.para || game.ui.open) return
+        const f = x.fase
+        q.visto[f] = 1
+        if (f !== antes) {
+          for (const k of ['KeyE', 'KeyA', 'KeyD']) t(k, false)
+          antes = f
+          q.t = performance.now()
         }
-      }
-      await w(45)
+        const s = performance.now() - q.t
+        if (f === 'lance') t('KeyE', s > 150 && s < 900)
+        else if (f === 'pica') t('KeyE', s > 80)
+        else if (f === 'pelea') {
+          const l = x.lucha
+          if (l.tension > 66) t('KeyE', false)
+          else if (l.tension < 45) t('KeyE', true)
+          t('KeyA', l.lado > 0)
+          t('KeyD', l.lado < 0)
+        }
+      }, 30)
     }
-    return false
-  }
-  ok('primera captura', await una(true))
-  await p.keyboard.up('KeyE')
-  await w(500)
-  await shot('cesta')
+    auto()
+  })
+  const llega = f => p.waitForFunction(f => game.expuesto.pesca?.fase === f, f, { timeout: 40000 })
+  await llega('espera')
+  await shot('espera')
+  await llega('pelea')
+  await w(900)
+  await shot('pelea')
+  await p.waitForSelector('#sheet:not([hidden]) .opt', { timeout: 45000 })
+  await shot('captura')
+  const n0 = await D(() => game.state.d.pesca.total)
+  await p.getByRole('button', { name: /A la cesta/ }).click()
+  await w(300)
+  ok('va a la cesta', (await D(() => game.state.d.pesca.total)) === n0 + 1)
   await D(() => {
     const q = game.state.d.pesca
     q.total = 4
@@ -105,17 +100,20 @@ export default async (p, foto0) => {
       { e: 1, kg: 0.8 },
     ]
   })
-  ok('quinta captura', await una(false))
-  await p.keyboard.up('KeyE')
-  await w(1700)
+  await p.waitForSelector('#sheet:not([hidden]) .opt', { timeout: 45000 })
+  await p.getByRole('button', { name: /A la cesta/ }).click()
+  await w(500)
   ok('caña buena', await D(() => game.state.d.pesca.buena))
-  await p.locator('.pesca .sec').click()
+  await p.getByRole('button', { name: 'Estrenarla' }).click()
+  await D(() => clearInterval(pescador.id))
+  await p.getByRole('button', { name: 'Salir' }).click()
+  await p.waitForFunction(() => !document.querySelector('.escenario'), null, { timeout: 8000 })
   await p.waitForSelector('#sheet:not([hidden]) .opt')
   await shot('venta')
   const m = await D(() => game.state.d.money)
   await p.locator('.opt').first().click()
   await w(400)
   ok('se cobra', (await D(() => game.state.d.money)) > m + 5)
-  ok('cesta vacía', await D(() => !game.state.d.pesca.cesta.length && game.mode === 'walk' && !document.querySelector('.pesca')))
+  ok('cesta vacía', await D(() => !game.state.d.pesca.cesta.length && game.mode === 'walk'))
   if (mal.length) throw new Error(mal.join(' | '))
 }

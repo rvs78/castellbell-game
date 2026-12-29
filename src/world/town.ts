@@ -440,6 +440,19 @@ function arches(g: Geo, p: Float32Array, hw: number, map: WorldMap) {
 }
 
 export const waterUniforms = { uT: { value: 0 } }
+/** Agua del río y de las piscinas (`kind` 1). */
+export const materialAgua = () =>
+  surfaceMaterial({
+    attrs: 'attribute float kind;varying float vK;',
+    vars: 'vK=kind;',
+    uniforms: { uT: waterUniforms.uT },
+    params: { vertexColors: false, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, opacity: 0.9 },
+    head: `varying float vK;uniform float uT;
+    vec2 wv(vec2 p){vec2 n=vec2(0.);float a=.5,f=1.;for(int i=0;i<4;i++){vec2 d=vec2(cos(float(i)*2.4+.6),sin(float(i)*2.4+.6));n+=d*cos(dot(p*f,d)*1.3+uT*(1.1+float(i)*.35)+sin(dot(p*f,d.yx)*.8))*a;a*=.68;f*=1.93;}return n;}`,
+    body: `float ds=length(cameraPosition-vWp);vec2 n=wv(vWp.xz)*mix(.075,.035,vK)/(1.+ds*.02);gBump=vec3(n.x,0.,n.y);gRough=.07;vec3 V=normalize(cameraPosition-vWp);float fr=pow(1.-max(V.y,0.),4.);
+      float ca=pow(.5+.5*sin(vWp.x*3.1+n.x*30.+uT)*sin(vWp.z*2.7+n.y*30.-uT*.8),6.);vec2 t=abs(fract(vWp.xz*4.)-.5);float jo=step(.46,max(t.x,t.y))*clamp(1.-ds*.05,0.,1.);
+      diffuseColor.rgb=mix(vec3(.055,.085,.05),mix(vec3(.05,.52,.66),vec3(.5,.85,.88),ca*.4)*(1.-.18*jo),vK);diffuseColor.a=mix(mix(.80,.97,fr),mix(.8,.84,fr),vK);`,
+  })
 export function buildWater(map: WorldMap) {
   const pos: number[] = [],
     idx: number[] = [],
@@ -504,17 +517,7 @@ export function buildWater(map: WorldMap) {
     ),
   )
   g.setIndex(idx)
-  const m = surfaceMaterial({
-    attrs: 'attribute float kind;varying float vK;',
-    vars: 'vK=kind;',
-    uniforms: { uT: waterUniforms.uT },
-    params: { vertexColors: false, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, opacity: 0.9 },
-    head: `varying float vK;uniform float uT;
-    vec2 wv(vec2 p){vec2 n=vec2(0.);float a=.5,f=1.;for(int i=0;i<4;i++){vec2 d=vec2(cos(float(i)*2.4+.6),sin(float(i)*2.4+.6));n+=d*cos(dot(p*f,d)*1.3+uT*(1.1+float(i)*.35)+sin(dot(p*f,d.yx)*.8))*a;a*=.68;f*=1.93;}return n;}`,
-    body: `float ds=length(cameraPosition-vWp);vec2 n=wv(vWp.xz)*mix(.075,.035,vK)/(1.+ds*.02);gBump=vec3(n.x,0.,n.y);gRough=.07;vec3 V=normalize(cameraPosition-vWp);float fr=pow(1.-max(V.y,0.),4.);
-      float ca=pow(.5+.5*sin(vWp.x*3.1+n.x*30.+uT)*sin(vWp.z*2.7+n.y*30.-uT*.8),6.);vec2 t=abs(fract(vWp.xz*4.)-.5);float jo=step(.46,max(t.x,t.y))*clamp(1.-ds*.05,0.,1.);
-      diffuseColor.rgb=mix(vec3(.055,.085,.05),mix(vec3(.05,.52,.66),vec3(.5,.85,.88),ca*.4)*(1.-.18*jo),vK);diffuseColor.a=mix(mix(.80,.97,fr),mix(.8,.84,fr),vK);`,
-  })
+  const m = materialAgua()
   const e = new THREE.Mesh(g, m)
   e.renderOrder = 2
   e.receiveShadow = true

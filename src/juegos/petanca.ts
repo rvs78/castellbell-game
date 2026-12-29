@@ -7,7 +7,7 @@ import { Geo, smooth } from '../world/geo'
 import { rnd } from '../world/map'
 import { L, METAL, solid } from '../world/surface'
 import { el } from '../ui/ui'
-import { buscado, Escenario, propia } from './escenario'
+import { buscado, Escenario, propia, vaiven } from './escenario'
 import {
   ALTURAS,
   ANCHO,
@@ -236,56 +236,23 @@ async function partida(E: Escenario, nivel: number) {
   E.grupo.add(flecha, arco, marca, halo, senal)
 
   // mandos: altura a la izquierda, fuerza y lanzar a la derecha; arrastrar por la pista apunta
-  const alturas = el('div', 'alturas'),
-    fuerza = el('div', 'fuerza'),
-    lleno = el('i'),
-    ultima = el('b'),
-    vista = el('button', 'accion b'),
-    lanzar = E.boton('Lanzar', 'a'),
-    zona = el('div', 'zona')
-  let alt = 1,
-    dir = 0,
+  const lanzar = E.boton('Lanzar', 'a'),
+    alturas = E.opciones(
+      'Altura del tiro',
+      ALTURAS.map(q => q.t),
+      1,
+    ),
+    fuerza = E.medidor(),
+    vista = el('button', 'accion b')
+  let dir = 0,
     f = 0,
     carga = -1,
     cerca = false,
     mide = false
-  alturas.setAttribute('role', 'group')
-  alturas.setAttribute('aria-label', 'Altura del tiro')
-  const B = ALTURAS.map((q, k) => {
-      const b = el('button')
-      b.textContent = q.t
-      b.onclick = () => pon(k)
-      alturas.append(b)
-      return b
-    }),
-    pon = (k: number) => {
-      alt = k
-      B.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)))
-    }
-  pon(1)
   vista.textContent = 'Ver cerca'
   vista.onclick = () => (cerca = !cerca)
-  fuerza.append(lleno, ultima)
-  ultima.hidden = true
-  E.caja.prepend(zona)
-  E.caja.append(alturas, vista, fuerza)
-  let dedo = -1,
-    ax = 0
-  zona.addEventListener('pointerdown', e => {
-    dedo = e.pointerId
-    ax = e.clientX
-    try {
-      zona.setPointerCapture(dedo)
-    } catch {
-      /* sin captura */
-    }
-  })
-  zona.addEventListener('pointermove', e => {
-    if (e.pointerId !== dedo) return
-    dir = Math.max(-0.3, Math.min(0.3, dir + (e.clientX - ax) * 0.0009))
-    ax = e.clientX
-  })
-  for (const n of ['pointerup', 'pointercancel'] as const) zona.addEventListener(n, () => (dedo = -1))
+  E.caja.append(vista)
+  E.arrastra(dx => (dir = Math.max(-0.3, Math.min(0.3, dir + dx * 0.0009))))
   // las flechas arriba y abajo cambian la altura
   let subia = 0
 
@@ -387,7 +354,7 @@ async function partida(E: Escenario, nivel: number) {
     for (const o of mallas.values()) o.removeFromParent()
     mallas.clear()
     m = new Mano(sale, (Math.random() - 0.5) * 2.2, -(6.4 + Math.random() * 3.4))
-    g.expuesto.petanca = { m, pts, apunta: (q: Partial<{ dir: number; alt: number }>) => ((dir = q.dir ?? dir), pon(q.alt ?? alt)) }
+    g.expuesto.petanca = { m, pts }
     pinta()
   }
   const guia = (on: boolean) => (flecha.visible = arco.visible = marca.visible = on)
@@ -405,7 +372,7 @@ async function partida(E: Escenario, nivel: number) {
       // cada mano empieza con el boliche ya lanzado y una mirada de cerca
       mide = true
       guia(false)
-      lanzar.hidden = alturas.hidden = fuerza.hidden = true
+      lanzar.hidden = alturas.el.hidden = fuerza.el.hidden = true
       E.di(
         practica ? 'Boliche en juego' : `Mano ${X.manos + 1}. ${sale ? `Empieza ${RIVAL}` : 'Empiezas tú'}. Boliche a ${cm(-m.boliche.z)}`,
       )
@@ -426,7 +393,7 @@ async function partida(E: Escenario, nivel: number) {
                 ? `Gana ${RIVAL}, a ${cm(m.distancias(1)[0])} del boliche. Te toca`
                 : `Tu mejor bola está a ${cm(m.distancias(0)[0])}. Te toca`,
           )
-          lanzar.hidden = alturas.hidden = fuerza.hidden = false
+          lanzar.hidden = alturas.el.hidden = fuerza.el.hidden = false
           guia(true)
           carga = -1
           M.lee()
@@ -437,7 +404,7 @@ async function partida(E: Escenario, nivel: number) {
             dir = Math.max(-0.3, Math.min(0.3, dir + k.x * dt * 0.16))
             if (k.y !== subia) {
               subia = k.y
-              if (k.y) pon(Math.max(0, Math.min(2, alt + Math.sign(k.y))))
+              if (k.y) alturas.pon(alturas.i + Math.sign(k.y))
             }
             if (k.pulsaB) cerca = !cerca
             vista.textContent = cerca ? 'Ver la pista' : 'Ver cerca'
@@ -447,13 +414,11 @@ async function partida(E: Escenario, nivel: number) {
             } else if (carga >= 0) {
               if (!k.a) break
               carga += dt
-              // sube y baja: hay que soltar en el momento justo
-              const c = (carga * 0.62) % 2
-              f = c > 1 ? 2 - c : c
+              f = vaiven(carga)
             }
             brazo = carga < 0 ? -0.35 : 0.15 + f * 0.75
-            lleno.style.height = `${(carga < 0 ? 0 : f) * 100}%`
-            const t: Tiro = { dir, alto: ALTURAS[alt].a, v: rapidez(carga < 0 ? 0.35 : f) },
+            fuerza.pon(carga < 0 ? 0 : f)
+            const t: Tiro = { dir, alto: ALTURAS[alturas.i].a, v: rapidez(carga < 0 ? 0.35 : f) },
               r = traza(t)
             flecha.rotation.y = -dir
             flecha.position.x = 0.12
@@ -463,16 +428,15 @@ async function partida(E: Escenario, nivel: number) {
             marca.visible = arco.visible = carga >= 0
             marca.position.set(u[0], relieve(u[0], u[1]) + 0.014, u[1])
           }
-          ultima.hidden = false
-          ultima.style.bottom = `${f * 100}%`
+          fuerza.marca(f)
           brazo = -1.5
           E.di('')
           guia(false)
-          lanzar.hidden = alturas.hidden = fuerza.hidden = true
-          vuelo = m.tira(0, { dir, alto: ALTURAS[alt].a, v: rapidez(f) })
+          lanzar.hidden = alturas.el.hidden = fuerza.el.hidden = true
+          vuelo = m.tira(0, { dir, alto: ALTURAS[alturas.i].a, v: rapidez(f) })
           if (practica) m.quedan[0] = BOLAS
           carga = -1
-          lleno.style.height = '0'
+          fuerza.pon(0)
         } else {
           E.di(`Turno de ${RIVAL}`)
           if (!(await espera(1.2))) return X

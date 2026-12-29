@@ -80,6 +80,71 @@ export class Escenario {
     this.caja.append(b)
     return b
   }
+  /** Opciones excluyentes, a la izquierda. */
+  opciones(nombre: string, L: string[], i: number) {
+    const caja = el('div', 'alturas'),
+      B = L.map((t, k) => {
+        const b = el('button')
+        b.textContent = t
+        b.onclick = () => pon(k)
+        caja.append(b)
+        return b
+      }),
+      o = { el: caja, i, pon: (k: number) => pon(k) },
+      pon = (k: number) => {
+        o.i = Math.max(0, Math.min(L.length - 1, k))
+        B.forEach((b, j) => b.setAttribute('aria-pressed', String(j === o.i)))
+      }
+    caja.setAttribute('role', 'group')
+    caja.setAttribute('aria-label', nombre)
+    pon(i)
+    this.caja.append(caja)
+    return o
+  }
+  /** Barra de fuerza sobre el botón principal, con la marca del último tiro. */
+  medidor() {
+    const caja = el('div', 'fuerza'),
+      lleno = el('i'),
+      ultima = el('b')
+    ultima.hidden = true
+    caja.append(lleno, ultima)
+    this.caja.append(caja)
+    return {
+      el: caja,
+      pon(f: number) {
+        lleno.style.height = `${f * 100}%`
+      },
+      marca(f: number) {
+        ultima.hidden = false
+        ultima.style.bottom = `${f * 100}%`
+      },
+    }
+  }
+  /** Arrastrar por la escena: desplazamiento en píxeles. */
+  arrastra(f: (dx: number, dy: number) => void) {
+    const zona = el('div', 'zona')
+    let dedo = -1,
+      x = 0,
+      y = 0
+    zona.addEventListener('pointerdown', e => {
+      dedo = e.pointerId
+      x = e.clientX
+      y = e.clientY
+      try {
+        zona.setPointerCapture(dedo)
+      } catch {
+        /* sin captura */
+      }
+    })
+    zona.addEventListener('pointermove', e => {
+      if (e.pointerId !== dedo) return
+      f(e.clientX - x, e.clientY - y)
+      x = e.clientX
+      y = e.clientY
+    })
+    for (const n of ['pointerup', 'pointercancel'] as const) zona.addEventListener(n, () => (dedo = -1))
+    this.caja.prepend(zona)
+  }
   /** Siguiente fotograma: segundos transcurridos, o -1 si se quiere salir. Con una ficha abierta el juego espera. */
   async paso() {
     let dt = await this.cuadro()
@@ -112,6 +177,11 @@ export class Escenario {
     g.mode = this.antes
     g.input.take('action')
   }
+}
+/** Fuerza de una carga mantenida: sube y baja, hay que soltar en el momento justo. */
+export const vaiven = (t: number, ritmo = 0.62) => {
+  const c = (t * ritmo) % 2
+  return c > 1 ? 2 - c : c
 }
 /** Con la policía detrás no se juega: el pueblo se detiene y sería un escondite perfecto. */
 export function buscado(g: Game) {

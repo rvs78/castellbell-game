@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ARMAS, CAE, dano, deFuego, GRAVE, recarga } from '../src/systems/armas'
-import { guarda, nueva, pelea, sortea, TOPE, valor } from '../src/systems/pescar'
+import { CEBOS, contra, guarda, nueva, pelea, reparto, sortea, sorteaEn, talla, TOPE, valor, ZONAS } from '../src/systems/pescar'
 import { delDia, quedan, apunta, POR_DIA } from '../src/systems/botin'
 
 describe('armas', () => {
@@ -72,6 +72,23 @@ describe('pesca', () => {
     expect(lucha(() => false)).toBe('escapa')
     let on = true
     expect(lucha(t => (on = t > 75 ? false : t < 30 ? true : on))).toBe('fuera')
+  })
+  it('cebo y zona cambian lo que pica', () => {
+    for (let c = 0; c < CEBOS.length; c++)
+      for (let z = 0; z < ZONAS.length; z++) expect(reparto(false, c, z).reduce((a, b) => a + b)).toBeCloseTo(1)
+    expect(reparto(false, 0, 2)[3]).toBeGreaterThan(0.25)
+    expect(reparto(false, 2, 1)[2]).toBeGreaterThan(0.5)
+    expect(reparto(false, 1, 0)[0]).toBeGreaterThan(0.5)
+    let s = 5
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647,
+      L = Array.from({ length: 400 }, () => sorteaEn(r, false, 2, 1))
+    expect(L.filter(c => c.e === 2).length / 400).toBeCloseTo(reparto(false, 2, 1)[2], 1)
+    expect(talla({ e: 2, kg: 5.5 })).toBeGreaterThan(talla({ e: 2, kg: 1 }))
+  })
+  it('la caña contraria al pez alivia el sedal', () => {
+    expect(contra(1, 1, -1)).toBeLessThan(0.5)
+    expect(contra(1, 1, 1)).toBeGreaterThan(1.5)
+    expect(contra(1, 1, 0)).toBe(1)
   })
   it('pesos dentro de la especie y precio positivo', () => {
     let s = 3

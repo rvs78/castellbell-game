@@ -19,7 +19,7 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | 11 | Ropa de marca | `systems/escala.ts`, `datos/ropa.json` | `escala` | Hecho. Nombre escrito, sin logotipos |
 | 12 | TZR y casa equipada | `systems/escala.ts`, `places/casa.ts` | `escala`, `helicoptero` | Hecho. Casa ficticia |
 | 13 | Alcaldía y helicóptero | `systems/escala.ts`, `juegos/helicoptero.ts` | `escala`, `helicoptero` | Hecho. Helicóptero en vertical, sin captura revisada |
-| 14 | Pesca | `systems/pesca.ts` | `pesca` | Hecho. El tope de 50 es por partida |
+| 14 | Pesca | `juegos/pesca.ts` | `pesca` | Hecho. El tope de 50 es por partida |
 | 15 | Armas por el mapa y calibres | `systems/armas.ts`, `datos/armas.json` | `armas` | Hecho |
 | 16 | Chat | `servidor/chat`, `ui/chat.ts` | `chat` | **Hecho en local; sin publicar.** Falta la cuenta de Cloudflare del autor |
 | 17 | Comida visible que sacia | `ui/dibujos.ts`, `datos/comida.json` | `compras`, `hambre` | Hecho |
@@ -46,7 +46,8 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | Apuntar, tensar y lanzar | `systems/arsenal.ts`, `punteria.ts`, `balistica.ts` | `punteria`, `armas` | Hecho. El tacto en un móvil real lo confirma el autor |
 | Despistar a la policía, Mossos y ejército | `systems/busqueda.ts`, `systems/despiste.ts`, `world/refuerzos.ts`, `vehicles/militares.ts`, `chase` en `world/life.ts` | `despiste`, `mossos`, `persecuciones` | Hecho. Escondido, una estrella cada 25 s (tras un plazo inicial de otros 25); a la vista, una cada 150 s. Los soldados son personajes del reparto con uniforme teñido: no había modelos militares libres disponibles |
 | Petanca en pantalla propia | `juegos/escenario.ts`, `juegos/petanca.ts`, `juegos/petancaReglas.ts` | `petanca` | Hecho. A siete puntos, tres niveles de rival y práctica |
-| Resto de minijuegos en pantalla propia | — | — | Pendiente: `JUE-12` a `JUE-16` |
+| Pesca en pantalla propia | `juegos/pesca.ts`, `systems/pescar.ts` | `pesca` | Hecho. Cebo, lance con fuerza, zonas, pelea con la caña y récords |
+| Resto de minijuegos en pantalla propia | — | — | Pendiente: `JUE-13` a `JUE-16` |
 
 ## Lo que solo puede cerrar el autor
 - Fotografías de las gradas, el estanco, el pádel y el centro médico.
