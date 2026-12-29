@@ -4,6 +4,7 @@ Esta carpeta contiene lo que necesita una persona o una IA para continuar el pro
 
 | Archivo | Para qué |
 |---|---|
+| [`ESTADO.md`](ESTADO.md) | **Empieza aquí**: qué funciona, reparto entre agentes, memoria de lo que ha dicho el autor y registro de entregas |
 | [`tareas.json`](tareas.json) | **Única lista de pendientes**, con criterios de aceptación, archivos, pruebas y dependencias. Formato en [`tareas.schema.json`](tareas.schema.json) |
 | [`coordinacion.md`](coordinacion.md) | Reservar una tarea, evitar choques, entregar y revisar |
 | [`arquitectura.md`](arquitectura.md) | Cómo está hecho el juego y convenciones que no se deducen a simple vista |
@@ -13,7 +14,7 @@ Esta carpeta contiene lo que necesita una persona o una IA para continuar el pro
 | [`recomendaciones.md`](recomendaciones.md) | Por dónde seguir, trampas conocidas y medidas de rendimiento |
 | [`flujos/`](flujos) | Guías paso a paso |
 
-La [memoria EXP-01](EXP-01.md) recoge los cambios de exploración, fuentes visuales, validación y reparto de archivos. Comprueba la rama antes de editar.
+La [memoria EXP-01](EXP-01.md) recoge las fuentes visuales y el contrato de la Ruta del Borràs, ya integrada. Es histórica: para el estado actual manda `ESTADO.md`.
 
 ## Guías
 
@@ -48,7 +49,7 @@ Las pruebas de juego necesitan Playwright, que no figura entre las dependencias 
 
 ## Texto para encargar trabajo a otro modelo
 
-> Trabajas en el repositorio castellbell-game. Lee `AGENTS.md` y `agentes/README.md`. Ejecuta `npm run tareas`, reserva la tarea **[ID]** como explica `agentes/coordinacion.md` y complétala según sus criterios de aceptación. No toques archivos ajenos a la tarea. Pasa las pruebas que indica, revisa las capturas y abre una solicitud de cambios explicando qué has comprobado y qué no. Si falta algo del autor, pregúntalo en vez de suponerlo.
+> Trabajas en el repositorio castellbell-game. Lee `AGENTS.md`, `agentes/README.md` y `agentes/ESTADO.md`. Ejecuta `npm run tareas`, reserva la tarea **[ID]** como explica `agentes/coordinacion.md` y complétala según sus criterios de aceptación. No toques archivos ajenos a la tarea. Pasa las pruebas que indica, revisa las capturas y abre una solicitud de cambios explicando qué has comprobado y qué no. Añade una línea al registro de `agentes/ESTADO.md`. Si falta algo del autor, pregúntalo en vez de suponerlo.
 
 Si el modelo no tiene acceso a Git ni a una terminal, pásale además `arquitectura.md`, la guía correspondiente y los archivos de la tarea, y pídele que devuelva un parche (`git diff`). Quien lo aplique debe pasar las pruebas.
 

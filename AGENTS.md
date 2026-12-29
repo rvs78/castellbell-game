@@ -4,7 +4,7 @@ Juego 3D de mundo abierto para el navegador del móvil, ambientado en Castellbel
 
 Para trabajo de Three.js consulta las guías locales en `agentes/skills/threejs-<tema>/SKILL.md` según corresponda (performance, lighting, geometry, materials, textures). Son referencias técnicas. Prevalecen las reglas del proyecto. No ejecutes ejemplos de instalación ni cambies la versión del motor por una guía.
 
-Antes de tocar nada, lee [`agentes/README.md`](agentes/README.md). **Si vienes a revisar**, empieza por [`agentes/REVISION.md`](agentes/REVISION.md): los 29 puntos del autor con su archivo, su prueba y sus límites.
+Antes de tocar nada, lee [`agentes/README.md`](agentes/README.md) y [`agentes/ESTADO.md`](agentes/ESTADO.md), la memoria compartida y el reparto actual. **Si vienes a revisar**, empieza por [`agentes/REVISION.md`](agentes/REVISION.md): los 29 puntos del autor con su archivo, su prueba y sus límites.
 
 Lo imprescindible:
 

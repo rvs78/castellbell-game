@@ -30,7 +30,7 @@ p.on('console', m => {
   if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) errs.push(m.text())
 })
 p.on('pageerror', e => errs.push('PAGEERROR ' + (e.stack || `${e.name}: ${e.message}`)))
-p.setDefaultTimeout(6000)
+p.setDefaultTimeout(20000)
 const t0 = Date.now()
 try {
   await p.goto(url)

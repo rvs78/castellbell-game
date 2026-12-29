@@ -1,0 +1,88 @@
+# Estado del juego y relevo
+
+Actualizado el 29/12/2026. Es la memoria compartida entre modelos: **léela al empezar y añade una línea al registro al terminar**. Los pendientes con sus criterios están solo en [`tareas.json`](tareas.json); el porqué de cada decisión, en [`decisiones.md`](decisiones.md).
+
+## Dónde está cada cosa
+
+- Publicado en https://rvs78.github.io/castellbell-game/. `main` es siempre lo que está en línea.
+- Las ramas `tarea/*` ya integradas siguen en GitHub porque la sesión que las creó no podía borrarlas. `npm run tareas` las distingue: «en curso» significa que hay confirmaciones sin integrar.
+- `tarea/DOC-01` es de otro agente y tiene una confirmación sin integrar, anterior a este documento. No la mezcles sin revisarla: propone `EXP-02` (recorrer a pie la Ruta del Borràs) y `CON-01` (marcha atrás con freno prolongado), que conviene contrastar con el juego actual.
+
+## Qué funciona
+
+| Parte | Estado |
+|---|---|
+| Relieve | Modelo de 1 m del ICGC. En 60 cotas de calle: mediana de 0,09 m; peor, 1,05 m |
+| Edificios | Alturas y cubiertas del LiDAR. Con fachada propia: Joaquim Borràs hasta el 78, l'Avinguda, plaça de Barcelona y parroquia. El resto, fachada genérica |
+| Controles | Los botones usan `Input.toca`, que responde con dos dedos. **No uses `click` en botones de acción** |
+| A pie | 2,4 m/s andando y 7,2 corriendo, solo con el botón |
+| Portada | Cinco planos en `src/world/portada.ts`; el último, el sol por la Foradada. La música suena tras el primer toque |
+| Imagen, todas las calidades | Desgaste y humedad en muros y suelo, barniz en coches, tonos AgX, halos de noche |
+| Imagen, solo en alta | Reflejos en el agua, niebla del río, desenfoque al conducir, penumbra (`penumbra.ts`) y volumen cercano (`cerca.ts`) |
+| Misiones, policía, minijuegos y final | Completos según [`REVISION.md`](REVISION.md) |
+| Chat | Programado, sin servidor publicado (`CHAT-01`) |
+
+## Para que otro modelo refine
+
+| Tema | Archivos | Qué mejorar |
+|---|---|---|
+| Penumbra y oclusión | `src/world/penumbra.ts`, `lejos.ts`, `post.ts` | Cambia el sombreador de Three.js por sustitución de texto: al subir de versión, comprueba que las dos sustituciones siguen encontrando su línea. `FONDO` depende de la cámara de sombra de `nature.ts`. Cuesta de un 6 a un 17 % más por fotograma en la calle y **un 39 % en la cabina**, sin causa conocida: investígalo primero; si pesa en un equipo real, baja las 16 y 10 lecturas. Descartado: contacto más nítido (dientes de sierra), radio de 16 (borra las sombras al ocaso) y salir sin filtrar (puntos blancos). Comprobado en alta de noche y pescando; sin comprobar, el retrovisor y las pantallas de densidad 2 |
+| Farolas sin sombra | `src/places/exterior.ts` | Se crean sin `castShadow`; activarlo suma triángulos: mide antes |
+| Aleros y bordillos | `src/world/cerca.ts` | Por encima de 85 m los aleros se ven como puntos negros: no subas `R_ALERO` sin mirarlo. Desde el aire, el remate de las azoteas claras queda como un ribete blanco. Sin comprobar: ruedas sobre el bordillo |
+| Terreno más denso | `src/world/terrain.ts` | **Descartado**: el suelo físico son los mismos triángulos de 4 m; darles relieve haría flotar o hundirse a la gente |
+| Fachadas al oeste del 78 | `src/places/calles` | `FAC-06`, con lo que se ve en las fotos libres |
+| Rendimiento | [`recomendaciones.md`](recomendaciones.md) | La plaza está al límite en media: mediana de 203 llamadas y 490.000 triángulos, y peor muestra de 222 y 501.000. No añadas nada allí sin recortar antes. Falta medir en un móvil real (`REN-03`) |
+
+## Reparto sin pisarse
+
+Un agente por fila. Reserva la rama antes de empezar ([cómo](coordinacion.md)).
+
+| Agente | Tareas | Archivos suyos | No toca |
+|---|---|---|---|
+| Fachadas | `FAC-06`, `FAC-02` | un archivo nuevo en `src/places/calles/` | `town.ts`, `game.ts` |
+| Imagen | `IMG-02` y la tabla anterior | `surface.ts`, `post.ts`, `penumbra.ts`, `cerca.ts` | `src/places` |
+| Juego y controles | errores que indique el autor | `src/systems`, `src/player`, `src/ui` | `src/world` |
+| Integrador | rebase, pruebas y publicación | `game.ts`, `tareas.json`, este documento | |
+
+El mapa (`public/map/*`) solo lo cambia una persona a la vez, y obliga a repetir las pruebas de los demás.
+
+## Memoria: lo que ha dicho el autor
+
+- **Comercios del Borràs** (29/12/2026): siguen abiertos la tienda del final de la calle, El Refugi, la pescadería, la tienda de ropa y la academia de inglés, y también los demás. El veterinario **cambió de acera**. No ha dado números ni nombres: en las fotos de 2019 no se distingue dónde está cada uno, así que no inventes la posición.
+- En los rótulos va el nombre real si se conoce y, si no, el oficio en catalán. Nunca el origen de quien lo lleva.
+- La Cova tiene la terraza en la acera de enfrente.
+- La armadura está en el garaje del 60 del mapa. No escribas el número de la finca real.
+- Google Maps y Street View no se usan ni como referencia, tampoco en vídeo.
+- No quiere pagar servicios ni usar Supabase.
+- Prefiere entregas publicadas y comprobadas, y que se le diga qué no se ha podido verificar.
+
+## Preguntas sin respuesta
+
+- Número de la casa que hace esquina con la primera travesía después del 78, y posición de los comercios anteriores.
+- Fluidez en su móvil en calidad media y alta, y si la carrera le parece suficiente.
+- Si reconoce Joaquim Borràs tal como está.
+- Si los contenedores de la plaza van junto a la calzada (`MAP-03`).
+- Si la portada sigue sin la tercera estrofa, el título exacto de «Universe is not AI» y si su plan de Suno permite publicar las canciones.
+
+## Trampas al trabajar
+
+- **Dos navegadores de prueba como mucho.** Con más, el paso por el creador agota su tiempo aunque todo esté bien.
+- No edites `src` mientras corre una prueba contra ese servidor: la recarga en caliente la interrumpe.
+- `npm run prueba -- toques` simula dedos reales. Pásala siempre que cambies un botón.
+- Una prueba unitaria del mapa («se llega andando desde La Cova…») puede agotar sus 5 s si hay un navegador abierto. Repítela sola antes de darla por rota.
+- Si `deploy-pages` falla con «No artifacts named github-pages», es un tropiezo de GitHub: relanza la misma ejecución.
+- Al publicar mientras alguien juega, los archivos antiguos desaparecen. `actions.ts` guarda la partida y recarga.
+
+## Registro
+
+Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qué queda.
+
+| Fecha | Tarea | Resultado |
+|---|---|---|
+| 29/12/2026 | IMG-07 | Aleros, cornisas y bordillos con volumen cerca, en alta. Terreno denso, descartado |
+| 29/12/2026 | IMG-06 | Penumbra que crece con la distancia y paredes sin rayas de oclusión, en alta |
+| 29/12/2026 | FAC-01 | Joaquim Borràs, del 22 al 78 y acera sur. Falta que el autor lo reconozca |
+| 29/12/2026 | MAP-04 | Relieve real de 1 m |
+| 29/12/2026 | JUE-17 | Pesca, carrera, coche robado, mochila y presentación |
+| 29/12/2026 | IMG-05, 08 y 09 | Superficies, barniz y reflejos, niebla, desenfoque, halos y tonos |
+| Antes | — | En la `nota` de cada tarea hecha y en `git log` |

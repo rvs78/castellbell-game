@@ -46,6 +46,15 @@ if (process.argv.includes('--validar')) {
   console.log(`${T.length} tareas correctas`)
   process.exit(0)
 }
+/** Una rama ya incorporada a main no reserva nada, aunque siga en GitHub. Si no se conoce la confirmación, cuenta como en curso. */
+const integrada = sha => {
+  try {
+    execFileSync('git', ['merge-base', '--is-ancestor', sha, 'origin/main'], { stdio: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+}
 let ramas = null
 try {
   ramas = execFileSync('git', ['ls-remote', '--heads', 'origin', 'tarea/*'], {
@@ -55,7 +64,9 @@ try {
   })
     .split('\n')
     .filter(Boolean)
-    .map(l => l.split('refs/heads/tarea/')[1])
+    .map(l => l.split(/\s+refs\/heads\/tarea\//))
+    .filter(([sha]) => !integrada(sha))
+    .map(([, id]) => id)
 } catch {
   console.log('Aviso: no se han podido consultar las ramas de origin; puede haber tareas en curso que no aparezcan.\n')
 }

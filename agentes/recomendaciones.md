@@ -2,11 +2,10 @@
 
 ## Orden sugerido
 
-1. **`BASE-01` y `BASE-02`, con un solo agente y antes de repartir trabajo.** El código es muy compacto: más de 450 líneas superan los 300 caracteres y todas las fachadas están en una función. Con varios agentes, los conflictos serían continuos.
-2. **Rendimiento:** la calidad media cumple el presupuesto en La Cova, l'Avinguda y la plaça de Barcelona; en la plaza, con atasco, quedan muy pocas llamadas libres. Tras añadir una fachada, pasa `rendimiento`.
-3. **Fachadas**, una calle por agente, conforme lleguen las fotografías.
-4. **En paralelo desde el principio:** `BASE-03` no choca con nadie una vez hecho el formato; `TRA-01`, `VID-01` y `MAP-01` tocan archivos distintos.
-5. Imagen (`IMG-*`) solo cuando el rendimiento tenga margen.
+1. **Errores que indique el autor**, antes que cualquier mejora.
+2. **`FAC-06` y `FAC-02`**, una calle por agente. Tras cada fachada, pasa `rendimiento`: en media queda poco margen.
+3. **`REN-03`** en cuanto el autor diga cómo va en su móvil: puede cambiar todas las prioridades de imagen.
+4. **Refinar sombras y volumen cercano**, con la tabla de [`ESTADO.md`](ESTADO.md).
 
 ## Trampas conocidas
 
@@ -31,6 +30,15 @@ A las 12 h, prueba `rendimiento`, tras `REN-01`, salvo la plaza, medida seis vec
 | La Cova | Alta | 251–258 y 688.000 | 210 y 662.000 | 350 y 1.000.000 |
 | Avinguda | Media | 272 y 610.000–621.000 | 187–206 y 428.000–447.000 | 220 y 500.000 |
 | Plaça de Barcelona | Media | 324–328 y 696.000–710.000 | 186–217 y 426.000–456.000 con atasco | 220 y 500.000 |
+
+**29/12/2026**, tras el relieve, las fachadas de Borràs y los efectos gráficos (mediana):
+
+| Lugar | Calidad | Llamadas y triángulos |
+|---|---|---|
+| La Cova | Media | 170 y 456.000 |
+| La Cova | Alta | 225 y 784.000 |
+| Avinguda | Media | 202 y 473.000 |
+| Plaça de Barcelona | Media | 203 y 490.000 |
 
 ### Móviles reales
 

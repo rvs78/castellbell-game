@@ -15,7 +15,7 @@
   {
    "id": "EXP-01",
    "titulo": "Ruta del Borràs, búsqueda y primer pase visual",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "vida",
    "prioridad": "alta",
    "que": "Integración transversal solicitada por el autor. Ver agentes/EXP-01.md. Reservar por rama y cerrar solo tras revisión visual.",
@@ -59,7 +59,8 @@
     "edificios",
     "rendimiento"
    ],
-   "dependeDe": []
+   "dependeDe": [],
+   "nota": "Integrada en main con la solicitud de cambios 1. Queda sin comprobar el recorrido continuo a pie: la prueba se teletransporta entre paradas."
   },
   {
    "id": "JUE-01",
@@ -600,30 +601,29 @@
    "nota": "Hechos el 22 y el 24, Cal Mau, la casa de piedra, la tapia y las viviendas hasta la rotonda (borras-est.ts), y del 42 al 78 con la acera sur (borras-oest.ts). Los comercios llevan el oficio y no el nombre: las fotos son de 2019 y el autor aún no ha dicho cuáles siguen abiertos. Falta que el autor reconozca el tramo. El oeste del 78 pasa a FAC-06. Pruebas: limites, edificios, rendimiento, rutinas, pintadas y toques."
   },
   {
- "id": "FAC-06",
- "titulo": "Joaquim Borràs al oeste del 78",
- "estado": "bloqueada",
- "zona": "fachadas",
- "prioridad": "media",
- "que": "Fachadas de Joaquim Borràs desde el 78 hasta el final de la calle. Falta un dato del autor: el número de la casa que hace esquina con la primera travesía después del 78, para casar las fotos libres con el Catastro, y qué comercios siguen abiertos.",
- "aceptacion": [
-  "El autor reconoce el tramo sin leer los rótulos",
-  "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos"
- ],
- "archivos": [
-  "src/places/calles"
- ],
- "pruebas": [
-  "limites",
-  "edificios",
-  "rendimiento"
- ],
- "dependeDe": [
-  "FAC-01"
- ],
-"necesitaDelAutor": "El número de la casa que hace esquina con la primera travesía después del 78 y qué comercios siguen abiertos",
- "flujo": "agentes/flujos/fachada.md"
-},
+   "id": "FAC-06",
+   "titulo": "Joaquim Borràs al oeste del 78",
+   "estado": "pendiente",
+   "zona": "fachadas",
+   "prioridad": "media",
+   "que": "Fachadas de Joaquim Borràs desde el 78 hasta el final de la calle. Referencia: fotos libres de Mapillary de 2019 (tools/referencias/mapillary.py, x de -560 a -230, z de -190 a -30). En ellas se reconocen casas bajas con verja y pilares de ladrillo hacia x=-330, una casa moderna de piedra hacia x=-368, bloques blancos y granates de cuatro plantas entre x=-420 y x=-475, una hilera de casas de ladrillo enfrente y el edificio de ladrillo en la esquina de x=-531. Casa cada una con el Catastro por forma y anchura, no por número. El autor confirma que El Refugi, la pescadería, la tienda de ropa, la academia de inglés y la tienda del final siguen abiertos, y que el veterinario cambió de acera, pero no sabe los números: rotula solo lo que se pueda situar y pregunta el resto.",
+   "aceptacion": [
+    "El autor reconoce el tramo sin leer los rótulos",
+    "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos"
+   ],
+   "archivos": [
+    "src/places/calles"
+   ],
+   "pruebas": [
+    "limites",
+    "edificios",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "FAC-01"
+   ],
+   "flujo": "agentes/flujos/fachada.md"
+  },
   {
    "id": "FAC-02",
    "titulo": "Avinguda de Catalunya: tramo de El Racó",
@@ -1164,7 +1164,7 @@
   {
    "id": "IMG-06",
    "titulo": "Oclusión ambiental y penumbra",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "imagen",
    "prioridad": "alta",
    "que": "Oclusión sin halos y sombras más blandas cuanto más lejos está lo que las da, en calidad alta.",
@@ -1175,7 +1175,8 @@
    ],
    "archivos": [
     "src/world/post.ts",
-    "src/world/lejos.ts"
+    "src/world/lejos.ts",
+    "src/world/penumbra.ts"
    ],
    "pruebas": [
     "rendimiento",
@@ -1183,12 +1184,13 @@
    ],
    "dependeDe": [
     "REN-01"
-   ]
+   ],
+   "nota": "Penumbra del sol que crece con la distancia (penumbra.ts) y oclusión sin rayas en las paredes vistas de refilón. Solo en alta. Qué se puede refinar, en ESTADO.md. Pruebas: rendimiento, cabina, conduccion, limites, edificios y toques."
   },
   {
    "id": "IMG-07",
    "titulo": "Malla densa cerca",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "imagen",
    "prioridad": "alta",
    "que": "Bordillos, aleros y terreno cercano con más detalle, en calidad alta.",
@@ -1198,8 +1200,8 @@
     "La calidad alta, por debajo de [350, 1000]"
    ],
    "archivos": [
-    "src/world/terrain.ts",
-    "src/world/town.ts"
+    "src/world/town.ts",
+    "src/world/cerca.ts"
    ],
    "pruebas": [
     "rendimiento",
@@ -1208,7 +1210,8 @@
    ],
    "dependeDe": [
     "REN-01"
-   ]
+   ],
+   "nota": "Aleros, cornisas y bordillos con volumen (cerca.ts), solo en alta: hasta 11 llamadas y 35.000 triángulos más. El terreno más denso se descarta: el suelo físico son los mismos triángulos. Qué se puede refinar, en ESTADO.md. Pruebas: rendimiento, limites, conduccion y edificios."
   },
   {
    "id": "IMG-08",
