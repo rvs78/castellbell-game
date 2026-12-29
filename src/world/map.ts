@@ -156,8 +156,17 @@ export class WorldMap implements Level {
     this.roads = raw.roads.map(([k, w, n, b, g, p]) => ({ k, w, n, b: !!b, g, p: new Float32Array(p) }))
     for (const r of this.roads) if (r.b) this.addDeck(r)
     this.buildings = raw.buildings.map((a, i) => ({ g: a[0], f: a[1], y: a[2], lo: a[3], r: a.slice(4), m: this.alturas[i] || undefined }))
-    for (const b of this.buildings)
+    // El grupo 334 comparte portal en lo alto de la cuesta. Cada bloque tiene su propia rasante.
+    // Corregirla antes de crear los sólidos para que la cubierta y el choque bajen juntos.
+    for (const b of this.buildings) {
+      if (b.g === 334 && b.f === 4) {
+        const cotas = []
+        for (let j = 0; j < b.r.length; j += 2) cotas.push(this.terrain(b.r[j], b.r[j + 1]))
+        cotas.sort((a, b) => a - b)
+        b.y = cotas[Math.floor(cotas.length / 2)]
+      }
       this.addSolid({ r: b.r, bottom: b.lo - 5, top: b.y + Math.max(b.f * 3 + 2, b.m ? b.m[1] / 10 + 0.3 : 0) })
+    }
     this.doors = raw.doors.map(d => ({ g: d[0], x: d[1], z: d[2], nx: d[3], nz: d[4], y: this.terrain(d[1] + d[3], d[2] + d[4]) }))
     this.places = raw.places.map(p => {
       const i = (placesInfo as PlaceInfo[]).find(q => q.id === p.id)!

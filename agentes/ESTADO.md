@@ -79,6 +79,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 29/12/2026 | MAP-05 | [Inventario y revisión](flujos/actualizar-mapa.md), cinco casas de poniente y corrección de cotas y ventanas del grupo 334. FAC-06 sigue parcial |
 | 29/12/2026 | IMG-07 | Aleros, cornisas y bordillos con volumen cerca, en alta. Terreno denso, descartado |
 | 29/12/2026 | IMG-06 | Penumbra que crece con la distancia y paredes sin rayas de oclusión, en alta |
 | 29/12/2026 | FAC-01 | Joaquim Borràs, del 22 al 78 y acera sur. Falta que el autor lo reconozca |

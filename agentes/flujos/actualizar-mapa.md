@@ -1,0 +1,55 @@
+# Revisar una calle y sus efectos
+
+Trabaja en una rama desde el mapa vigente. Usa las [reglas de grabación](grabar.md) para nuevas referencias. Las imágenes se quedan en `capturas/`, fuera del índice de Git y del directorio público. No incrustes fotografías en el juego. La fuente geométrica son Catastro, ICGC y los datos de vía existentes.
+
+## Del vídeo a la revisión
+
+Con Python 3, OpenCV y NumPy instalados, desde la raíz y con Vite en marcha en otra terminal:
+
+```sh
+python tools/referencias/fotogramas.py capturas/referencias tramo-01 --intervalo 5
+node tools/play.mjs capturas/revision tools/referencias/inventario.mjs landscape
+```
+
+- El primer comando elige la vista más nítida entre tres por intervalo, descarta imágenes casi planas o repetidas y escribe un lote nuevo. Revisa manualmente los saltos y panorámicas. Los tiempos se estiman con la frecuencia media.
+- Abre `capturas/tramo-01/indice.csv` y `capturas/inventario.json`. Busca por vía cercana, x, z, plantas y grupo. La vía más cercana puede ser la trasera. Una marca en MUROS solo indica intervención manual. Un grupo puede incluir varios cuerpos o edificios. Un desfase de base superior a 3 m merece revisión en laderas, sin corregir en masa.
+- Anota tramo, edificio y observación en la copia privada del índice. Confirma los candidatos por forma y ancho en el mapa y con una segunda vista. Si hay dudas, deja el índice vacío. Confirma el local con el autor antes de rotularlo. Las observaciones no se importan automáticamente.
+- Consulta [fachadas](fachada.md) y [mapa](mapa.md). Usa las huellas existentes sin reordenarlas. Para una calle nueva registra su módulo en `src/places/calles/index.ts`. Antes de modificar alturas comprueba que las colisiones partan de la misma cota.
+
+## Doce comprobaciones de imagen
+
+Desglose práctico de IMG-05 a IMG-09. El motor ya aplica los efectos por calidad. La revisión de una calle no necesita duplicar los sombreadores.
+
+| Paso | Efecto | Dónde comparar |
+|---|---|---|
+| 1 | Suciedad procedural | Bajos y zócalos de filera de día, sin manchas repetidas |
+| 2 | Normales de detalle | Ladrillo y pavimento próximos, media y alta |
+| 3 | Rugosidad | Revoco y persianas con luz oblicua, media y alta |
+| 4 | Oclusión | Encuentros entre balcones y fachada, sin halos |
+| 5 | Penumbra | Barandillas y sombra lejana al atardecer, alta |
+| 6 | Volumen cercano | Cornisas y bordillos al caminar, sin cambiar el suelo físico |
+| 7 | Barniz | Coches en lacova, media y alta |
+| 8 | Reflejo planar | riu y piscina en alta, revisar orilla |
+| 9 | Niebla y rayos | riu a primera hora, alta |
+| 10 | Desenfoque | Conducir en alta con y sin el ajuste, comprobar interfaz |
+| 11 | Halos | Farolas a las 22 h, media y alta |
+| 12 | Tonos AgX | Paños blancos de ponent a mediodía, las tres calidades |
+
+Ejemplo en PowerShell. Usa carpetas distintas para la base y el cambio. Las vistas estáticas no prueban movimiento, tráfico, interacción ni rendimiento en móvil real.
+
+```powershell
+$env:SITIOS='ponent,blocs,filera,canto'
+$env:HORAS='12,20,22'
+foreach ($q in 0,1,2) {
+  $env:CALIDAD="$q"
+  node tools/play.mjs capturas/comparacion tools/efectos.mjs landscape
+}
+npm run prueba -- limites edificios aparcabicis mobiliario rendimiento
+```
+
+Para otros tramos agrega cámaras en `tools/efectos.mjs` en coordenadas del juego. En media el presupuesto es 220 llamadas y 500 mil triángulos. En alta son 350 y un millón. Contrasta los mismos puntos, hora y orientación. Si caduca el plazo de 120 s, ejecuta `node tools/play.mjs capturas/medidas tools/pruebas/rendimiento.mjs landscape` y lee el registro completo, incluidos FALLO y ERRORES.
+
+## MAP-05 · 29/12/2026
+
+- Tramo occidental de Joaquim Borràs. Los grupos 322 a 326 se resuelven como cinco casas escalonadas con bajo, pisos y ático. Las proporciones de huecos y materiales son aproximaciones. En el grupo 334 se conservan los cinco bloques de avinguda.ts. La base sigue el terreno de cada uno y las franjas rojas dejan visibles los vidrios.
+- Queda contrastar el tramo completo de FAC-06 y el entorno de El Racó en FAC-02. Verificar sobre el terreno los accesos, cierres y recorridos de acera. No reasignar negocios por el aspecto de un escaparate.

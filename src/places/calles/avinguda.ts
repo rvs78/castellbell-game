@@ -1123,7 +1123,8 @@ export function avinguda(o: Obra) {
         const w = f.w,
           base = map.buildings[i].y - f.y,
           tira = (u: number, a: number) => {
-            f.box(a, f.h + 1, 0.1, u, -1, 0.03, rojo, L.plaster + 1)
+            // La cara exterior debe quedar detrás del marco y del vidrio (5,5 cm).
+            f.box(a, f.h + 1, 0.04, u, -1, 0.023, rojo, L.plaster + 1)
             for (let k = 0; k < 4; k++) {
               const y = base + k * 3 + 0.95
               f.win(u, y, a - 0.3, 1.45, { c: BL, blind: rnd(i + k * 3 + u) * 0.8, bc: '#d9d6cc', bars: k === 0 })
@@ -1139,7 +1140,7 @@ export function avinguda(o: Obra) {
           }
           for (let k = 0; k < 4; k++) if (w > 10) f.win(w * 0.36, base + k * 3 + 1.5, 0.55, 0.6, { c: '#8f8a80' })
         } else if (f.nz < 0) {
-          f.panel(-1, f.h + 1, '#b4694c', L.brick + 1, 0, w * 0.56)
+          f.panel(-1, f.h + 1, '#b4694c', L.brick + 1, 0, w * 0.56, 0.025)
           for (const s of [-1, 1]) {
             tira(s * w * 0.2, 1.5)
             tira(s * w * 0.08, 1.2)

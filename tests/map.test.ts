@@ -102,6 +102,27 @@ describe('mapa', () => {
     expect((m.alturas[88] as number[])[0] / 10).toBeCloseTo(11.8, 0)
     expect((m.alturas[78] as number[])[0] / 10).toBeCloseTo(5.7, 0)
   })
+  it('los bloques del Borràs siguen la cuesta aunque compartan el portal superior', () => {
+    const bloques = m.buildings.filter(b => b.g === 334 && b.f === 4)
+    expect(bloques).toHaveLength(5)
+    expect(m.buildings[712].y - m.buildings[713].y).toBeGreaterThan(2)
+    for (const b of bloques) {
+      const cotas = Array.from({ length: b.r.length / 2 }, (_, k) => m.terrain(b.r[2 * k], b.r[2 * k + 1]))
+      expect(b.y).toBeGreaterThanOrEqual(Math.min(...cotas))
+      expect(b.y).toBeLessThanOrEqual(Math.max(...cotas))
+    }
+  })
+  it('la hilera de poniente conserva los cuerpos del Catastro en su parcela', () => {
+    for (const [j, i] of [677, 682, 687, 692, 697].entries()) {
+      const cuerpos = [i + 3, i, i + 1].map(k => m.buildings[k])
+      expect(cuerpos.map(b => b.f)).toEqual([1, 3, 4])
+      for (const b of cuerpos) {
+        expect(b.g).toBe(322 + j)
+        expect(b.r[0]).toBeGreaterThan(-460)
+        expect(b.r[0]).toBeLessThan(-420)
+      }
+    }
+  })
   it('el río siempre desciende', () => {
     const l = m.raw.water.lev
     for (let i = 1; i < l.length; i++) expect(l[i]).toBeLessThanOrEqual(l[i - 1])

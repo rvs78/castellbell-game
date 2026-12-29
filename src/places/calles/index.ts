@@ -9,6 +9,7 @@ import { plazaBarcelona } from './plaza-barcelona'
 import { avinguda } from './avinguda'
 import { borrasEst } from './borras-est'
 import { borrasOest } from './borras-oest'
+import { ponent } from './ponent'
 
 /** Cada calle empieza en una zona propia. */
 export const CALLES: Calle[] = [
@@ -21,4 +22,5 @@ export const CALLES: Calle[] = [
   avinguda,
   borrasEst,
   borrasOest,
+  ponent,
 ]

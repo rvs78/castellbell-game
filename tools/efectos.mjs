@@ -8,15 +8,23 @@ const SITIOS = {
     avinguda: [104, -30, 1.7, 60, -46, 1],
     placa: [148.5, 2.5, 1.7, 141, -16, 1],
     aire: [30, -20, 30, -60, -100, 0],
+    ponent: [-457, -150, 1.7, -441, -163, 5],
+    blocs: [-460, -154, 1.7, -474, -178, 5],
+    filera: [-443, -150, 1.7, -448, -135, 2.5],
+    canto: [-526, -196, 1.7, -533, -215, 3],
     riu: null, // sobre el agua, se calcula con el cauce
   },
   lista = (process.env.SITIOS ?? Object.keys(SITIOS).join()).split(','),
   horas = (process.env.HORAS ?? '12,20,22').split(',').map(Number),
   q = Number(process.env.CALIDAD ?? 2)
+if (lista.some(s => !Object.hasOwn(SITIOS, s))) throw new Error('SITIOS contiene un punto desconocido')
+if (![0, 1, 2].includes(q)) throw new Error('CALIDAD debe ser 0, 1 o 2')
+if (horas.some(h => !Number.isFinite(h) || h < 0 || h >= 24)) throw new Error('HORAS fuera del día')
 export default async (p, foto) => {
   await start(p)
   await p.evaluate(q => {
     document.querySelector('#hud').style.opacity = 0
+    document.querySelector('[aria-label="Exportar el mapa a GLB"]')?.remove()
     game.step = () => {}
     window.V = null
     const c = game.camera
@@ -25,6 +33,7 @@ export default async (p, foto) => {
       game.cam.position.set(...V.slice(0, 3))
       game.cam.lookAt(...V.slice(3))
     }
+    game.state.d.quality = q
     game.setQuality(q)
   }, q)
   // las láminas y la luz rebotada llegan por la red
@@ -49,18 +58,16 @@ export default async (p, foto) => {
           }
           game.state.d.hour = h
           await new Promise(r => setTimeout(r, 2500))
-          // coste medio de un fotograma, con la tarjeta simulada: solo sirve para comparar
-          const g = game.r.getContext(),
-            t = performance.now()
-          for (let i = 0; i < 6; i++) {
-            game.post.render(game.scene, game.cam, game.quality, 0, 0.3)
-            g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4))
-          }
+          // Medir la pasada real para conservar hora, cielo, reflejos y descarte de objetos.
+          const cuadro = () => new Promise(fin => requestAnimationFrame(fin))
+          await cuadro()
+          const t = performance.now()
+          for (let i = 0; i < 6; i++) await cuadro()
           return (performance.now() - t) / 6
         },
         [SITIOS[s], h],
       )
-      await foto(`${s}-${h}`)
-      console.log(`  ${Math.round(ms)} ms por fotograma`)
+      await foto(`${s}-${h}-q${q}`)
+      console.log(`  ${Math.round(ms)} ms entre fotogramas`)
     }
 }

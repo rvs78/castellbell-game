@@ -1,48 +1,85 @@
-"""Saca fotogramas nítidos de un vídeo propio, con su marca de tiempo y, si hay recorrido, su posición en el mapa del juego.
-Uso: python3 tools/referencias/fotogramas.py <vídeo> <carpeta_fuera_del_repositorio> [--cada 1.5] [--gpx recorrido.gpx --inicio 2027-01-05T10:32:00Z]
-Solo para grabaciones hechas por el autor: ni Google Maps ni Street View. Necesita opencv-python-headless.
-De cada intervalo guarda el fotograma menos movido y descarta los casi iguales al anterior. Escribe indice.csv."""
-import argparse, csv, datetime as dt, math, os, sys, xml.etree.ElementTree as ET
-import cv2, numpy as np
-LA, LO = 41.6290, 1.8620; KX, KZ = 111320 * math.cos(math.radians(LA)), 111132 # el mismo origen que bake.py
-p = argparse.ArgumentParser(); p.add_argument('video'); p.add_argument('carpeta'); p.add_argument('--cada', type=float, default=1.5)
-p.add_argument('--gpx'); p.add_argument('--inicio', help='hora UTC en que empieza el vídeo'); a = p.parse_args()
-raiz = os.path.realpath(os.path.join(os.path.dirname(__file__), '../..'))
-if os.path.commonpath([raiz, os.path.realpath(a.carpeta)]) == raiz: sys.exit('La carpeta debe quedar fuera del repositorio: es público.')
-if bool(a.gpx) != bool(a.inicio): sys.exit('--gpx e --inicio van juntos.')
-hora = lambda s: dt.datetime.fromisoformat(s.replace('Z', '+00:00')).timestamp()
-ruta = []
-if a.gpx:
-    for e in ET.parse(a.gpx).iter():
-        if e.tag.endswith('trkpt'):
-            t = next((c.text for c in e if c.tag.endswith('time')), None)
-            if t: ruta.append((hora(t), float(e.get('lat')), float(e.get('lon'))))
-    ruta.sort()
-def lugar(t):
-    "Latitud, longitud y coordenadas del juego (x este, z sur), o vacío si el recorrido no cubre ese instante."
-    if not ruta: return [''] * 4
-    k = hora(a.inicio) + t; R = np.array(ruta)
-    if not R[0, 0] <= k <= R[-1, 0]: return [''] * 4
-    la, lo = np.interp(k, R[:, 0], R[:, 1]), np.interp(k, R[:, 0], R[:, 2])
-    return [round(la, 6), round(lo, 6), round((lo - LO) * KX, 1), round(-(la - LA) * KZ, 1)]
-v = cv2.VideoCapture(a.video)
-if not v.isOpened(): sys.exit('No se puede abrir el vídeo.')
-os.makedirs(a.carpeta, exist_ok=True); filas, mejor, tramo, previo = [], None, 0, None
-def guarda():
-    global previo
-    if mejor is None: return
-    _, t, f, mini = mejor
-    if previo is not None and np.abs(mini.astype(int) - previo).mean() < 3: return
-    previo = mini.astype(int); n = f'{int(t // 60):02d}m{t % 60:04.1f}s.jpg'
-    cv2.imwrite(os.path.join(a.carpeta, n), f, [cv2.IMWRITE_JPEG_QUALITY, 90]); filas.append([n, round(t, 2), *lugar(t)])
-fps, i = v.get(cv2.CAP_PROP_FPS) or 30, 0
-while True:
-    ok, f = v.read()
-    if not ok: break
-    t = v.get(cv2.CAP_PROP_POS_MSEC) / 1000 or i / fps; i += 1
-    if int(t / a.cada) != tramo: guarda(); mejor, tramo = None, int(t / a.cada)
-    mini = cv2.resize(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY), (320, 180), interpolation=cv2.INTER_AREA); q = cv2.Laplacian(mini, cv2.CV_64F).var()
-    if mejor is None or q > mejor[0]: mejor = (q, t, f, mini)
-guarda()
-with open(os.path.join(a.carpeta, 'indice.csv'), 'w', newline='') as h: w = csv.writer(h); w.writerow(['archivo', 'segundo', 'lat', 'lon', 'x', 'z']); w.writerows(filas)
-print(len(filas), 'fotogramas de', i)
+"""Selección privada de vistas de calle. Requiere Python 3, OpenCV y NumPy."""
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+
+def vistas(video, intervalo):
+    lector = cv2.VideoCapture(str(video))
+    try:
+        fps = lector.get(cv2.CAP_PROP_FPS)
+        total = int(lector.get(cv2.CAP_PROP_FRAME_COUNT))
+        if not lector.isOpened() or not math.isfinite(fps) or fps <= 0 or total <= 0:
+            raise ValueError(f"No se puede medir {video.name}")
+        paso = max(1, round(fps * intervalo))
+        anterior = None
+        for inicio in range(0, total, paso):
+            mejor = None
+            # Tres candidatos por intervalo. Se comparan miniaturas sin los bordes.
+            for fraccion in (0.25, 0.5, 0.75):
+                numero = inicio + int(min(paso, total - inicio) * fraccion)
+                lector.set(cv2.CAP_PROP_POS_FRAMES, numero)
+                ok, imagen = lector.read()
+                if not ok:
+                    continue
+                h, w = imagen.shape[:2]
+                centro = imagen[h // 5:4 * h // 5, w // 8:7 * w // 8]
+                gris = cv2.cvtColor(cv2.resize(centro, (320, 160), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+                if gris.std() < 12:
+                    continue
+                foco = cv2.Laplacian(gris, cv2.CV_32F).var()
+                if mejor is None or foco > mejor[0]:
+                    mejor = foco, numero, imagen, gris
+            if mejor is None:
+                continue
+            foco, numero, imagen, gris = mejor
+            if anterior is not None and cv2.absdiff(anterior, gris).mean() < 6:
+                continue
+            anterior = gris
+            yield numero, round(numero / fps, 3), round(float(foco), 1), imagen
+    finally:
+        lector.release()
+
+
+def extraer(ruta, salida, intervalo):
+    if not math.isfinite(intervalo) or intervalo <= 0:
+        raise ValueError("El intervalo debe ser positivo")
+    videos = sorted(p for p in ruta.iterdir() if p.is_file() and p.suffix.lower() in {'.mp4', '.mov', '.m4v'})
+    if not videos:
+        raise ValueError("No hay vídeos")
+    salida.mkdir(parents=True, exist_ok=False)
+    fuentes = {}
+    with (salida / 'indice.csv').open('w', encoding='utf-8', newline='') as archivo:
+        tabla = csv.writer(archivo)
+        tabla.writerow(['vista', 'video', 'fotograma', 'segundos', 'nitidez', 'tramo', 'edificio', 'observacion'])
+        for i, video in enumerate(videos, 1):
+            fuentes[str(i)] = video.name
+            contador = 0
+            for n, segundos, foco, imagen in vistas(video, intervalo):
+                clave = f'v{i}-{n:07d}'
+                if not cv2.imwrite(str(salida / (clave + '.jpg')), imagen, [cv2.IMWRITE_JPEG_QUALITY, 90]):
+                    raise OSError(clave)
+                tabla.writerow([clave, i, n, segundos, foco, '', '', ''])
+                contador += 1
+            if not contador:
+                raise ValueError(f"Sin muestras utilizables en {video.name}")
+            print(f'Vídeo {i}: {contador} vistas')
+    (salida / 'fuentes.json').write_text(json.dumps(fuentes, ensure_ascii=False), encoding='utf-8')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('carpeta', type=Path)
+    parser.add_argument('lote', help='Nombre de carpeta nueva dentro de capturas/')
+    parser.add_argument('--intervalo', type=float, default=5)
+    args = parser.parse_args()
+    base = Path(__file__).resolve().parents[2] / 'capturas'
+    destino = (base / args.lote).resolve()
+    if destino.parent != base.resolve():
+        parser.error('El lote debe ser un nombre simple')
+    extraer(args.carpeta, destino, args.intervalo)

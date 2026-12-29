@@ -69,6 +69,11 @@ export async function luzRebotada(on: boolean) {
   if (!on) return
   rebote ??= load('rebote.dat').then(
     b => {
+      // Un servidor estático puede responder con index.html y estado 200 si falta el mapa.
+      if (b.byteLength !== 512 * 512 * 4) {
+        console.warn('Sin luz rebotada: tamaño de textura incorrecto')
+        return
+      }
       const t = new THREE.DataTexture(new Uint8Array(b), 512, 512)
       t.minFilter = t.magFilter = THREE.LinearFilter
       t.needsUpdate = true

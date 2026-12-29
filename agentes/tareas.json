@@ -622,7 +622,8 @@
    "dependeDe": [
     "FAC-01"
    ],
-   "flujo": "agentes/flujos/fachada.md"
+   "flujo": "agentes/flujos/fachada.md",
+   "nota": "MAP-05 cubre los grupos 322 a 326 y corrige el 334. Revisar el resto del tramo, los accesos y el reconocimiento con el autor."
   },
   {
    "id": "FAC-02",
@@ -1412,6 +1413,43 @@
     "JUE-07"
    ],
    "nota": "El autor confirmó sobre un plano numerado que el edificio 60 es el correcto. No ha hecho falta mover nada."
+  },
+  {
+   "id": "MAP-05",
+   "titulo": "Inventario de fachadas y primera revisión del oeste del Borràs",
+   "estado": "hecha",
+   "zona": "mapa",
+   "prioridad": "alta",
+   "que": "Preparar vistas privadas, detectar cuerpos sin personalizar y revisar las cotas y materiales al oeste del 78.",
+   "aceptacion": [
+    "Inventario del mapa activo con coordenadas, grupo y desfase de cota",
+    "Fotogramas locales con índice temporal y sin imágenes públicas",
+    "Comparación de fachadas por calidad y prueba de las cotas del grupo 334"
+   ],
+   "archivos": [
+    "src/places/calles/avinguda.ts",
+    "src/world/map.ts",
+    "src/places/calles/index.ts",
+    "src/places/calles/ponent.ts",
+    "tools/efectos.mjs",
+    "tools/referencias/fotogramas.py",
+    "tools/referencias/inventario.mjs",
+    "tests/map.test.ts",
+    "src/world/surface.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "edificios",
+    "aparcabicis",
+    "mobiliario",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "MAP-04",
+    "FAC-01"
+   ],
+   "flujo": "agentes/flujos/actualizar-mapa.md",
+   "nota": "Revisión parcial de FAC-06. Las vistas no se convierten en texturas ni se deducen comercios automáticamente."
   }
  ]
 }

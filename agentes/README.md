@@ -23,6 +23,7 @@ La [memoria EXP-01](EXP-01.md) recoge las fuentes visuales y el contrato de la R
 | [`probar.md`](flujos/probar.md) | Siempre, antes de entregar |
 | [`publicar.md`](flujos/publicar.md) | Al incorporar cambios y si falla la publicación |
 | [`fachada.md`](flujos/fachada.md) | Modelar un edificio a partir de fotografías |
+| [`actualizar-mapa.md`](flujos/actualizar-mapa.md) | Selección local de fotogramas, inventario del mapa y doce comprobaciones de imagen |
 | [`grabar.md`](flujos/grabar.md) | El autor: grabar calles como referencia |
 | [`vehiculo.md`](flujos/vehiculo.md) | Añadir o corregir un coche, moto o bici |
 | [`escena-vecinal.md`](flujos/escena-vecinal.md) | Dar una rutina nueva a los vecinos |
