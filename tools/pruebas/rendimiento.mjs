@@ -1,6 +1,7 @@
-// Coste de dibujo por calidad y por grupo. Falla si la calidad media, la de los móviles, se sale del presupuesto.
+// Coste de dibujo por calidad y por grupo. Falla si la calidad media, la de los móviles, o la alta se salen de su presupuesto.
 import { start } from './lib.mjs'
-const PRESUPUESTO = [220, 500]
+const PRESUPUESTO = [220, 500],
+  ALTA = [350, 1000]
 /** [nombre, x, z, hacia x, hacia z] */
 const SITIOS = [
   ['lacova', null],
@@ -97,7 +98,7 @@ export default async (p, foto) => {
             console.log(`   ${k.padEnd(20)} imagen ${a.toFixed(0).padStart(4)}  sombra ${b.toFixed(0).padStart(4)}  llamadas ${n}`)
         if (c > PRESUPUESTO[0] || t > PRESUPUESTO[1]) mal.push(`${s[0]}: ${c} llamadas y ${t} mil`)
         await foto(s[0])
-      }
+      } else if (q === 2 && (c > ALTA[0] || t > ALTA[1])) mal.push(`${s[0]} en alta: ${c} llamadas y ${t} mil`)
     }
   }
   await p.evaluate(() => game.setQuality(0))

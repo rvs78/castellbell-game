@@ -34,6 +34,7 @@ import { cambia as cambiaArma } from './systems/arsenal'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Post } from './world/post'
 import { Grass, Balconies } from './world/detail'
+import { SombraLejana } from './world/lejos'
 import { surf, loadSurfaces, vitrina } from './world/surface'
 import { abierto } from './systems/horario'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
@@ -172,6 +173,8 @@ export class Game {
     this.chispa = new Fireworks(this.scene, 0.11)
     this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group)
     this.scene.add(this.grass.mesh, this.balconies.group, this.mapGroup, this.forest.group, this.life.group)
+    this.lejana = new SombraLejana(this.scene, this.sky.sun, [this.mapGroup, this.forest.group])
+    this.setQuality(this.quality)
     this.ui.bake(m)
     this.me = new Hero(heroLook(0))
     this.me.root.visible = false
@@ -193,6 +196,7 @@ export class Game {
     const p = this.map.place(id)
     return Math.hypot(p.x - this.x, p.z - this.z)
   }
+  private lejana?: SombraLejana
   setQuality(q: number) {
     this.quality = q
     this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q]))
@@ -208,6 +212,7 @@ export class Game {
       sh.map = null
     }
     this.sky.fog.far = [2600, 3600, 4200][q]
+    this.lejana?.ajusta(q > 1)
   }
   private resize() {
     this.r.setSize(innerWidth, innerHeight, false)
@@ -1387,6 +1392,7 @@ export class Game {
         this.sky.sun.target.position.set(this.x, this.map.place('ajuntament').y, this.z)
         this.sky.sun.position.sub(this.cam.position).add(this.sky.sun.target.position)
       }
+      this.lejana?.update(this.r)
       const n = night.value
       vitrina.uNoche.value = n
       vitrina.uAbre.value = !this.state || abierto({ id: '', kind: 'shop' }, this.state.d.day, this.state.d.hour) ? 1 : 0

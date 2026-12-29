@@ -997,7 +997,7 @@
   {
    "id": "IMG-01",
    "titulo": "Sombras en cascada y texturas de 1K cerca",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "imagen",
    "prioridad": "baja",
    "que": "Solo en calidad alta.",
@@ -1015,7 +1015,8 @@
    ],
    "dependeDe": [
     "REN-01"
-   ]
+   ],
+   "nota": "src/world/lejos.ts: segunda cascada de sombras hasta 170 m, solo en alta, sin lo que se mueve; se rehace cada 14 m o al girar el sol. Las texturas de 1K se probaron y se descartaron: a distancia de juego no se distinguen y costaban 9 MB de descarga y unos 220 MB de gráfica."
   },
   {
    "id": "IMG-02",
