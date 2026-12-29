@@ -2,7 +2,7 @@
  * Colores y huecos según fotos libres de Mapillary de 2019. Lo que ninguna foto muestra se deja sobrio. */
 import * as THREE from 'three'
 import { GLASS, L, METAL } from '../../world/surface'
-import { Fachada, IRON } from '../fachada'
+import { FONT, Fachada, IRON } from '../fachada'
 import { frente } from '../ajustes'
 import { MUROS, type Obra } from './comun'
 
@@ -159,7 +159,7 @@ export function ponentEst(o: Obra) {
   // ---- De la esquina con local al 78 ----
   o.zona()
   {
-    // esquina con local: carpintería de madera, aplacado claro y vuelo con antepecho macizo
+    // esquina con local: carpintería de madera, aplacado claro y vuelo con antepecho macizo. Es la tienda del final de la calle
     const f = medida(774, NORD2, '#e6dfcc'),
       w = f.w
     f.panel(-1, 3.8, '#d9cfb8', L.concrete + 1)
@@ -169,6 +169,13 @@ export function ponentEst(o: Obra) {
     f.door(w * 0.28, 1.3, 2.4, '#c9ccca', { glass: true })
     f.box(w + 0.2, 0.28, 1.15, 0, 2.85, 0.5, PIEDRA, L.concrete + 1)
     f.box(w + 0.2, 0.7, 0.12, 0, 3.12, 1.02, PIEDRA, L.plaster + 1)
+    f.text('queviures', 300, 2.1, 0.32, -w * 0.2, 2.72, 1.09, (g, W, H) => {
+      g.fillStyle = '#2f5a3c'
+      g.fillRect(0, 0, W, H)
+      g.fillStyle = '#f6f1e2'
+      g.font = `600 ${Math.round(H * 0.66)}px ${FONT}`
+      g.fillText('QUEVIURES', W / 2, H / 2 + 2, W * 0.92)
+    })
     for (const u of [-w * 0.25, w * 0.25]) f.win(u, 3.13, 2, 2.2, { c: '#4a3a30', blind: 0.75, bc: '#6b5a4a' })
     f.cornice(f.h - 0.1, PIEDRA, 0.5)
   }
@@ -188,9 +195,10 @@ export function ponentEst(o: Obra) {
   const estret = casa(789, NORD2, { c: '#eee9dc', n: 3, e: 2, d: 1, b: 1, reja: true })
   estret.panel(estret.h - 1.5, 1.3, '#b3694a', L.brick + 1)
   casa(787, NORD2, { c: '#dcc79c', n: 4, e: 4, d: 1, b: 1, reja: true })
-  casa(785, NORD2, { c: '#e3d6b8', n: 2, e: 3, d: 0 })
-  casa(783, NORD2, { c: '#d6c4a4', n: 2, e: 2, d: 1, b: 1 })
-  casa(781, NORD2, { c: '#efe8d6', n: 3, e: 2, d: 0, b: 1 })
+  casa(785, NORD2, { c: '#dfb98c', n: 2, e: 3, d: 0 })
+  // 88, 86 y 84: ocre, blanca y crema, según las fotos de 2019
+  casa(783, NORD2, { c: '#eeebe2', n: 2, e: 2, d: 1, b: 1 })
+  casa(781, NORD2, { c: '#ecd5a4', n: 3, e: 2, d: 0, b: 1 })
 
   // ---- Acera sur, de los bloques de ladrillo a la villa ----
   o.zona()

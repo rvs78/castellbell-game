@@ -258,6 +258,7 @@ export function ajustar(m: WorldMap) {
     ['forn', 0, 0, -0.35, 0.94, 27],
     ['estanc', 0, 0, 0.33, -0.944, 7],
     ['peixos', 0, 0, 0.33, -0.944, 6],
+    ['queviures', 0, 0, -0.18, 0.98, 364],
     ['cap', -14.35, -119.75, 0.3, 0.954, 75],
     ['padel', PADEL.x - 7.4 * Math.sin(PADEL.a), PADEL.z - 7.4 * Math.cos(PADEL.a), -Math.sin(PADEL.a), -Math.cos(PADEL.a), 0],
     ['casa', CASA.x, CASA.z + 1.6, 0, 1, 0],
@@ -379,6 +380,8 @@ export function ajustar(m: WorldMap) {
   // Riera, en el 45-47; Peixos 92, a dos puertas, en el 49
   put('estanc', 29, 0.55)
   put('peixos', 27, 1.58)
+  // la tienda del final: esquina de la calle siguiente al callejón
+  put('queviures', 774, -frente(m, 774, [-0.18, 0.98]).w * 0.2, [-0.18, 0.98])
   const s = m.places.find(o => o.id === 'cap')!
   s.y = m.terrain(s.x + s.nx * 1.5, s.z + s.nz * 1.5)
   for (const [i, f] of [

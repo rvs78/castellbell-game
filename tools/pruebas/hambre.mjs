@@ -119,6 +119,21 @@ export default async (p, shot) => {
   ok('Peixos 92 vende pescado', await D(() => !!game.state.d.bag.sardines))
   await D(() => game.act.leave())
   await p.waitForFunction(() => !game.room && game.mode === 'walk')
+  // tienda del final de la calle
+  await D(() => at('queviures', 1.2))
+  await boton('Entrar en la tienda')
+  await p.waitForFunction(() => game.room && game.mode === 'walk')
+  await p.waitForTimeout(700)
+  await shot('queviures')
+  await D(() => {
+    game.x = 0
+    game.z = 1.4
+  })
+  await boton('Fruta')
+  await elige('Manzanas')
+  ok('la tienda del final vende fruta', await D(() => !!game.state.d.bag.pomes))
+  await D(() => game.act.leave())
+  await p.waitForFunction(() => !game.room && game.mode === 'walk')
   // centro médico
   await D(() => {
     at('cap', 1)

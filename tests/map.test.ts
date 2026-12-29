@@ -140,12 +140,12 @@ describe('mapa', () => {
     expect(m.blocked(p.x + p.nx * 0.8, p.z + p.nz * 0.8, 0.35, m.terrain(p.x, p.z))).toBe(false)
     for (const i of [625, 634, 644, 1087]) expect(m.buildings[i].patio).toBe(true)
   })
-  it('Riera ocupa el 45-47 y Peixos 92 queda a dos puertas, con la acera libre', () => {
+  it('Riera, Peixos 92 y la tienda del final tienen la puerta libre', () => {
     const r = m.place('estanc'),
       p = m.place('peixos')
     expect(r.name).toBe('Riera')
     expect(Math.hypot(r.x - p.x, r.z - p.z)).toBeLessThan(26)
-    for (const q of [r, p])
+    for (const q of [r, p, m.place('queviures')])
       for (const d of [0.7, 1.2]) {
         const x = q.x + q.nx * d,
           z = q.z + q.nz * d

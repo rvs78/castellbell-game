@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { boxRing, rnd } from '../../world/map'
 import { GLASS, L, METAL } from '../../world/surface'
 import { FONT, type Fachada, IRON, arco } from '../fachada'
+import { TIENDAS } from '../tienda'
 import { MUROS, type Obra } from './comun'
 
 type P2 = [number, number]
@@ -215,13 +216,28 @@ export function borrasOest(o: Obra) {
   {
     const f = casa(106, CAL)
     f.plinth(0.55, '#cfcdc6', L.concrete + 1)
-    tijera(f, f.w * 0.14, f.w * 0.5, 2.3, 0.35)
+    // botiga de roba, situada por el autor; escaparate aproximado
+    f.box(f.w * 0.5, 2.3, 0.05, f.w * 0.14, 0.35, 0.03, '#14181a', GLASS)
+    f.box(f.w * 0.5 + 0.12, 0.1, 0.12, f.w * 0.14, 0.28, 0.05, '#e4e2da', METAL)
+    f.box(0.05, 2.3, 0.08, f.w * 0.14, 0.35, 0.05, '#e4e2da', METAL)
+    for (const [k, c] of [
+      [-0.55, '#b8283a'],
+      [0.5, '#2f4d7d'],
+    ] as const) {
+      f.box(0.36, 0.62, 0.03, f.w * 0.14 + k, 1.15, 0.07, c)
+      f.box(0.3, 0.6, 0.03, f.w * 0.14 + k, 0.55, 0.07, '#23272e')
+    }
+    rotulo(f, 'roba', 'ROBA', f.w * 0.5, 0.3, f.w * 0.14, 2.86, 0.1, '#ffffff', '#7a3f5c')
+    {
+      const [x, z] = f.at(f.w * 0.14, 1.2)
+      TIENDAS[1] = { x, z }
+    }
     f.door(-f.w * 0.34, 0.8, 2.3, '#a9bccb', { step: '#8a8987' })
     placa(f, -f.w * 0.34, '64', 2.62)
     balcon(f, 0.1, 3.5, 2.2, '#bdb9ad', '#9dbdac', 0.9, '#a9c9b6')
     f.eave(f.h - 0.1, TEJA)
   }
-  // ---- 66 y 68: casa ocre de tres plantas ----
+  // ---- 66: casa ocre de tres plantas ----
   {
     const f = casa(108, '#dfc690'),
       e = f.w / 2
@@ -242,7 +258,7 @@ export function borrasOest(o: Obra) {
     f.pipe(e - 0.12, f.h, '#d9a850')
   }
   zona()
-  // ---- 70: perruqueria en casa de piedra ----
+  // ---- 68: perruqueria en casa de piedra; el número lo confirma el autor ----
   {
     const f = casa(109, '#b39c72', 0.97),
       w = f.w
@@ -256,7 +272,7 @@ export function borrasOest(o: Obra) {
     f.win(0, 6.75, 0.95, 1.2, { c: '#5b4030', trim: '#a08a62' })
     f.eave(f.h - 0.1, TEJA)
   }
-  // ---- 72: puerta de color turquesa ----
+  // ---- 70: puerta de color turquesa ----
   {
     const f = casa(112, '#e8d6b4'),
       w = f.w
@@ -268,7 +284,7 @@ export function borrasOest(o: Obra) {
     f.eave(f.h - 0.1, TEJA)
     f.pipe(-w / 2 + 0.1, f.h)
   }
-  // ---- 74 ----
+  // ---- 72 ----
   {
     const f = casa(114, '#edd9b6')
     f.panel(0, 3.1, '#e9ac72')
@@ -278,7 +294,7 @@ export function borrasOest(o: Obra) {
     for (const u of [-1.4, 1.4]) f.win(u, 3.85, 1, 1.45, { c: '#5b4030', trim: '#f0e2c6', blind: 0.5 })
     f.eave(f.h - 0.1, TEJA)
   }
-  // ---- 76: piedra vista, con tienda y toldo amarillo ----
+  // ---- 74 y 76: piedra vista, con tienda y toldo amarillo ----
   {
     const f = casa(812, '#c3ab7e', 0.97),
       e = f.w / 2,
@@ -324,6 +340,57 @@ export function borrasOest(o: Obra) {
     for (const u of [-0.3, -e + 1.3]) f.win(u, 6.8, 0.9, 1.25, { c: '#e4e2dc', blind: 0.5 })
     f.eave(f.h - 0.1, TEJA)
   }
+  zona()
+  // ---- 80: oficina de Correus. Rótulo de texto sobre amarillo, sin emblema ----
+  {
+    const f = casa(817, CAL),
+      e = f.w / 2
+    f.plinth(1, '#cdd2d4', L.concrete + 1)
+    f.box(1.7, 2.6, 0.06, e - 2.1, 0, 0.04, '#e9e7e0', METAL)
+    for (const [y, h] of [
+      [0.35, 0.85],
+      [1.3, 0.8],
+      [2.2, 0.35],
+    ])
+      f.box(0.95, h, 0.05, e - 2.1, y, 0.09, '#12181b', GLASS)
+    f.box(1.9, 0.04, 0.9, e - 2.1, 0, 0.3, '#c07a4e', L.losa + 1)
+    rotulo(f, 'correus', 'CORREUS', 1.5, 0.42, e - 2.1, 3, 0.12, '#1f3f7a', '#f2c230')
+    f.box(0.05, 0.75, 0.6, e - 0.75, 2.05, 0.35, '#f2c230', METAL)
+    f.door(e - 4.3, 0.9, 2.3, '#8a8d8e', { step: '#a8643c' })
+    f.shutter(-e + 2.2, 1.9, 2.7, '#6d7276')
+    for (const u of [e - 2.3, -e + 2.4]) balcon(f, u, 3.55, 1.9, '#cfccc2', '#8a8f92', 0.6)
+    f.win(0, 4, 0.9, 1.3, { c: '#e4e2dc', blind: 0.5 })
+    for (const u of [e - 2.3, 0, -e + 2.4]) f.win(u, 6.8, 0.9, 1.25, { c: '#e4e2dc', blind: 0.4 })
+    f.eave(f.h - 0.1, TEJA)
+    f.pipe(e - 0.1, f.h, '#8f9396')
+  }
+  // ---- 82: portal acristalado blanco bajo arco rebajado ----
+  {
+    const f = casa(821, '#cdb891', 0.4),
+      e = f.w / 2
+    f.plinth(0.5, '#a39a86', L.stone + 1)
+    f.panel(0, 3.3, '#e9e6dc', L.plaster + 1, e - 1.9, 3.4)
+    f.win(e - 1.9, 0.15, 2.2, 2.85, { arch: 0.3, c: '#f1efe9' })
+    f.box(2.2, 0.08, 0.1, e - 1.9, 1.35, 0.1, '#f1efe9', METAL)
+    f.door(-0.4, 0.95, 2.35, '#3a4146', { trim: '#a08a62' })
+    f.win(-e + 1.6, 1.05, 0.95, 1.4, { c: '#4a4f55', bars: true })
+    for (const u of [e - 1.9, -e + 2]) balcon(f, u, 3.5, 1.9, '#bdb09a', '#5b4030', 0.5)
+    f.eave(f.h - 0.1, TEJA)
+    f.pipe(-e + 0.1, f.h, '#8f9396')
+  }
+  // ---- casa de revoco viejo, esquina con el callejón ----
+  {
+    const f = casa(809, '#b7a17a', 0.6),
+      e = f.w / 2
+    f.plinth(0.8, '#9c8b6c', L.stone + 1)
+    f.box(0.9, 2.5, 0.05, e - 1.4, 0.1, 0.04, '#2f4a56', GLASS)
+    f.box(2.3, 2.7, 0.06, -e + 3, 0, 0.05, '#76858c', METAL)
+    f.box(0.04, 2.7, 0.08, -e + 3, 0, 0.06, '#4f5b61', METAL)
+    f.win(0.6, 1.1, 0.95, 1.3, { c: '#5b4030', bars: true })
+    for (const u of [-e * 0.55, 0.1, e * 0.6]) f.win(u, 3.9, 0.95, 1.35, { c: '#5b4030', blind: 0.5, sill: '#cbbf9f' })
+    f.eave(f.h - 0.1, TEJA)
+  }
+  zona()
   // ---- acera sur: sigue la hilera de tres plantas, con dos franjas de ladrillo ----
   const S: P2 = [-P.nx, -P.nz]
   for (const [i, muro, n] of [

@@ -21,6 +21,7 @@ const PROPIOS = new Set([
   'forn',
   'estanc',
   'peixos',
+  'queviures',
   'bonarea',
   'taller',
   'farmacia',

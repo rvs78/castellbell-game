@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { boxRing, inPoly } from '../../world/map'
 import { L, METAL, SMOOTH } from '../../world/surface'
 import { COBERTA, ESCOLA, TERRAZA } from '../ajustes'
-import { Fachada } from '../fachada'
+import { FONT, Fachada } from '../fachada'
 import { utiles } from '../suelo'
 import type { Obra } from './comun'
 
@@ -15,6 +15,14 @@ export function equipaments(o: Obra) {
   const solido = (f: Fachada, u: number, v: number, hu: number, hv: number, abajo: number, arriba: number) => {
     const [x, z] = f.at(u, v)
     map.addSolid({ r: boxRing(x, z, hu, hv, f.ry), bottom: f.y + abajo, top: f.y + arriba })
+  }
+
+  /** Distancia de la entrada del instituto a un lado de su cierre. */
+  const lejos = (i: number) => {
+    const n = ESCOLA.length,
+      [x, z, X, Z] = [ESCOLA[i * 2], ESCOLA[i * 2 + 1], ESCOLA[(i * 2 + 2) % n], ESCOLA[(i * 2 + 3) % n]],
+      t = Math.min(1, Math.max(0, ((-495 - x) * (X - x) + (-279.5 - z) * (Z - z)) / ((X - x) ** 2 + (Z - z) ** 2)))
+    return Math.hypot(x + (X - x) * t + 495, z + (Z - z) * t + 279.5)
   }
 
   // ---- pista cubierta: cubierta blanca a un agua sobre pórticos, abierta por los lados ----
@@ -165,6 +173,28 @@ export function equipaments(o: Obra) {
       for (let h = 0.6; h < 1.9; h += 0.26) f.box(w, 0.014, 0.014, 0, h, 0, '#4f7a61', METAL, 0, p)
       choque(a, b, w / 2, 0.12, f.ry, 1.9)
     }
+  }
+
+  // rótulo junto a la entrada, en la malla; solo el oficio y el municipio
+  {
+    const [a, b] = [-495, -279.5],
+      j = [...Array(ESCOLA.length / 2).keys()].reduce((p, q) => (lejos(q) < lejos(p) ? q : p)) * 2,
+      k = (j + 2) % ESCOLA.length,
+      l = Math.hypot(ESCOLA[k] - ESCOLA[j], ESCOLA[k + 1] - ESCOLA[j + 1]),
+      [dx, dz] = [(ESCOLA[k] - ESCOLA[j]) / l, (ESCOLA[k + 1] - ESCOLA[j + 1]) / l],
+      s = dz * (a + 510) - dx * (b + 310) > 0 ? 1 : -1,
+      f = M(a - dx * 4.6 + dz * s * 0.16, b - dz * 4.6 - dx * s * 0.16, dz * s, -dx * s)
+    for (const u of [-1.45, 1.45]) f.box(0.08, 2.5, 0.08, u, -0.3, -0.04, '#4a5358', METAL)
+    f.box(3, 0.95, 0.05, 0, 1.2, 0, '#f4f2ea', SMOOTH)
+    f.text('institut', 360, 2.9, 0.86, 0, 1.675, 0.035, (g, W, H) => {
+      g.fillStyle = '#f4f2ea'
+      g.fillRect(0, 0, W, H)
+      g.fillStyle = '#24507a'
+      g.font = `700 50px ${FONT}`
+      g.fillText('INSTITUT', W / 2, H * 0.34, W * 0.9)
+      g.font = `600 30px ${FONT}`
+      g.fillText('Castellbell i el Vilar', W / 2, H * 0.74, W * 0.9)
+    })
   }
 
   // ---- arbolado del parque infantil, cuyos juegos ya están en el mapa ----

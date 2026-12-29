@@ -5,7 +5,7 @@ import type { Look } from '../player/avatar'
 import type { Modulo } from './registro'
 import peldanos from '../places/datos/escala.json'
 import prendas from '../places/datos/ropa.json'
-import { TIENDA } from '../places/tienda'
+import { TIENDA, TIENDAS } from '../places/tienda'
 import { eur } from '../ui/ui'
 
 export interface Prenda {
@@ -149,7 +149,7 @@ const LOCAL = { id: 'ropa', kind: 'shop' }
 export const escala: Modulo = {
   calle(g, pon) {
     g.expuesto.tienda = TIENDA
-    if (TIENDA.x && Math.hypot(g.x - TIENDA.x, g.z - TIENDA.z) < 2.4)
+    if (TIENDAS.some(t => t.x && Math.hypot(g.x - t.x, g.z - t.z) < 2.4))
       abierto(LOCAL, g.state.d.day, g.state.d.hour)
         ? pon('Mirar ropa de marca', 6, () => armario(g, true))
         : pon('Tienda de ropa: cerrada', 6, () => g.ui.card('Tienda de ropa: cerrada', rotulo(LOCAL), [], { close: 'Volver más tarde' }))

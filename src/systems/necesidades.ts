@@ -202,6 +202,7 @@ async function desmayo(g: Game) {
 export const necesidades: Modulo = {
   lugar(g, p, k, pon) {
     if (p.kind === 'estanc') pon('Entrar en Riera', k, () => g.act.enter(p, p.kind))
+    if (p.kind === 'queviures') pon('Entrar en la tienda', k, () => g.act.enter(p, p.kind))
     if (p.kind === 'peix') pon('Entrar en Peixos 92', k, () => g.act.enter(p, p.kind))
     if (p.kind === 'cap') pon('Entrar en el centro médico', k, () => g.act.enter(p, p.kind))
   },

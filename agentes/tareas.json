@@ -1518,7 +1518,36 @@
     "MAP-06"
    ],
    "flujo": "agentes/flujos/actualizar-mapa.md",
-   "nota": "Escaparates, interiores y grada, aproximados. Falta que el autor confirme el 49 de Peixos 92 y el 60 de la academia, y que sitúe la tienda de ropa y la del final de la calle."
+   "nota": "Escaparates, interiores y grada, aproximados. El autor ha confirmado el 49 y el 60."
+  },
+  {
+   "id": "FAC-08",
+   "titulo": "Comercios situados por el autor y Correos",
+   "estado": "hecha",
+   "zona": "fachadas",
+   "prioridad": "alta",
+   "que": "Situar la tienda del final de la calle, la de ropa, la peluquería, Correos y el instituto según lo que ha dicho el autor y las fotos libres de 2019.",
+   "aceptacion": [
+    "Se llega andando a la tienda del final y a la de ropa, y venden",
+    "Cada elemento con su fuente en actualizar-mapa.md"
+   ],
+   "archivos": [
+    "src/places/calles",
+    "src/places/salas.ts",
+    "src/places/tienda.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "edificios",
+    "hambre",
+    "horarios",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "FAC-07"
+   ],
+   "flujo": "agentes/flujos/actualizar-mapa.md",
+   "nota": "Falta que el autor confirme el edificio de la tienda del final y el nombre del instituto."
   }
  ]
 }

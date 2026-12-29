@@ -100,7 +100,19 @@ Manda lo que ha dicho el autor; las medidas salen de fuentes libres.
 | Riera, 45-47 (edificios 29 y 28) | −103, −5 | Autor; directorio municipal | Comestibles y tabaco. Es el lugar `estanc`. Escaparate e interior aproximados |
 | Peixos 92, 49 (edificio 27) | −125, −13 | Autor («a dos puertas»); tres directorios | El directorio municipal dice 42 y otro, 56. Escaparate e interior aproximados |
 | Furgoneta de Peixos 92 | −119, −14 | Autor | Fija (`FIJOS`, en `suelo.ts`), sin matrícula y cerrada con llave. El modelo es una suposición |
-| Academia de inglés, 60 (edificio 101) | −140, −31 | Directorio municipal, sin fecha | Rótulo con el oficio. Falta que el autor lo confirme |
+| Academia de inglés, 60 (edificio 101) | −140, −31 | Autor; directorio municipal | Rótulo con el oficio |
 | Pista cubierta | −18, −314 | Autor | Sin muretes laterales. Una grada de tres filas al oeste, de cara al campo; sus medidas son aproximadas |
+
+## FAC-08 · 29/12/2026
+
+| Elemento | Posición (x, z) | Fuente | Resultado |
+|---|---|---|---|
+| Correos, 80 (edificio 817) | −204, −53 | Panel en foto de 2019; dos directorios | Rótulo de texto, sin emblema |
+| 82 y casa de la esquina del callejón (821 y 809) | −213, −56 | Foto | Estaban sin modelar; huecos altos aproximados |
+| Tienda del final (edificio 774) | −307, −77 | Autor: calle siguiente al callejón; foto del local de la esquina | «Queviures». El edificio exacto es una deducción. Interior inventado |
+| Tienda de ropa, hacia el 64 (edificio 106) | −154, −36 | Autor («sobre el 64») | Escaparate aproximado; vende lo mismo que la de l'Avinguda |
+| Peluquería, 68 (edificio 109) | −168, −41 | Autor; rótulo en foto de 2019 | Ya estaba, numerada como 70. Corregidos los números hasta el 76 |
+| 84, 86 y 88 (781, 783 y 785) | −240, −62 | Foto | Colores corregidos |
+| Instituto | −498, −281 | Autor («IES Castellbell») | La web del centro lo llama «Institut Bages Sud». El rótulo dice «Institut · Castellbell i el Vilar» hasta que el autor elija |
 
 La posición de las fotos de Mapillary se desvía entre 10 y 25 m en este tramo: empareja por forma y anchura, no por coordenada.

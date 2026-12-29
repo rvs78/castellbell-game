@@ -120,6 +120,50 @@ export const SALAS: Record<string, { w: number; d: number; monta: (r: Room, g: G
       r.spots.push({ x: 3.7, z: -0.9, r: 1.5, label: 'Carne y embutidos', id: 'mostrador:carn' })
     },
   },
+  queviures: {
+    w: 7,
+    d: 7,
+    monta(r, g) {
+      const z = -r.d / 2
+      // estanterías en los dos lados, mostrador al fondo y cajas de fruta a la entrada
+      for (const s of [-1, 1]) {
+        g.layer = METAL
+        g.box(0.4, 2, 4.6, s * 3.25, 1, -0.3, '#d9dcdc')
+        g.layer = SMOOTH
+        for (let f = 0; f < 4; f++)
+          for (let i = 0; i < 18; i++)
+            g.box(
+              0.16,
+              0.2 + (i % 3) * 0.06,
+              0.17,
+              s * 3,
+              0.3 + f * 0.47,
+              -2.4 + i * 0.245,
+              ['#c93a2c', '#e9c96a', '#5f7a35', '#cf9a55', '#7ab8cf', '#8a4a78'][Math.floor(rnd(i * 5 + f * 29 + s) * 6)],
+            )
+        g.layer = 0
+        r.solid(s * 3.2, -0.3, 0.35, 2.3, 2)
+      }
+      g.layer = L.wood + 1
+      g.box(2.6, 1, 0.65, 0, 0.5, -1.9, '#8a6a4a')
+      for (const s of [-1, 1]) {
+        g.box(1, 0.5, 0.7, s * 1.7, 0.25, 2.3, '#a98452')
+        for (let i = 0; i < 15; i++)
+          g.ball(0.09, s * 1.7 - 0.36 + (i % 5) * 0.18, 0.55, 2.08 + Math.floor(i / 5) * 0.2, s < 0 ? '#c93a2c' : '#7fae42', 1, 1, 1, 1)
+        r.solid(s * 1.7, 2.3, 0.5, 0.35, 0.7)
+      }
+      g.layer = METAL
+      g.box(0.35, 0.28, 0.35, 0.8, 1.14, -1.9, '#b8bcc0')
+      g.layer = GLASS
+      g.box(1.9, 2, 0.5, 0, 1, z + 0.3, '#33505c')
+      g.layer = 0
+      r.solid(0, -1.9, 1.3, 0.4)
+      cartel(r, 'Queviures', 0, 2.62, z + 0.04, 2.2, 0.42, '#2f5a3c')
+      r.npc('Nadal', -0.3, -2.6, 0, 'talk', 87)
+      r.spots.push({ x: 0, z: -0.9, r: 1.2, label: 'Pan y despensa', id: 'mostrador:rebost' })
+      r.spots.push({ x: 0, z: 1.6, r: 1.5, label: 'Fruta y bebidas', id: 'mostrador:fruita' })
+    },
+  },
   peix: {
     w: 7,
     d: 6,

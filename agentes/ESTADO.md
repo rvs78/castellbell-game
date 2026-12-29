@@ -48,7 +48,7 @@ El mapa (`public/map/*`) solo lo cambia una persona a la vez, y obliga a repetir
 
 ## Memoria: lo que ha dicho el autor
 
-- **Comercios del Borràs** (29/12/2026): siguen abiertos la tienda del final de la calle, El Refugi, la pescadería, la tienda de ropa y la academia de inglés, y también los demás. El veterinario **cambió de acera**. No ha dado números ni nombres: en las fotos de 2019 no se distingue dónde está cada uno, así que no inventes la posición.
+- **Comercios del Borràs** (29/12/2026), todos abiertos: academia de inglés en el 60, ropa hacia el 64, peluquería en el 68, Peixos 92 en el 49 y la tienda del final en la calle siguiente al callejón de Correos. El veterinario **cambió de acera**; falta saber adónde.
 - **Riera** vende comestibles y tabaco. **Peixos 92** está a dos puertas y delante hay siempre una furgoneta blanca suya. No es un coche más: no la quites ni dejes que se pueda coger.
 - La terraza de El Refugi está cruzando la calle, junto al talud, con sillas y techo.
 - La pista cubierta está abierta por los lados y tiene una sola grada, interior, que mira al campo de fútbol.
@@ -61,7 +61,7 @@ El mapa (`public/map/*`) solo lo cambia una persona a la vez, y obliga a repetir
 
 ## Preguntas sin respuesta
 
-- Número de la casa que hace esquina con la primera travesía después del 78, y posición de los comercios anteriores.
+- Si el instituto se rotula «Institut Bages Sud», su nombre oficial, y si la tienda del final es el local de la esquina con carpintería de madera.
 - Fluidez en su móvil en calidad media y alta, y si la carrera le parece suficiente.
 - Si reconoce Joaquim Borràs tal como está.
 - Si los contenedores de la plaza van junto a la calzada (`MAP-03`).
@@ -82,6 +82,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 29/12/2026 | FAC-08 | Correos, tienda del final con interior, ropa hacia el 64, peluquería en el 68 y rótulo del instituto. Fachadas 80 a 84 |
 | 29/12/2026 | FAC-07 | Terraza de El Refugi, Riera (antes «Estanc», en el 24), Peixos 92 con su furgoneta, academia de inglés y grada de la pista cubierta. Lo aproximado, en la [tabla](flujos/actualizar-mapa.md) |
 | 29/12/2026 | FAC-06 | Unas cincuenta fachadas de Joaquim Borràs al oeste del 78, con altura del LiDAR. El Refugi abre en su esquina real. Tres construcciones que faltaban. Arreglada la prueba `bares` |
 | 29/12/2026 | MAP-06 | MAP-05 contrastada con fuentes libres e integrada. Añade pista cubierta, tenis, pádel en su sitio, módulos escolares, 11 pasos, tapias y plátanos. Ver la [tabla](flujos/actualizar-mapa.md) |
