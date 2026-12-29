@@ -1,6 +1,8 @@
 /** Superficies realistas: texturas CC0 (Poly Haven) proyectadas según la posición, sin coordenadas UV en la malla. */
 import * as THREE from 'three'
 import MEAN from './texmeans.json'
+import { nivel } from './geo'
+import { load } from './map'
 
 /** Orden de las capas en las láminas de public/tex. */
 export const L = {
@@ -36,7 +38,43 @@ const blank = (v: number[]) => {
   t.needsUpdate = true
   return t
 }
-export const surf = { uCol: { value: blank([148, 148, 148, 255]) }, uNor: { value: blank([128, 128, 200, 255]) }, uDet: { value: 1 } }
+export const surf = {
+  uCol: { value: blank([148, 148, 148, 255]) },
+  uNor: { value: blank([128, 128, 200, 255]) },
+  uDet: { value: 1 },
+  /** Luz rebotada del centro: mapa, fuerza (0 lo apaga) y luz del sol. */
+  uReb: { value: null as THREE.Texture | null },
+  uRebK: { value: 0 },
+  uSol: { value: new THREE.Color() },
+}
+/** Mapa de tools/bake-map/rebote.py: 512 celdas de 2 m desde (-400, -512). Se pide una vez, solo en calidad alta. */
+let rebote: Promise<void> | null = null
+export async function luzRebotada(on: boolean) {
+  surf.uRebK.value = on && surf.uReb.value ? 1 : 0
+  if (!on) return
+  rebote ??= load('rebote.dat').then(
+    b => {
+      const t = new THREE.DataTexture(new Uint8Array(b), 512, 512)
+      t.minFilter = t.magFilter = THREE.LinearFilter
+      t.needsUpdate = true
+      surf.uReb.value = t
+    },
+    e => console.warn('Sin luz rebotada', e),
+  )
+  await rebote
+  surf.uRebK.value = nivel.q > 1 && surf.uReb.value ? 1 : 0
+}
+/** Las casas tapan cielo y a cambio devuelven su color; el suelo al sol aclara los bajos. Se apaga con la altura.
+ * Los interiores y los minijuegos están a cota 0: no les afecta. */
+const REBOTE = `#include <lights_fragment_end>
+if(uRebK>0.&&vWp.y>100.){
+  vec2 rq=(vWp.xz+vWn.xz*2.6-vec2(-400.,-512.))/1024.,rb=min(rq,1.-rq); float rk=uRebK*smoothstep(0.,.05,min(rb.x,rb.y));
+  if(rk>0.){
+    vec4 r=texture2D(uReb,rq); float alto=max(vWp.y-(120.+r.a*153.),0.),oc=min(dot(r.rgb,vec3(.333))*2.1,1.),baja=exp(-alto*.13);
+    reflectedLight.indirectDiffuse*=1.-.55*oc*baja*rk; reflectedLight.indirectSpecular*=1.-.5*oc*baja*rk;
+    reflectedLight.indirectDiffuse+=material.diffuseColor*uSol*rk*(r.rgb*.22*baja+vec3(.5,.45,.38)*.085*(1.-abs(vWn.y))*exp(-alto*.4)*(1.-.6*oc));
+  }
+}`
 
 async function sheet(name: string, srgb: boolean) {
   const img = await createImageBitmap(await (await fetch(`${import.meta.env.BASE_URL}tex/${name}.webp`)).blob(), {
@@ -75,7 +113,7 @@ const BODY_V =
   '#include <begin_vertex>\n\n#ifdef USE_INSTANCING\nmat4 iM=modelMatrix*instanceMatrix;\n#else\nmat4 iM=modelMatrix;\n#endif\nvWp=(iM*vec4(transformed,1.)).xyz; vWn=normalize(mat3(iM)*objectNormal);'
 const HEAD_F = `#include <common>
 precision highp sampler2DArray;
-varying vec3 vWp; varying vec3 vWn; uniform sampler2DArray uCol,uNor; uniform float uDet;
+varying vec3 vWp; varying vec3 vWn; uniform sampler2DArray uCol,uNor; uniform float uDet,uRebK; uniform sampler2D uReb; uniform vec3 uSol;
 const vec3 MEAN[20]=vec3[20](${MEAN.map(m => `vec3(${m.map(v => v.toFixed(4)).join(',')})`).join(',')});
 float gRough=.9,gMetal=0.; vec3 gBump=vec3(0.),gEmit=vec3(0.);
 float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -110,6 +148,7 @@ export function surfaceMaterial(o: {
         '#include <normal_fragment_maps>',
         '#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gBump,0.)).xyz);',
       )
+      .replace('#include <lights_fragment_end>', REBOTE)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gEmit;')
   }
   m.customProgramCacheKey = () => o.body + (o.head ?? '')

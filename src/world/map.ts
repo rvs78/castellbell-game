@@ -85,7 +85,7 @@ interface Raw {
   places: { id: string; x: number; z: number; g: number; nx?: number; nz?: number; len?: number; off?: number }[]
 }
 
-async function load(name: string): Promise<ArrayBuffer> {
+export async function load(name: string): Promise<ArrayBuffer> {
   const res = await fetch(`${import.meta.env.BASE_URL}map/${name}`)
   if (!res.ok) throw new Error(`No se pudo cargar ${name}`)
   const buf = await res.arrayBuffer()

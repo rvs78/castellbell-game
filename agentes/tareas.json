@@ -1042,7 +1042,7 @@
   {
    "id": "IMG-03",
    "titulo": "Suavizado temporal y luz rebotada en el Borràs",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "imagen",
    "prioridad": "baja",
    "que": "Luz rebotada precalculada; suavizado solo en calidad alta.",
@@ -1058,7 +1058,8 @@
    ],
    "dependeDe": [
     "REN-01"
-   ]
+   ],
+   "nota": "Luz rebotada del centro: tools/bake-map/rebote.py calcula cielo tapado y color de las casas en public/map/rebote.dat (293 kB, solo se baja en calidad alta) y surface.ts la aplica a sombras y bajos. Suavizado temporal: probado y descartado, rompía las molduras y las ruedas de los coches en marcha; la calidad alta sigue con MSAA x4. Para retomarlo hacen falta vectores de movimiento por objeto."
   },
   {
    "id": "IMG-04",

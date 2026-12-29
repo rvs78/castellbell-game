@@ -35,7 +35,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Post } from './world/post'
 import { Grass, Balconies } from './world/detail'
 import { SombraLejana } from './world/lejos'
-import { surf, loadSurfaces, vitrina } from './world/surface'
+import { surf, loadSurfaces, luzRebotada, vitrina } from './world/surface'
 import { abierto } from './systems/horario'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
 import { Fireworks } from './world/fireworks'
@@ -213,6 +213,7 @@ export class Game {
     }
     this.sky.fog.far = [2600, 3600, 4200][q]
     this.lejana?.ajusta(q > 1)
+    void luzRebotada(q > 1)
   }
   private resize() {
     this.r.setSize(innerWidth, innerHeight, false)
@@ -1395,6 +1396,7 @@ export class Game {
       this.lejana?.update(this.r)
       const n = night.value
       vitrina.uNoche.value = n
+      surf.uSol.value.copy(this.sky.sun.color).multiplyScalar(this.sky.sun.intensity)
       vitrina.uAbre.value = !this.state || abierto({ id: '', kind: 'shop' }, this.state.d.day, this.state.d.hour) ? 1 : 0
       this.head.intensity = this.car && n > 0.3 ? (this.car.m.tipo && this.car.m.tipo !== 'moto' ? 38 : 90) * n : 0
       if (this.car) {
