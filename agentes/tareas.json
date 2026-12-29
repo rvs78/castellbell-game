@@ -1084,7 +1084,7 @@
   {
    "id": "IMG-05",
    "titulo": "Suciedad, desgaste y relieve fino",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "imagen",
    "prioridad": "alta",
    "que": "Ruido procedural, normales de detalle y rugosidad variable en muros, calzada y tierra, con public/tex/ruido.webp (tools/textures/ruido.mjs).",
@@ -1104,7 +1104,8 @@
    ],
    "dependeDe": [
     "REN-01"
-   ]
+   ],
+   "nota": "Publicada. El ruido se nota en bajos de muros, calzada y tierra. El relieve fino es discreto y la variación de rugosidad apenas se distingue en las capturas. Coste medido sin tarjeta gráfica: hasta +3,1 % por fotograma en media y +5,8 % en alta. Descartadas las calvas amarillas en aceras y las vetas en los bajos en media. Falta confirmar la fluidez en un móvil real."
   },
   {
    "id": "IMG-06",
