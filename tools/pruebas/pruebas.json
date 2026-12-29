@@ -26,6 +26,7 @@
   "pesca": { "que": "Lance, picada, tensión, cesta y caña buena", "esperado": "todo true", "vertical": true },
   "bares": { "que": "Tercera cerveza, tragaperras y recreativas", "esperado": "todo true" },
   "tragaperras": { "que": "Tragaperras: premio, avances, retención y saldo", "esperado": "todo true", "vertical": true },
+  "baile": { "que": "Baile de fiesta mayor al ritmo, resultado y propina", "esperado": "todo true", "vertical": true },
   "padel": { "que": "Partido de pádel con jugador automático", "esperado": "todo true", "vertical": true },
   "escala": { "que": "Ropa de marca, casa, alcaldía y tabla de la escala", "esperado": "todo true" },
   "helicoptero": { "que": "Helicóptero completo y Yamaha TZR", "esperado": "todo true" },

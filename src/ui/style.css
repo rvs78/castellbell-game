@@ -1254,32 +1254,6 @@ input[type='text'] {
   width: 78px;
   text-align: center;
 }
-.mg {
-  position: fixed;
-  left: 50%;
-  bottom: calc(110px + var(--sb));
-  transform: translateX(-50%);
-  width: min(80vw, 360px);
-  height: 26px;
-  border-radius: 13px;
-  background: rgba(12, 23, 51, 0.7);
-  box-shadow: 0 0 0 3px var(--white);
-  z-index: 5;
-  overflow: hidden;
-}
-.mg i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: #7fd08e;
-}
-.mg b {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 6px;
-  background: var(--yolk);
-}
 .vistas {
   display: flex;
   gap: 3px;
@@ -2422,5 +2396,63 @@ input[type='text'] {
 @media (orientation: portrait) {
   .escenario .tres {
     bottom: calc(186px + var(--sb));
+  }
+}
+/* Baile: carriles y botones de paso */
+.escenario .carriles,
+.escenario .pasos {
+  position: absolute;
+  left: 50%;
+  width: min(calc(100vw - 28px), 380px);
+  transform: translateX(-50%);
+}
+.escenario .carriles {
+  top: calc(158px + var(--st));
+  bottom: calc(116px + var(--sb));
+  height: calc(100% - 274px - var(--st) - var(--sb));
+  border-radius: 14px 14px 0 0;
+}
+.escenario .pasos {
+  bottom: calc(18px + var(--sb));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  touch-action: none;
+}
+.escenario .pasos button {
+  height: 92px;
+  border-radius: 14px;
+  background: var(--c);
+  touch-action: none;
+}
+.escenario .pasos button:active {
+  filter: brightness(1.25);
+}
+.escenario .pasos svg {
+  display: block;
+  width: 58%;
+  margin: auto;
+  fill: #0d1638;
+}
+@media (orientation: landscape) {
+  .escenario .carriles,
+  .escenario .pasos {
+    left: auto;
+    right: calc(96px + var(--sr));
+    width: min(42vw, 330px);
+    transform: none;
+  }
+  .escenario .carriles {
+    top: calc(60px + var(--st));
+    height: calc(100% - 144px - var(--st) - var(--sb));
+  }
+  .escenario .pasos {
+    bottom: calc(12px + var(--sb));
+  }
+  .escenario .pasos button {
+    height: 68px;
+  }
+  .escenario .pasos svg {
+    width: 44px;
   }
 }

@@ -49,7 +49,8 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | Pesca en pantalla propia | `juegos/pesca.ts`, `systems/pescar.ts` | `pesca` | Hecho. Cebo, lance con fuerza, zonas, pelea con la caña y récords |
 | Pádel por parejas en pantalla propia | `juegos/padel.ts`, `juegos/padelPartido.ts`, `juegos/padelReglas.ts` | `padel` | Hecho. Saque cruzado con dos intentos, volea, remate, globo, dejada, cristal y tres niveles. Vitest simula partidos completos |
 | Tragaperras en pantalla propia | `juegos/tragaperras.ts`, `juegos/tragaReglas.ts` | `tragaperras` | Hecho. Retención, avances y tabla de premios. Vitest comprueba que devuelve menos del 95 % incluso jugando de forma perfecta |
-| Resto de minijuegos en pantalla propia | — | — | Pendiente: `JUE-15` y `JUE-16` |
+| Baile en pantalla propia | `juegos/baile.ts`, `juegos/baileReglas.ts` | `baile` | Hecho. Cuatro direcciones sobre el reloj de la música, tres niveles |
+| Instrucciones y música en recreativas y helicóptero | — | — | Pendiente: `JUE-16` |
 
 ## Lo que solo puede cerrar el autor
 - Fotografías de las gradas, el estanco, el pádel y el centro médico.

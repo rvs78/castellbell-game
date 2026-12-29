@@ -501,6 +501,11 @@ export class Audio {
       this.synth += beat
     }
   }
+  /** Reloj de la música en segundos y duración de una corchea; `null` si el sonido aún no está en marcha. */
+  compas(estilo: Estilo) {
+    const c = this.ctx
+    return { ahora: c?.state === 'running' ? c.currentTime - (c.outputLatency || 0) : null, corchea: 60 / SESIONES[estilo].bpm / 2 }
+  }
   /** Cambia de emisora; -1 la apaga. */
   tune(i: number) {
     this.el?.pause()

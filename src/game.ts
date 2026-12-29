@@ -481,7 +481,7 @@ export class Game {
   step(dt: number, last = true) {
     if (this.escenario) {
       this.audio.siren(0)
-      this.audio.band(0.22, this.escenario.musica)
+      this.audio.band(this.escenario.volumen, this.escenario.musica)
       return
     }
     this.time += dt

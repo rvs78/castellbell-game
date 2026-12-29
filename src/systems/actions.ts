@@ -17,7 +17,6 @@ import { Place, Door } from '../world/map'
 import { NAMES } from '../world/life'
 import { repairCost, fuelCost, isFesta, poolOpen, jobPay } from './state'
 import { MENUS, SHOP, ITEM_NAME, CHAT, XERRADA, enCatalan, DOOR, OFFICE, HERITAGE, TRIPS, STEP_PLACE, CREDITS } from '../places/content'
-import { dance } from './minigames'
 import { abierto, falta, queda, reloj, rotulo } from './horario'
 import { eur, esc, $, Option } from '../ui/ui'
 
@@ -281,7 +280,8 @@ export class Actions {
     const P = pistaCerca(x, z),
       F = SQUARES.festa
     if (Math.hypot(P.x - x, P.z - z) < 8) add('Jugar a la petanca', 4, async () => (await import('../juegos/petanca')).petanca(g))
-    if (isFesta(this.s.d.day, this.s.d.hour) && Math.hypot(F.x - x, F.z - z) < 11) add('Bailar', 3.8, () => dance(g))
+    if (isFesta(this.s.d.day, this.s.d.hour) && Math.hypot(F.x - x, F.z - z) < 11)
+      add('Bailar', 3.8, async () => (await import('../juegos/baile')).baile(g))
     for (const m of MODULOS) m.calle?.(g, add)
     if (!o.length) {
       const s = Math.sin(g.yaw),

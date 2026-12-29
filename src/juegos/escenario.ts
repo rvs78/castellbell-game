@@ -19,6 +19,7 @@ export class Escenario {
   tanteo = el('div', 'tanteo')
   voz = el('p')
   musica: Estilo
+  /** Volumen de la música: baja de fondo; el baile la necesita más alta. */ volumen = 0.22
   sky: Sky
   /** Centro de las sombras. */ centro = new THREE.Vector3(0, 0, -6)
   /** Segundos jugados, sin contar las pausas. */ t = 0

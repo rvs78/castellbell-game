@@ -431,7 +431,7 @@
   {
    "id": "JUE-15",
    "titulo": "Baile al ritmo",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Pasos en cuatro direcciones al ritmo de la música.",
@@ -444,7 +444,8 @@
    "pruebas": [],
    "dependeDe": [
     "JUE-11"
-   ]
+   ],
+   "nota": "Baile al ritmo en juegos/baile.ts y juegos/baileReglas.ts; systems/minigames.ts desaparece. Prueba: baile."
   },
   {
    "id": "JUE-16",
