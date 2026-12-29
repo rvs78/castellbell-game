@@ -9,7 +9,8 @@ Para el autor. Un minuto de vídeo propio por acera sustituye a decenas de fotos
 3. Al empezar, di en voz alta la calle, el sentido y el primer número. Repite el número en cada esquina o comercio.
 4. Una toma por acera. En las plazas, una vuelta completa por el borde y otra desde el centro.
 5. Detente dos segundos delante de cada comercio, portal singular, banco, parada o contenedor.
-6. Evita grabar a personas de cerca. Las caras y las matrículas no se reproducen ni se guardan.
+6. Si puedes, registra a la vez el recorrido con una aplicación que exporte GPX: sitúa cada fotograma en el mapa.
+7. Evita grabar a personas de cerca. Las caras y las matrículas no se reproducen ni se guardan.
 
 ## Qué, por orden
 
@@ -24,4 +25,4 @@ Con la primera calle basta para empezar.
 
 ## Para quien modela
 
-Los vídeos y sus fotogramas se quedan fuera del repositorio. Se saca un fotograma por segundo, se anotan plantas, huecos, balcones, colores y rótulos, y se sigue [`fachada.md`](fachada.md).
+Los vídeos y sus fotogramas se quedan fuera del repositorio. `python3 tools/referencias/fotogramas.py <vídeo> <carpeta fuera del repositorio>` saca el fotograma más nítido de cada segundo y medio, con su marca de tiempo; con `--gpx` e `--inicio` añade la posición en el mapa del juego. Se anotan plantas, huecos, balcones, colores y rótulos, y se sigue [`fachada.md`](fachada.md).

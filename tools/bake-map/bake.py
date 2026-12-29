@@ -1,4 +1,4 @@
-"""Genera public/map/* a partir de OSM, Catastro y AWS Terrain Tiles.
+"""Genera public/map/* a partir de OSM, Catastro y el terreno del ICGC (mdt.py). El horizonte lejano sale de AWS Terrain Tiles.
 Sistema local en metros: x=este, z=sur, y=altitud. Origen en el Borràs."""
 import json,math,gzip,io,os,urllib.request,sys
 import numpy as np
@@ -8,6 +8,7 @@ from shapely.geometry import LineString,Polygon,Point,MultiPolygon,box
 from shapely.ops import linemerge,polygonize,unary_union
 from shapely.strtree import STRtree
 import shapely
+from mdt import mdt
 HERE=os.path.dirname(os.path.abspath(__file__));RAW=HERE+'/raw/';OUT=HERE+'/../../public/map/'
 LAT0,LON0=41.6290,1.8620;KY=111132.0;KX=111320*math.cos(math.radians(LAT0))
 def xy(lat,lon):return ((lon-LON0)*KX,-(lat-LAT0)*KY)
@@ -23,7 +24,8 @@ def dem(xs,zs,z):
     big=np.block([[tile(z,x,y) for x in range(tx0,tx1+1)] for y in range(ty0,ty1+1)])
     return map_coordinates(big,[py-ty0*256,px-tx0*256],order=1)
 gx,gz=np.meshgrid(X0+np.arange(NX+1)*S,Z0+np.arange(NZ+1)*S)
-H=gaussian_filter(dem(gx,gz,14),2.0)
+suelo=mdt(X0,Z0,NX*S,NZ*S,lambda x,z:(LON0+x/KX,LAT0-z/KY),RAW+'mdt')
+H=gaussian_filter(suelo(gx,gz),.7) # solo quita el escalón de los grises
 def hs(A,x,z):return map_coordinates(A,[(np.asarray(z)-Z0)/S,(np.asarray(x)-X0)/S],order=1,mode='nearest')
 L=json.load(open(RAW+'lines.json'))['elements'];A=json.load(open(RAW+'areas.json'))['elements'];C=json.load(open(RAW+'catastro.json'))
 geo=lambda g:[xy(p['lat'],p['lon']) for p in g if p]
@@ -37,7 +39,7 @@ if cl.geom_type!='LineString':cl=max(cl.geoms,key=lambda g:g.length)
 print('rio area',RP.area,'long',cl.length)
 RP=unary_union([RP,cl.buffer(13)])
 D=np.arange(0,cl.length,10);pts=np.array([cl.interpolate(d).coords[0] for d in D])
-lev=dem(pts[:,0],pts[:,1],14);lev=np.minimum.accumulate(gaussian_filter(lev,6))
+lev=suelo(pts[:,0],pts[:,1]);lev=np.minimum.accumulate(gaussian_filter(lev,6))
 lev=np.minimum.accumulate(gaussian_filter(lev,10))-1.0
 print('nivel rio',lev[0],lev[-1])
 P=shapely.points(gx,gz);dr=shapely.distance(RP,P);inside=dr==0
@@ -186,9 +188,12 @@ def door(poly,street=None):
 dm={};PS={}
 for p in json.load(open(HERE+'/../../src/places/places.json')):
     if p.get('street'):PS[B[BT.nearest(Point(xy(p['lat'],p['lon'])))]['g']]=p['street']
+# las puertas y los lugares ya publicados no se mueven: hay fachadas hechas a mano que dependen de ellos (--nuevo los recalcula)
+viejo=None if '--nuevo' in sys.argv or not os.path.exists(OUT+'map.dat') else json.loads(gzip.open(OUT+'map.dat').read())
+fijas={d[0]:d for d in viejo['doors']} if viejo and len(viejo['buildings'])==len(B) else {}
 for g,v in groups.items():
     w=[x for x in v if x['p'].area>35] or v
-    d=min((door(x['p'],PS.get(g)) for x in w),key=lambda q:q[0] if q else 1e9);dm[g]=d
+    d=(0,*fijas[gid[g]][1:],0,0,3) if gid[g] in fijas else min((door(x['p'],PS.get(g)) for x in w),key=lambda q:q[0] if q else 1e9);dm[g]=d
     if d:
         y=float(hs(H,[d[1]+d[3]*1.2],[d[2]+d[4]*1.2])[0])+.12
         for x in v:x['y']=y if x['lo']-1.5<y<x['lo']+7 else x['y']
@@ -207,6 +212,7 @@ for p in json.load(open(HERE+'/../../src/places/places.json')):
         d=min((door(y,p.get('street')) for y in grp),key=lambda q:q[0] if q else 1e9)
         o.update(g=gid[B[i]['g']],x=round(d[1],2),z=round(d[2],2),nx=round(d[3],3),nz=round(d[4],3),road=round(d[5],1),len=round(d[7],1),area=round(sum(y.area for y in grp)))
     pl.append(o);print(o)
+if fijas:pl=viejo['places']
 # --- Montserrat y horizonte
 fs=200;fn=90;fx,fz=np.meshgrid((np.arange(fn+1)-fn/2)*fs-1500,(np.arange(fn+1)-fn/2)*fs+800)
 F=dem(fx,fz,12)

@@ -25,7 +25,7 @@ export const calle = (m: WorldMap) => {
 export const VIA = { u0: -66, u1: 26, norte: 2.65, sur: 8.25, bordillo: 10.25, fachada: 11.75 }
 
 /** Recinto de la piscina: rectángulo girado en metros y cota de la playa. */
-export const RECINTO = { x: -404.04, z: -312.74, hx: 28.5, hz: 30.4, a: 0.2974, y: 182.86 }
+export const RECINTO = { x: -404.04, z: -312.74, hx: 28.5, hz: 30.4, a: 0.2974, y: 181.16 }
 const fuera = (x: number, z: number) => {
   const { a, hx, hz } = RECINTO,
     dx = x - RECINTO.x,
@@ -42,7 +42,7 @@ export const PADEL = { x: -44, z: -242, hx: 11.5, hz: 6.8, y: 0 }
 export const CASA = { x: -20, z: -145, hx: 9, hz: 8, y: 0 },
   HELI = { x: -45, z: -170, hx: 9, hz: 9, y: 0 }
 /** Campo de fútbol: centro, medios lados y giro medidos sobre la ortofoto; cota intermedia de la parcela. */
-export const CAMPO = { x: 56.5, z: -291, hx: 57, hz: 35.5, y: 186.4, a: -0.4335 }
+export const CAMPO = { x: 56.5, z: -291, hx: 57, hz: 35.5, y: 182.22, a: -0.4335 }
 /** Allana un rectángulo, girado si lleva `a`; `lejos` es el ancho del talud y `clase`, el suelo que queda. */
 function explana(m: WorldMap, P: typeof PADEL & { a?: number }, lejos = 13, clase = 2) {
   const W = m.nx + 1,
@@ -119,10 +119,9 @@ const suave = (t: number) => {
   t = Math.min(1, Math.max(0, t))
   return t * t * (3 - 2 * t)
 }
-/** El modelo de elevaciones exagera la cuesta de la plaza: se rebaja según las fotos y se allana la rotonda. */
+/** Pavimento de la plaza y rotonda en un solo plano. */
 function plaza(m: WorldMap) {
   const W = m.nx + 1,
-    base = 175.8,
     calle = m.roads.find(r => r.n === 'Plaça de Barcelona')!,
     eje: number[] = []
   for (let i = 0; i < calle.p.length; i += 3) eje.push(calle.p[i], calle.p[i + 2])
@@ -141,10 +140,7 @@ function plaza(m: WorldMap) {
       for (let i = Math.floor((x0 - m.x0) / m.s); i <= (x1 - m.x0) / m.s; i++) f(m.x0 + i * m.s, m.z0 + j * m.s, j * W + i)
   }
   nodo(140, 218, -46, 24, (x, z, o) => {
-    const d = inPoly(PARQUE, x, z) ? 0 : Math.max(0, alEje(x, z) - 3.6),
-      h = m.h[o]
-    if (h > base) m.h[o] += (h - base) * -0.45 * suave(1 - d / 12)
-    if (d === 0) m.cls[o] = 7
+    if (inPoly(PARQUE, x, z) || alEje(x, z) < 3.6) m.cls[o] = 7
   })
   const { x: X, z: Z } = ROTONDA,
     h0 = [
@@ -193,7 +189,7 @@ function plaza(m: WorldMap) {
 }
 
 /** Terraplén de la parroquia: la nave queda a la cota `PISO`, por encima de la avinguda. */
-export const PARROQUIA = { piso: 176.05, talud: [-30.2, -73, -58.5, -82.6, -61, -100, -51.2, -101, -22.7, -91.8, -24.2, -89.5] }
+export const PARROQUIA = { piso: 168.2, talud: [-30.2, -73, -58.5, -82.6, -61, -100, -51.2, -101, -22.7, -91.8, -24.2, -89.5] }
 function esglesia(m: WorldMap) {
   const T = PARROQUIA.talud,
     W = m.nx + 1
@@ -203,7 +199,7 @@ function esglesia(m: WorldMap) {
         z = m.z0 + j * m.s,
         o = j * W + i
       if (!inPoly(T, x, z)) continue
-      m.h[o] = Math.max(m.h[o], 175 + suave((-74 - z) / 14) * 0.8 - suave((-46 - x) / 12) * 0.9)
+      m.h[o] = Math.max(m.h[o], 167.95)
       m.cls[o] = 2
     }
 }
@@ -276,6 +272,13 @@ export function ajustar(m: WorldMap) {
   explana(m, HELI, 10, 1)
   explana(m, CAMPO)
   m.buildings[1252].lo = CAMPO.y - 1
+  // el castillo corona el peñasco: sin allanarlo, la roca asoma por delante de la puerta
+  const cas = m.places.find(q => q.id === 'castell')!
+  explana(m, { x: -307, z: -1494, hx: 13, hz: 12, y: 205, a: Math.atan2(cas.nx, cas.nz) }, 12, 3)
+  cas.y = m.terrain(cas.x + cas.nx * 1.5, cas.z + cas.nz * 1.5)
+  for (const b of m.buildings)
+    if (Math.hypot(b.r[0] + 307, b.r[1] + 1494) < 45)
+      b.lo = Math.min(b.lo, ...Array.from({ length: b.r.length / 2 }, (_, k) => m.terrain(b.r[k * 2], b.r[k * 2 + 1]) - 0.5))
   const c = calle(m),
     { p } = c,
     ramp = (u: number) => {

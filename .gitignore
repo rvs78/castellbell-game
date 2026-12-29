@@ -1,6 +1,7 @@
 node_modules
 dist
 tools/bake-map/raw/tiles
+tools/bake-map/raw/mdt
 __pycache__
 *.log
 capturas
