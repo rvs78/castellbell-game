@@ -628,7 +628,7 @@
   {
    "id": "FAC-02",
    "titulo": "Avinguda de Catalunya: tramo de El Racó",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "fachadas",
    "prioridad": "alta",
    "que": "Hechos en src/places/calles/avinguda.ts: Santos Tyres, tienda de ropa, farmacia, Grau, parroquia, inicio del paseo, paseo y pisos rojos. Quedan El Racó de Castellbell y su entorno: índices 203, 202, 145, 144 y 143 en un lado; 195, 274, 277, 291 y 278 en el otro. El bloque 205/206 de la acera de enfrente está resuelto con lo poco que se ve en las fotos. Referencia: fotos libres de Mapillary de 2019, con tools/referencias/mapillary.py (x de -400 a 130, z de -200 a 0). Son de hace años: si contradicen una foto o un dato del autor, manda el autor.",
@@ -649,7 +649,8 @@
    "dependeDe": [
     "BASE-02"
    ],
-   "flujo": "agentes/flujos/fachada.md"
+   "flujo": "agentes/flujos/fachada.md",
+   "nota": "Contrastado con fotos libres de 2019. Los pisos altos de enfrente y las casas de detrás son aproximados. Falta que el autor reconozca el tramo."
   },
   {
    "id": "FAC-03",

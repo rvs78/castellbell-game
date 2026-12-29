@@ -368,6 +368,8 @@ export function ajustar(m: WorldMap) {
   }
   m.buildings[611].f = 2
   const j = m.places.find(o => o.id === 'jackpot')!
+  // El Racó abre en el chaflán de su esquina
+  put('elraco', 144, 0, [0.86, -0.51])
   put('jackpot', 214, 0, [j.nx * 0.46 - j.nz * 0.88, j.nz * 0.46 + j.nx * 0.88])
   put('hostalnou', 611, 1.2)
   // El Refugi abre al porche en chaflán, donde está su rótulo
@@ -392,6 +394,7 @@ export function ajustar(m: WorldMap) {
     [187, 2],
     [188, 2],
     [206, 3],
+    [192, 3],
     [45, 3],
     [52, 3],
     [57, 3],

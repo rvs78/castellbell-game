@@ -82,6 +82,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 29/12/2026 | FAC-02 | Cruce de El Racó: ocho fachadas con fotos libres de 2019. La puerta pasa al chaflán |
 | 29/12/2026 | FAC-08 | Correos, tienda del final con interior, ropa hacia el 64, peluquería en el 68 y rótulo del instituto. Fachadas 80 a 84 |
 | 29/12/2026 | FAC-07 | Terraza de El Refugi, Riera (antes «Estanc», en el 24), Peixos 92 con su furgoneta, academia de inglés y grada de la pista cubierta. Lo aproximado, en la [tabla](flujos/actualizar-mapa.md) |
 | 29/12/2026 | FAC-06 | Unas cincuenta fachadas de Joaquim Borràs al oeste del 78, con altura del LiDAR. El Refugi abre en su esquina real. Tres construcciones que faltaban. Arreglada la prueba `bares` |

@@ -567,18 +567,27 @@ export function avinguda(o: Obra) {
     a.box(1, 1.6, 1, 1.6, a.h, -2.4, '#8d4a36', L.brick + 1)
     a.box(1.15, 0.4, 1.15, 1.6, a.h + 1.6, -2.4, '#2a2c2e', SMOOTH)
     const b = mira(costados(205, '#dcd9d0', 0.1), 0.31, -0.95),
-      n = 8
-    for (let j = 0; j < n; j++) {
-      const u = -b.w / 2 + ((j + 0.5) * b.w) / n
-      f0(b, u)
-      for (let y = 3.4; y + 2.3 < b.h; y += 3)
-        if (j % 2) b.win(u, y + 0.9, 1.4, 1.2, { c: '#4a4f55', trim: '#bdbab0', blind: rnd(j + y) * 0.8, bc: BL })
-        else {
-          b.box(3, 0.16, 1, u, y - 0.16, 0.5, '#b8b4aa', L.concrete + 1)
-          b.box(3, 0.9, 0.06, u, y, 0.96, '#a9acab', SMOOTH)
-          b.win(u, y, 1.6, 2.1, { c: '#4a4f55', blind: rnd(j * 3 + y) * 0.7, bc: BL })
-        }
-    }
+      baja = mira(costados(200, '#dcd9d0', 0.1), 0.31, -0.95)
+    for (const i of [201, 202, 203, 204]) costados(i, '#dcd9d0', 0.1)
+    // el cuerpo de tres plantas sobresale del bloque: los huecos van en sus dos frentes
+    const este = tramo([36, -35.7], [55.9, -29.1], [0.31, -0.95], b.h - 3),
+      oeste = tramo([23.7, -40.8], [36.4, -36.7], [0.31, -0.95], b.h - 3)
+    for (const [f, n, bajo] of [
+      [este, 6, baja],
+      [oeste, 4, null],
+    ] as const)
+      for (let j = 0; j < n; j++) {
+        const u = -f.w / 2 + ((j + 0.5) * f.w) / n
+        f0(bajo ?? f, u * (bajo ? 0.96 : 1))
+        for (const y of [3.5, 6.4])
+          if (j % 2) f.win(u, y + 0.6, 0.8, 1.5, { c: '#4a4f55', trim: '#bdbab0', blind: rnd(j + y) * 0.8, bc: BL })
+          else {
+            f.box(2.5, 0.16, 0.8, u, y - 0.16, 0.4, '#dcd9d0', L.concrete + 1)
+            f.box(2.5, 0.9, 0.05, u, y, 0.77, '#a9b4b8', SMOOTH)
+            f.win(u, y, 1.7, 2.1, { c: '#4a4f55', blind: rnd(j * 3 + y) * 0.7, bc: BL })
+          }
+      }
+    for (let j = 0; j < 8; j++) b.win(-b.w / 2 + ((j + 0.5) * b.w) / 8, 10, 1.4, 1.2, { c: '#4a4f55', blind: rnd(j) * 0.8, bc: BL })
     b.box(b.w + 0.2, 0.25, 0.4, 0, b.h - 0.2, 0.1, '#b8b4aa', L.concrete + 1)
     for (const u of [-9, 7]) {
       b.box(1, 1.5, 1, u, b.h, -2.4, '#dcd9d0')
@@ -590,6 +599,9 @@ export function avinguda(o: Obra) {
     f.box(2.5, 0.1, 0.1, u, 2.4, 0.1, '#4a4f55', METAL)
   }
 
+  // ================= El Racó y su cruce =================
+  otra()
+  raco()
   // ================= Parròquia de Santa Maria =================
   otra()
   parroquia()
@@ -600,6 +612,141 @@ export function avinguda(o: Obra) {
   // ================= Pisos =================
   otra()
   pisos()
+
+  /** Cruce de El Racó, según fotos libres de 2019. */
+  function raco() {
+    const OLIVA = '#a8a12c',
+      CREMA = '#e2d3b0',
+      GRIS = '#b3afa4',
+      BLANCO = '#eceae3',
+      /** Signo de `u` que lleva hacia el este. */
+      este = (f: Fachada) => (f.at(1, 0)[0] > f.x ? 1 : -1)
+    {
+      // El Racó: casa baja en chaflán, con cierre blanco recogido, toldillo y rótulo
+      const l = costados(144, OLIVA, 0.1),
+        a = mira(l, 0.86, -0.51),
+        b = mira(l, 0.31, -0.95),
+        s = este(b)
+      a.box(3.1, 2.45, 0.06, 0, 0, 0.06, '#14191c', GLASS)
+      for (const u of [-1.5, -0.5, 0.5, 1.5]) a.box(0.08, 2.45, 0.08, u, 0, 0.1, BLANCO, METAL)
+      a.box(3.1, 0.08, 0.08, 0, 0.85, 0.1, BLANCO, METAL)
+      a.box(3.3, 0.32, 0.26, 0, 2.45, 0.12, BLANCO, METAL)
+      a.awning(3.3, 2.78, 0.45, '#efece2')
+      a.text('elraco', 420, 3.3, 0.42, 0, 3.02, 0.2, (c, W, H) => {
+        c.fillStyle = BLANCO
+        c.fillRect(0, 0, W, H)
+        c.fillStyle = '#3a3d2a'
+        c.font = `italic 600 30px ${FONT}`
+        c.fillText('El Racó de Castellbell', W / 2, H / 2, W * 0.94)
+      })
+      // la mitad oeste es otra finca, gris, con garaje
+      b.panel(-1, b.h + 1, '#cfccc4', L.plaster + 1, -s * (b.w / 2 - 2.6), 5.2)
+      b.shutter(-s * (b.w / 2 - 1.7), 2.4, 2.2, '#c3c6c6')
+      b.door(-s * (b.w / 2 - 4.1), 0.9, 2.1, '#a9adae', { glass: true })
+      b.win(-s * 0.6, 1.05, 0.8, 1.15, { c: BLANCO, bars: true })
+      b.box(0.85, 0.6, 0.35, s * 0.9, 1.95, 0.24, '#e4e3dd', SMOOTH)
+      b.box(0.46, 0.46, 0.02, s * 0.9 - 0.12, 2.02, 0.43, '#5a5f61', METAL)
+      b.door(s * 3.4, 0.9, 2.1, '#7d7a2a')
+      for (const f of [a, b]) f.eave(f.h - 0.1, TEJA)
+    }
+    {
+      // nave blanca de la calle lateral, con teja
+      const f = mira(costados(145, BLANCO, 0.1), 0.99, 0.13)
+      f.shutter(-1.6, 2.5, 2.3, '#dcdedd')
+      f.win(1.7, 1.1, 1, 1.1, { c: '#8a8f92', bars: true })
+      f.eave(f.h - 0.1, TEJA)
+    }
+    {
+      // garajes y almacenes bajos, de ladrillo y revoco
+      const f = mira(costados(143, CREMA, 0.1), 0.31, -0.95),
+        s = este(f),
+        n = 5,
+        w = f.w / n
+      for (let j = 0; j < n; j++) {
+        const u = s * (f.w / 2 - (j + 0.5) * w)
+        if (j < 3) f.panel(-1, f.h + 1, j % 2 ? '#c9b48e' : LADRILLO, j % 2 ? L.plaster + 1 : L.brick + 1, u, w - 0.05)
+        if (j % 2) {
+          f.door(u - 1.1, 0.9, 2.1, '#6b4a33')
+          f.win(u + 0.9, 1.05, 1.05, 1.1, { c: '#5b4030', bars: true })
+        } else f.shutter(u, 2.6, 2.3, ['#8d9294', '', '#7a5a42', '', '#b9b7ae'][j])
+      }
+      f.eave(f.h - 0.1, TEJA)
+    }
+    {
+      // casa salmón de una planta, en la esquina de enfrente
+      const l = costados(274, '#e3a883', 0.1)
+      for (const f of [mira(l, -0.31, 0.95), mira(l, 0.96, 0.28)]) {
+        f.panel(-1, 1.5, '#d79a75')
+        f.box(f.w + 0.2, 0.18, 0.3, 0, f.h - 0.2, 0.1, '#efc4a4')
+        for (const u of f.w > 7 ? [-2.6, 0.4, 2.9] : [-1.6, 1.4]) f.win(u, 0.95, 1.1, 1.2, { c: BLANCO, blind: 0.55, bc: BLANCO })
+      }
+    }
+    {
+      // casa de ladrillo con tribunas y muro medianero gris a la vista
+      const l = costados(277, GRIS, 0.1),
+        f = mira(l, -0.31, 0.95)
+      f.panel(-1, f.h + 1, '#a86b45', L.brick + 1)
+      f.shutter(-1.3, 2.5, 2.3, '#8a6a4c')
+      f.door(1.7, 1, 2.2, '#5b4030')
+      for (let y = 3.2; y + 2.4 < f.h; y += 3) {
+        f.box(3, 2.6, 0.9, -1.2, y - 0.2, 0.45, '#a86b45', L.brick + 1)
+        f.box(2.6, 1.35, 0.06, -1.2, y + 0.75, 0.9, BLANCO, L.persiana + 1)
+        f.win(1.7, y + 0.8, 1.1, 1.3, { c: BLANCO, blind: 0.6, bc: BLANCO })
+      }
+      f.eave(f.h - 0.1, TEJA)
+    }
+    {
+      // casa clara de balcones con antepecho
+      const f = mira(costados(291, '#e6dcc6', 0.1), -0.31, 0.95)
+      f.panel(-1, 3.6, '#b98a58', L.stone + 1)
+      f.shutter(1.4, 2.5, 2.3, '#a08058')
+      f.door(-1.6, 1, 2.2, '#5b4030')
+      for (let y = 3.2; y + 2.4 < f.h; y += 3) {
+        f.balcony(0, y, f.w - 0.5, 0.95, '#ddd2ba', { style: 'fina', rail: '#c9b48e', paso: 0.4 })
+        for (const u of [-1.5, 1.5]) f.win(u, y, 1.4, 2.1, { c: BLANCO, blind: 0.5, bc: BLANCO })
+      }
+      f.eave(f.h - 0.1, TEJA)
+    }
+    {
+      // bloque de terrazas corridas color crema, ladrillo detrás y tienda en el bajo
+      const l = costados(195, LADRILLO, 0.75)
+      for (const [f, largo] of [
+        [mira(l, 0.95, 0.3), true],
+        [mira(l, -0.31, 0.95), false],
+        [mira(l, -0.95, -0.3), true],
+      ] as const) {
+        f.panel(-1, 4, CREMA)
+        for (const y of [3.2, 6.2]) {
+          f.box(f.w + 0.6, 0.3, 1.3, 0, y - 0.3, 0.6, CREMA, L.concrete + 1)
+          f.box(f.w + 0.6, largo ? 0.45 : 0.95, 0.12, 0, y, 1.2, CREMA, L.concrete + 1)
+          if (largo) {
+            f.box(f.w - 1, 0.05, 0.06, 0, y + 0.95, 1.2, '#d5d8da', METAL)
+            for (let u = -f.w / 2 + 0.6; u < f.w / 2 - 0.5; u += 0.75) f.box(0.05, 0.5, 0.03, u, y + 0.45, 1.2, '#d5d8da', METAL)
+          }
+          const n = Math.round(f.w / 3)
+          for (let j = 0; j < n; j++)
+            f.win(((j + 0.5) / n - 0.5) * f.w, y, 1.5, 2.1, { c: BLANCO, blind: 0.3 + rnd(j * 7 + y) * 0.6, bc: BLANCO })
+        }
+        f.box(f.w + 0.8, 0.45, 1.6, 0, f.h - 0.3, 0.6, CREMA, L.concrete + 1)
+      }
+      for (const f of [mira(l, -0.31, 0.95), mira(l, -0.89, 0.46)]) {
+        f.box(f.w - 0.6, 2.5, 0.06, 0, 0.1, 0.1, '#1c2226', GLASS)
+        for (const u of [-1, 0, 1]) f.box(0.08, 2.5, 0.1, u * (f.w / 2 - 0.4), 0.1, 0.12, BL, METAL)
+        f.awning(f.w - 0.2, 2.95, 1.2, '#e6d9b8')
+      }
+      // torre blanca del ascensor
+      for (const f of costados(192, BLANCO, 0.1)) {
+        f.box(f.w + 0.04, 1.3, 0.12, 0, f.h - 0.2, -0.05, BLANCO)
+        for (let y = 1.2; y < f.h; y += 1.2) f.box(f.w, 0.03, 0.02, 0, y, 0.05, '#c3c4c0')
+      }
+      costados(194, CREMA, 0.1)
+      costados(196, CREMA, 0.1)
+      // detrás, sin fotos: solo el color
+      costados(191, '#cbb894', 0.1)
+      costados(275, '#e3a883', 0.1)
+      costados(147, CREMA, 0.1)
+    }
+  }
 
   function parroquia() {
     const A: P2 = [-22.7, -91.8],

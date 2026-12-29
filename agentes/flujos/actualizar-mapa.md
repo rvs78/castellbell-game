@@ -103,6 +103,16 @@ Manda lo que ha dicho el autor; las medidas salen de fuentes libres.
 | Academia de inglés, 60 (edificio 101) | −140, −31 | Autor; directorio municipal | Rótulo con el oficio |
 | Pista cubierta | −18, −314 | Autor | Sin muretes laterales. Una grada de tres filas al oeste, de cara al campo; sus medidas son aproximadas |
 
+## FAC-02 · 29/12/2026
+
+| Elemento | Posición (x, z) | Fuente | Resultado |
+|---|---|---|---|
+| El Racó (edificio 144) | 12, −43 | Fotos libres de 2019 | Casa verde oliva; la puerta pasa al chaflán. Rótulo sin marcas de bebida |
+| Garajes y nave blanca (143 y 145) | −13, −53 | Foto | Bajos de ladrillo y revoco; reparto aproximado |
+| Casa salmón, tribunas y balcones (274, 277 y 291) | 8, −63 | Foto | Medianera gris a la vista |
+| Bloque de terrazas y ascensor blanco (195 y 192) | 33, −56 | Foto | Terrazas corridas, tienda en el bajo |
+| Bloque claro (200 a 205) | 38, −33 | Foto lateral | Los huecos quedaban tapados por los cuerpos salientes; escaparates aproximados |
+
 ## FAC-08 · 29/12/2026
 
 | Elemento | Posición (x, z) | Fuente | Resultado |

@@ -16,6 +16,7 @@ const PROPIOS = new Set([
   'refugi',
   'hostalnou',
   'calmau',
+  'elraco',
   'ajuntament',
   'casino',
   'forn',
