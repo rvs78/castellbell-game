@@ -14,6 +14,8 @@ export default async p => {
         ['basura', 20],
         ['camarero', 12],
         ['parque', 18],
+        ['barre', 9],
+        ['riega', 9],
       ]) {
         const s = S.list.find(q => q.id === id && h >= q.from && h < q.to)
         let muro = 0,

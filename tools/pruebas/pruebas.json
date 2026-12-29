@@ -4,6 +4,7 @@
   "conduccion": { "que": "Gas, freno, palanca D/R, teclado, radio, guardado y compra de coche", "esperado": "gas positivo, R+gas negativo, D+freno largo entre -1 y -8 (depende de la carga de la máquina), teclas S negativa y W positiva, y al final «Cupra León»" },
   "cabina": { "que": "Coche por fuera y por dentro, emisoras, marcha atrás y coche escondido", "esperado": "v negativa; seis capturas" },
   "patrulla": { "que": "Patrulla de ronda, rotativos, relevo a la persecución y pasos de peatones", "esperado": "todo true" },
+  "vecinos": { "que": "Vecinos con perro, barriendo y regando", "esperado": "todo true" },
   "trafico": { "que": "Coches aparcados y en circulación, en vertical", "esperado": "lista variada de modelos; cuatro capturas", "vertical": true },
   "dosruedas": { "que": "Postura y primera persona en moto, bici y patinete (IDS=sh,naked… para elegir)", "esperado": "manos en los puños y pies en estribos, pedales o tabla" },
   "manillar": { "que": "Vista sobre el manillar en marcha", "esperado": "manos y manillar visibles; no se cuela la ropa" },

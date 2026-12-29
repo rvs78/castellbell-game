@@ -7,6 +7,7 @@ import { Geo, flat } from './geo'
 import { chapa, CROMO } from '../vehicles/cars'
 import type { Seat } from '../places/exterior'
 import { Scenes } from './scenes'
+import { Perro, RAZAS } from './perro'
 import { drones, fuerza, type Unidad } from '../systems/busqueda'
 import { cede, enPaso, frenada, ocupa, type Paso } from '../systems/trafico'
 import { agente, Control, Dron, PINTA, vista } from './refuerzos'
@@ -156,6 +157,10 @@ export class Life {
     /** Segundos volviendo al coche. */ vuelve?: number
   }[] = []
   drones: Dron[] = []
+  /** Perros y quién los pasea. `solo`: segundos sin su dueño, que puede estar en el suelo. */ perros = new Map<
+    Ped,
+    { p: Perro; mano: THREE.Object3D; solo: number }
+  >()
   /** Segundos desde que una patrulla pasó cerca. */ ronda = 60
   /** Pasos de peatones con alguien cruzando o esperando. */ private ocupados = new Set<Paso>()
   control: Control | null = null
@@ -353,6 +358,7 @@ export class Life {
     const aPie = !extra.some(v => v.driven && Math.hypot(v.x - x, v.z - z) < 2)
     for (const p of this.map.pasos) if ((aPie && ocupa(p, x, z)) || this.peds.some(q => q.cruza?.p === p)) this.ocupados.add(p)
     for (const p of this.peds) this.ped(p, dt, x, z, all)
+    this.pasea(dt)
     for (const s of this.sitters) s.a.update(dt)
     for (const c of this.cars) this.drive(c, dt, x, z, all)
     this.train.update(dt, x, z)
@@ -491,6 +497,35 @@ export class Life {
     p.y = this.map.ground(p.x, p.z, 1e4)
     this.group.add(a.root)
     this.peds.push(p)
+    // uno de cada tres paseos va con perro, sin que coincidan más de dos
+    if (this.perros.size < 2 && Math.random() < 0.35) {
+      const q = new Perro(Math.floor(Math.random() * RAZAS.length)),
+        mano = new THREE.Object3D()
+      q.pon(p.x, p.z, 0)
+      a.hold(mano)
+      p.v = Math.min(p.v, 1.25)
+      this.group.add(q.root)
+      this.perros.set(p, { p: q, mano, solo: 0 })
+    }
+  }
+  /** Los perros siguen a su dueño y, cuando se paran a oler, el dueño espera. */
+  private pasea(dt: number) {
+    const m = new THREE.Vector3()
+    for (const [d, q] of this.perros) {
+      const esta = this.peds.includes(d)
+      q.solo = esta ? 0 : q.solo + dt
+      if (q.solo > 25 || !d.a.root.parent) {
+        q.p.dispose()
+        this.perros.delete(d)
+        continue
+      }
+      d.a.root.updateMatrixWorld()
+      q.mano.getWorldPosition(m)
+      // `hold` deja el objeto colgando un palmo por encima de la mano
+      if (esta) m.y -= 0.28
+      else m.y = d.y + 0.2
+      q.p.update(dt, d, m, this.map, !esta || d.stop > 0 || !!(d.cruza && !d.cruza.ya))
+    }
   }
   private target(p: Ped) {
     const q = p.road.p,
@@ -513,6 +548,9 @@ export class Life {
       p.yaw = Math.atan2(x - p.x, z - p.z)
     } else if (this.cruza(p, dt, cars)) {
       sp = p.cruza!.ya ? 1.5 : 0
+    } else if (!p.huye && (this.perros.get(p)?.p.huele ?? 0) > 0) {
+      sp = 0
+      p.a.pose = 'idle'
     } else {
       const [tx, tz] = this.target(p)
       let dx = tx - p.x,

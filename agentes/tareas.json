@@ -857,7 +857,7 @@
   {
    "id": "VID-01",
    "titulo": "Vecinos que pasean al perro",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "vida",
    "prioridad": "media",
    "que": "Escena nueva en scenes.ts, con un perro animado sencillo y correa.",
@@ -873,12 +873,13 @@
     "rendimiento"
    ],
    "dependeDe": [],
-   "flujo": "agentes/flujos/escena-vecinal.md"
+   "flujo": "agentes/flujos/escena-vecinal.md",
+   "nota": "Perros en world/perro.ts (una llamada de dibujo). Los llevan los paseantes de life.ts en vez de una escena fija, así aparecen en cualquier calle. Prueba: vecinos."
   },
   {
    "id": "VID-02",
    "titulo": "Vecinos que barren y riegan",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "vida",
    "prioridad": "baja",
    "que": "Dos escenas de portal con escoba y manguera o regadera, en horario de mañana.",
@@ -893,7 +894,8 @@
     "rutinas"
    ],
    "dependeDe": [],
-   "flujo": "agentes/flujos/escena-vecinal.md"
+   "flujo": "agentes/flujos/escena-vecinal.md",
+   "nota": "Escenas barre y riega en scenes.ts, repartidas por portales de todo el pueblo, con macetas instanciadas. Prueba: vecinos."
   },
   {
    "id": "TRA-01",

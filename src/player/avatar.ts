@@ -339,6 +339,8 @@ export type Pose =
   | 'coge'
   | 'tensa'
   | 'lanza'
+  | 'barre'
+  | 'riega'
 /** Ángulos de cada articulación según la pose; sirven tanto al muñeco como a las personas realistas. */
 export class Rig {
   phase = 0
@@ -583,6 +585,24 @@ export class Rig {
     if (p === 'knock') {
       R(5, -1.35)
       R(6, -0.9 + Math.sin(t * 22) * 0.35)
+    }
+    if (p === 'barre') {
+      const q = Math.sin(t * 2.6)
+      R(1, 0.16, q * 0.22)
+      R(5, -0.62 + q * 0.1, 0, 0.12)
+      R(6, -0.45)
+      R(3, -0.95 + q * 0.1, 0, -0.42)
+      R(4, -1.15)
+      R(7, -0.12)
+      R(9, 0.14)
+    }
+    if (p === 'riega') {
+      const q = Math.sin(t * 0.9)
+      R(1, 0.12, q * 0.3)
+      R(5, -0.8, 0, -0.08)
+      R(6, -0.5)
+      R(3, 0.05, 0, 0.12)
+      R(4, -0.2)
     }
     if (p === 'dance') {
       const q = Math.sin(t * 7.5)

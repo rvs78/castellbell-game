@@ -8,7 +8,7 @@ import { human, Figure } from '../player/people'
 import { SQUARES, PISTAS, enPista, petancaY, Seat } from '../places/exterior'
 import type { Place } from './map'
 
-type Prop = 'bolsa' | 'basura' | 'bandeja'
+type Prop = 'bolsa' | 'basura' | 'bandeja' | 'escoba' | 'regadera' | 'riego'
 interface Step {
   x: number
   z: number
@@ -71,7 +71,32 @@ function prop(k: Prop) {
   let q = props.get(k)
   if (!q) {
     const g = new Geo()
-    if (k === 'bandeja') {
+    if (k === 'escoba') {
+      const m = new THREE.Matrix4().makeRotationX(-0.42)
+      g.add(new THREE.CylinderGeometry(0.012, 0.012, 1.35, 7).translate(0, -0.42, 0), '#c79a5c', m)
+      g.add(new THREE.BoxGeometry(0.3, 0.05, 0.05).translate(0, -1.1, 0), '#2f7d4b', m)
+      g.add(new THREE.CylinderGeometry(0.14, 0.19, 0.14, 12).scale(1, 1, 0.24).translate(0, -1.18, 0), '#3f9a5e', m)
+    } else if (k !== 'bandeja' && k !== 'bolsa' && k !== 'basura') {
+      g.cyl(0.1, 0.11, 0.2, 0, -0.44, 0.05, '#3d7f6a', 14)
+      g.add(new THREE.TorusGeometry(0.075, 0.011, 6, 14, Math.PI).translate(0, -0.35, 0.05), '#2f6353')
+      g.cyl(0.013, 0.02, 0.3, 0, -0.41, 0.27, '#3d7f6a', 8, 0, 0.95)
+      g.cyl(0.045, 0.02, 0.04, 0, -0.32, 0.41, '#2f6353', 10, 0, 0.95)
+      if (k === 'riego')
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * 6.28
+          for (let j = 0; j < 4; j++)
+            g.ball(
+              0.013,
+              Math.sin(a) * (0.025 + j * 0.018),
+              -0.37 - j * j * 0.055 - (i % 3) * 0.03,
+              0.46 + j * 0.055 + Math.cos(a) * 0.02,
+              '#cfe6f2',
+              0.7,
+              2.6,
+              0.7,
+            )
+        }
+    } else if (k === 'bandeja') {
       g.cyl(0.17, 0.17, 0.02, 0, -0.32, 0.1, '#c9ced2', 12)
       g.cyl(0.035, 0.03, 0.13, 0.06, -0.24, 0.12, '#e8b34a', 8)
       g.cyl(0.035, 0.03, 0.13, -0.06, -0.24, 0.07, '#7b1f2b', 8)
@@ -95,6 +120,8 @@ export class Scenes {
   private swings: THREE.Group[] = []
   private ball: THREE.Mesh
   private still: THREE.InstancedMesh
+  private tiestos: number[][] = []
+  /** Solo se dibujan las cercanas. */ private maceta: THREE.InstancedMesh
   private t = 0
   private tick = 0
   private park: { x: number; z: number; y: number }
@@ -183,6 +210,62 @@ export class Scenes {
         )
       add({ id: 'camarero', x: lc.x, z: lc.z, from: 10, to: 23.5, steps })
     }
+    // vecinos que barren su portal o riegan las macetas por la mañana, repartidos por todo el pueblo
+    const hechos: { x: number; z: number }[] = []
+    map.doors.forEach((d, i) => {
+      if (
+        rnd(i * 3.3) > 0.3 ||
+        hechos.some(q => Math.hypot(q.x - d.x, q.z - d.z) < 32) ||
+        map.places.some(p => Math.hypot(p.x - d.x, p.z - d.z) < 6)
+      )
+        return
+      const en = (u: number, v: number) => ({ x: d.x + d.nx * v + d.nz * u, z: d.z + d.nz * v - d.nx * u }),
+        // quien riega se aparta de la pared lo que mide el brazo con la regadera
+        fila = hechos.length % 2 ? 1.35 : 0.95,
+        L = [en(0, 0.75), en(-1.1, fila), en(1.1, fila)],
+        r = map.nearestRoad(L[0].x, L[0].z)
+      if (r.d < r.w / 2 - 0.4 || !this.clear(L[0].x, L[0].z, L[1].x, L[1].z) || !this.clear(L[1].x, L[1].z, L[2].x, L[2].z)) return
+      hechos.push(d)
+      if (hechos.length % 2 === 0)
+        for (const u of [-1.1, 1.1]) {
+          const q = en(u, 0.28)
+          this.tiestos.push([q.x, map.ground(q.x, q.z, 1e4), q.z])
+        }
+      const riega = hechos.length % 2 === 0,
+        pose: Pose = riega ? 'riega' : 'barre',
+        // se barre hacia la calle; se riega mirando a la fachada
+        face: [number, number] = riega ? [-d.nx, -d.nz] : [d.nx, d.nz],
+        va: Prop = riega ? 'riego' : 'escoba',
+        lleva: Prop = riega ? 'regadera' : 'escoba'
+      add({
+        id: riega ? 'riega' : 'barre',
+        x: d.x,
+        z: d.z,
+        from: riega ? 8 : 7.5,
+        to: riega ? 11.5 : 12.5,
+        steps: [
+          { ...L[0], hide: true, t: 6 + (i % 7), prop: lleva },
+          { ...L[1], face, t: 7, pose, prop: va, v: 0.9 },
+          { ...L[1], t: 0.2, prop: lleva },
+          { ...L[2], face, t: 7, pose, prop: va, v: 0.9 },
+          { ...L[2], t: 0.2, prop: lleva },
+        ],
+      })
+    })
+    const t = new Geo()
+    t.cyl(0.17, 0.12, 0.26, 0, 0.13, 0, '#b5623f', 12)
+    t.cyl(0.185, 0.185, 0.04, 0, 0.25, 0, '#a65637', 12)
+    for (let k = 0; k < 9; k++) {
+      const a = k * 2.4,
+        e = 0.05 + (k % 3) * 0.05
+      t.ball(0.085, Math.sin(a) * e, 0.34 + (k % 4) * 0.045, Math.cos(a) * e, k % 2 ? '#4f7a3a' : '#3f6830', 1, 0.8, 1)
+      if (k % 2) t.ball(0.032, Math.sin(a) * (e + 0.05), 0.42 + (k % 4) * 0.045, Math.cos(a) * (e + 0.05), '#c4567a', 1, 1, 1, 0, 0)
+    }
+    this.maceta = new THREE.InstancedMesh(t.build(), flat, 16)
+    this.maceta.count = 0
+    this.maceta.castShadow = this.maceta.receiveShadow = true
+    this.maceta.frustumCulled = false
+    this.group.add(this.maceta)
     const { x, z, y } = this.park,
       at = (a: number, b: number) => ({ x: x + a, z: z + b })
     for (const [a, b] of [
@@ -438,6 +521,12 @@ export class Scenes {
           .filter(s => !on.has(s) && open(hour, s.from, s.to) && Math.hypot(s.x - x, s.z - z) < 65)
           .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))
       if (L.length && this.actors.length < max) this.spawn(L[0])
+      const m = new THREE.Matrix4()
+      this.maceta.count = 0
+      for (const [a, b, c] of this.tiestos)
+        if (this.maceta.count < 16 && Math.hypot(a - x, c - z) < 60)
+          this.maceta.setMatrixAt(this.maceta.count++, m.makeTranslation(a, b, c))
+      this.maceta.instanceMatrix.needsUpdate = true
       this.still.visible = this.actors.some(o => o.s.id === 'petanca') && !busy
     }
     this.swings.forEach((s, i) => {

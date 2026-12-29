@@ -126,6 +126,8 @@ const PROC = new Set<Pose>([
   'coge',
   'tensa',
   'lanza',
+  'barre',
+  'riega',
 ])
 // hueso, articulación del muñeco que lo guía y dirección que debe quedar vertical en reposo
 const MAP: [string, number, string?][] = [
