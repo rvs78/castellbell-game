@@ -2398,3 +2398,148 @@ input[type='text'] {
   color: #fff;
   font-weight: 700;
 }
+
+/* minijuegos con escena propia */
+.en-escenario #hud,
+.en-escenario #toasts {
+  visibility: hidden;
+}
+.escenario {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  padding: calc(10px + var(--st)) calc(14px + var(--sr)) calc(16px + var(--sb)) calc(14px + var(--sl));
+  touch-action: none;
+  pointer-events: none;
+}
+.escenario button {
+  pointer-events: auto;
+}
+.escenario .zona {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+.escenario .tanteo {
+  position: absolute;
+  top: calc(10px + var(--st));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.escenario .tanteo b {
+  font:
+    400 22px/1 'Bowlby One',
+    sans-serif;
+  margin: 0 3px;
+}
+.escenario .tanteo i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: #dfe5e9;
+}
+.escenario .tanteo i.br {
+  background: #c98a4f;
+}
+.escenario > p {
+  position: absolute;
+  top: calc(62px + var(--st));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(86vw, 460px);
+  padding: 5px 13px;
+  border-radius: 8px;
+  background: rgba(16, 26, 54, 0.72);
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+.escenario > p:empty {
+  display: none;
+}
+.escenario .sec {
+  position: absolute;
+  top: calc(10px + var(--st));
+  right: calc(14px + var(--sr));
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--white);
+  font-weight: 700;
+}
+.escenario .accion {
+  position: absolute;
+  right: calc(18px + var(--sr));
+  bottom: calc(20px + var(--sb));
+}
+.escenario .accion.b {
+  right: calc(124px + var(--sr));
+  width: 76px;
+  height: 76px;
+  background: var(--white);
+  font-size: 15px;
+  line-height: 1.1;
+}
+.escenario .alturas {
+  position: absolute;
+  left: calc(14px + var(--sl));
+  bottom: calc(20px + var(--sb));
+  display: grid;
+  gap: 6px;
+}
+.escenario .alturas button {
+  min-width: 92px;
+  min-height: 44px;
+  border-radius: 9px;
+  background: rgba(245, 248, 249, 0.88);
+  font-weight: 700;
+}
+.escenario .alturas button[aria-pressed='true'] {
+  background: var(--blue);
+  color: #fff;
+}
+.escenario .fuerza {
+  position: absolute;
+  right: calc(54px + var(--sr));
+  bottom: calc(126px + var(--sb));
+  width: 20px;
+  height: min(34vh, 190px);
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: rgba(16, 26, 54, 0.6);
+}
+.escenario .fuerza i {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--yolk);
+}
+.escenario .fuerza b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #fff;
+}
+@media (orientation: portrait) {
+  .escenario .tanteo {
+    top: calc(64px + var(--st));
+  }
+  .escenario > p {
+    top: calc(116px + var(--st));
+  }
+}

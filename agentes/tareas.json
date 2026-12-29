@@ -348,7 +348,7 @@
   {
    "id": "JUE-11",
    "titulo": "Petanca en pantalla propia",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Crea el marco común src/juegos/escenario.ts (escena propia, instrucciones, práctica, pausa, resultado y música baja) y la petanca con choques, rodadura y turnos reales.",
@@ -362,7 +362,8 @@
    "pruebas": [],
    "dependeDe": [
     "JUE-09"
-   ]
+   ],
+   "nota": "Marco en juegos/escenario.ts y petanca en juegos/petanca.ts. Prueba: petanca."
   },
   {
    "id": "JUE-12",

@@ -145,6 +145,11 @@ export class UI {
           Object.assign(document.createElement('img'), {
             src: `${import.meta.env.BASE_URL}img/${o.img}`,
             alt: '',
+            // no todos los sitios tienen imagen: solo ocupa lugar cuando llega
+            hidden: true,
+            onload(this: HTMLImageElement) {
+              this.hidden = false
+            },
             onerror(this: HTMLImageElement) {
               this.remove()
             },
@@ -156,6 +161,11 @@ export class UI {
           Object.assign(document.createElement('img'), {
             src: `${import.meta.env.BASE_URL}img/${o.face}`,
             alt: '',
+            // no todos los sitios tienen imagen: solo ocupa lugar cuando llega
+            hidden: true,
+            onload(this: HTMLImageElement) {
+              this.hidden = false
+            },
             onerror(this: HTMLImageElement) {
               this.remove()
             },

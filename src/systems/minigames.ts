@@ -1,9 +1,6 @@
-/** Minijuegos: barra de puntería compartida por petanca y baile. */
-import * as THREE from 'three'
+/** Minijuegos: barra de puntería del baile. */
 import type { Game } from '../game'
-import { enPista, petancaY, pistaCerca } from '../places/exterior'
 import { el } from '../ui/ui'
-import { Geo, flat } from '../world/geo'
 
 /** Barra con marcador en movimiento. Devuelve la distancia al centro de la zona (0 = perfecto, >1 = fuera). */
 export function timing(g: Game, o: { label: string; speed: number; width: number; limit?: number }): Promise<number> {
@@ -35,84 +32,6 @@ export function timing(g: Game, o: { label: string; speed: number; width: number
     }
     requestAnimationFrame(f)
   })
-}
-const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
-export async function petanca(g: Game) {
-  const P = pistaCerca(g.x, g.z),
-    x = 0,
-    z = 0,
-    y = petancaY(g.map, P) + 0.07,
-    pon = (o: THREE.Object3D, u: number, h: number, v: number) => {
-      const [X, Z] = enPista(P, u, v)
-      o.position.set(X, h, Z)
-    },
-    mk = (r: number, c: string) => {
-      const q = new Geo()
-      q.ball(r, 0, 0, 0, c, 1, 1, 1, 0, 1)
-      const m = new THREE.Mesh(q.build(), flat)
-      m.castShadow = true
-      g.scene.add(m)
-      return m
-    }
-  g.mode = 'busy'
-  ;[g.x, g.z] = enPista(P, -1.3, 6)
-  g.y = y
-  g.yaw = g.camYaw = Math.PI + P.a
-  g.camPitch = 0.5
-  g.me.pose = 'throw'
-  const jack = mk(0.09, '#f2b632'),
-    all = [jack],
-    jz = z - 3.4 - Math.random() * 1.6,
-    jx = x + Math.random() * 1.6 - 0.8
-  pon(jack, jx, y + 0.09, jz)
-  let you = 9,
-    him = 9
-  const toss = async (c: string, tx: number, tz: number) => {
-    const b = mk(0.13, c)
-    all.push(b)
-    const x0 = x - 1,
-      z0 = z + 5.6
-    for (let s0 = performance.now(), t = 0; t < 1; t = (performance.now() - s0) / 620) {
-      const e = Math.min(1, t * 1.15),
-        q = Math.min(1, e / 0.72)
-      pon(b, x0 + (tx - x0) * e, y + 0.13 + Math.sin(q * Math.PI) * (q < 1 ? 1.5 : 0) + (1 - q) * 0.9, z0 + (tz - z0) * e)
-      await wait(16)
-    }
-    pon(b, tx, y + 0.13, tz)
-    g.audio.play('boules')
-    return Math.hypot(tx - jx, tz - jz)
-  }
-  for (let i = 0; i < 3; i++) {
-    g.ui.goal(`Petanca, bola ${i + 1} de 3`, 'Suelta la bola cuando el marcador pase por el verde')
-    const e = await timing(g, { label: 'Lanzar', speed: 2.3 + i * 0.35, width: 0.2 }),
-      a = Math.random() * 6.28,
-      r = Math.min(3.2, e * 0.55)
-    you = Math.min(
-      you,
-      await toss('#8f969c', Math.max(x - 2.2, Math.min(x + 2.2, jx + Math.cos(a) * r * 0.6)), jz + Math.abs(Math.sin(a)) * r),
-    )
-    await wait(350)
-    const R = 0.25 + Math.random() * 1.7,
-      A = Math.random() * 6.28
-    him = Math.min(him, await toss('#8a5a3a', Math.max(x - 2.2, Math.min(x + 2.2, jx + Math.cos(A) * R)), jz + Math.sin(A) * R))
-    await wait(300)
-  }
-  const win = you < him
-  g.audio.play(win ? 'win' : 'fail')
-  if (win) g.state.earn(8)
-  g.state.emit({ type: 'petanca' })
-  g.ui.goal('')
-  await g.ui.card(
-    win ? '¡Punto para ti!' : 'Gana el Manel',
-    `Tu mejor bola ha quedado a ${Math.round(you * 100)} cm del boliche y la suya a ${Math.round(him * 100)} cm.${win ? '\nTe llevas los 8 € de la apuesta.' : '\nDice que otro día te deja ganar.'}`,
-    [],
-    { close: 'Seguir', img: 'petanca.webp' },
-  )
-  for (const b of all) {
-    b.removeFromParent()
-    b.geometry.dispose()
-  }
-  g.mode = 'walk'
 }
 export async function dance(g: Game) {
   g.mode = 'busy'

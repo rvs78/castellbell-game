@@ -1,4 +1,5 @@
 /** Núcleo del juego: escena, bucle, movimiento, cámara, conducción y policía. */
+import type { Escenario } from './juegos/escenario'
 import { DESPEJES } from './places/suelo'
 import * as THREE from 'three'
 import { WorldMap, Level } from './world/map'
@@ -477,7 +478,14 @@ export class Game {
     for (let i = 0; i < n; i++) this.step(dt, i === n - 1)
     this.render(real)
   }
+  /** Minijuego con escena propia: mientras dura, el pueblo ni avanza ni se dibuja. */
+  escenario: Escenario | null = null
   step(dt: number, last = true) {
+    if (this.escenario) {
+      this.audio.siren(0)
+      this.audio.band(0.22, this.escenario.musica)
+      return
+    }
     this.time += dt
     waterUniforms.uT.value = this.time
     if (this.mode === 'home') {
@@ -1341,6 +1349,12 @@ export class Game {
     this.cam.lookAt(tx, ty, tz)
   }
   private render(real: number) {
+    const E = this.escenario
+    if (E) {
+      this.post.render(E.scene, E.cam, this.quality, 0, E.sky.warm)
+      this.auto(real)
+      return
+    }
     const home = this.mode === 'home',
       d = this.state?.d
     if (!home) this.camera(real)

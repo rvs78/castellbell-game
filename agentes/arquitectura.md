@@ -10,6 +10,7 @@
 | `src/world/map.ts` | Terreno, calles, edificios, colisiones y lugares. `Level` es la interfaz que comparten la calle y los interiores |
 | `src/world/town.ts`, `terrain.ts`, `nature.ts`, `detail.ts` | Casas y calles, relieve, cielo y árboles, balcones y hierba |
 | `src/world/life.ts` | Tráfico, peatones, aparcados, aparcabicis, policía y tren |
+| `src/juegos/escenario.ts` | Marco de los minijuegos con escena propia |
 | `src/world/refuerzos.ts` | Línea de visión, uniformes, drones y control de carretera |
 | `src/systems/busqueda.ts` | Qué acude con cada estrella y cuánto tardan en olvidarte |
 | `src/world/scenes.ts` | Rutinas de los vecinos |

@@ -17,7 +17,7 @@ import { Place, Door } from '../world/map'
 import { NAMES } from '../world/life'
 import { repairCost, fuelCost, isFesta, poolOpen, jobPay } from './state'
 import { MENUS, SHOP, ITEM_NAME, CHAT, XERRADA, enCatalan, DOOR, OFFICE, HERITAGE, TRIPS, STEP_PLACE, CREDITS } from '../places/content'
-import { petanca, dance } from './minigames'
+import { dance } from './minigames'
 import { abierto, falta, queda, reloj, rotulo } from './horario'
 import { eur, esc, $, Option } from '../ui/ui'
 
@@ -280,7 +280,7 @@ export class Actions {
       }
     const P = pistaCerca(x, z),
       F = SQUARES.festa
-    if (Math.hypot(P.x - x, P.z - z) < 8) add('Jugar a la petanca', 4, () => petanca(g))
+    if (Math.hypot(P.x - x, P.z - z) < 8) add('Jugar a la petanca', 4, async () => (await import('../juegos/petanca')).petanca(g))
     if (isFesta(this.s.d.day, this.s.d.hour) && Math.hypot(F.x - x, F.z - z) < 11) add('Bailar', 3.8, () => dance(g))
     for (const m of MODULOS) m.calle?.(g, add)
     if (!o.length) {
@@ -571,7 +571,7 @@ export class Actions {
         'Ventanilla 1',
         f ? `Buenos días. Aquí consta una multa pendiente de ${eur(f)}.` : 'Buenos días. ¿En qué puedo ayudarle?',
         [...(f ? [{ t: 'Pagar la multa', price: eur(f), main: true, off: this.s.d.money < f }] : []), ...OFFICE.map(o => ({ t: o.q }))],
-        { img: 'ajuntament.webp', close: 'Nada más' },
+        { close: 'Nada más' },
       )
     if (i < 0) return
     if (f && i === 0) {
@@ -959,7 +959,6 @@ export class Actions {
       )
     }
     const i = await this.ui.card(p.name, v ? 'Déjalo ahí mismo, que le echo un ojo.' : '¿Qué le ha pasado esta vez?', o, {
-      img: 'taller.webp',
       close: 'Nada por ahora',
     })
     if (i >= 0) await o[i].f()
@@ -1073,7 +1072,7 @@ export class Actions {
           ...T.map(t => ({ t: t.t, sub: `Vuelves en ${t.hours} horas`, price: eur(t.price), off: this.s.d.money < t.price })),
           { t: `Bus hasta: ${other.name}`, price: '2 €', off: this.s.d.money < 2 },
         ],
-        { img: 'estacio.webp', close: 'Quedarse aquí' },
+        { close: 'Quedarse aquí' },
       )
     if (i < 0) return
     g.audio.play('whistle')
@@ -1233,7 +1232,7 @@ export class Actions {
       { police: 'Alto, Guàrdia Municipal', mossos: "Alto, Mossos d'Esquadra", ejercito: 'Alto, Ejército de Tierra' }[quien],
       `${quien === 'ejercito' ? 'Está rodeado. Se acabó la carrera: queda en manos de la policía.' : quien === 'mossos' ? 'Todas las salidas están cortadas. Acompáñenos.' : pick(['Documentación, por favor.', c ? 'Bájese un momento, si es tan amable.' : 'Un momento, si es tan amable.', 'Ya van dos avisos este mes.'])}\n${r.paid ? `Pagas una multa de ${eur(r.fine)}.` : `Multa de ${eur(r.fine)}. No llevas bastante: queda pendiente en el Ajuntament.`}${c && !c.owned ? '\nEl coche vuelve con su dueño.' : ''}${devuelve ? '\nLo que te llevaste del bonÀrea vuelve a la tienda.' : ''}`,
       [],
-      { img: quien === 'police' ? 'guardia.webp' : undefined, close: 'Entendido' },
+      { close: 'Entendido' },
     )
     if (c) {
       g.exitCar(true)

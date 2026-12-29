@@ -51,19 +51,6 @@ export default async (p, shot) => {
   })
   await p.waitForTimeout(400)
   if (!/petanca/.test(await p.evaluate(() => label()))) mal.push('sin acción de petanca')
-  await p.evaluate(() => {
-    act()
-  })
-  for (let i = 0; i < 3; i++) {
-    const q = p.getByRole('button', { name: 'Lanzar' })
-    await q.waitFor({ timeout: 9000 })
-    await q.click()
-    await p.waitForTimeout(600)
-  }
-  await shot('petanca')
-  await p
-    .waitForFunction(() => !/bola \d de 3/.test(document.body.innerText), null, { timeout: 12000 })
-    .catch(() => mal.push('la partida no acaba'))
   console.log(await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 200)))
   if (mal.length) throw new Error('plaza: ' + mal.join(', '))
 }
