@@ -5,7 +5,7 @@ import { solid, L } from './surface'
 import { filaCalzada, tipoVia, type Remate } from './town'
 
 /** Metros hasta los que hay aleros y bordillos; en el último tramo crecen desde cero, para que no aparezcan de golpe. */
-const R_ALERO = 110,
+const R_ALERO = 85,
   R_BORDE = 44
 /** Metros que hay que avanzar para rehacerlos. */
 const P_ALERO = 16,
@@ -350,11 +350,16 @@ export class Cerca {
       const l = Math.hypot(q[3] - q[0], q[5] - q[2]),
         nx = -(q[5] - q[2]) / l,
         nz = (q[3] - q[0]) / l,
-        at = (i: number, [o, y]: number[]): P3 => [q[i] + nx * o, q[i + 1] + y, q[i + 2] + nz * o]
+        at = (i: number, [o, y]: number[]): P3 => [q[i] + nx * o, q[i + 1] + y, q[i + 2] + nz * o],
+        X = (q[0] + q[3]) / 2,
+        Z = (q[2] + q[5]) / 2,
+        via = map.calzada(X + nx, Z + nz, false) < map.calzada(X - nx, Z - nz, false) ? 1 : -1
       for (let i = 1; i < FUNDA.length; i++) {
         const a = FUNDA[i - 1],
           b = FUNDA[i],
           m = a[0] + b[0]
+        // la cara vertical del lado de la acera queda bajo el pavimento y asomaría como una raya oscura
+        if (a[0] === b[0] && m * via < 0) continue
         c.cara([at(0, a), at(3, a), at(3, b), at(0, b)], nx * m, 0.02, nz * m, GRANITO, L.granite)
       }
     }
