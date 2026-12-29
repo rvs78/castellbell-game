@@ -1082,6 +1082,135 @@
    "nota": "Capa VITRINA de surface.ts: Fachada.box la pone en los vidrios grandes a pie de calle y el sombreador calcula el local por rayo. A oscuras fuera de horario. Cero triángulos añadidos."
   },
   {
+   "id": "IMG-05",
+   "titulo": "Suciedad, desgaste y relieve fino",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "alta",
+   "que": "Ruido procedural, normales de detalle y rugosidad variable en muros, calzada y tierra, con public/tex/ruido.webp (tools/textures/ruido.mjs).",
+   "aceptacion": [
+    "Se aprecia en las capturas de tools/efectos.mjs sin interfaz ni zoom",
+    "Sin repetición visible desde el aire",
+    "La calidad media sigue por debajo de [220, 500]"
+   ],
+   "archivos": [
+    "src/world/surface.ts",
+    "src/world/town.ts",
+    "tools/textures/ruido.mjs"
+   ],
+   "pruebas": [
+    "rendimiento",
+    "portada"
+   ],
+   "dependeDe": [
+    "REN-01"
+   ]
+  },
+  {
+   "id": "IMG-06",
+   "titulo": "Oclusión ambiental y penumbra",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "alta",
+   "que": "Oclusión sin halos y sombras más blandas cuanto más lejos está lo que las da, en calidad alta.",
+   "aceptacion": [
+    "Se aprecia en las capturas de tools/efectos.mjs sin interfaz ni zoom",
+    "Sin bandas, puntos ni sombras despegadas del objeto",
+    "La calidad alta, por debajo de [350, 1000]"
+   ],
+   "archivos": [
+    "src/world/post.ts",
+    "src/world/lejos.ts"
+   ],
+   "pruebas": [
+    "rendimiento",
+    "cabina"
+   ],
+   "dependeDe": [
+    "REN-01"
+   ]
+  },
+  {
+   "id": "IMG-07",
+   "titulo": "Malla densa cerca",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "alta",
+   "que": "Bordillos, aleros y terreno cercano con más detalle, en calidad alta.",
+   "aceptacion": [
+    "Se aprecia en las capturas de tools/efectos.mjs sin interfaz ni zoom",
+    "Nadie flota ni se hunde: el suelo físico no cambia",
+    "La calidad alta, por debajo de [350, 1000]"
+   ],
+   "archivos": [
+    "src/world/terrain.ts",
+    "src/world/town.ts"
+   ],
+   "pruebas": [
+    "rendimiento",
+    "limites",
+    "conduccion"
+   ],
+   "dependeDe": [
+    "REN-01"
+   ]
+  },
+  {
+   "id": "IMG-08",
+   "titulo": "Barniz de los coches y reflejo del agua",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "alta",
+   "que": "Capa de barniz en la chapa y reflejo planar en el río y las piscinas; el reflejo, solo en calidad alta.",
+   "aceptacion": [
+    "Se aprecia en las capturas de tools/efectos.mjs sin interfaz ni zoom",
+    "El reflejo coincide con la orilla y no aparece bajo tierra",
+    "La calidad media sigue por debajo de [220, 500]",
+    "Junto al río, la calidad alta sigue por debajo de [350, 1000]"
+   ],
+   "archivos": [
+    "src/vehicles/cars.ts",
+    "src/world/town.ts"
+   ],
+   "pruebas": [
+    "rendimiento",
+    "cabina",
+    "piscina"
+   ],
+   "dependeDe": [
+    "REN-01"
+   ]
+  },
+  {
+   "id": "IMG-09",
+   "titulo": "Niebla, desenfoque, resplandor y tonos",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "alta",
+   "que": "Niebla por altura sobre el río y haces de sol; desenfoque por el movimiento de la cámara al conducir, con interruptor; resplandor de luces de noche; elección entre ACES y AgX.",
+   "aceptacion": [
+    "Se aprecia en las capturas de tools/efectos.mjs sin interfaz ni zoom",
+    "El vehículo propio y la interfaz no se desenfocan",
+    "De día no se quema la imagen",
+    "La calidad media sigue por debajo de [220, 500]",
+    "La calidad alta, por debajo de [350, 1000]"
+   ],
+   "archivos": [
+    "src/world/post.ts",
+    "src/world/nature.ts",
+    "src/game.ts"
+   ],
+   "pruebas": [
+    "rendimiento",
+    "portada",
+    "cabina",
+    "helicoptero"
+   ],
+   "dependeDe": [
+    "REN-01"
+   ]
+  },
+  {
    "id": "AUD-01",
    "titulo": "Canciones de la radio",
    "estado": "hecha",

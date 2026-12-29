@@ -53,3 +53,5 @@ No las cambies sin consultar al autor.
 | Con cuatro estrellas o más se retiran el tráfico y casi todos los peatones | Deja sitio al despliegue dentro del presupuesto de dibujo |
 | Un toque dispara con ayuda y mantener apunta a mano | En el móvil hace falta una forma rápida |
 | La lengua de cada persona depende de su nombre | Así habla siempre igual, como pidió el autor |
+| Las referencias de edificios y paisajes son vídeos y fotos del autor; los de Google Maps no se abren | Las condiciones de Google prohíben crear datos a partir de Street View |
+| FastNoise Lite, solo para preparar texturas; Jolt, Effekseer y ozz-animation, descartadas | Jolt añade unos 3 MB y obliga a rehacer la física de conducción; las otras dos duplican partículas y animación que el juego ya tiene |

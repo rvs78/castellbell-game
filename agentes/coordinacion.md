@@ -36,6 +36,14 @@ La reserva es `tarea/EXP-01`. Hasta integrar, consultar su lista de archivos en 
 
 El resto puede avanzar en MAP-01 si no toca el mapa binario ni cambia los índices, o preparar referencias por calle en documentos separados. No ejecutar BASE-01 ni BASE-02 mientras haya reservas. Para cada entrega anotar SHA base, archivos, decisiones, pruebas reproducibles, resultados y cuestiones abiertas en un documento propio. No modificar notas de otra rama.
 
+## Reparto de los efectos gráficos
+
+`IMG-05` a `IMG-09` cubren doce efectos con un responsable por efecto. Primera tanda: `IMG-05`, `IMG-08` e `IMG-09`. Segunda, sobre lo integrado: `IMG-06` e `IMG-07`.
+
+- `surface.ts` es de `IMG-05`; en `post.ts`, el pase de oclusión es de `IMG-06` y lo demás de `IMG-09`; en `town.ts`, `materialAgua` y `buildWater` son de `IMG-08`.
+- Todos se miden igual: `tools/efectos.mjs`, que captura los mismos puntos a las mismas horas.
+- Un efecto que no se aprecie o deje defectos no se publica: se anota en su tarea por qué.
+
 ## Entregar
 
 1. `git fetch origin && git rebase origin/main` en tu propia rama; si ya la habías subido, `git push --force-with-lease`.

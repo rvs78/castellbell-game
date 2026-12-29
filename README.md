@@ -74,6 +74,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - Montserrat: Terrain Tiles, con `tools/bake-map/serra.py`; las agujas se añaden sobre las cumbres reales.
 - Personas y animaciones: Microsoft Rocketbox (MIT), reducidas con `tools/people/strip.mjs`, sin marcas (`sin-marcas.mjs`) y con máscaras de color (`mascaras.mjs`); licencia en `public/people/`.
 - Texturas: [Poly Haven](https://polyhaven.com), dominio público (CC0). Se empaquetan con `tools/textures/bake.py`. Panot, losa, persiana, mampostería, revoco, tarima, lona y granito son propias, generadas con Blender (`tools/blender/texturas.py`).
+- Ruido de suciedad y desgaste: generado con [FastNoise Lite](https://github.com/Auburn/FastNoiseLite) (MIT), con `tools/textures/ruido.mjs`. El juego no carga la biblioteca.
 - Tipografías: Bowlby One y Barlow Semi Condensed (SIL Open Font License).
 
 ## Ruta del Borràs
