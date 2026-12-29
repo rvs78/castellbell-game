@@ -14,7 +14,7 @@ import type { Look, Pose } from './player/avatar'
 import { Hero, Figure, human, heroLook, loadPeople, eye as peopleEye } from './player/people'
 import { Input } from './player/input'
 import { Vehicle, modelo } from './vehicles/vehicle'
-import { puesto } from './vehicles/cars'
+import { barniza, puesto } from './vehicles/cars'
 import { ojos } from './vehicles/bikes'
 import { Cuadro } from './vehicles/cuadro'
 import { impacto } from './systems/golpes'
@@ -35,6 +35,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Post } from './world/post'
 import { Grass, Balconies } from './world/detail'
 import { SombraLejana } from './world/lejos'
+import { Reflejo } from './world/reflejo'
 import { surf, loadSurfaces, cotaSuelo, luzRebotada, vitrina } from './world/surface'
 import { abierto } from './systems/horario'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
@@ -175,6 +176,7 @@ export class Game {
     this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group)
     this.scene.add(this.grass.mesh, this.balconies.group, this.mapGroup, this.forest.group, this.life.group)
     this.lejana = new SombraLejana(this.scene, this.sky.sun, [this.mapGroup, this.forest.group])
+    this.reflejo = new Reflejo(this.scene, m, water, [this.mapGroup], this.forest.group)
     this.setQuality(this.quality)
     this.ui.bake(m)
     this.me = new Hero(heroLook(0))
@@ -198,6 +200,7 @@ export class Game {
     return Math.hypot(p.x - this.x, p.z - this.z)
   }
   private lejana?: SombraLejana
+  private reflejo?: Reflejo
   setQuality(q: number) {
     this.quality = q
     this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q]))
@@ -214,6 +217,7 @@ export class Game {
     }
     this.sky.fog.far = [2600, 3600, 4200][q]
     this.lejana?.ajusta(q > 1)
+    barniza(q > 0)
     void luzRebotada(q > 1)
   }
   private resize() {
@@ -1441,7 +1445,13 @@ export class Game {
         this.pinta(real)
       }
       if (!home) this.tapados.oculta(this.cam.position, this.life.bultos(this.car))
+      this.reflejo?.update(this.r, this.cam, this.quality)
       this.post.render(this.scene, this.cam, this.quality, night.value, this.sky.warm)
+      const i = this.r.info
+      if (this.reflejo && i.autoReset) {
+        i.render.calls += this.reflejo.calls
+        i.render.triangles += this.reflejo.triangles
+      }
       this.tapados.devuelve()
       if (!home) this.retro()
     }

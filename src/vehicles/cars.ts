@@ -64,6 +64,41 @@ export const chapa = surfaceMaterial({
   params: { side: THREE.DoubleSide },
   body: 'gRough=vLay==1?.27:vLay==2?.8:vLay==3?.22:vLay==4?.09:vLay==5?.95:.14; gMetal=vLay==1?.22:vLay==3?.85:0.;',
 })
+/** Barniz transparente sobre la pintura: refleja el cielo nítido por encima del color. Goma, tapicería y cromados no lo llevan. */
+const compila = chapa.onBeforeCompile
+chapa.onBeforeCompile = (s, r) => {
+  compila.call(chapa, s, r)
+  s.uniforms.clearcoat.value = 1
+  s.uniforms.clearcoatRoughness.value = 0.03
+  s.fragmentShader = s.fragmentShader
+    .replace(
+      '#include <lights_physical_fragment>',
+      `#ifdef USE_CLEARCOAT
+      if(vLay==1){roughnessFactor=.42;diffuseColor.rgb*=.9;}
+      #endif
+      #include <lights_physical_fragment>
+      #ifdef USE_CLEARCOAT
+      material.clearcoatF0=vec3(.05);
+      if(vLay!=1)material.clearcoat=0.;
+      #endif`,
+    )
+    .replace(
+      '#include <aomap_fragment>',
+      `#include <aomap_fragment>
+      #ifdef USE_CLEARCOAT
+      // el entorno solo tiene cielo: cerca del horizonte, en la calle, lo tapan las casas
+      clearcoatSpecularIndirect*=mix(.25,1.2,smoothstep(.16,.36,inverseTransformDirection(reflect(-geometryViewDir,geometryClearcoatNormal),viewMatrix).y));
+      #endif`,
+    )
+}
+/** Solo la capa de barniz del material físico, sin el resto de su coste. */
+export function barniza(on: boolean) {
+  const d = chapa.defines!
+  if (on === 'USE_CLEARCOAT' in d) return
+  if (on) d.USE_CLEARCOAT = ''
+  else delete d.USE_CLEARCOAT
+  chapa.needsUpdate = true
+}
 export const cristal = new THREE.MeshStandardMaterial({
   color: '#1b2a2e',
   roughness: 0.05,
