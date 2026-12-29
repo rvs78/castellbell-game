@@ -131,6 +131,7 @@ export class Cerca {
     private remates: Remate[],
   ) {
     for (const b of map.buildings) {
+      if (b.patio) continue
       const X = b.r.filter((_, i) => !(i % 2)),
         Z = b.r.filter((_, i) => i % 2)
       for (let i = Math.floor((Math.min(...X) - 1) / 32); i <= Math.floor((Math.max(...X) + 1) / 32); i++)

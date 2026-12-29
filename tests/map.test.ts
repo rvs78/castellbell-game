@@ -112,6 +112,16 @@ describe('mapa', () => {
       expect(b.y).toBeLessThanOrEqual(Math.max(...cotas))
     }
   })
+  it('el patio de acceso queda abierto y los bloques siguen siendo sólidos', () => {
+    expect(m.buildings[711].patio).toBe(true)
+    for (const [x, z] of [
+      [-458, -165],
+      [-458, -167],
+      [-458, -169],
+    ])
+      expect(m.blocked(x, z, 0.35, m.terrain(x, z))).toBe(false)
+    expect(m.blocked(-445, -163, 0.35, m.terrain(-445, -163))).toBe(true)
+  })
   it('la hilera de poniente conserva los cuerpos del Catastro en su parcela', () => {
     for (const [j, i] of [677, 682, 687, 692, 697].entries()) {
       const cuerpos = [i + 3, i, i + 1].map(k => m.buildings[k])

@@ -107,7 +107,7 @@ export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) 
     buckets = new Map<string, { g: Geo; aw: number[]; f: number[]; bal: number[] }>(),
     remates: Remate[] = []
   for (const [i, b] of map.buildings.entries()) {
-    if (skip.has(b.g)) continue
+    if (b.patio || skip.has(b.g)) continue
     const cx = b.r[0],
       cz = b.r[1],
       k = `${Math.floor(cx / CH)},${Math.floor(cz / CH)}`

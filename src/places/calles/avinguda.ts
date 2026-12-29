@@ -60,7 +60,9 @@ export function avinguda(o: Obra) {
       const a: P2 = [r[k * 2], r[k * 2 + 1]],
         q = (k + 1) % n,
         d: P2 = [r[q * 2], r[q * 2 + 1]],
-        f = tramo(a, d, [(a[0] + d[0]) / 2 - cx, (a[1] + d[1]) / 2 - cz], 6, y)
+        // En los patios en L el centro medio cae al otro lado de la pared corta.
+        hacia: P2 = b.g === 334 ? [d[1] - a[1], a[0] - d[0]] : [(a[0] + d[0]) / 2 - cx, (a[1] + d[1]) / 2 - cz],
+        f = tramo(a, d, hacia, 6, y)
       f.h = top - f.y
       return f
     })
@@ -1039,15 +1041,18 @@ export function avinguda(o: Obra) {
     const bici = map.roads.find(r => r.k === 'cycleway' && r.n === 'Avinguda de Catalunya')
     if (bici)
       for (let i = 6; i + 3 < bici.p.length; i += 3) {
-        const lado = (a: number): P2 => {
+        const lado = (a: number, distancia = 0.95): P2 => {
             const x = bici.p[a],
               z = bici.p[a + 2],
               c = cerca(n, x, z)
-            return c.d > 6 ? [0, 0] : [x + ((c.q[0] - x) / c.d) * 0.95, z + ((c.q[1] - z) / c.d) * 0.95]
+            return c.d > 6 || c.d < 0.001 ? [NaN, NaN] : [x + ((c.q[0] - x) / c.d) * distancia, z + ((c.q[1] - z) / c.d) * distancia]
           },
           a = lado(i),
           b = lado(i + 3)
-        if (a[0] && b[0]) pinta(...a, ...b, 0.16)
+        if (Number.isFinite(a[0]) && Number.isFinite(b[0])) {
+          pinta(...a, ...b, 0.16)
+          if (a[0] > -195 && a[0] < -111) franja(g, ...lado(i, -1.85), ...lado(i + 3, -1.85), 1.75, 0.12, '#d7cbbc', L.panot + 1)
+        }
       }
     // cruce de la Rosa d'Abril: señales, pasos de peatones, contenedores y valla
     const c0 = sec.find(q => q.length > 3)![0],
@@ -1116,7 +1121,7 @@ export function avinguda(o: Obra) {
   }
 
   function pisos() {
-    const rojo = '#a23d35',
+    const rojo = '#a8483e',
       ROJO = [712, 713, 714, 715, 716]
     for (const i of ROJO)
       for (const f of costados(i, '#e6e2d8', 0.1)) {
@@ -1132,9 +1137,38 @@ export function avinguda(o: Obra) {
               if (k) for (const e of [0.35, 0.7]) f.box(a - 0.1, 0.03, 0.03, u, y + e, 0.28, '#c9ccce', METAL)
             }
           }
+        // Los huecos del patio van en parejas en los extremos, con dos ejes simples entre ellas.
+        const balconera = (u: number, doble = false) => {
+          const ancho = doble ? 2.98 : 1.53
+          f.box(ancho, f.h + 1, 0.03, u, -1, 0.018, rojo, L.plaster + 1)
+          for (const d of [-1, 1]) f.box(0.16, f.h + 1, 0.21, u + d * (ancho / 2 - 0.08), -1, 0.1, rojo)
+          if (doble) f.box(0.16, f.h + 1, 0.21, u, -1, 0.1, rojo)
+          for (let k = 0; k < 4; k++) {
+            const y = base + k * 3 + 0.25
+            for (const d of doble ? [-0.71, 0.71] : [0]) {
+              f.win(u + d, y, 1.22, 2.24, { c: BL, blind: 0.1 + rnd(i + u + d + k * 7) * 0.88, bc: '#dbd8d1', bars: !k })
+            }
+            f.box(ancho, 0.08, 0.29, u, y - 0.08, 0.14, '#dcccb9', L.concrete + 1)
+            if (!k) continue
+            for (const h of [0.08, 0.94]) f.box(ancho, 0.04, 0.04, u, y + h, 0.25, BL, METAL)
+            for (let j = 0.12; j < ancho; j += 0.16) f.box(0.024, 0.86, 0.024, u + j - ancho / 2, y + 0.08, 0.25, BL, METAL)
+          }
+        }
         if (w < 4) continue
-        if (f.nx > 0.9 || f.nx < -0.9) {
-          if (w > 6) {
+        if (f.nz > 0.9 && w > 10) {
+          for (const s of [-1, 1]) {
+            balconera(s * (w / 2 - 1.55), true)
+            balconera(s * 1.24)
+          }
+          for (const k of [1, 2]) {
+            f.box(0.74, 0.52, 0.38, 0, base + 3 * k + 0.65, 0.22, '#c6bca9', METAL)
+            f.box(0.42, 0.4, 0.04, -0.1, base + 3 * k + 0.71, 0.42, '#756f64', METAL)
+          }
+        } else if (f.nz > 0.9 && w > 6) balconera(-w * 0.25, true)
+        else if (f.nx > 0.9 || f.nx < -0.9) {
+          if (f.nx < 0 && w < 5) balconera(-0.74)
+          else if (f.nx < 0 && w > 6) balconera(-w * 0.17)
+          else if (w > 6) {
             tira(w * 0.1, 1.25)
             tira(w * 0.1 - 2.7, 1.25)
           }
@@ -1155,11 +1189,11 @@ export function avinguda(o: Obra) {
       }
     for (const i of ROJO) {
       const r = map.buildings[i].r,
-        y = map.buildings[i].y + 12.2,
+        y = map.buildings[i].y + (map.buildings[i].m?.[0] ?? 120) / 10,
         q = new Fachada(g, t, (r[0] + r[2]) / 2, y, (r[1] + r[3]) / 2, 0, 1)
-      q.box(0.8, 1.7, 0.8, 0, -0.2, 2.4, '#8f3b32', L.brick + 1)
-      q.box(0.04, 2.4, 0.04, 2, 0, 3, '#8f9396', METAL)
-      for (const k of [1.6, 2, 2.3]) q.box(0.9, 0.03, 0.03, 2, k, 3, '#8f9396', METAL)
+      q.box(0.8, 1.7, 0.8, 0, -0.45, 0, '#8f3b32', L.brick + 1)
+      q.box(0.04, 2.4, 0.04, 2, -0.25, 0, '#8f9396', METAL)
+      for (const k of [1.6, 2, 2.3]) q.box(0.9, 0.03, 0.03, 2, k, 0, '#8f9396', METAL)
     }
     for (const f of costados(1100, '#b4694c', 0.75)) f.box(f.w + 0.2, 0.16, 0.3, 0, f.h - 0.1, 0, '#cfc8b9', L.concrete + 1)
     // valla de madera y acera ancha de lo alto de la calle

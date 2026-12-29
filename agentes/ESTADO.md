@@ -79,6 +79,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 29/12/2026 | MAP-05 | Revisión visual local en `capturas/MAP-05/revision.html`. Comparar las cámaras lateral/portal, hilera/muro y rampa/acceso en ambos sentidos. El 711 es patio, sin volumen ni choque. Verificar el 133 y la orientación de la Bauma. No dar por revisado todo el mapa. |
 | 29/12/2026 | MAP-05 | [Inventario y revisión](flujos/actualizar-mapa.md), cinco casas de poniente y corrección de cotas y ventanas del grupo 334. FAC-06 sigue parcial |
 | 29/12/2026 | IMG-07 | Aleros, cornisas y bordillos con volumen cerca, en alta. Terreno denso, descartado |
 | 29/12/2026 | IMG-06 | Penumbra que crece con la distancia y paredes sin rayas de oclusión, en alta |

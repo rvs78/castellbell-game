@@ -35,6 +35,7 @@ export interface Place extends PlaceInfo {
   off: number
 }
 export interface Building {
+  patio?: boolean
   g: number
   f: number
   y: number
@@ -159,6 +160,11 @@ export class WorldMap implements Level {
     // El grupo 334 comparte portal en lo alto de la cuesta. Cada bloque tiene su propia rasante.
     // Corregirla antes de crear los sólidos para que la cubierta y el choque bajen juntos.
     for (const b of this.buildings) {
+      // La plataforma del acceso no es una vivienda. Conservamos su índice para las demás parcelas.
+      if (b === this.buildings[711] && b.g === 334 && b.f === 1) {
+        b.patio = true
+        continue
+      }
       if (b.g === 334 && b.f === 4) {
         const cotas = []
         for (let j = 0; j < b.r.length; j += 2) cotas.push(this.terrain(b.r[j], b.r[j + 1]))

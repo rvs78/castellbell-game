@@ -432,11 +432,25 @@ export class Exterior {
     g.layer = L.stone + 1
     f.geo(g, prism(w + 0.3, 4.3, 0.5), 0, 7.5, -0.1, st)
     f.box(g, w + 0.3, 0.35, 0.5, 0, 7.4, 0, br)
-    for (const s of [-1, 1])
+    // Tres ventanales entre contrafuertes, con el central más alto.
+    for (const s of [-1, 1]) {
+      const paso = d / 4,
+        x = s * (w / 2 + 0.07)
       for (let i = 0; i < 4; i++) {
-        f.box(g, 0.7, 7, 0.9, s * (w / 2 + 0.1), 3.5, -d * (0.12 + i * 0.25), br)
-        f.box(g, 0.12, 2.6, 1.1, s * (w / 2 + 0.03), 4.4, -d * (0.24 + i * 0.22), '#35506b')
+        const z = -(i + 0.5) * paso
+        f.box(g, 0.92, 8.35, 0.75, x, 4.17, z + paso / 2, '#a98b69')
+        f.box(g, 1.05, 0.24, 0.93, x, 8.36, z + paso / 2, st)
+        f.box(g, 0.4, 0.22, paso, x, 3.22, z, st)
+        f.box(g, 0.14, 1.46, 0.36, x, 1.8, z, '#674b39')
+        for (const j of [-1, 0, 1]) {
+          const h = j ? 2.5 : 3.08,
+            u = z + j * paso * 0.17
+          f.box(g, 0.15, h + 0.22, 0.76, x, 3.76 + h / 2, u, '#c49368')
+          f.box(g, 0.21, h, 0.48, x, 3.76 + h / 2, u, '#494144')
+          f.geo(g, new THREE.CylinderGeometry(0.24, 0.24, 0.21, 10).rotateZ(Math.PI / 2), x, 3.76 + h, u, '#494144')
+        }
       }
+    }
     f.box(g, 2.4, 3.6, 0.3, 0, 1.8, 0.05, br)
     f.box(g, 1.7, 3, 0.36, 0, 1.5, 0.08, '#4b2f1d')
     f.geo(g, new THREE.CylinderGeometry(1.25, 1.25, 0.35, 14).rotateX(Math.PI / 2), 0, 6.5, 0.12, br)

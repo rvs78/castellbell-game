@@ -425,6 +425,7 @@ export class UI {
       }
     g.fillStyle = '#c98d70'
     for (const b of map.buildings) {
+      if (b.patio) continue
       g.beginPath()
       for (let i = 0; i < b.r.length; i += 2) g.lineTo(X(b.r[i]), Z(b.r[i + 1]))
       g.fill()
