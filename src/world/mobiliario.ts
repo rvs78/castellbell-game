@@ -1,7 +1,7 @@
 /** Mobiliario de las calles sin modelar a mano: bolardos, bancos, papeleras, jardineras y cables entre fachadas. Genérico, no copiado de un sitio concreto. */
 import * as THREE from 'three'
 import { Geo } from './geo'
-import { boxRing, type Building, inPoly, rnd, type WorldMap } from './map'
+import { alero, boxRing, type Building, inPoly, rnd, type WorldMap } from './map'
 import { L, METAL, solid } from './surface'
 
 /** Lado de cada sector: todo lo que cae en él es una sola malla. */
@@ -224,7 +224,7 @@ export class Mobiliario {
           B = choca(x, z, dz, -dx)
         if (!A || !B) continue
         const y = m.terrain(x, z) + 5.6 + rnd(n + i) * 0.8
-        if (y > Math.min(A[1].y + A[1].f * 3, B[1].y + B[1].f * 3) - 0.3) continue
+        if (y > Math.min(A[1].y + alero(A[1]), B[1].y + alero(B[1])) - 0.3) continue
         s = 0
         const g = this.en(x, z)
         g.layer = 0

@@ -40,7 +40,11 @@ export interface Building {
   y: number
   lo: number
   r: number[]
+  /** Medida del LiDAR: alero y cumbrera en decímetros sobre `y`, ángulo, desplazamiento en decímetros y pendiente en tanto por ciento. */
+  m?: number[]
 }
+/** Altura del muro sobre la planta baja. */
+export const alero = (b: Building) => (b.m ? b.m[0] / 10 : b.f * 3 + (b.f > 1 ? 0.2 : -0.2))
 export interface Door {
   g: number
   x: number
@@ -118,14 +122,17 @@ export class WorldMap implements Level {
   private decks = new Map<number, Deck[]>()
 
   serra: any
+  /** Una medida por edificio, o 0 si el LiDAR no la da: tools/bake-map/alturas.py. */
+  alturas: (0 | number[])[] = []
   /** Color de tejados y arbolado urbano según la ortofoto del ICGC. */
   orto!: { roofs: number[]; trees: number[]; fijos?: Set<number> }
   async init() {
-    const [m, h, c, f, s, o, t] = await Promise.all(
-      ['map.dat', 'height.dat', 'class.dat', 'far.dat', 'serra.dat', 'orto.dat', 'terme.dat'].map(load),
+    const [m, h, c, f, s, o, t, a] = await Promise.all(
+      ['map.dat', 'height.dat', 'class.dat', 'far.dat', 'serra.dat', 'orto.dat', 'terme.dat', 'alturas.dat'].map(load),
     )
     this.orto = JSON.parse(new TextDecoder().decode(o))
     this.terme = JSON.parse(new TextDecoder().decode(t))
+    this.alturas = JSON.parse(new TextDecoder().decode(a))
     this.serra = JSON.parse(new TextDecoder().decode(s))
     this.build(JSON.parse(new TextDecoder().decode(m)), new Uint16Array(h), new Uint8Array(c), new Uint16Array(f))
     // los portales del otro lado de la valla no cuentan para encargos ni vecinos
@@ -148,8 +155,9 @@ export class WorldMap implements Level {
     }
     this.roads = raw.roads.map(([k, w, n, b, g, p]) => ({ k, w, n, b: !!b, g, p: new Float32Array(p) }))
     for (const r of this.roads) if (r.b) this.addDeck(r)
-    this.buildings = raw.buildings.map(a => ({ g: a[0], f: a[1], y: a[2], lo: a[3], r: a.slice(4) }))
-    for (const b of this.buildings) this.addSolid({ r: b.r, bottom: b.lo - 5, top: b.y + b.f * 3 + 2 })
+    this.buildings = raw.buildings.map((a, i) => ({ g: a[0], f: a[1], y: a[2], lo: a[3], r: a.slice(4), m: this.alturas[i] || undefined }))
+    for (const b of this.buildings)
+      this.addSolid({ r: b.r, bottom: b.lo - 5, top: b.y + Math.max(b.f * 3 + 2, b.m ? b.m[1] / 10 + 0.3 : 0) })
     this.doors = raw.doors.map(d => ({ g: d[0], x: d[1], z: d[2], nx: d[3], nz: d[4], y: this.terrain(d[1] + d[3], d[2] + d[4]) }))
     this.places = raw.places.map(p => {
       const i = (placesInfo as PlaceInfo[]).find(q => q.id === p.id)!

@@ -22,7 +22,7 @@ export default async (p, foto) => {
         return r.d < r.w / 2
       }).length,
       puertas: sueltas.filter(q => M.doors.some(d => Math.hypot(d.x + d.nx - q.x, d.z + d.nz - q.z) < 1)).length,
-      fuera: sueltas.filter(q => !M.inside(q.x, q.z, 16)).length,
+      fuera: sueltas.filter(q => !M.enMapa(q.x, q.z, 16)).length,
       mallas: game.ext.muebles.group.children.length,
     }
   })
@@ -30,7 +30,7 @@ export default async (p, foto) => {
   for (const t of ['bolardo', 'banco', 'papelera', 'jardinera', 'cable']) ok('hay ' + t, r.n[t] > 3)
   ok('calzada libre', r.calzada === 0)
   ok('puertas libres', r.puertas === 0)
-  ok('dentro del mapa', r.fuera === 0)
+  ok('con terreno debajo', r.fuera === 0)
   for (const [t, i] of [
     ['bolardo', 0],
     ['banco', 0],

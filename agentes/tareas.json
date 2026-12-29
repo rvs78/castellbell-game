@@ -729,7 +729,7 @@
   {
    "id": "MAP-02",
    "titulo": "Alturas y cubiertas con el LiDAR del ICGC",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "mapa",
    "prioridad": "baja",
    "que": "Los datos son CC BY 4.0. Sustituir la altura estimada por plantas por la medida, y deducir la orientación de las cubiertas. Es trabajo de tools/bake-map; public/map debe seguir por debajo de 1,5 MB.",
@@ -747,7 +747,8 @@
     "rendimiento"
    ],
    "dependeDe": [],
-   "flujo": "agentes/flujos/mapa.md"
+   "flujo": "agentes/flujos/mapa.md",
+   "nota": "tools/bake-map/alturas.py mide 1885 de 2290 edificios: 568 con cubierta inclinada y cumbrera propia. Sin medida (patios, derribos) o con fachada modelada se conserva la altura por plantas. public/map ocupa 0,9 MB."
   },
   {
    "id": "MAP-03",
@@ -767,6 +768,36 @@
    ],
    "dependeDe": [],
    "necesitaDelAutor": "Calle y número aproximado de cada isla de contenedores"
+  },
+  {
+   "id": "MAP-04",
+   "titulo": "Relieve real del pueblo con el LiDAR del ICGC",
+   "estado": "pendiente",
+   "zona": "mapa",
+   "prioridad": "media",
+   "que": "El suelo del juego no coincide con el modelo del terreno del ICGC: en 17 edificios medidos queda entre 3 y 19 m más alto, y no por igual, así que las cuestas no son las reales. Rehacer height.dat con el modelo de 1 m (WMS elevacions-territorial, calibrando cada tesela como en alturas.py). Obliga a revisar lo situado a mano: terraplén de la parroquia, aceras, río, puentes y vía.",
+   "aceptacion": [
+    "En los puntos de comprobación, menos de 1 m de diferencia",
+    "npm test pasa: el río desciende y ningún edificio flota",
+    "Las calles modeladas se ven como antes, salvo la cuesta"
+   ],
+   "archivos": [
+    "tools/bake-map/bake.py",
+    "public/map/height.dat",
+    "src/places/ajustes.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "edificios",
+    "rutinas",
+    "persecuciones",
+    "conduccion",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "MAP-02"
+   ],
+   "flujo": "agentes/flujos/mapa.md"
   },
   {
    "id": "REN-01",

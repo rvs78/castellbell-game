@@ -1,5 +1,6 @@
 /** Edificios emblemáticos, rótulos, terrazas, farolas y mobiliario del pueblo. */
 import { Mobiliario } from '../world/mobiliario'
+import { MUROS } from './calles/comun'
 import * as THREE from 'three'
 import { WorldMap, Place, boxRing, rnd } from '../world/map'
 import { Geo, basta, flat, glow, nivel } from '../world/geo'
@@ -108,6 +109,8 @@ export class Exterior {
     this.signs()
     for (const p of map.places) this.place(p)
     this.lamps()
+    // las fachadas modeladas con fotografías mandan sobre la altura medida
+    for (const i in MUROS) if (map.buildings[i]) map.buildings[i].m = undefined
     this.muebles = new Mobiliario(map)
     this.group.add(this.muebles.group)
     this.square()

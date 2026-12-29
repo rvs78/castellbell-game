@@ -91,7 +91,7 @@ export function buildTown(map: WorldMap, skip: Set<number>, shops: Set<number>) 
       k = `${Math.floor(cx / CH)},${Math.floor(cz / CH)}`
     let q = buckets.get(k)
     if (!q) buckets.set(k, (q = { g: new Geo(false), aw: [], f: [], bal }))
-    building(q, b.r, b.y, b.lo, b.f, b.g, shops.has(b.g), map.orto.roofs[i], MUROS[i])
+    building(q, b.r, b.y, b.lo, b.f, b.g, shops.has(b.g), map.orto.roofs[i], MUROS[i], b.m)
   }
   for (const { g, aw, f } of buckets.values()) {
     const geo = g.build()
@@ -114,6 +114,7 @@ function building(
   shop: boolean,
   hex = 0,
   muro?: { c: string; s: number; n: [number, number]; todo?: boolean },
+  med?: number[],
 ) {
   // la foto aérea está a pleno sol: se baja la luminosidad hasta un color propio del material
   const real = hex ? new THREE.Color(hex).multiplyScalar(0.52) : null,
@@ -131,9 +132,13 @@ function building(
   const ccw = area > 0
   area = Math.abs(area) / 2
   const ind = area > 900 && fl < 4,
-    H = ind ? fl * 5 : fl * 3 + (fl > 1 ? 0.2 : -0.2),
+    // las fachadas modeladas con fotografías mandan sobre la medida
+    m5 = muro ? undefined : med,
+    H = m5 ? Math.max(m5[0] / 10, shop ? 3.2 : 0) : ind ? fl * 5 : fl * 3 + (fl > 1 ? 0.2 : -0.2),
     top = y + H,
     seed = rnd(id * 1.37)
+  // el Catastro cuenta plantas que no siempre se ven: se reparten según la altura medida
+  if (m5 && (ind || H / fl < 2.5 || H / fl > 4.1)) fl = Math.max(1, Math.round(H / (ind ? 5 : 3.05)))
   const wall = WALL[Math.floor(seed * WALL.length)].clone()
   if (ind) wall.set(seed > 0.5 ? '#cfcac0' : '#b98a6c')
   if (muro) wall.set(muro.c)
@@ -195,8 +200,55 @@ function building(
         }
   }
   const P = (i: number, h: number, o = 1) => [mx + (r[i * 2] - mx) * o, h, mz + (r[i * 2 + 1] - mz) * o]
+  if (m5?.[4]) {
+    const g5 = (m5[2] * Math.PI) / 180,
+      k = m5[4] / 100,
+      eje = m5[3] / 10,
+      T = (x: number, z: number) => (x - r[0]) * Math.cos(g5) + (z - r[1]) * Math.sin(g5) - eje,
+      cum = y + Math.max(m5[1] / 10, H),
+      A = (x: number, z: number) => Math.max(cum - k * Math.abs(T(x, z)), top)
+    // hastiales: lo que la cubierta sube por encima del alero
+    for (let i = 0; i < n; i++) {
+      let a = i,
+        b = (i + 1) % n
+      if (ccw) [a, b] = [b, a]
+      const p = [r[a * 2], r[a * 2 + 1]],
+        o = [r[b * 2], r[b * 2 + 1]],
+        t0 = T(p[0], p[1]),
+        t1 = T(o[0], o[1]),
+        L = [p]
+      if (t0 * t1 < -0.01) L.push([p[0] + ((o[0] - p[0]) * t0) / (t0 - t1), p[1] + ((o[1] - p[1]) * t0) / (t0 - t1)])
+      L.push(o)
+      for (let j = 1; j < L.length; j++) {
+        const [[x0, z0], [x1, z1]] = [L[j - 1], L[j]],
+          h0 = A(x0, z0),
+          h1 = A(x1, z1)
+        if (h0 < top + 0.05 && h1 < top + 0.05) continue
+        const z4 = [0, 0]
+        quad([x0, top, z0], [x1, top, z1], [x1, h1, z1], [x0, h0, z0], wall, [z4, z4, z4, z4], 0, 1)
+      }
+    }
+    // cada triángulo de la planta se parte por la cumbrera; el vuelo sigue la pendiente
+    const vuelo = 1 + 0.3 / Math.sqrt(area / 3),
+      R = Array.from({ length: n }, (_, i) => new THREE.Vector2(mx + (r[i * 2] - mx) * vuelo, mz + (r[i * 2 + 1] - mz) * vuelo)),
+      c = real && tile ? real.lerp(ROOF[Math.floor(seed * 71) % 4], 0.45) : (real ?? ROOF[Math.floor(seed * 71) % 4])
+    for (const t of THREE.ShapeUtils.triangulateShape(R, []))
+      for (const s of [1, -1]) {
+        const o: number[][] = []
+        for (let i = 0; i < 3; i++) {
+          const a = R[t[i]],
+            b = R[t[(i + 1) % 3]],
+            ta = T(a.x, a.y) * s,
+            tb = T(b.x, b.y) * s
+          if (ta >= 0) o.push([a.x, cum - k * ta, a.y])
+          if (ta * tb < 0) o.push([a.x + ((b.x - a.x) * ta) / (ta - tb), cum, a.y + ((b.y - a.y) * ta) / (ta - tb)])
+        }
+        for (let i = 2; i < o.length; i++) roofTri(o[0], o[i - 1], o[i], c, tile && !ind ? 3 : 0)
+      }
+    return
+  }
   const d = (i: number, j: number) => Math.hypot(r[i * 2] - r[j * 2], r[i * 2 + 1] - r[j * 2 + 1])
-  if (tile && n === 4 && !ind && fl < 5 && area > 14) {
+  if (!m5 && tile && n === 4 && !ind && fl < 5 && area > 14) {
     // cubierta a dos aguas de teja
     const c = real ? real.lerp(ROOF[Math.floor(seed * 71) % 4], 0.45) : ROOF[Math.floor(seed * 71) % 4],
       s = d(0, 1) + d(2, 3) < d(1, 2) + d(3, 0) ? 0 : 1,
@@ -240,7 +292,13 @@ function building(
     pts = []
   for (let i = 0; i < n; i++) pts.push(new THREE.Vector2(r[i * 2], r[i * 2 + 1]))
   for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts, []))
-    roofTri(P(a, top - (ind ? 0 : 0.02)), P(b, top - (ind ? 0 : 0.02)), P(c, top - (ind ? 0 : 0.02)), col, ind ? 0 : 4)
+    roofTri(
+      P(a, top - (ind ? 0 : 0.02)),
+      P(b, top - (ind ? 0 : 0.02)),
+      P(c, top - (ind ? 0 : 0.02)),
+      col,
+      ind ? 0 : m5 && tile && real ? 3 : 4,
+    )
 }
 
 const RC: Record<string, string> = {

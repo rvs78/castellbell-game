@@ -69,6 +69,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - Edificios y número de plantas: Dirección General del Catastro.
 - Límite municipal de las vallas: Divisions administratives 1:5.000 de l'Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0), con `tools/bake-map/terme.py`.
 - Relieve: Terrain Tiles, AWS Open Data (Mapzen).
+- Altura e inclinación de las cubiertas: LiDAR territorial 2021-2023 de l'Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0), con `tools/bake-map/alturas.py`.
 - Tejados y arbolado urbano: ortofoto de l'Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0), con `tools/bake-map/tejados.py`.
 - Montserrat: Terrain Tiles, con `tools/bake-map/serra.py`; las agujas se añaden sobre las cumbres reales.
 - Personas y animaciones: Microsoft Rocketbox (MIT), reducidas con `tools/people/strip.mjs`, sin marcas (`sin-marcas.mjs`) y con máscaras de color (`mascaras.mjs`); licencia en `public/people/`.

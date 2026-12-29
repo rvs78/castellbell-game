@@ -10,6 +10,7 @@ const read = (n: string): ArrayBuffer => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)
 }
 const m = new WorldMap()
+m.alturas = JSON.parse(new TextDecoder().decode(read('alturas')))
 m.build(
   JSON.parse(new TextDecoder().decode(read('map'))),
   new Uint16Array(read('height')),
@@ -92,6 +93,15 @@ describe('mapa', () => {
         return b.lo > lo + 0.3
       }).length,
     ).toBe(0))
+  it('las alturas medidas son creíbles', () => {
+    expect(m.alturas.length).toBe(m.buildings.length)
+    const q = m.alturas.filter(a => a !== 0)
+    expect(q.length).toBeGreaterThan(1800)
+    expect(q.filter(([a, c, , , k]) => a < 22 || c < a || c > 400 || (k === 0 ? c !== a : k < 12 || k > 80)).length).toBe(0)
+    // el Ajuntament, de tres plantas, y una casa de dos
+    expect((m.alturas[88] as number[])[0] / 10).toBeCloseTo(11.8, 0)
+    expect((m.alturas[78] as number[])[0] / 10).toBeCloseTo(5.7, 0)
+  })
   it('el río siempre desciende', () => {
     const l = m.raw.water.lev
     for (let i = 1; i < l.length; i++) expect(l[i]).toBeLessThanOrEqual(l[i - 1])
