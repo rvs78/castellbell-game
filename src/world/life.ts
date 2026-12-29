@@ -8,6 +8,7 @@ import { chapa, CROMO } from '../vehicles/cars'
 import type { Seat } from '../places/exterior'
 import { Scenes } from './scenes'
 import { drones, fuerza, type Unidad } from '../systems/busqueda'
+import { cede, enPaso, frenada, ocupa, type Paso } from '../systems/trafico'
 import { agente, Control, Dron, PINTA, vista } from './refuerzos'
 
 export const POSTURA = { moto: 'moto', bici: 'cycle', patin: 'patin' } as const
@@ -48,6 +49,8 @@ export interface Ped {
   v: number
   seat?: Seat
   /** Segundos que lleva huyendo del jugador. */ huye?: number
+  /** Paso que está cruzando, hacia qué lado y segundos de espera. */ cruza?: { p: Paso; s: 1 | -1; t: number; ya: boolean }
+  /** Segundos hasta poder cruzar otra vez. */ calma?: number
 }
 export class Graph {
   adj: { to: number; w: number; hw: number }[][]
@@ -128,6 +131,8 @@ interface Driver {
   bajan?: number
   /** Dónde estaba y hace cuánto, para saber si avanza. */ hito?: [number, number, number]
   /** Relevada: segundos que lleva marchándose para dejar sitio a la siguiente. */ marcha?: number
+  /** Segundos cediendo el paso, y si es en un cruce o en un paso de peatones. */ cede?: number
+  cedio?: number
   /** Destino de una ambulancia. */ aviso?: { x: number; z: number; t: number; llega: () => void }
 }
 export class Life {
@@ -151,6 +156,8 @@ export class Life {
     /** Segundos volviendo al coche. */ vuelve?: number
   }[] = []
   drones: Dron[] = []
+  /** Segundos desde que una patrulla pasó cerca. */ ronda = 60
+  /** Pasos de peatones con alguien cruzando o esperando. */ private ocupados = new Set<Paso>()
   control: Control | null = null
   /** Estrellas de la persecución en curso. */ nivel = 0
   /** Último lugar donde te vieron y segundos desde entonces. */ ultima: [number, number] | null = null
@@ -342,6 +349,9 @@ export class Life {
       this.population(x, z, quality, hour)
     }
     const all = [...this.all(), ...extra]
+    this.ocupados.clear()
+    const aPie = !extra.some(v => v.driven && Math.hypot(v.x - x, v.z - z) < 2)
+    for (const p of this.map.pasos) if ((aPie && ocupa(p, x, z)) || this.peds.some(q => q.cruza?.p === p)) this.ocupados.add(p)
     for (const p of this.peds) this.ped(p, dt, x, z, all)
     for (const s of this.sitters) s.a.update(dt)
     for (const c of this.cars) this.drive(c, dt, x, z, all)
@@ -349,7 +359,8 @@ export class Life {
     void y
   }
   private population(x: number, z: number, quality: number, hour: number) {
-    const night = hour < 6 || hour > 23,
+    const dist = (c: Driver) => Math.hypot(c.v.x - x, c.v.z - z),
+      night = hour < 6 || hour > 23,
       nP = this.nivel > 3 ? 2 : night ? 3 : quality > 1 ? 10 : quality > 0 ? 7 : 4,
       // con los Mossos o el ejército en la calle, el tráfico se retira
       nC = this.nivel > 3 ? 0 : night ? 2 : quality > 1 ? 9 : quality > 0 ? 6 : 4
@@ -402,14 +413,34 @@ export class Life {
       c.v.root.removeFromParent()
       return false
     })
+    // de vez en cuando una patrulla pasa cerca de donde estás
+    const pat = this.cars.find(c => c.cop)
+    this.ronda = pat && Math.hypot(pat.v.x - x, pat.v.z - z) < 45 ? 0 : this.ronda + 0.4
+    let toca = false
+    if (this.ronda > 75 && nC && !this.nivel) {
+      if (pat) {
+        pat.route = this.graph.path(pat.to, this.graph.nearest(x, z)).slice(1)
+        this.ronda = 35
+      } else {
+        toca = true
+        // ocupa el lugar del coche más lejano, para no sumar otro
+        const lejos = this.cars.length < nC ? undefined : this.cars.filter(c => !c.aviso).sort((a, b) => dist(b) - dist(a))[0]
+        if (lejos && dist(lejos) > 90) {
+          lejos.rider?.dispose()
+          lejos.v.root.removeFromParent()
+          this.cars = this.cars.filter(c => c !== lejos)
+        }
+      }
+    }
     if (this.cars.length < nC) {
       const n = this.map.raw.nodes
       for (let t = 0; t < 40; t++) {
         const i = Math.floor(Math.random() * n.length),
           d = Math.hypot(n[i][0] - x, n[i][1] - z)
         if (d < 110 || d > 230 || !this.graph.adj[i].length) continue
-        const c = this.spawn(i, !this.cars.some(c => c.cop) && Math.random() < 0.3, night ? 0.1 : 0.4)
+        const c = this.spawn(i, !pat && (toca || Math.random() < 0.3), night ? 0.1 : 0.4)
         if (c) this.cars.push(c)
+        if (c?.cop && toca) c.route = this.graph.path(c.to, this.graph.nearest(x, z)).slice(1)
         break
       }
     }
@@ -480,6 +511,8 @@ export class Life {
       sp = 0
       p.a.pose = 'talk'
       p.yaw = Math.atan2(x - p.x, z - p.z)
+    } else if (this.cruza(p, dt, cars)) {
+      sp = p.cruza!.ya ? 1.5 : 0
     } else {
       const [tx, tz] = this.target(p)
       let dx = tx - p.x,
@@ -524,6 +557,56 @@ export class Life {
     p.a.root.rotation.y = p.yaw
     p.a.update(dt, sp)
   }
+  /** Cruce por un paso de peatones: espera a que paren y pasa al otro lado. Devuelve si lo está haciendo. */
+  private cruza(p: Ped, dt: number, cars: Vehicle[]) {
+    p.calma = Math.max(0, (p.calma ?? 4) - dt)
+    if (p.huye) p.cruza = undefined
+    if (!p.cruza) {
+      if (p.calma || p.huye || !p.side) return false
+      for (const q of this.map.pasos) {
+        if (Math.abs(q.x - p.x) > 9 || Math.abs(q.z - p.z) > 9) continue
+        const { a, b } = enPaso(q, p.x, p.z)
+        if (Math.abs(b) > 1.2 || Math.abs(a) < q.l * 0.6 || Math.abs(a) > q.l + 2.6) continue
+        p.calma = 20
+        // el paso tiene que atravesar la calle por la que camina
+        const k = Math.max(0, Math.min(p.road.p.length / 3 - 1, p.i)) * 3
+        if (Math.hypot(p.road.p[k] - q.x, p.road.p[k + 2] - q.z) > 7 || Math.random() < 0.35) return false
+        p.cruza = { p: q, s: a > 0 ? -1 : 1, t: 0, ya: false }
+        break
+      }
+      if (!p.cruza) return false
+    }
+    const c = p.cruza,
+      q = c.p,
+      { a } = enPaso(q, p.x, p.z)
+    c.t += dt
+    if (!c.ya) {
+      p.a.pose = 'idle'
+      p.yaw = Math.atan2(q.nx * c.s, q.nz * c.s)
+      const viene = cars.some(v => {
+        const d = Math.hypot(v.x - q.x, v.z - q.z)
+        return Math.abs(v.v) > 1.2 && d < 17 && (q.x - v.x) * v.dir[0] + (q.z - v.z) * v.dir[1] > 0
+      })
+      if (c.t > 0.8 && !viene) c.ya = true
+      // si no hay manera, sigue por su acera
+      else if (c.t > 14) p.cruza = undefined
+      return !!p.cruza
+    }
+    const tx = q.x + q.nx * c.s * (q.l + 1.2) - p.x,
+      tz = q.z + q.nz * c.s * (q.l + 1.2) - p.z
+    p.yaw = Math.atan2(tx, tz)
+    p.a.pose = 'walk'
+    const n = this.map.collide(p.x + Math.sin(p.yaw) * 1.5 * dt, p.z + Math.cos(p.yaw) * 1.5 * dt, 0.3, p.y + 0.4)
+    p.x = n.x
+    p.z = n.z
+    if (a * c.s > q.l + 0.9 || c.t > 25) {
+      p.cruza = undefined
+      p.side = -p.side
+      p.calma = 45
+      return false
+    }
+    return true
+  }
   /** Ambulancia por la red de calles hasta un herido. */
   ambulancia(x: number, z: number, llega: () => void) {
     const N = this.map.raw.nodes,
@@ -543,6 +626,7 @@ export class Life {
         B = N[r[1]]
       c.v.set(A[0], A[1], Math.atan2(B[0] - A[0], B[1] - A[1]), this.map)
       c.aviso = { x, z, t: 3, llega }
+      c.v.rotativo = true
       this.cars.push(c)
       return true
     }
@@ -635,12 +719,25 @@ export class Life {
       if (v.v < 0.5 && (c.aviso.t -= dt) < 0) {
         c.aviso.llega()
         c.aviso = undefined
+        v.rotativo = false
       }
     }
     if (f < 9) max = Math.max(0, (f - 4.2) * 1.4)
+    const linea = c.aviso ? 99 : this.alto(c, l - t)
+    if (linea < 90) max = Math.min(max, frenada(linea))
+    // ceder no es estar atascado; pasado un rato, sigue con cuidado
+    if (linea < 1.5 && v.v < 0.6) {
+      c.cede = (c.cede ?? 0) + dt
+      if (c.cede > 7) {
+        c.cede = 0
+        c.cedio = 5
+      }
+    }
+    c.cedio = Math.max(0, (c.cedio ?? 0) - dt)
     v.v += Math.max(-11 * dt, Math.min(4.5 * dt, max - v.v))
     v.frena = max < v.v - 0.4
-    if (v.v < 0.3) {
+    if (linea < 1.5 && v.v < 0.6) c.stuck = 0
+    else if (v.v < 0.3) {
       c.stuck += dt
       c.honk -= dt
       if (c.stuck > 3 && c.honk < 0 && Math.hypot(px - v.x, pz - v.z) < 14) {
@@ -659,6 +756,38 @@ export class Life {
     }
     v.place(this.map, Math.min(1, dt * 7), dt)
     c.rider?.update(dt, v.v)
+  }
+  /** Metros hasta donde debe detenerse para ceder, o 99 si tiene vía libre. */
+  private alto(c: Driver, resta: number) {
+    if (c.cedio) return 99
+    const v = c.v,
+      [ux, uz] = v.dir,
+      morro = v.m.len / 2
+    let d = 99
+    for (const p of this.ocupados) {
+      const f = (p.x - v.x) * ux + (p.z - v.z) * uz,
+        s = Math.abs((p.x - v.x) * uz - (p.z - v.z) * ux)
+      // solo pasos que cortan su calle y que aún no ha pisado
+      if (f < morro + 1.4 || f > 26 || s > 3.4 || Math.abs(p.nx * ux + p.nz * uz) > 0.6) continue
+      d = Math.min(d, f - 1.9 - morro - 0.6)
+    }
+    if (resta < 18 && resta > 5.5 && this.graph.adj[c.to].length > 2) {
+      const yo = { x: v.x, z: v.z, yaw: v.yaw, v: v.v, hw: c.hw },
+        N = this.graph.pos(c.to)
+      for (const o of this.cars) {
+        if (o === c) continue
+        const D = Math.hypot(o.v.x - N[0], o.v.z - N[1])
+        // llega por otra calle con preferencia, o todavía está pasando por el cruce
+        const llega =
+            o.to === c.to &&
+            o.from !== c.from &&
+            D < 18 &&
+            (D < 4 || (o.v.v > 0.8 && cede(yo, { x: o.v.x, z: o.v.z, yaw: o.v.yaw, v: o.v.v, hw: o.hw }))),
+          pasa = o.from === c.to && D < 6.5
+        if (llega || pasa) d = Math.min(d, resta - 7.5)
+      }
+    }
+    return Math.max(0, d)
   }
   private retira(c: Driver) {
     c.v.root.removeFromParent()
@@ -679,6 +808,17 @@ export class Life {
         if (!n || Math.hypot(c.v.x - x, c.v.z - z) > 45 || c.marcha > 14) this.retira(c)
       }
     }
+    // la patrulla que anda cerca es la primera en acudir
+    const cerca = falta[0]?.cuerpo === 'police' && this.cars.find(c => c.cop && Math.hypot(c.v.x - x, c.v.z - z) < 130)
+    if (cerca) {
+      this.cars = this.cars.filter(c => c !== cerca)
+      cerca.u = falta.shift()
+      cerca.route = []
+      cerca.stuck = cerca.re = 0
+      cerca.v.activate(true)
+      this.cops.push(cerca)
+    }
+    for (const c of this.cops) c.v.rotativo = !c.marcha
     // si ya te han perdido, no llegan más
     if (falta.length && this.cops.filter(c => !c.marcha).length < U.length && this.perdido < 20) {
       const L = this.map.raw.nodes

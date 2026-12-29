@@ -898,7 +898,7 @@
   {
    "id": "TRA-01",
    "titulo": "Patrulla de la policía local",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "trafico",
    "prioridad": "media",
    "que": "El coche ya existe con su decoración y barra de luces, y aparece al perseguir. Falta que circule de patrulla sin perseguir y que los rotativos destellen.",
@@ -915,12 +915,13 @@
     "persecuciones",
     "rutinas"
    ],
-   "dependeDe": []
+   "dependeDe": [],
+   "nota": "Una patrulla pasa cerca al menos cada pocos minutos, se une a la persecución si está a menos de 130 m y los rotativos destellan. Prueba: patrulla."
   },
   {
    "id": "TRA-02",
    "titulo": "Ceda el paso y pasos de peatones",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "trafico",
    "prioridad": "media",
    "que": "El tráfico frena ante quien tiene delante, pero no respeta prioridades en cruces ni cede a quien espera en el paso.",
@@ -934,7 +935,8 @@
     "rutinas",
     "trafico"
    ],
-   "dependeDe": []
+   "dependeDe": [],
+   "nota": "Reglas en systems/trafico.ts: ceden en 7 pasos de peatones y en cruces (calle ancha y derecha). Los vecinos cruzan por los pasos. En calles de un carril dos coches aún pueden rozarse. Prueba: patrulla."
   },
   {
    "id": "TRA-03",

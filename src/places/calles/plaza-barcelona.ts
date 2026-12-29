@@ -127,6 +127,7 @@ export function plazaBarcelona(o: Obra) {
       nz = -0.95,
       ux = 0.95,
       uz = 0.311
+    map.pasos.push({ x: 135.4 + nx * 7.2, z: -4.4 + nz * 7.2, nx, nz, l: 3.2 })
     for (let k = 0; k < 7; k++) {
       const x = 135.4 + nx * (4.5 + k * 0.9),
         z = -4.4 + nz * (4.5 + k * 0.9)

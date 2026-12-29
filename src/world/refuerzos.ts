@@ -141,6 +141,7 @@ export class Control {
       },
       h = w / 2
     this.v = new Vehicle(modelo('golf'), PINTA.mossos, 'mossos')
+    this.v.rotativo = true
     const [vx, , vz] = pon(-h * 0.55, 0)
     this.v.set(vx, vz, yaw + Math.PI / 2 - 0.35, map)
     for (const k of [-6, -4.5, 6, 4.5]) {

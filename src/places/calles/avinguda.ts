@@ -1069,6 +1069,7 @@ export function avinguda(o: Obra) {
         for (const d of [0, 0.5]) pinta(x - ux * d, z - uz * d, x + ux * 2.4 - uz * s * (2 + d), z + uz * 2.4 + ux * s * (2 + d), 0.14)
     }
     const cebra = (x: number, z: number, ax: number, az: number, n: number) => {
+      map.pasos.push({ x, z, nx: ax, nz: az, l: n * 0.46 })
       for (let i = 0; i < n; i++) {
         const d = (i - (n - 1) / 2) * 0.92,
           px = x + ax * d,

@@ -89,6 +89,11 @@ export function borrasCalle(o: Obra) {
   }
   for (let u = A0; u < 22; u++) if (u < -34 || u > -19) pinta(u + 0.5, VIA.sur + 0.02, 1, 0.1)
   for (let u = A0 + 7; u < 20; u++) if (u < -34 || u > -28) pinta(u + 0.5, 5.45, 1, 0.11)
+  for (const c of [-30.5, 23.5, -62]) {
+    const [x, z] = C.at(c, 5.52),
+      [X, Z] = C.at(c, 6.52)
+    map.pasos.push({ x, z, nx: X - x, nz: Z - z, l: 2.8 })
+  }
   for (const c of [-30.5, 23.5, -62]) for (let k = 0; k < 6; k++) pinta(c, 3.15 + k * 0.95, 3.4, 0.5)
   for (let u = -28; u < -19; u++) pinta(u + 0.5, VIA.bordillo - 0.22, 1, 0.1, '#d9a92c')
   {

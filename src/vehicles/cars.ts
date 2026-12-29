@@ -101,6 +101,7 @@ const dark = (c: string, k: number) => '#' + new THREE.Color(c).multiplyScalar(k
 export interface Piezas {
   body: THREE.BufferGeometry
   glass: THREE.BufferGeometry | null
+  /** Destello del puente de luces: lado derecho e izquierdo. */ azul?: [THREE.BufferGeometry, THREE.BufferGeometry]
   luces: THREE.BufferGeometry
   freno: THREE.BufferGeometry
   atras: THREE.BufferGeometry
@@ -814,6 +815,7 @@ export function construir(f: Ficha, color: string, o: { det: boolean; wheels: bo
   }
   if (o.wheels)
     for (const a of q.ax) for (const k of [1, -1]) rueda(g, f, new THREE.Matrix4().makeTranslation(k * (f.W / 2 - 0.115), f.r, a), k, D)
+  let azul: Piezas['azul']
   if (o.livery) {
     g.layer = OPTICA
     const y = f.H + 0.06,
@@ -821,6 +823,12 @@ export function construir(f: Ficha, color: string, o: { det: boolean; wheels: bo
     g.box(1.05, 0.09, 0.24, 0, y, z, '#2b62ff')
     g.layer = MATE
     g.box(0.3, 0.1, 0.25, 0, y, z, '#e9eaec')
+    azul = [1, -1].map(k => {
+      const q = new Geo()
+      q.box(0.4, 0.13, 0.3, k * 0.34, y, z, '#6fa8ff')
+      q.box(0.24, 0.135, 0.31, k * 0.34, y, z, '#e6f1ff')
+      return q.build()
+    }) as Piezas['azul']
   }
   if (D) {
     const i0 = g.idx.length
@@ -829,6 +837,7 @@ export function construir(f: Ficha, color: string, o: { det: boolean; wheels: bo
   }
   const none = (m: Geo) => (m.n ? m.build() : new THREE.BufferGeometry())
   return {
+    azul,
     body: g.build(),
     glass: v.n ? v.build() : null,
     luces: l.n

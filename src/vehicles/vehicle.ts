@@ -310,6 +310,31 @@ export interface Controls {
   steer: number
   brake: boolean
 }
+let mHalo: THREE.SpriteMaterial | null = null
+/** Resplandor azul de los rotativos: un solo material para todos. */
+function halo() {
+  if (!mHalo) {
+    const c = document.createElement('canvas')
+    c.width = c.height = 64
+    const k = c.getContext('2d')!,
+      r = k.createRadialGradient(32, 32, 0, 32, 32, 32)
+    r.addColorStop(0, 'rgba(150,190,255,1)')
+    r.addColorStop(0.2, 'rgba(60,120,255,.6)')
+    r.addColorStop(1, 'rgba(20,60,255,0)')
+    k.fillStyle = r
+    k.fillRect(0, 0, 64, 64)
+    mHalo = new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(c),
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+      fog: false,
+    })
+  }
+  const s = new THREE.Sprite(mHalo)
+  s.scale.setScalar(2.2)
+  return s
+}
 export class Vehicle {
   root = new THREE.Group()
   body: THREE.Mesh
@@ -353,6 +378,8 @@ export class Vehicle {
   private up = new THREE.Vector3(0, 1, 0)
   private vidrio: THREE.Mesh | null = null
   private luces: Partial<Record<'luces' | 'freno' | 'atras', THREE.Mesh>> = {}
+  /** Puente de luces encendido. */ rotativo = false
+  private azul: THREE.Mesh | null = null
   private piloto: THREE.Mesh | null = null
   private quien = -1
   private texto: THREE.Mesh | null = null
@@ -590,6 +617,19 @@ export class Vehicle {
     if (!this.m.f) return
     const on = { luces: (this.driven || this.quien >= 0) && night > 0.25, freno: this.frena, atras: this.marchaAtras },
       g = piezas(this.m, this.color, !this.driven, this.livery, this.det)
+    if (g.azul && (this.rotativo || this.azul)) {
+      if (!this.azul) {
+        this.root.add((this.azul = new THREE.Mesh(g.azul[0], luz)))
+        this.azul.add(halo())
+      }
+      // dos destellos por lado, como los de verdad
+      const f = ((performance.now() / 90) % 12) | 0
+      this.azul.visible = this.rotativo && f % 6 < 5 && f % 2 === 0
+      this.azul.geometry = g.azul[f < 6 ? 0 : 1]
+      const q = this.azul.geometry
+      if (!q.boundingSphere) q.computeBoundingSphere()
+      this.azul.children[0].position.copy(q.boundingSphere!.center)
+    }
     for (const k of ['luces', 'freno', 'atras'] as const) {
       let q = this.luces[k]
       if (on[k] && !q) {

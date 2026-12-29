@@ -1,4 +1,5 @@
 /** Datos del mapa real y consultas físicas (alturas, puentes, agua y colisiones). */
+import type { Paso } from '../systems/trafico'
 import placesInfo from '../places/places.json'
 import { ajustar } from '../places/ajustes'
 
@@ -112,6 +113,7 @@ export class WorldMap implements Level {
   buildings: Building[] = []
   doors: Door[] = []
   places: Place[] = []
+  /** Pasos de peatones pintados: los añade cada calle al construirse. */ pasos: Paso[] = []
   private solids = new Map<number, Solid[]>()
   private decks = new Map<number, Deck[]>()
 

@@ -9,12 +9,11 @@ export default async (p, foto) => {
     },
     D = (f, a) => p.evaluate(f, a),
     w = ms => p.waitForTimeout(ms)
-  await D(async f => {
+  await D(() => {
     game.state.d.day = 1
     game.state.d.hour = 21.5
-    const { x, z } = (await import(f)).SQUARES.festa
-    tp(x, z + 4, 0, 0.2)
-  }, '/src/places/exterior.ts')
+    tp(160, -58, 0, 0.2) // plaza de la fiesta: SQUARES.festa
+  })
   await w(900)
   ok('se ofrece', (await D(() => label())) === 'Bailar')
   await D(() => void act())
