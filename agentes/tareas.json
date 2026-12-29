@@ -1186,7 +1186,7 @@
   {
    "id": "IMG-09",
    "titulo": "Niebla, desenfoque, resplandor y tonos",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "imagen",
    "prioridad": "alta",
    "que": "Niebla por altura sobre el río y haces de sol; desenfoque por el movimiento de la cámara al conducir, con interruptor; resplandor de luces de noche; elección entre ACES y AgX.",
@@ -1210,7 +1210,8 @@
    ],
    "dependeDe": [
     "REN-01"
-   ]
+   ],
+   "nota": "Publicada. Niebla del río, haces de sol y desenfoque al conducir, en alta; halos de noche, en media y alta; tonos AgX retocados, en todas. Corregidos el faro y el piloto que no se encendían. El desenfoque añade un 6 % por fotograma en alta, medido sin tarjeta gráfica; el resto apenas se nota. El tráfico se desenfoca como si estuviera quieto. Descartados AgX sin retocar y el umbral de luz sobre mipmaps. Falta confirmar la fluidez en un móvil real."
   },
   {
    "id": "AUD-01",
