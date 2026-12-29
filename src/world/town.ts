@@ -135,7 +135,7 @@ function building(
   id: number,
   shop: boolean,
   hex = 0,
-  muro?: { c: string; s: number; n: [number, number]; todo?: boolean },
+  muro?: { c: string; s: number; n: [number, number]; todo?: boolean; medida?: boolean },
   med?: number[],
   remates: Remate[] = [],
 ) {
@@ -156,7 +156,7 @@ function building(
   area = Math.abs(area) / 2
   const ind = area > 900 && fl < 4,
     // las fachadas modeladas con fotografías mandan sobre la medida
-    m5 = muro ? undefined : med,
+    m5 = muro && !muro.medida ? undefined : med,
     H = m5 ? Math.max(m5[0] / 10, shop ? 3.2 : 0) : ind ? fl * 5 : fl * 3 + (fl > 1 ? 0.2 : -0.2),
     top = y + H,
     seed = rnd(id * 1.37)

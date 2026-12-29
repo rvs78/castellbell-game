@@ -13,6 +13,7 @@ import { buildPiscina } from './piscina'
 const PROPIOS = new Set([
   'lacova',
   'jackpot',
+  'refugi',
   'hostalnou',
   'calmau',
   'ajuntament',
@@ -111,7 +112,7 @@ export class Exterior {
     for (const p of map.places) this.place(p)
     this.lamps()
     // las fachadas modeladas con fotografías mandan sobre la altura medida
-    for (const i in MUROS) if (map.buildings[i]) map.buildings[i].m = undefined
+    for (const i in MUROS) if (map.buildings[i] && !MUROS[i].medida) map.buildings[i].m = undefined
     this.muebles = new Mobiliario(map)
     this.group.add(this.muebles.group)
     this.square()

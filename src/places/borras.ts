@@ -1,6 +1,6 @@
 /** Monta las calles modeladas a mano (`calles/`) en un solo grupo. Añadir una calle no obliga a tocar este archivo. */
 import * as THREE from 'three'
-import { WorldMap } from '../world/map'
+import { WorldMap, alero } from '../world/map'
 import { Geo } from '../world/geo'
 import { solid } from '../world/surface'
 import { night } from '../world/town'
@@ -30,6 +30,38 @@ export function buildBorras(map: WorldMap, seats: Seat[]) {
     const f = new Fachada(obra.g, t, q.x, y0, q.z, q.nx, q.nz, q.w, b.y + b.f * 3 + (b.f > 1 ? 0.2 : -0.2) - y0)
     return f
   }
+  const medida = (i: number, dir: [number, number], muro: string, s = 0.1, alto?: number, agua?: number) => {
+    const f = cara(i, dir, muro, s),
+      b = map.buildings[i]
+    MUROS[i].medida = true
+    let techo = alero(b)
+    if (b.m?.[4]) {
+      // la cubierta puede llegar a la calle por encima del alero: vale el extremo más bajo del frente
+      const [, cum, g, e, k] = b.m,
+        c = Math.cos((g * Math.PI) / 180),
+        n = Math.sin((g * Math.PI) / 180)
+      techo = Math.max(
+        techo,
+        Math.min(
+          ...[-1, 1].map(l => {
+            const [x, z] = f.at((l * f.w) / 2, 0)
+            return cum / 10 - (k / 100) * Math.abs((x - b.r[0]) * c + (z - b.r[1]) * n - e / 10)
+          }),
+        ),
+      )
+    }
+    f.h = alto ?? b.y + techo - f.y
+    if (alto || !b.m) {
+      const e = Math.round((f.y + f.h - b.y) * 10)
+      let fondo = 0
+      for (let k = 0; k < b.r.length; k += 2) fondo = Math.max(fondo, (f.x - b.r[k]) * f.nx + (f.z - b.r[k + 1]) * f.nz)
+      const eje = (f.x - (f.nx * fondo) / 2 - b.r[0]) * f.nx + (f.z - (f.nz * fondo) / 2 - b.r[1]) * f.nz
+      b.m = agua
+        ? [e, e + Math.round(fondo * 5 * agua), Math.round((Math.atan2(f.nz, f.nx) * 180) / Math.PI), Math.round(eje * 10), agua * 100]
+        : [e, e, 0, 0, 0]
+    }
+    return f
+  }
   const obra: Obra = {
     map,
     seats,
@@ -45,6 +77,7 @@ export function buildBorras(map: WorldMap, seats: Seat[]) {
     C,
     P: C.p,
     cara,
+    medida,
   }
   for (const calle of CALLES) {
     obra.zona()

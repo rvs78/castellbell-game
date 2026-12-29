@@ -13,3 +13,5 @@
 8. Pasa `limites`, `edificios` y `rendimiento`, y compara la captura con la foto. Colores, proporción de los huecos y rótulo importan más que las molduras.
 
 Referencia de coste: las cinco casas del tramo de La Cova suman 12.300 triángulos, unos 2.500 cada una. No subas las fotografías al repositorio.
+
+**Altura.** `cara` fija la altura por plantas del Catastro. `medida` conserva el alero y la cubierta del LiDAR: úsala en las calles nuevas. Con `alto` fijas el alero sobre la acera cuando la calle trasera está más baja.

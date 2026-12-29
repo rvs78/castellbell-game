@@ -172,4 +172,62 @@ export function equipaments(o: Obra) {
     [-456, -305.2],
   ])
     map.orto.trees.push(x, z, 26)
+
+  // ---- construcciones sin huella en el Catastro; las paredes y los huecos son aproximados ----
+  const cuerpo = (
+    x: number,
+    z: number,
+    n: [number, number],
+    w: number,
+    d: number,
+    alero: number,
+    cumbre: number,
+    muro: string,
+    teja: string,
+    lay: number,
+  ) => {
+    const f = M(x, z, ...n),
+      a = Math.atan2(cumbre - alero, d / 2),
+      l = (d / 2 + 0.35) / Math.cos(a)
+    f.box(w, alero + 2, d, 0, -2, 0, muro, L.plaster + 1)
+    choque(x, z, w / 2, d / 2, f.ry, cumbre)
+    if (cumbre === alero) {
+      f.box(w + 0.4, 0.16, d + 0.4, 0, alero, 0, teja, lay)
+      return f
+    }
+    const h = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, cumbre - alero)])
+    f.add(
+      new THREE.ExtrudeGeometry(h, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2).rotateY(Math.PI / 2),
+      0,
+      alero,
+      0,
+      muro,
+      L.plaster + 1,
+    )
+    for (const s of [-1, 1]) f.box(w + 0.6, 0.12, l, 0, (alero + cumbre) / 2 - 0.02, (s * (d / 2 + 0.35)) / 2, teja, lay, s * a)
+    return f
+  }
+  o.zona()
+  {
+    const n: [number, number] = [-0.125, 0.992],
+      [w, d] = [16.6, 12.7],
+      f = cuerpo(-14.7, 94.7, n, w, d, 5.2, 6.9, '#e6d3ab', '#c07a58', L.roof + 1)
+    for (const s of [-1, 1]) {
+      const [x, z] = f.at(0, (s * d) / 2),
+        q = new Fachada(o.g, t, x, f.y, z, n[0] * s, n[1] * s, w)
+      for (const u of [-6, -2, 2, 6]) {
+        if (s > 0 && u === 2) q.door(u, 1.2, 2.2, '#6b4a33', { trim: '#d8cbb0' })
+        else q.win(u, 1, 1.1, 1.25, { c: '#6b4a33', bars: true, sill: '#d8cbb0' })
+        q.win(u, 3.5, 1.1, 1.25, { c: '#6b4a33', blind: 0.4, sill: '#d8cbb0' })
+      }
+    }
+  }
+  o.zona()
+  {
+    const n: [number, number] = [-0.49, 0.872]
+    cuerpo(-543.8, -258.8, n, 10.2, 6.2, 4.3, 5.4, '#e4dfd3', '#c9a08e', METAL)
+    const f = cuerpo(-545.6, -251.6, n, 12, 6, 2.7, 2.7, '#e9e6dd', '#efefeb', SMOOTH),
+      [x, z] = f.at(0, 3)
+    new Fachada(o.g, t, x, f.y, z, ...n, 12).shutter(2, 3, 2.3, '#a9a79c')
+  }
 }

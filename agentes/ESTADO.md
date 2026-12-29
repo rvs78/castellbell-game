@@ -79,6 +79,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 29/12/2026 | FAC-06 | Unas cincuenta fachadas de Joaquim Borràs al oeste del 78, con altura del LiDAR. El Refugi abre en su esquina real. Tres construcciones que faltaban. Arreglada la prueba `bares` |
 | 29/12/2026 | MAP-06 | MAP-05 contrastada con fuentes libres e integrada. Añade pista cubierta, tenis, pádel en su sitio, módulos escolares, 11 pasos, tapias y plátanos. Ver la [tabla](flujos/actualizar-mapa.md) |
 | 29/12/2026 | MAP-05 | Revisión visual local en `capturas/MAP-05/revision.html`. Comparar las cámaras lateral/portal, hilera/muro y rampa/acceso en ambos sentidos. El 711 es patio, sin volumen ni choque. Verificar el 133 y la orientación de la Bauma. No dar por revisado todo el mapa. |
 | 29/12/2026 | MAP-05 | [Inventario y revisión](flujos/actualizar-mapa.md), cinco casas de poniente y corrección de cotas y ventanas del grupo 334. FAC-06 sigue parcial |

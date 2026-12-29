@@ -44,6 +44,7 @@ export interface Building {
   /** Medida del LiDAR: alero y cumbrera en decímetros sobre `y`, ángulo, desplazamiento en decímetros y pendiente en tanto por ciento. */
   m?: number[]
 }
+const PORCHES = [625, 627, 629, 631, 634, 636, 640, 642, 644, 1087]
 /** Altura del muro sobre la planta baja. */
 export const alero = (b: Building) => (b.m ? b.m[0] / 10 : b.f * 3 + (b.f > 1 ? 0.2 : -0.2))
 export interface Door {
@@ -159,7 +160,10 @@ export class WorldMap implements Level {
     this.buildings = raw.buildings.map((a, i) => ({ g: a[0], f: a[1], y: a[2], lo: a[3], r: a.slice(4), m: this.alturas[i] || undefined }))
     // El grupo 334 comparte portal en lo alto de la cuesta. Cada bloque tiene su propia rasante.
     // Corregirla antes de crear los sólidos para que la cubierta y el choque bajen juntos.
+    // Los porches de Joaquim Borràs (hilera 624 a 643 y esquina 1086) se modelan abiertos.
+    for (const i of PORCHES) this.buildings[i].patio = true
     for (const b of this.buildings) {
+      if (b.patio) continue
       // La plataforma del acceso no es una vivienda. Conservamos su índice para las demás parcelas.
       if (b === this.buildings[711] && b.g === 334 && b.f === 1) {
         b.patio = true

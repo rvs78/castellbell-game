@@ -603,7 +603,7 @@
   {
    "id": "FAC-06",
    "titulo": "Joaquim Borràs al oeste del 78",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "fachadas",
    "prioridad": "media",
    "que": "Fachadas de Joaquim Borràs desde el 78 hasta el final de la calle. Referencia: fotos libres de Mapillary de 2019 (tools/referencias/mapillary.py, x de -560 a -230, z de -190 a -30). En ellas se reconocen casas bajas con verja y pilares de ladrillo hacia x=-330, una casa moderna de piedra hacia x=-368, bloques blancos y granates de cuatro plantas entre x=-420 y x=-475, una hilera de casas de ladrillo enfrente y el edificio de ladrillo en la esquina de x=-531. Casa cada una con el Catastro por forma y anchura, no por número. El autor confirma que El Refugi, la pescadería, la tienda de ropa, la academia de inglés y la tienda del final siguen abiertos, y que el veterinario cambió de acera, pero no sabe los números: rotula solo lo que se pueda situar y pregunta el resto.",
@@ -623,7 +623,7 @@
     "FAC-01"
    ],
    "flujo": "agentes/flujos/fachada.md",
-   "nota": "MAP-05 cubre los grupos 322 a 326 y corrige el 334. MAP-06 añade pasos, tapias y arbolado: quedan las fachadas. Revisar el resto del tramo, los accesos y el reconocimiento con el autor."
+   "nota": "Tramo completo, de x=-600 a -230. El Refugi queda situado por su rótulo de 2019. Sin rótulo hasta que el autor los sitúe: la pescadería, la tienda de ropa, la academia de inglés, la tienda del final y el local del 774. Falta que el autor reconozca el tramo."
   },
   {
    "id": "FAC-02",

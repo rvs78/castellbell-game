@@ -112,12 +112,6 @@ export function ponent(o: Obra) {
   cierre(-529.2, -198.6, -523.8, -206.1, '#696655', 0)
   cierre(-529.2, -198.6, -495, -181, '#696655', 0)
   for (const [j, x] of [-526, -521, -514, -508].entries()) arbusto(x, -200 + (x + 529) * 0.51, 0.84, j, ['#998245', '#937b47', '#aa914f'])
-  const esquina = cara(1086, [0.81, 0.58], '#bb855e', 0.75)
-  esquina.panel(-1, esquina.h - 2.1, '#eee8da', L.plaster + 1)
-  esquina.win(0, esquina.h - 2.26, 1.5, 1.42, { blind: 0.72, bc: '#ede6da', sill: '#eee8da' })
-  esquina.win(0, 0.94, 1.3, 1.25, { bars: true })
-  esquina.cornice(esquina.h - 0.16, '#e7dece', 0.3)
-
   o.zona()
   paso(-429.5, -145.9, 0.87, 0.5, 6)
   paso(-423.9, -135, 0.53, -0.85, 8)
@@ -153,7 +147,8 @@ export function ponent(o: Obra) {
   }
   // Jardines delanteros de la acera norte y pretil sobre el río, según las fotos libres de 2019.
   tapia(-424.5, -142.2, -412.4, -134.2, 1.5, '#e4e0d6', L.plaster + 1)
-  tapia(-395.5, -127.7, -370.5, -111.5, 0.95, '#b3a58c', L.stone + 1, (f, w, p) =>
+  tapia(-396.5, -128.4, -384, -120.3, 1.75, '#c3c8c9', L.plaster + 1)
+  tapia(-384, -120.3, -370.5, -111.5, 0.95, '#b3a58c', L.stone + 1, (f, w, p) =>
     f.box(w + 0.02, 0.75, 0.16, 0, 1, 0, '#d8a878', L.plaster + 1, 0, p),
   )
   cierre(-370, -111, -362.2, -106, '#696655', 0)

@@ -42,10 +42,13 @@ export default async (p, foto) => {
   await shot('cova')
   await ve('order', Math.PI)
   for (let i = 0; i < 3; i++) {
-    await D(() => {
-      act()
-    })
-    await p.waitForSelector('#sheet:not([hidden]) .opt')
+    // mientras bebe no atiende a la barra: se insiste hasta que abre la carta
+    for (let k = 0; k < 30 && !(await p.locator('#sheet:not([hidden]) .opt').count()); k++) {
+      await D(() => {
+        act()
+      })
+      await w(400)
+    }
     await p.locator('.opt', { hasText: 'Caña' }).click()
     await w(350)
   }

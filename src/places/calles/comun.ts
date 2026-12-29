@@ -7,8 +7,8 @@ import type { Seat } from '../exterior'
 import type { Fachada, Rotulos } from '../fachada'
 
 /** Paredes de la calle que se sustituyen por una fachada modelada: color del muro y textura (0 estuco, .9 mampostería). */
-/** Con `todo`, el muro se sustituye en los cuatro costados. En `s`, .75 es ladrillo. */
-export const MUROS: Record<number, { c: string; s: number; n: [number, number]; todo?: boolean }> = {}
+/** Con `todo`, el muro se sustituye en los cuatro costados. En `s`, .75 es ladrillo. Con `medida`, conserva el alero y la cubierta del LiDAR. */
+export const MUROS: Record<number, { c: string; s: number; n: [number, number]; todo?: boolean; medida?: boolean }> = {}
 
 export interface Obra {
   map: WorldMap
@@ -32,6 +32,8 @@ export interface Obra {
   P: ReturnType<typeof calle>['p']
   /** Fachada sobre el edificio `i`, mirando hacia `dir`; sustituye su muro liso. */
   cara(i: number, dir: [number, number], muro: string, s?: number, y?: number): Fachada
+  /** Como `cara`, pero con la altura medida. `alto` fija el alero sobre la acera y `agua`, la pendiente de un tejado paralelo a la calle. */
+  medida(i: number, dir: [number, number], muro: string, s?: number, alto?: number, agua?: number): Fachada
 }
 
 export type Calle = (o: Obra) => void

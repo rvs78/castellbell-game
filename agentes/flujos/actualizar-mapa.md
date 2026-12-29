@@ -72,6 +72,22 @@ Contraste de la entrega MAP-05 con fuentes libres: ortofoto y LiDAR del ICGC, Ca
 | Pista cubierta | −18, −314 | LiDAR (8 m), ortofoto | Faltaba |
 | Dos pistas de pádel y tenis | −51, −314 | Ortofoto | El pádel estaba 70 m al sur |
 | Módulos escolares y patio | −520, −310 | LiDAR (3 m), ortofoto | Faltaban |
-| Laterales de la Bauma | 388, 725 | Ninguna libre | Sin contrastar |
+| Laterales de la Bauma | 388, 725 | Commons (CC BY-SA 4.0) tiene ocho fotos | Sin contrastar: Wikimedia rechaza la descarga automática sin contacto |
 
-Quedan por hacer: una construcción de unos 16 × 7 m junto a la nave de (−16, 92), la nave sin huella de (−542, −254) y las fachadas en detalle (`FAC-06`). Los edificios ausentes se buscan restando las huellas del mapa al modelo de alturas de `alturas.py`; los puentes y el arbolado denso dan falsos positivos.
+Los edificios ausentes se buscan restando las huellas del mapa al modelo de alturas de `alturas.py`; los puentes y el arbolado denso dan falsos positivos.
+
+## FAC-06 · 29/12/2026
+
+| Elemento | Posición (x, z) | Fuente | Resultado |
+|---|---|---|---|
+| Hilera ocre, 624–643 | −510, −175 | Foto, Catastro | Estaba hundida tres metros y sin porches |
+| El Refugi, 1086–1088 | −539, −206 | Rótulo en foto | Abre al porche de la esquina; sin terraza en el solar vallado |
+| Casas tras la esquina, 1083–1069 | −560, −225 | Foto | Modeladas |
+| Granito negro 739, casa moderna 735–736 y blanca 733 | −390, −124 | Foto, ortofoto | Modeladas |
+| Villa 757–758 y bloque de dos colores 761 | −355, −85 | Foto, LiDAR | Modelados |
+| Local de la esquina, 774 | −303, −73 | Foto | Modelado sin rótulo: el nombre no se lee |
+| Números 781 a 799 | −260, −66 | Foto parcial | Anchura y altura medidas; reparto de huecos aproximado |
+| Casa de 16,6 × 12,7 m | −15, 95 | LiDAR (6,9 m), ortofoto | Faltaba; huecos aproximados |
+| Dos naves | −545, −255 | LiDAR (5,4 y 2,7 m), ortofoto | Faltaban |
+
+La posición de las fotos de Mapillary se desvía entre 10 y 25 m en este tramo: empareja por forma y anchura, no por coordenada.

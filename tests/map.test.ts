@@ -133,6 +133,12 @@ describe('mapa', () => {
       }
     }
   })
+  it('El Refugi abre al porche de su esquina y la hilera ocre conserva sus porches abiertos', () => {
+    const p = m.place('refugi')
+    expect(Math.hypot(p.x + 538.9, p.z + 204.8)).toBeLessThan(1.5)
+    expect(m.blocked(p.x + p.nx * 0.8, p.z + p.nz * 0.8, 0.35, m.terrain(p.x, p.z))).toBe(false)
+    for (const i of [625, 634, 644, 1087]) expect(m.buildings[i].patio).toBe(true)
+  })
   it('las pistas de pádel están en la terraza del tenis y se llega a pie', () => {
     const p = m.places.find(q => q.id === 'padel')!
     expect(Math.hypot(p.x + 51, p.z + 313.7)).toBeLessThan(9)

@@ -10,6 +10,8 @@ import { avinguda } from './avinguda'
 import { borrasEst } from './borras-est'
 import { borrasOest } from './borras-oest'
 import { ponent } from './ponent'
+import { ponentEst } from './ponent-est'
+import { ponentOest } from './ponent-oest'
 import { equipaments } from './equipaments'
 
 /** Cada calle empieza en una zona propia. */
@@ -24,5 +26,7 @@ export const CALLES: Calle[] = [
   borrasEst,
   borrasOest,
   ponent,
+  ponentOest,
+  ponentEst,
   equipaments,
 ]

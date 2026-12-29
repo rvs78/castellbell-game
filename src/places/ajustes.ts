@@ -368,6 +368,8 @@ export function ajustar(m: WorldMap) {
   const j = m.places.find(o => o.id === 'jackpot')!
   put('jackpot', 214, 0, [j.nx * 0.46 - j.nz * 0.88, j.nz * 0.46 + j.nx * 0.88])
   put('hostalnou', 611, 1.2)
+  // El Refugi abre al porche en chaflán, donde está su rótulo
+  put('refugi', 1087, 2, [-0.63, 0.78])
   put('ajuntament', 88, 1.55)
   put('casino', 83, 0)
   put('forn', 78, 1.6)
