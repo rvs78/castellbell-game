@@ -7,7 +7,18 @@ import { rnd } from '../world/map'
 import type { Room } from './interior'
 
 /** Cartel de pared con texto. */
-export function cartel(r: Room, texto: string, x: number, y: number, z: number, w: number, h: number, fondo: string, tinta = '#f5f8f9') {
+export function cartel(
+  r: Room,
+  texto: string,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  fondo: string,
+  tinta = '#f5f8f9',
+  giro = 0,
+) {
   const c = document.createElement('canvas')
   c.width = 512
   c.height = Math.round((512 * h) / w)
@@ -25,6 +36,7 @@ export function cartel(r: Room, texto: string, x: number, y: number, z: number, 
   t.colorSpace = THREE.SRGBColorSpace
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }))
   m.position.set(x, y, z)
+  m.rotation.y = giro
   r.scene.add(m)
 }
 export const SALAS: Record<string, { w: number; d: number; monta: (r: Room, g: Geo) => void }> = {

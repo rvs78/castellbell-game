@@ -44,4 +44,9 @@ No las cambies sin consultar al autor.
 | Nadie resulta herido dentro de un vehículo destruido y los niños se apartan | Acción sin sangre ni muertes |
 | Chat en Cloudflare gratuito; Supabase, descartado | El autor no quiere pagar ni usar Supabase |
 | Chat sin mensajes privados, imágenes ni historial, y sin ver a otros en el mapa | Puede haber menores |
+| Comercios de 9 a 20 h y domingo cerrado; bonÀrea, domingo de 9 a 15 h; bares hasta las 00 h | Decisión del autor. Se cambia en `datos/horarios.json`; no son los horarios reales de cada negocio |
+| Con la puerta cerrada se puede esperar a que abra, salvo si te busca la policía | La noche dura 13 minutos reales |
+| Salir sin pagar avisa una vez y da una estrella; que cierre la tienda no es robo | Petición del autor, sin castigar un descuido |
+| Mossos y ejército cercan y detienen, sin disparar | Decisión del autor |
+| Un toque dispara con ayuda y mantener apunta a mano | En el móvil hace falta una forma rápida |
 | La lengua de cada persona depende de su nombre | Así habla siempre igual, como pidió el autor |

@@ -1,0 +1,12 @@
+{
+  "_": "Horas de apertura y cierre [abre, cierra]; null es cerrado. Clave: id del lugar o, si no hay, su tipo. «domingo» incluye solo los domingos.",
+  "bar": { "diario": [7, 24], "domingo": [7, 24] },
+  "bakery": { "diario": [7, 20], "domingo": [7, 14] },
+  "bonarea": { "diario": [9, 20], "domingo": [9, 15] },
+  "shop": { "diario": [9, 20], "domingo": null },
+  "pharmacy": { "diario": [9, 20], "domingo": null },
+  "garage": { "diario": [9, 20], "domingo": null },
+  "estanc": { "diario": [9, 20], "domingo": null },
+  "townhall": { "diario": [9, 20], "domingo": null },
+  "fuel": { "diario": [9, 20], "domingo": null }
+}

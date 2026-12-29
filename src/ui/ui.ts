@@ -22,6 +22,7 @@ const ICON = {
   next: svg('<path d="M9 5l7 7-7 7"/>'),
   corre: svg('<circle cx="15" cy="4.5" r="2"/><path d="M6 11l4-3 4 1.5 2 3.5h3M12 9l-2 5 4 3v5M10 14l-2 3H4"/>'),
   bolsa: svg('<path d="M6 9h12l1.5 11h-15zM9 9V7a3 3 0 0 1 6 0v2M9 13h6"/>'),
+  cesta: svg('<path d="M3 10h18l-2.5 10h-13zM8 10l3-6M16 10l-3-6M9 14v3M15 14v3"/>'),
   hambre: svg('<path d="M7 3v6a2.5 2.5 0 0 0 5 0V3M9.5 11.5V21M17 21V3c-3 2-3 8 0 10"/>'),
   energia: svg('<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>'),
   off: svg('<path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/>'),
@@ -64,6 +65,7 @@ export class UI {
       ['#rNext', 'next'],
       ['#rOff', 'off'],
       ['#bBag', 'bolsa'],
+      ['#bCesta i', 'cesta'],
       ['#bRun', 'corre'],
       ['#vital i:nth-of-type(1)', 'hambre'],
       ['#vital i:nth-of-type(2)', 'energia'],
@@ -233,12 +235,39 @@ export class UI {
     if (!id) return
     $('i', b).innerHTML = dibujo(id)
     $('b', b).textContent = n === undefined ? '' : String(n)
-    b.setAttribute('aria-label', n === undefined ? 'Usar' : `Disparar. Quedan ${n}`)
+    b.setAttribute(
+      'aria-label',
+      n === undefined ? 'Mantén pulsado para cargar y suelta para golpear' : `Mantén pulsado para apuntar y suelta para tirar. Quedan ${n}`,
+    )
   }
-  mira(on: boolean, blanco: boolean) {
+  private enCesta = ''
+  /** Cesto de la compra, siempre a la vista dentro del súper. */
+  cesta(c: { n: number; total: number } | null) {
+    const k = c ? `${c.n}|${c.total}` : ''
+    if (k === this.enCesta) return
+    this.enCesta = k
+    const b = $('#bCesta')
+    b.hidden = !c
+    if (!c) return
+    $('b', b).textContent = c.n ? eur(c.total) : 'Cesto vacío'
+    $('small', b).textContent = c.n ? `${c.n} en el cesto. Pagar` : ''
+    b.classList.toggle('lleno', c.n > 0)
+  }
+  private nota = ''
+  /** `f`, fuerza cargada de 0 a 1; `abre`, dispersión en radianes. */
+  mira(on: boolean, blanco: boolean, f = 0, abre = 0) {
     const m = $('#mira')
     if (m.hidden === on) m.hidden = !on
     m.classList.toggle('on', blanco)
+    const k = `${Math.round(f * 50)}|${Math.round(abre * 900)}`
+    if (k === this.nota) return
+    this.nota = k
+    m.style.setProperty('--f', String(f))
+    m.style.setProperty('--r', `${Math.round(abre * 900)}px`)
+  }
+  cancelar(on: boolean) {
+    const b = $('#bNo')
+    if (b.hidden === on) b.hidden = !on
   }
   /** Faltas recientes que aún no han traído a la policía. */
   faltas(c: number, r: number) {

@@ -7,6 +7,7 @@ import { ITEM_NAME } from '../places/content'
 import { COMIDA, nivel } from './vital'
 import { ARMAS } from './armas'
 import { cambia } from './arsenal'
+import { LANZABLES } from './balistica'
 import { ruta, secretos, usar } from './ruta'
 
 const espera = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -35,10 +36,11 @@ export async function mochila(g: Game): Promise<void> {
   const s = g.state,
     r = ruta(s),
     items = Object.entries(s.d.bag),
-    sirve = (id: string) => !!COMIDA[id] || secretos.some(a => a.objeto === id)
+    sirve = (id: string) => !!COMIDA[id] || LANZABLES.includes(id) || secretos.some(a => a.objeto === id)
   const armas = Object.entries(s.d.armas ?? {}),
     P = s.d.pesca,
-    cesta = P?.cesta.length ?? 0
+    cesta = P?.cesta.length ?? 0,
+    piedras = !g.room && g.mode === 'walk' && !g.swim && (s.d.bag.pedra ?? 0) < 9
   const i = await g.ui.card(
     'Mochila',
     items.length || armas.length || P ? 'Toca algo para usarlo.' : 'Vacía. La comida que compres aparecerá aquí.',
@@ -50,11 +52,16 @@ export async function mochila(g: Game): Promise<void> {
           t: `${ITEM_NAME[id] ?? id}${n > 1 ? ` (${n})` : ''}`,
           icono: dibujo(id),
           off: !sirve(id),
-          sub: c
-            ? [c[0] > 0 ? `Sacia ${c[0]}` : '', `energía ${c[1] > 0 ? '+' : ''}${c[1]}`].filter(Boolean).join(', ')
-            : e
-              ? `Para la Ruta del Borràs: salud ${r.salud}, vidas ${r.vidas}`
-              : '',
+          sub:
+            s.d.mano === id
+              ? 'En la mano. Toca para guardarla'
+              : id === 'pedra' || id === 'llauna'
+                ? 'Toca para llevarla en la mano y lanzarla'
+                : c
+                  ? [c[0] > 0 ? `Sacia ${c[0]}` : '', `energía ${c[1] > 0 ? '+' : ''}${c[1]}`].filter(Boolean).join(', ')
+                  : e
+                    ? `Para la Ruta del Borràs: salud ${r.salud}, vidas ${r.vidas}`
+                    : '',
         }
       }),
       ...armas.map(([id, n]) => ({
@@ -66,9 +73,15 @@ export async function mochila(g: Game): Promise<void> {
       })),
       ...(cesta ? [{ t: `Cesta de pesca (${cesta})`, icono: dibujo('cesta'), sub: 'Entregarla o quedarte el pescado' }] : []),
       ...(P?.buena ? [{ t: 'Caña de carbono', icono: dibujo('cana'), sub: 'Se usa sola al pescar', off: true }] : []),
+      ...(piedras ? [{ t: 'Coger tres piedras del suelo', icono: dibujo('pedra'), sub: 'Para lanzarlas' }] : []),
     ],
   )
   if (i < 0) return
+  if (piedras && i === items.length + armas.length + (cesta ? 1 : 0) + (P?.buena ? 1 : 0)) {
+    await g.agacha()
+    s.add('pedra', 3)
+    return cambia(g, 'pedra')
+  }
   if (i >= items.length) {
     const a = armas[i - items.length]
     if (a) cambia(g, s.d.mano === a[0] ? null : a[0])
@@ -76,6 +89,16 @@ export async function mochila(g: Game): Promise<void> {
     return
   }
   const id = items[i][0]
+  if (LANZABLES.includes(id)) {
+    const k =
+      s.d.mano === id
+        ? 1
+        : COMIDA[id]
+          ? await g.ui.card(ITEM_NAME[id], '', [{ t: 'Comer', main: true }, { t: 'Llevar en la mano para lanzar' }], { close: 'Dejarlo' })
+          : 1
+    if (k === 1) cambia(g, s.d.mano === id ? null : id)
+    if (k !== 0) return
+  }
   if (COMIDA[id]) toma(g, id)
   else g.ui.toast(usar(s, id) ? `Salud ${r.salud}, vidas ${r.vidas}` : 'No puedes usarlo ahora')
   g.save()

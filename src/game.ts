@@ -219,15 +219,14 @@ export class Game {
       i.jump = true
     })
     i.hold($('#bBag'), () => void this.act.bolsa())
+    $('#bCesta').onclick = () => void this.act.verCesta()
     if (CHAT_URL) {
       const b = $('#bChat')
       b.hidden = false
       b.innerHTML = GLOBO
       b.onclick = () => void import('./ui/chat').then(m => m.abre(this)).catch(() => this.ui.toast('El chat no se ha podido abrir'))
     }
-    i.hold($('#bUse'), () => {
-      i.use = true
-    })
+    i.apunta($('#bUse'), $('#bNo'))
     i.hold($('#bRun'), () => {
       i.corre = !i.corre
       $('#bRun').setAttribute('aria-pressed', String(i.corre))
@@ -487,6 +486,8 @@ export class Game {
       return
     }
     const paused = this.ui.open
+    // la sirena solo la mueve `police`: sin ella se quedaría sonando
+    if (paused || this.room) this.audio.siren(0)
     if (!paused) {
       this.state.tick(dt, this.mode === 'walk' && this.corre)
       this.input.enabled = this.mode !== 'busy'
@@ -527,8 +528,9 @@ export class Game {
   }
   private lookInput(dt: number) {
     const [dx, dy, dz] = this.input.takeLook()
-    this.camYaw -= dx * 0.0055
-    this.camPitch = Math.max(-0.35, Math.min(1.25, this.camPitch + dy * 0.0042))
+    // al apuntar, el giro es más fino
+    this.camYaw -= dx * (this.punteria < 0 ? 0.0055 : 0.0032)
+    this.camPitch = Math.max(this.punteria < 0 ? -0.35 : -0.6, Math.min(1.25, this.camPitch + dy * (this.punteria < 0 ? 0.0042 : 0.0026)))
     this.camDist = Math.max(2.4, Math.min(9, this.camDist + dz))
     this.look = dx || dy ? 1.6 : Math.max(0, this.look - dt)
   }
@@ -544,7 +546,10 @@ export class Game {
     const w = L.water(this.x, this.z),
       g0 = L.ground(this.x, this.z, this.y)
     this.swim = w !== null && w - g0 > 1.15 && this.y < w - 0.7
-    const max = (this.swim ? (i.run ? 2.6 : 1.8) : i.run ? 5.6 : 2.3) * (this.brio || ritmo(this.state.d))
+    const max =
+      (this.swim ? (i.run ? 2.6 : 1.8) : i.run ? 5.6 : 2.3) *
+      (this.brio || ritmo(this.state.d)) *
+      (this.punteria < 0 ? 1 : i.run ? 0.25 : 0.55)
     this.corre = i.run && l > 0.12
     if (l > 0.12) {
       let dx = fx * i.y - fz * i.x,
@@ -892,6 +897,9 @@ export class Game {
   }
   /** Postura puntual (disparar, golpear) por encima de la marcha. */
   gesto: { pose: Pose; hasta: number } | null = null
+  /** Fuerza con la que se apunta, de 0 a 1; -1 si no se está apuntando. */
+  punteria = -1
+  private cerca = 0
   /** Se agacha a recoger algo del suelo. */
   async agacha() {
     this.mode = 'busy'
@@ -1253,10 +1261,13 @@ export class Game {
       tz = this.z,
       dist = room ? 3.4 : this.camDist,
       pitch = this.camPitch
+    this.cerca += ((this.punteria < 0 ? 0 : 1) - this.cerca) * Math.min(1, dt * 9)
+    if (this.cerca > 0.01 && !c && !room) dist += ((innerWidth < innerHeight ? 2.5 : 1.7) - dist) * this.cerca
     // con un arma en la mano, la cámara se asoma por el hombro para no tapar la mira
     if (!c && !room && this.mode === 'walk' && this.state?.d.mano) {
-      tx -= Math.cos(this.camYaw) * 0.62
-      tz += Math.sin(this.camYaw) * 0.62
+      const lado = innerWidth < innerHeight ? 0.62 - 0.2 * this.cerca : 0.62
+      tx -= Math.cos(this.camYaw) * lado
+      tz += Math.sin(this.camYaw) * lado
       if (this.map.blocked(tx, tz, 0.2, ty)) {
         tx = this.x
         tz = this.z

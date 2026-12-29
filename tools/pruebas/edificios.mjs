@@ -7,7 +7,7 @@ export default async (p, shot) => {
   console.log(
     await p.evaluate(
       async ([id, r]) => {
-        const { MUROS } = await import('/src/places/borras.ts'),
+        const { MUROS } = await import('/src/places/calles/comun.ts'),
           P = game.map.place(id),
           c = b => {
             let x = 0,

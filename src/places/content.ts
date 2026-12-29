@@ -62,6 +62,8 @@ export const ITEM_NAME: Record<string, string> = Object.fromEntries(
   [
     { senglar: 'Estofado de jabalí', peixriu: 'Pescado del río', id: 'cigarret', name: 'Cigarrillos' },
     { id: 'esprai', name: 'Juego de espráis' },
+    { id: 'pedra', name: 'Piedras' },
+    { id: 'llauna', name: 'Latas vacías' },
     { id: 'caramels', name: 'Caramelos de menta' },
     ...Object.values(SHOP).flatMap(s => s.items),
     ...Object.values(MENUS).flat(),

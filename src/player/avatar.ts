@@ -337,6 +337,8 @@ export type Pose =
   | 'fusil'
   | 'golpea'
   | 'coge'
+  | 'tensa'
+  | 'lanza'
 /** Ángulos de cada articulación según la pose; sirven tanto al muñeco como a las personas realistas. */
 export class Rig {
   phase = 0
@@ -345,6 +347,7 @@ export class Rig {
   torso = 0
   hy = 0.92
   snap = true
+  /** Fuerza con la que se tira de la goma o se arma el brazo. */ tension = 0
   cur = new Float32Array(33)
   private goal = new Float32Array(33)
   step(dt: number, p: Pose, speed: number) {
@@ -492,6 +495,28 @@ export class Rig {
       R(7, -0.14, 0, 0.06)
       R(9, 0.12, 0, -0.08)
     }
+    if (p === 'tensa') {
+      const f = this.tension
+      R(1, 0.03, -0.3)
+      R(2, 0.02, 0.28)
+      R(5, -1.5, 0, 0.12)
+      R(6, -0.05)
+      R(3, -1.4 + f * 0.1, 0, -0.75 + f * 0.75)
+      R(4, -0.35 - f * 1.55)
+      R(7, -0.16, 0, 0.06)
+      R(9, 0.14, 0, -0.08)
+    }
+    if (p === 'lanza') {
+      const f = this.tension
+      R(1, -0.08 - f * 0.12, 0.25 + f * 0.25)
+      R(2, 0.05, -0.2)
+      R(5, -2.1 - f * 0.6, 0, 0.35)
+      R(6, -1.1 - f * 0.4)
+      R(3, -1.2, 0, -0.1)
+      R(4, -0.15)
+      R(7, -0.25, 0, 0.06)
+      R(9, 0.2, 0, -0.08)
+    }
     if (p === 'fusil') {
       R(1, 0.06, -0.35)
       R(2, 0.1, 0.3)
@@ -591,7 +616,7 @@ export class Avatar {
   pose: Pose = 'idle'
   tilt = 0
   apoyo: Apoyo | null = null
-  private rig = new Rig()
+  rig = new Rig()
   private item: THREE.Object3D | null = null
   constructor(public look: Look) {
     J.forEach((p, i) => {

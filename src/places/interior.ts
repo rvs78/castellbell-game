@@ -521,6 +521,9 @@ export class Room implements Level {
     g.box(1.9, 0.95, 0.8, 4.4, 0.47, 4, '#2c7a4b')
     this.solid(4.4, 4, 1, 0.45)
     this.npc('Toni', 4.4, 3.1, 0, 'idle', 55)
+    for (const s of [-1, 1]) g.box(0.03, 0.6, 0.03, 4.4 + s * 0.7, 2.9, 4, '#8d9498')
+    cartel(this, 'Caixa', 4.4, 2.4, 4.02, 1.8, 0.5, '#f4b730', '#10204a')
+    cartel(this, 'Caixa', 4.4, 2.4, 3.98, 1.8, 0.5, '#f4b730', '#10204a', Math.PI)
     this.npc('Clienta', -2, 0.4, 0.5, 'talk', 91)
     this.spots.push(
       { x: -4.2, z: -4.7, r: 1.6, label: 'Mostrador de carne', id: 'shop:carn' },
@@ -528,7 +531,7 @@ export class Room implements Level {
       { x: 4.2, z: -4.7, r: 1.6, label: 'Mostrador de pescado', id: 'shop:peix' },
       { x: -2, z: -1, r: 1.2, label: 'Pan y despensa', id: 'shop:rebost' },
       { x: 2, z: -1, r: 1.2, label: 'Fruta y bebidas', id: 'shop:fruita' },
-      { x: 4.4, z: 5, r: 1.3, label: 'Pasar por caja', id: 'checkout' },
+      { x: 4.4, z: 4.1, r: 2.4, label: 'Pagar en caja', id: 'checkout' },
       { x: -5.8, z: 4.4, r: 1.3, label: 'Repartir pedidos', id: 'job:bonarea' },
     )
     g.box(1.2, 0.9, 0.8, -6, 0.45, 4.4, '#c9a66b')

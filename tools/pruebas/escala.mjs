@@ -110,6 +110,7 @@ export default async (p, foto) => {
   await D(async () => {
     game.state.d.money = 9500
     game.state.d.fines = 80
+    game.state.d.hour = 10 // el Ajuntament abre a las 9
     const q = game.map.place('ajuntament')
     await game.act.enter(q, q.kind)
     game.x = 5.2

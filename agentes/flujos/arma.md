@@ -8,4 +8,10 @@
 
 Límites: sin sangre ni muertes, los niños no reciben daño (`lastima` y `tumba` lo impiden) y ningún negocio real vende armas.
 
+## Objetos que se lanzan
+
+Peso, velocidad mínima y máxima, daño, rebote y tiempo de carga están en `TIROS` (`src/systems/balistica.ts`), con reglas puras y prueba en `tests/balistica.test.ts`. `punteria.ts` calcula choques, dibuja la trayectoria prevista y mueve lo lanzado. Un arrojadizo nuevo necesita también nombre en `ITEM_NAME` y dibujo. Prueba: `npm run prueba -- punteria`.
+
+`input.use` es el toque corto, con ayuda de puntería. `input.pulsa` y `input.suelta` son el botón mantenido; `input.cancela` anula el tiro.
+
 Otro objeto que se use con el botón «Usar» (por ejemplo, un aerosol): guarda su identificador en `state.d.mano` y responde en `usa()` de tu módulo.

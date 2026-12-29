@@ -123,6 +123,8 @@ const PROC = new Set<Pose>([
   'fusil',
   'golpea',
   'coge',
+  'tensa',
+  'lanza',
 ])
 // hueso, articulación del muñeco que lo guía y dirección que debe quedar vertical en reposo
 const MAP: [string, number, string?][] = [
@@ -180,7 +182,7 @@ export class Person {
   private bones = new Map<string, THREE.Object3D>()
   private order: { b: THREE.Object3D; j: number; world: THREE.Quaternion; local: THREE.Quaternion; fix: THREE.Quaternion }[] = []
   private all: [THREE.Object3D, THREE.Quaternion][] = []
-  private rig = new Rig()
+  rig = new Rig()
   private hip = 0
   private hipY = 0
   private now = ''
@@ -443,7 +445,7 @@ export class Person {
       h.updateWorldMatrix(true, false)
       this.root.worldToLocal(h.getWorldPosition(this.v))
       if (this.carry.userData.arma) {
-        const b = p !== 'apunta' && p !== 'fusil'
+        const b = p !== 'apunta' && p !== 'fusil' && p !== 'tensa'
         this.carry.position.set(this.v.x, this.v.y - 0.05, this.v.z + 0.03)
         this.carry.rotation.set(p === 'golpea' ? -1.1 + Math.sin(this.rig.t * 16) * 1.1 : b ? 1.15 : 0, 0, 0)
       } else this.carry.position.set(this.v.x, this.v.y + 0.28, this.v.z)
@@ -581,6 +583,9 @@ export class Hero {
   }
   casco(t: 'moto' | 'bici' | null) {
     if (this.body instanceof Person) this.body.casco(t, '#e8e6df')
+  }
+  set tension(f: number) {
+    this.body.rig.tension = f
   }
   get tilt() {
     return this.body.tilt

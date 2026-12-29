@@ -283,6 +283,186 @@
    "nota": "Servidor en servidor/chat y panel en src/ui/chat.ts, probados en local con dos navegadores. El juego no muestra el chat hasta publicar el servidor (CHAT-01)."
   },
   {
+   "id": "JUE-09",
+   "titulo": "Horarios, compra, sirena, música y puntería",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Correcciones pedidas por el autor: horario comercial, cesto y caja del bonÀrea, sirena que no se queda sonando, música en los locales y apuntar con fuerza y trayectoria.",
+   "aceptacion": [
+    "Fuera de horario no se entra; bonÀrea abre el domingo de 9 a 15 h y los bares cierran a las 00 h",
+    "Se paga desde el cesto o por cualquier lado de la caja; salir sin pagar da una estrella",
+    "La sirena calla en locales, fichas y pausas",
+    "El daño del tirachinas depende del estiramiento de la goma"
+   ],
+   "archivos": [
+    "src/systems/horario.ts",
+    "src/systems/balistica.ts",
+    "src/systems/punteria.ts",
+    "src/systems/arsenal.ts",
+    "src/systems/actions.ts",
+    "src/player/input.ts",
+    "src/audio/audio.ts"
+   ],
+   "pruebas": [
+    "horarios",
+    "punteria",
+    "compras",
+    "armas",
+    "caza",
+    "bares",
+    "misiones",
+    "policia"
+   ],
+   "dependeDe": [],
+   "nota": "Horarios en datos/horarios.json; cesto, caja y robo en actions.ts; puntería en arsenal.ts, punteria.ts y balistica.ts. Pruebas: horarios y punteria. Falta que el autor confirme el tacto en un móvil real y que escuche la música de los locales."
+  },
+  {
+   "id": "JUE-10",
+   "titulo": "Despistar a la policía, Mossos y ejército",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "La policía solo ve con línea de visión. Escondido se pierde una estrella cada 20-30 s; a la vista, mucho más despacio. Nivel 4: Mossos d'Esquadra con coches, furgonetas y control. Nivel 5: ejército con blindado, camión, soldados y drones con foco. Cercan y detienen, nunca disparan. Rótulos de texto, sin escudos.",
+   "aceptacion": [
+    "Tras un muro o dentro de un local sin que te vean, las estrellas parpadean y bajan",
+    "Los agentes buscan en el último lugar donde te vieron",
+    "La plaza sigue dentro del presupuesto con 4 y 5 estrellas"
+   ],
+   "archivos": [
+    "src/world/life.ts",
+    "src/systems/state.ts",
+    "src/systems/ley.ts",
+    "src/vehicles/cars.ts"
+   ],
+   "pruebas": [
+    "policia",
+    "persecuciones",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "JUE-09"
+   ]
+  },
+  {
+   "id": "JUE-11",
+   "titulo": "Petanca en pantalla propia",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Crea el marco común src/juegos/escenario.ts (escena propia, instrucciones, práctica, pausa, resultado y música baja) y la petanca con choques, rodadura y turnos reales.",
+   "aceptacion": [
+    "Tira quien está más lejos y se gana a 7 puntos",
+    "El pueblo no se dibuja durante la partida"
+   ],
+   "archivos": [
+    "src/juegos"
+   ],
+   "pruebas": [],
+   "dependeDe": [
+    "JUE-09"
+   ]
+  },
+  {
+   "id": "JUE-12",
+   "titulo": "Pesca en pantalla propia",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Orilla propia: cebo, lanzamiento con fuerza, clavar y pelear el pez. Conserva las reglas de pesca.ts.",
+   "aceptacion": [
+    "Conserva especies, tope y premios"
+   ],
+   "archivos": [
+    "src/juegos"
+   ],
+   "pruebas": [
+    "pesca"
+   ],
+   "dependeDe": [
+    "JUE-11"
+   ]
+  },
+  {
+   "id": "JUE-13",
+   "titulo": "Pádel en pantalla propia",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Pista cerrada con público, saque en diagonal, volea, globo, remate y paredes.",
+   "aceptacion": [
+    "Tres niveles de rival"
+   ],
+   "archivos": [
+    "src/juegos"
+   ],
+   "pruebas": [
+    "padel"
+   ],
+   "dependeDe": [
+    "JUE-11"
+   ]
+  },
+  {
+   "id": "JUE-14",
+   "titulo": "Tragaperras en 3D",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Máquina en 3D con tabla de premios, retención y avances. Solo dinero del juego.",
+   "aceptacion": [
+    "Mantiene la ventaja de la casa"
+   ],
+   "archivos": [
+    "src/juegos"
+   ],
+   "pruebas": [
+    "bares"
+   ],
+   "dependeDe": [
+    "JUE-11"
+   ]
+  },
+  {
+   "id": "JUE-15",
+   "titulo": "Baile al ritmo",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Pasos en cuatro direcciones al ritmo de la música.",
+   "aceptacion": [
+    "Puntúa según la precisión"
+   ],
+   "archivos": [
+    "src/juegos"
+   ],
+   "pruebas": [],
+   "dependeDe": [
+    "JUE-11"
+   ]
+  },
+  {
+   "id": "JUE-16",
+   "titulo": "Instrucciones y música en recreativas y helicóptero",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Añadirlas a los juegos que ya tienen pantalla o vista propia.",
+   "aceptacion": [
+    "Se ven antes de empezar y se pueden repasar en pausa"
+   ],
+   "archivos": [
+    "src/juegos"
+   ],
+   "pruebas": [
+    "bares",
+    "helicoptero"
+   ],
+   "dependeDe": [
+    "JUE-11"
+   ]
+  },
+  {
    "id": "BASE-01",
    "titulo": "Formatear el código de una sola vez",
    "estado": "hecha",

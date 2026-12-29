@@ -33,11 +33,13 @@ Opcional y apagado hasta que cada persona lo activa. No guarda mensajes, salvo l
 | Moverse o girar | Joystick o volante | WASD o flechas |
 | Cámara | Arrastrar | Arrastrar |
 | Acción | Botón amarillo | E |
+| Usar lo que llevas en la mano | Botón rojo: un toque tira con ayuda; mantenido apunta y carga, arrastrar dirige y soltar dispara | R o clic, igual |
+| Anular el tiro | Cancelar, o soltar sobre ese botón | C o botón derecho |
 | Saltar o frenar | Botón de flecha o Freno | Espacio |
 | Marcha atrás | Palanca D/R y Gas, o mantener Freno con el coche parado | S, o X para cambiar la palanca |
 | Recular en moto, bici o patinete | Mantener Freno en parado | S |
 | Ver el interior del coche o por encima del manillar | Botón del ojo | C |
-| Radio | Flechas, encendido y lista al tocar la pantalla | R |
+| Radio (al conducir) | Flechas, encendido y lista al tocar la pantalla | R |
 | Claxon o timbre y bajar | Botones | H y F |
 
 Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángulos y las coordenadas. En desarrollo hay además un botón para exportar el mapa a GLB.

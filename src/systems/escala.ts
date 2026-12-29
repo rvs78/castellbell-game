@@ -1,4 +1,5 @@
 /** Escala de dinero: ropa de marca, moto, casa, alcaldía y helicóptero. Los precios están en datos/escala.json. */
+import { abierto, rotulo } from './horario'
 import type { Game } from '../game'
 import type { Look } from '../player/avatar'
 import type { Modulo } from './registro'
@@ -144,10 +145,14 @@ async function candidatura(g: Game) {
   )
 }
 let espera = 4
+const LOCAL = { id: 'ropa', kind: 'shop' }
 export const escala: Modulo = {
   calle(g, pon) {
     g.expuesto.tienda = TIENDA
-    if (TIENDA.x && Math.hypot(g.x - TIENDA.x, g.z - TIENDA.z) < 2.4) pon('Mirar ropa de marca', 6, () => armario(g, true))
+    if (TIENDA.x && Math.hypot(g.x - TIENDA.x, g.z - TIENDA.z) < 2.4)
+      abierto(LOCAL, g.state.d.day, g.state.d.hour)
+        ? pon('Mirar ropa de marca', 6, () => armario(g, true))
+        : pon('Tienda de ropa: cerrada', 6, () => g.ui.card('Tienda de ropa: cerrada', rotulo(LOCAL), [], { close: 'Volver más tarde' }))
   },
   sala(g, id) {
     if (id === 'alcaldia') return candidatura(g)

@@ -36,6 +36,7 @@ type Fx =
   | 'camera'
   | 'pip'
   | 'cambio'
+  | 'alarma'
   | 'timbre'
   | 'pito'
   | 'rueda'
@@ -101,6 +102,42 @@ const SESIONES = {
     mel: 3,
     dur: 0.7,
     onda: 'sine' as OscillatorType,
+    voz: 'sine' as OscillatorType,
+  },
+  /** Hilo musical de tiendas y oficinas: bossa suave. */
+  ascensor: {
+    bpm: 92,
+    ch: [
+      [262, 330, 494],
+      [220, 262, 392],
+      [294, 349, 440],
+      [196, 294, 349],
+    ],
+    ras: [0, 3, 6],
+    bajo: [0, 3, 4, 7],
+    caja: [2, 5],
+    bombo: [] as number[],
+    mel: 3,
+    dur: 0.42,
+    onda: 'sine' as OscillatorType,
+    voz: 'triangle' as OscillatorType,
+  },
+  /** Fondo de los bares: tranquilo, sin percusión marcada. */
+  ambiente: {
+    bpm: 84,
+    ch: [
+      [220, 277, 415],
+      [185, 220, 330],
+      [147, 220, 277],
+      [165, 247, 294],
+    ],
+    ras: [1, 4, 6],
+    bajo: [0, 4],
+    caja: [4],
+    bombo: [0],
+    mel: 5,
+    dur: 0.5,
+    onda: 'triangle' as OscillatorType,
     voz: 'sine' as OscillatorType,
   },
   festa: {
@@ -353,6 +390,9 @@ export class Audio {
         break
       case 'pip':
         T(1050, 0, 0.16, 'sine', 0.05 * v)
+        break
+      case 'alarma':
+        for (let i = 0; i < 8; i++) T(i % 2 ? 980 : 1320, i * 0.17, 0.16, 'square', 0.08 * v)
         break
       case 'cambio':
         H(1500, 0, 0.03, 0.2, 3)

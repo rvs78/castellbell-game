@@ -36,6 +36,17 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | 28 | Avisos y final a las diez | `systems/encargos.ts`, `ui/final.ts` | `misiones` | Hecho. Se puede seguir jugando |
 | 29 | Pádel | `places/padel.ts`, `juegos/` | `padel` | Hecho. **Posición provisional** |
 
+## Correcciones posteriores
+
+| Petición | Dónde | Prueba | Estado y límites |
+|---|---|---|---|
+| Horarios comerciales | `systems/horario.ts`, `datos/horarios.json` | `horarios` | Hecho |
+| Cesto, caja y robo en el bonÀrea | `systems/actions.ts` | `horarios`, `compras` | Hecho |
+| Sirena congelada y música en los locales | `game.ts`, `audio/audio.ts` | `horarios` | Hecho. Música generada; no se ha escuchado, solo se comprueba que suena |
+| Apuntar, tensar y lanzar | `systems/arsenal.ts`, `punteria.ts`, `balistica.ts` | `punteria`, `armas` | Hecho. El tacto en un móvil real lo confirma el autor |
+| Despistar a la policía, Mossos y ejército | — | — | Pendiente: `JUE-10` |
+| Minijuegos en pantalla propia | — | — | Pendiente: `JUE-11` a `JUE-16` |
+
 ## Lo que solo puede cerrar el autor
 - Fotografías de las gradas, el estanco, el pádel y el centro médico.
 - Cuenta gratuita de Cloudflare para el chat y revisión de su aviso de privacidad.

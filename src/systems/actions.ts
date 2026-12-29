@@ -17,6 +17,7 @@ import { NAMES } from '../world/life'
 import { repairCost, fuelCost, isFesta, poolOpen, jobPay } from './state'
 import { MENUS, SHOP, ITEM_NAME, CHAT, XERRADA, enCatalan, DOOR, OFFICE, HERITAGE, TRIPS, STEP_PLACE, CREDITS } from '../places/content'
 import { petanca, dance } from './minigames'
+import { abierto, falta, queda, reloj, rotulo } from './horario'
 import { eur, esc, $, Option } from '../ui/ui'
 
 interface Spot {
@@ -44,6 +45,7 @@ interface Job {
 }
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)],
   wait = (ms: number) => new Promise(r => setTimeout(r, ms))
+const PRECIO: Record<string, number> = Object.fromEntries(Object.values(SHOP).flatMap(s => s.items.map(i => [i.id, i.price])))
 export class Actions {
   wet = false
   damage = 0
@@ -52,6 +54,9 @@ export class Actions {
   private spot: Spot | null = null
   private t = 0
   private cart: Record<string, number> = {}
+  /** Lo que se ha llevado sin pagar y sigue buscando la policía. */
+  private robado: Record<string, number> = {}
+  private avisoCierre = false
   private knocked = new Map<Door, number>()
   private busy = false
   private back: { x: number; y: number; z: number; yaw: number } | null = null
@@ -68,8 +73,11 @@ export class Actions {
   }
 
   update(dt: number, paused: boolean) {
-    if (paused) return
     const g = this.g
+    this.musica()
+    this.ui.cesta(g.room?.kind === 'shop' ? this.enCesta() : null)
+    if (paused) return
+    this.cierre()
     for (const m of MODULOS) m.update?.(g, dt)
     if (!this.job && !g.room && g.mode !== 'busy') {
       const aviso = avanzar(this.s, dt)
@@ -86,12 +94,6 @@ export class Actions {
         this.job = null
       }
     }
-    if (g.car && g.audio.sesion) g.audio.band(0.5, g.audio.sesion)
-    else if (g.room?.kind === 'bar') g.audio.band(0.22)
-    else if (!g.room && isFesta(this.s.d.day, this.s.d.hour)) {
-      const f = SQUARES.festa
-      g.audio.band(Math.max(0, 0.9 - Math.hypot(g.x - f.x, g.z - f.z) / 170))
-    }
     if (!g.room) this.pool()
     this.t -= dt
     if (this.t > 0 || g.mode === 'busy') return
@@ -99,6 +101,55 @@ export class Actions {
     const l = this.spots().sort((a, b) => b.p - a.p)
     this.spot = l[0] ?? null
     this.ui.action(this.spot ? this.spot.t : null)
+  }
+  /** Música del sitio: la emisora sin canciones, la fiesta o el hilo musical del local. */
+  private musica() {
+    const g = this.g
+    if (g.car && g.audio.sesion) g.audio.band(0.5, g.audio.sesion)
+    else if (g.room) {
+      if (g.room.kind !== 'casa') g.audio.band(g.room.kind === 'bar' ? 0.32 : 0.26, g.room.kind === 'bar' ? 'ambiente' : 'ascensor')
+    } else if (isFesta(this.s.d.day, this.s.d.hour)) {
+      const f = SQUARES.festa
+      g.audio.band(Math.max(0, 0.9 - Math.hypot(g.x - f.x, g.z - f.z) / 170))
+    }
+  }
+  /** Media hora antes avisan; al cerrar, acompañan a la calle y lo del cesto se queda en la tienda. */
+  private cierre() {
+    const g = this.g,
+      r = g.room,
+      { day, hour } = this.s.d
+    if (!r || r.kind === 'casa') {
+      this.avisoCierre = false
+      return
+    }
+    const q = queda(r.place, day, hour)
+    if (q > 0 && q <= 0.5 && !this.avisoCierre) {
+      this.avisoCierre = true
+      this.ui.toast(`${r.place.name} cierra a las ${reloj(hour + q)}${r.kind === 'shop' ? '. Pasa por caja' : ''}`, '', 4500)
+    }
+    if (q > 0 || this.busy || g.mode === 'busy') return
+    const lleva = r.kind === 'shop' && Object.keys(this.cart).length > 0
+    this.ui.toast(`${r.place.name} ha cerrado${lleva ? '. Lo que llevabas en el cesto se queda en la tienda' : ''}`, '', 4500)
+    void this.leave()
+  }
+  /** Ficha de un local cerrado, con la opción de esperar. */
+  private async cerrado(p: Place) {
+    const d = this.s.d,
+      h = falta(p, d.day, d.hour),
+      puede = !d.wanted && !this.job,
+      i = await this.ui.card(
+        `${p.name}: cerrado`,
+        rotulo(p),
+        puede ? [{ t: `Esperar a que abra`, sub: h >= 1 ? `Faltan ${Math.ceil(h)} horas` : 'Falta menos de una hora' }] : [],
+        { close: 'Volver más tarde' },
+      )
+    if (i !== 0) return
+    await this.ui.fade(async () => {
+      this.pass(h + 0.01)
+      await wait(400)
+    })
+    this.ui.toast(`Son las ${reloj(d.hour)}. ${p.name} acaba de abrir`, 'good')
+    this.g.save()
   }
   async fire() {
     if (this.busy || this.ui.open || !this.spot) return
@@ -165,7 +216,8 @@ export class Actions {
       if (Math.abs(c.v) < 3)
         for (const p of map.places) {
           const d = Math.hypot(p.x - x, p.z - z)
-          if (p.kind === 'garage' && d < 17) add('Entrar en el taller', 8, () => this.garage(p))
+          if (p.kind === 'garage' && d < 17)
+            this.abre(p) ? add('Entrar en el taller', 8, () => this.garage(p)) : add('Taller cerrado', 8, () => this.cerrado(p))
           if (p.kind === 'fuel' && d < 20 && c.m.energia !== 'piernas')
             add(c.m.energia === 'bateria' ? 'Cargar la batería' : 'Repostar', 8, () => this.fuel())
         }
@@ -241,8 +293,12 @@ export class Actions {
     }
     return o
   }
+  private abre(p: Place) {
+    return abierto(p, this.s.d.day, this.s.d.hour)
+  }
   private place(p: Place, d: number, add: (t: string, p: number, run: () => unknown) => void) {
     const k = 7 - d * 0.2
+    if (!this.abre(p)) return add(`${p.name}: cerrado`, k, () => this.cerrado(p))
     for (const m of MODULOS) m.lugar?.(this.g, p, k, add)
     if (p.kind === 'bar' || p.kind === 'shop' || p.kind === 'townhall' || p.kind === 'bakery')
       add(
@@ -291,6 +347,33 @@ export class Actions {
     this.ui.street(p.name)
     this.s.emit({ type: 'enter', id: p.id })
   }
+  /** Salir del súper con el cesto lleno: avisan una vez y, si insiste, salta la alarma. */
+  private async salida() {
+    if (!Object.keys(this.cart).length) return this.leave()
+    const { n, total } = this.enCesta(),
+      i = await this.ui.card(
+        'Eso hay que pagarlo',
+        `Toni te mira desde la caja. Llevas ${n === 1 ? 'un artículo' : `${n} artículos`} sin pagar: ${eur(total)}.`,
+        [
+          { t: 'Ir a pagar', price: eur(total), main: true },
+          { t: 'Devolverlo todo y salir' },
+          { t: 'Salir sin pagar', sub: 'Saltará la alarma y te buscará la policía' },
+        ],
+        { close: 'Seguir comprando' },
+      )
+    if (i < 0) return
+    if (i === 0) return this.aCaja()
+    if (i === 2) {
+      for (const [k, q] of Object.entries(this.cart)) {
+        this.s.add(k, q)
+        this.robado[k] = (this.robado[k] ?? 0) + q
+      }
+      this.g.audio.play('alarma')
+      this.s.addWanted(1)
+      this.ui.toast('Ha saltado la alarma. Te busca la policía', 'bad', 4200)
+    }
+    return this.leave()
+  }
   async leave() {
     const g = this.g,
       r = g.room,
@@ -319,10 +402,10 @@ export class Actions {
       if (r !== undefined) return r
     }
     const p = this.g.room!.place
-    if (id === 'exit') return this.leave()
+    if (id === 'exit') return this.salida()
     if (id === 'order') return this.order(p.id, p.name, MENUS[p.id] ?? MENUS.jackpot)
     if (id === 'desk') return this.desk()
-    if (id === 'checkout') return this.checkout()
+    if (id === 'checkout') return this.cesta(true)
     if (id.startsWith('sit:')) {
       const [, x, z, a] = id.split(':').map(Number)
       const g = this.g
@@ -355,6 +438,7 @@ export class Actions {
     else {
       if (g.mode !== 'sit') g.me.pose = 'drink'
       this.s.consume(m.id)
+      if (id === 'benzinera' && m.id === 'refresc') this.s.add('llauna')
     }
     if (m.drunk) {
       this.s.drink(m.drunk)
@@ -391,39 +475,92 @@ export class Actions {
     this.ui.toast(`${m.name}, al cesto`)
     return this.shelf(id)
   }
-  private async checkout() {
-    const P = Object.fromEntries(
-        Object.values(SHOP)
-          .flatMap(s => s.items)
-          .map(i => [i.id, i.price]),
-      ),
-      l = Object.entries(this.cart)
-    if (!l.length) {
-      this.ui.say('Toni', 'Aún no llevas nada en el cesto.')
+  /** Artículos y total del cesto. */
+  private enCesta() {
+    const L = Object.entries(this.cart)
+    return {
+      n: L.reduce((a, [, q]) => a + q, 0),
+      total: Math.round(L.reduce((a, [k, q]) => a + PRECIO[k] * q, 0) * 100) / 100,
+    }
+  }
+  /** Lleva hasta la caja y abre el cobro. */
+  private async aCaja() {
+    const g = this.g,
+      c = g.room?.spots.find(q => q.id === 'checkout')
+    if (!c) return
+    await this.ui.fade(() => {
+      g.x = c.x
+      g.z = c.z + 0.85
+      g.yaw = g.camYaw = Math.PI
+      g.mode = 'walk'
+    })
+    return this.cesta(true)
+  }
+  /** Botón del cesto. */
+  async verCesta() {
+    if (this.busy || this.ui.open || this.g.mode === 'busy') return
+    this.busy = true
+    try {
+      await this.cesta(false)
+    } finally {
+      this.busy = false
+      this.t = 0
+    }
+  }
+  /** Lista del cesto con cantidades. En caja se paga; en los pasillos, lleva hasta ella. */
+  private async cesta(caja: boolean): Promise<void> {
+    const L = Object.keys(this.cart)
+    if (!L.length) {
+      if (caja) this.ui.say('Toni', 'Aún no llevas nada en el cesto. Elige en los mostradores y vuelve.')
+      else
+        await this.ui.card(
+          'Cesto vacío',
+          'Acércate a un mostrador o a una estantería para elegir. Después se paga en la caja, junto a la salida.',
+        )
       return
     }
-    const t = Math.round(l.reduce((a, [k, n]) => a + P[k] * n, 0) * 100) / 100
-    const i = await this.ui.card(
-      `Son ${eur(t)}`,
-      '',
-      [{ t: 'Pagar', price: eur(t), main: true, off: this.s.d.money < t }, { t: 'Vaciar el cesto' }],
-      {
-        close: 'Seguir comprando',
-        html: `<ul class="cesto">${l.map(([k, n]) => `<li>${dibujo(k)}<span>${n} × ${esc(ITEM_NAME[k])}</span></li>`).join('')}</ul>`,
-      },
-    )
+    const T = this.enCesta(),
+      falta = this.s.d.money < T.total,
+      p = this.ui.card(
+        caja ? 'Caja' : 'Tu cesto',
+        falta ? `Llevas ${eur(this.s.d.money)} y no te alcanza. Quita algo.` : caja ? 'Repasa la compra antes de pagar.' : '',
+        [{ t: caja ? 'Pagar' : 'Ir a pagar', price: eur(T.total), main: true, off: falta }, { t: 'Devolverlo todo' }],
+        {
+          close: 'Seguir comprando',
+          html: `<ul class="cesto cuenta">${L.map(k => {
+            const t = esc(ITEM_NAME[k])
+            return `<li data-k="${k}">${dibujo(k)}<span>${t}<small>${eur(PRECIO[k])}</small></span><button data-n="-1" aria-label="Quitar uno: ${t}">−</button><output>${this.cart[k]}</output><button data-n="1" aria-label="Añadir uno: ${t}">+</button></li>`
+          }).join('')}</ul>`,
+        },
+      )
+    // cambiar una cantidad vuelve a pintar la ficha con el total nuevo
+    let otra = false
+    for (const b of document.querySelectorAll<HTMLButtonElement>('.cuenta button'))
+      b.onclick = () => {
+        const k = b.parentElement!.dataset.k!
+        this.cart[k] += +b.dataset.n!
+        if (this.cart[k] < 1) delete this.cart[k]
+        this.g.room?.vacia()
+        for (const [q, n] of Object.entries(this.cart)) for (let i = 0; i < n; i++) this.g.room?.echa(q)
+        otra = true
+        $<HTMLButtonElement>('#sheet .opts .opt:last-child').click()
+      }
+    const i = await p
+    if (otra) return this.cesta(caja)
     if (i === 1) {
       this.cart = {}
       this.g.room?.vacia()
+      this.ui.toast('Cesto vacío')
     }
     if (i !== 0) return
-    this.s.pay(t)
-    for (const [k, n] of l) this.s.add(k, n)
+    if (!caja) return this.aCaja()
+    this.s.pay(T.total)
+    for (const [k, n] of Object.entries(this.cart)) this.s.add(k, n)
     this.cart = {}
     this.g.room?.vacia()
     this.g.audio.play('coin')
     this.s.emit({ type: 'buy', id: 'bonarea' })
-    this.ui.toast('Compra en la mochila', 'good')
+    this.ui.toast(`Pagado: ${eur(T.total)}. La compra está en la mochila`, 'good', 3600)
     this.ui.say('Toni', '¿Bolsa? Gracias, ¡que vaya bien!')
     if (this.job?.stops[this.job.i].need) this.advance()
   }
@@ -482,10 +619,11 @@ export class Actions {
     const s = this.seat
     if (!s) return this.stand()
     const p = this.g.map.place(s.place),
+      abre = this.abre(p),
       i = await this.ui.card(
         `Terraza de ${p.name}`,
-        'Se está bien aquí.',
-        [{ t: 'Pedir algo', main: true }, { t: 'Dejar pasar una hora' }, { t: 'Levantarse' }],
+        abre ? 'Se está bien aquí.' : `El bar está cerrado. ${rotulo(p)}`,
+        [{ t: 'Pedir algo', main: abre, off: !abre }, { t: 'Dejar pasar una hora' }, { t: 'Levantarse' }],
         { close: 'Seguir mirando la calle' },
       )
     if (i === 0) return this.order(p.id, p.name, MENUS[p.id])
@@ -567,7 +705,8 @@ export class Actions {
       g.audio.play('coin')
       this.ui.say(n, pick(DOOR.gift))
       this.ui.toast(`+${m} €`, 'good')
-    } else {
+    } else if (queda(g.map.place('bonarea'), this.s.d.day, this.s.d.hour) < 3) this.ui.say(n, pick(DOOR.chat))
+    else {
       const it = pick(Object.values(SHOP).flatMap(s => s.items)),
         pay = Math.ceil(it.price * 1.6 + 9),
         i = await this.ui.card(
@@ -1077,11 +1216,20 @@ export class Actions {
     g.audio.siren(0)
     g.audio.play('fail')
     const r = this.s.bust()
+    let devuelve = false
+    for (const [k, n] of Object.entries(this.robado)) {
+      const q = Math.min(n, this.s.d.bag[k] ?? 0)
+      if (q > 0) {
+        this.s.add(k, -q)
+        devuelve = true
+      }
+    }
+    this.robado = {}
     g.life.chase(0, 0, 0, 0, 0, false, 0, 0)
     g.me.pose = 'idle'
     await this.ui.card(
       'Alto, Guàrdia Municipal',
-      `${pick(['Documentación, por favor.', 'Bájese un momento, si es tan amable.', 'Ya van dos avisos este mes.'])}\n${r.paid ? `Pagas una multa de ${eur(r.fine)}.` : `Multa de ${eur(r.fine)}. No llevas bastante: queda pendiente en el Ajuntament.`}${c && !c.owned ? '\nEl coche vuelve con su dueño.' : ''}`,
+      `${pick(['Documentación, por favor.', 'Bájese un momento, si es tan amable.', 'Ya van dos avisos este mes.'])}\n${r.paid ? `Pagas una multa de ${eur(r.fine)}.` : `Multa de ${eur(r.fine)}. No llevas bastante: queda pendiente en el Ajuntament.`}${c && !c.owned ? '\nEl coche vuelve con su dueño.' : ''}${devuelve ? '\nLo que te llevaste del bonÀrea vuelve a la tienda.' : ''}`,
       [],
       { img: 'guardia.webp', close: 'Entendido' },
     )
