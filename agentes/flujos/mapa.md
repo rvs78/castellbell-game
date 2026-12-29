@@ -3,6 +3,7 @@
 Es una operación delicada: resérvala como tarea y no la mezcles con otra.
 
 - `tools/bake-map/bake.py` combina OpenStreetMap, Catastro (`raw/`) y relieve, y escribe `public/map/`. Necesita Python con numpy, scipy, shapely y Pillow, y descarga el relieve la primera vez.
+- `tools/bake-map/terme.py` descarga el término municipal del ICGC y escribe `public/map/terme.dat`, el recorrido de las vallas. `map.inside(x, z, m)` lo respeta; `map.enMapa` solo mira si hay terreno.
 - `tejados.py` obtiene de la ortofoto del ICGC el color de los tejados y los árboles, y `serra.py` genera Montserrat. Ejecútalos desde la raíz del proyecto, después de `bake.py`.
 - **Las fachadas y la piscina apuntan a edificios por su índice.** Si cambian los datos de Catastro o el orden, compara antes y después la posición de los edificios que aparecen en `src/places/calles/` (`cara(…)`) y corrige los números.
 - Las correcciones manuales no van en el mapa generado, sino en `src/places/ajustes.ts`.

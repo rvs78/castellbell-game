@@ -187,7 +187,7 @@ export class Terrain {
         let y = f[j * n + i]
         const S = this.map.serra
         if (S && x > S.x + 200 && z > S.z + 200 && x < S.x + S.nx * S.s - 200 && z < S.z + S.nz * S.s - 200 && y > 430) y = 400 // ahí va el relieve fino
-        if (this.map.inside(x, z, -120)) y = Math.min(y, this.map.terrain(x, z)) - 90
+        if (this.map.enMapa(x, z, -120)) y = Math.min(y, this.map.terrain(x, z)) - 90
         pos.push(x, y, z)
         c.copy(wood)
           .lerp(rock, Math.min(1, Math.max(0, (y - 560) / 260)))

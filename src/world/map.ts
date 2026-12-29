@@ -121,10 +121,15 @@ export class WorldMap implements Level {
   /** Color de tejados y arbolado urbano según la ortofoto del ICGC. */
   orto!: { roofs: number[]; trees: number[]; fijos?: Set<number> }
   async init() {
-    const [m, h, c, f, s, o] = await Promise.all(['map.dat', 'height.dat', 'class.dat', 'far.dat', 'serra.dat', 'orto.dat'].map(load))
+    const [m, h, c, f, s, o, t] = await Promise.all(
+      ['map.dat', 'height.dat', 'class.dat', 'far.dat', 'serra.dat', 'orto.dat', 'terme.dat'].map(load),
+    )
     this.orto = JSON.parse(new TextDecoder().decode(o))
+    this.terme = JSON.parse(new TextDecoder().decode(t))
     this.serra = JSON.parse(new TextDecoder().decode(s))
     this.build(JSON.parse(new TextDecoder().decode(m)), new Uint16Array(h), new Uint8Array(c), new Uint16Array(f))
+    // los portales del otro lado de la valla no cuentan para encargos ni vecinos
+    this.doors = this.doors.filter(d => this.inside(d.x, d.z, 24))
   }
 
   build(raw: Raw, q: Uint16Array, cls: Uint8Array, far: Uint16Array) {
@@ -158,7 +163,44 @@ export class WorldMap implements Level {
   place(id: string) {
     return this.places.find(p => p.id === id)!
   }
+  /** Recorrido de las vallas: término municipal según el ICGC, recortado al mapa. Sin él, el rectángulo. */ terme: number[] = []
+  private celdas = new Map<number, { s: number[]; dentro: boolean }>()
+  /** Si un punto queda dentro de las vallas, con `m` metros contados desde 16 más allá de ellas (que es el borde del mapa donde no hay término). */
   inside(x: number, z: number, m = 0) {
+    return this.enMapa(x, z, m) && (!this.terme.length || this.margen(x, z) >= m - 16)
+  }
+  /** Metros hasta la valla, negativos por fuera; con más de 80 da ±80. */
+  margen(x: number, z: number) {
+    const T = this.terme,
+      C = 40,
+      i = Math.floor(x / C),
+      j = Math.floor(z / C),
+      k = key(i + 512, j + 512)
+    let c = this.celdas.get(k)
+    if (!c) {
+      const cx = (i + 0.5) * C,
+        cz = (j + 0.5) * C
+      c = { s: [], dentro: inPoly(T, cx, cz) }
+      for (let q = 0; q < T.length; q += 2) if (aTramo(T, q, cx, cz) < 80 + C) c.s.push(q)
+      this.celdas.set(k, c)
+    }
+    if (!c.s.length) return c.dentro ? 80 : -80
+    let d = 80
+    for (const q of c.s) d = Math.min(d, aTramo(T, q, x, z))
+    return inPoly(T, x, z) ? d : -d
+  }
+  /** Punto dentro de las vallas más cercano, a `m` metros de ellas. */
+  dentro(x: number, z: number, m: number): [number, number] {
+    for (let r = 0; r < 1500; r += 4)
+      for (let i = 0; i < 16; i++) {
+        const X = x + Math.sin((i / 16) * 6.283) * r,
+          Z = z + Math.cos((i / 16) * 6.283) * r
+        if (this.inside(X, Z, m) && !this.blocked(X, Z, 0.4, this.terrain(X, Z) + 0.5) && this.water(X, Z) === null) return [X, Z]
+      }
+    return [x, z]
+  }
+  /** Dentro del terreno calculado, haya valla o no. */
+  enMapa(x: number, z: number, m = 0) {
     return x > this.x0 + m && z > this.z0 + m && x < this.x0 + this.nx * this.s - m && z < this.z0 + this.nz * this.s - m
   }
 
@@ -398,6 +440,16 @@ export const DRIVE = new Set([
   'tertiary_link',
 ])
 
+/** Distancia de un punto al lado que empieza en el índice `q` de un polígono cerrado. */
+function aTramo(T: number[], q: number, x: number, z: number) {
+  const n = T.length,
+    ax = T[q],
+    az = T[q + 1],
+    dx = T[(q + 2) % n] - ax,
+    dz = T[(q + 3) % n] - az,
+    t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+  return Math.hypot(x - ax - dx * t, z - az - dz * t)
+}
 export function inPoly(r: number[], x: number, z: number) {
   let c = false
   for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2)

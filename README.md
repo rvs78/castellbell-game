@@ -67,6 +67,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 
 - Calles, río y puntos de interés: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
 - Edificios y número de plantas: Dirección General del Catastro.
+- Límite municipal de las vallas: Divisions administratives 1:5.000 de l'Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0), con `tools/bake-map/terme.py`.
 - Relieve: Terrain Tiles, AWS Open Data (Mapzen).
 - Tejados y arbolado urbano: ortofoto de l'Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0), con `tools/bake-map/tejados.py`.
 - Montserrat: Terrain Tiles, con `tools/bake-map/serra.py`; las agujas se añaden sobre las cumbres reales.

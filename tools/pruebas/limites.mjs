@@ -1,24 +1,20 @@
 import { start } from './lib.mjs'
 export default async p => {
   await start(p)
-  console.log(
+  const r = JSON.parse(
     await p.evaluate(() => {
       const m = game.map,
         out = {}
       game.post.render = () => {}
-      // nadie sale: camina en línea recta contra cada lado
-      const L = 16.6,
-        X0 = m.x0,
-        Z0 = m.z0,
-        X1 = m.x0 + m.nx * m.s,
-        Z1 = m.z0 + m.nz * m.s
+      // nadie sale: camina en línea recta contra cada lado de la valla
+      const T = m.terme
       let fuera = 0
-      for (const [x, z, dx, dz] of [
-        [X0 + 20, 0, -1, 0],
-        [X1 - 20, 0, 1, 0],
-        [0, Z0 + 20, 0, -1],
-        [0, Z1 - 20, 0, 1],
-      ]) {
+      for (let i = 0; i < T.length; i += 2) {
+        const X = (T[i] + T[(i + 2) % T.length]) / 2,
+          Z = (T[i + 1] + T[(i + 3) % T.length]) / 2,
+          [x, z] = m.dentro(X, Z, 20),
+          dx = X - x,
+          dz = Z - z
         game.x = x
         game.z = z
         game.y = m.terrain(x, z)
@@ -42,4 +38,6 @@ export default async p => {
       return JSON.stringify(out)
     }),
   )
+  console.log(JSON.stringify(r))
+  for (const k of ['fuera', 'nodosFuera', 'mismaAcera', 'enCalzada']) if (r[k]) throw new Error(`${k}: ${r[k]}, y debe ser 0`)
 }

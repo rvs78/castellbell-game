@@ -119,43 +119,62 @@ export class Limits {
   private x = 1e9
   private z = 1e9
   constructor(private map: WorldMap) {
-    const x0 = map.x0 + LIMIT,
-      z0 = map.z0 + LIMIT,
-      x1 = map.x0 + map.nx * map.s - LIMIT,
-      z1 = map.z0 + map.nz * map.s - LIMIT
     const lv = (x: number, z: number) => Math.max(map.terrain(x, z), map.water(x, z) ?? -1e9),
       rails: number[][] = []
     for (const r of map.roads)
       if (/rail|train|fgc/.test(r.k))
-        for (let i = 0; i < r.p.length; i += 3) if (!map.inside(r.p[i], r.p[i + 2], 40)) rails.push([r.p[i], r.p[i + 2]])
-    const side = (ax: number, az: number, bx: number, bz: number) => {
-      const l = Math.hypot(bx - ax, bz - az),
-        n = Math.floor(l / PANEL),
-        dx = (bx - ax) / l,
-        dz = (bz - az) / l
-      for (let i = 0; i < n; i++) {
-        const s = i * PANEL,
-          ax1 = ax + dx * s,
-          az1 = az + dz * s,
-          bx1 = ax1 + dx * PANEL,
-          bz1 = az1 + dz * PANEL,
-          ya = lv(ax1, az1),
-          yb = lv(bx1, bz1),
-          mx = (ax1 + bx1) / 2,
-          mz = (az1 + bz1) / 2
+        for (let i = 0; i < r.p.length; i += 3) if (Math.abs(map.margen(r.p[i], r.p[i + 2])) < 24) rails.push([r.p[i], r.p[i + 2]])
+    const T = map.terme,
+      boyas: THREE.Matrix4[] = []
+    // paneles seguidos por todo el recorrido; en el agua, boyas
+    let ax = T[0],
+      az = T[1],
+      resto = PANEL
+    for (let k = 0; k < T.length; k += 2) {
+      let X = T[k],
+        Z = T[k + 1]
+      const bx = T[(k + 2) % T.length],
+        bz = T[(k + 3) % T.length]
+      for (let l = Math.hypot(bx - X, bz - Z); l >= resto; l = Math.hypot(bx - X, bz - Z)) {
+        X += ((bx - X) / l) * resto
+        Z += ((bz - Z) / l) * resto
+        resto = PANEL
+        const mx = (ax + X) / 2,
+          mz = (az + Z) / 2,
+          w = Math.hypot(X - ax, Z - az),
+          dx = (X - ax) / w,
+          dz = (Z - az) / w,
+          ya = lv(ax, az),
+          yb = lv(X, Z)
+        ax = X
+        az = Z
         if (rails.some(q => Math.hypot(q[0] - mx, q[1] - mz) < 5)) continue
+        if (map.water(mx, mz) !== null) {
+          boyas.push(new THREE.Matrix4().makeTranslation(mx, map.water(mx, mz)! + 0.06, mz))
+          continue
+        }
         this.at.push(
           new THREE.Matrix4()
-            .makeBasis(new THREE.Vector3(dx, (yb - ya) / PANEL, dz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-dz, 0, dx))
+            .makeBasis(
+              new THREE.Vector3((dx * w) / PANEL, (yb - ya) / PANEL, (dz * w) / PANEL),
+              new THREE.Vector3(0, 1, 0),
+              new THREE.Vector3(-dz, 0, dx),
+            )
             .setPosition(mx, (ya + yb) / 2, mz),
         )
         this.pts.push(mx, mz)
       }
+      resto -= Math.hypot(bx - X, bz - Z)
     }
-    side(x0, z0, x1, z0)
-    side(x1, z0, x1, z1)
-    side(x1, z1, x0, z1)
-    side(x0, z1, x0, z0)
+    if (boyas.length) {
+      const g = new Geo()
+      g.ball(0.3, 0, 0, 0, '#e8632b')
+      g.cyl(0.05, 0.05, 0.16, 0, 0.32, 0, '#f3efe6', 8)
+      const m = new THREE.InstancedMesh(g.build(), solid, boyas.length)
+      boyas.forEach((q, i) => m.setMatrixAt(i, q))
+      m.computeBoundingSphere()
+      this.group.add(m)
+    }
     const c = document.createElement('canvas')
     c.width = 256
     c.height = 128

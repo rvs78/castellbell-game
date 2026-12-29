@@ -333,6 +333,11 @@ export class Game {
       this.state.start('arrivada')
     } else {
       ;[this.x, this.y, this.z] = d.pos
+      // una partida antigua pudo guardarse más allá de las vallas de ahora
+      if (!this.map.inside(this.x, this.z, 18)) {
+        ;[this.x, this.z] = this.map.dentro(this.x, this.z, 24)
+        this.y = this.map.ground(this.x, this.z, 1e4)
+      }
       this.yaw = 0
       const q = this.free(this.x, this.z)
       this.x = q[0]

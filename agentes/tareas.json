@@ -705,7 +705,7 @@
   {
    "id": "MAP-01",
    "titulo": "Ajustar las vallas al término municipal",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "mapa",
    "prioridad": "media",
    "que": "Hoy las vallas de obra siguen el borde del mapa calculado. Llevarlas al límite real de Castellbell i el Vilar donde caiga dentro, y mantener el borde actual donde no.",
@@ -722,7 +722,8 @@
     "rutinas",
     "persecuciones"
    ],
-   "dependeDe": []
+   "dependeDe": [],
+   "nota": "tools/bake-map/terme.py trae el término del ICGC a public/map/terme.dat; map.inside lo respeta y surround.ts monta la valla sobre él, con boyas en el río. Los portales del otro lado no cuentan y una partida guardada fuera vuelve al punto válido más cercano."
   },
   {
    "id": "MAP-02",

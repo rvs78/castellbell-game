@@ -33,6 +33,17 @@ const street = (x: number, z: number) => {
 
 describe('mapa', () => {
   it('todos los lugares están dentro del área', () => expect(m.places.filter(p => !m.inside(p.x, p.z, 20)).map(p => p.id)).toEqual([]))
+  it('las vallas siguen el término y dejan dentro todos los lugares', () => {
+    m.terme = JSON.parse(new TextDecoder().decode(read('terme')))
+    expect(m.places.filter(p => !m.inside(p.x, p.z, 40)).map(p => p.id)).toEqual([])
+    // Monistrol, al suroeste, queda fuera; la estación de la Bauma, dentro
+    expect(m.inside(-1000, 1300)).toBe(false)
+    expect(m.enMapa(-1000, 1300)).toBe(true)
+    // el margen crece un metro por metro al alejarse de la valla
+    const [x, z] = m.dentro(-600, 900, 24)
+    expect(m.margen(x, z)).toBeGreaterThanOrEqual(8)
+    m.terme = []
+  })
   // En la realidad la piscina queda dentro de su recinto y el castillo en lo alto del cerro, lejos de las vías cartografiadas.
   const FAR: Record<string, number> = { padel: 40, futbol: 40, casa: 25, helipuerto: 65, piscina: 60, castell: 30 }
   it('todos los lugares están a menos de 15 m de una calle, salvo los que no lo están en la realidad', () =>
