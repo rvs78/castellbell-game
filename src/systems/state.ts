@@ -86,6 +86,7 @@ export interface Save {
   /** Alcohol reciente, efecto reducido y récords de los minijuegos. */
   copas?: Copas
   suave?: boolean
+  /** Sin desenfoque al conducir. Las partidas antiguas no lo traen: queda puesto. */ nitido?: boolean
   record?: Record<string, number>
   /** Escala de dinero conseguida, avisos dados, ropa comprada y dónde quedó el helicóptero (x, z, rumbo). */
   /** Paredes pintadas seguidas sin detención, dibujos (imagen reducida) y si ya se cobró el reto. */

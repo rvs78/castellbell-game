@@ -672,7 +672,10 @@ export class Exterior {
     this.cercanas(x, z)
     this.muebles.update(x, z, nivel.q)
     const n = night.value
-    this.lampGlow.color.set('#6d7278').lerp(new THREE.Color('#ffe0a0'), n)
+    this.lampGlow.color
+      .set('#6d7278')
+      .lerp(new THREE.Color('#ffe0a0'), n)
+      .multiplyScalar(1 + n * 2)
     this.signMat.emissiveIntensity = 0.12 + n * 0.6
     this.festa.visible = festa
     this.borras.noche()

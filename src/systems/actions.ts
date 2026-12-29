@@ -1440,6 +1440,12 @@ export class Actions {
         [
           { t: 'Calidad de imagen', price: d.quality < 0 ? 'Automática' : ['Baja', 'Media', 'Alta'][d.quality] },
           { t: 'Efecto de la cerveza', sub: 'Vista borrosa, balanceo y vibración', price: d.suave ? 'Reducido' : 'Completo' },
+          {
+            t: 'Desenfoque al conducir',
+            sub: 'Solo en calidad alta y con el efecto completo',
+            price: d.suave || d.nitido ? 'No' : 'Sí',
+            off: d.suave,
+          },
         ],
         {
           html: `<label class="field"><span>Música</span><input type="range" id="vm" min="0" max="1" step=".05" value="${d.volume.music}"></label><label class="field"><span>Efectos</span><input type="range" id="vf" min="0" max="1" step=".05" value="${d.volume.fx}"></label>`,
@@ -1456,6 +1462,10 @@ export class Actions {
     const r = await p
     if (r === 1) {
       d.suave = !d.suave
+      return this.settings()
+    }
+    if (r === 2) {
+      d.nitido = !d.nitido
       return this.settings()
     }
     if (r === 0) {

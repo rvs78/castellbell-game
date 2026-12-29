@@ -108,7 +108,8 @@ export const cristal = new THREE.MeshStandardMaterial({
   side: THREE.DoubleSide,
   depthWrite: false,
 })
-export const luz = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
+/** Por las dos caras: la óptica de un lado es el espejo de la otra y su cara queda al revés. */
+export const luz = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide })
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t,
   clamp = THREE.MathUtils.clamp,

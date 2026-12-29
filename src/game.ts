@@ -14,7 +14,7 @@ import type { Look, Pose } from './player/avatar'
 import { Hero, Figure, human, heroLook, loadPeople, eye as peopleEye } from './player/people'
 import { Input } from './player/input'
 import { Vehicle, modelo } from './vehicles/vehicle'
-import { barniza, puesto } from './vehicles/cars'
+import { barniza, luz, puesto } from './vehicles/cars'
 import { ojos } from './vehicles/bikes'
 import { Cuadro } from './vehicles/cuadro'
 import { impacto } from './systems/golpes'
@@ -32,7 +32,7 @@ const GLOBO =
   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>'
 import { cambia as cambiaArma } from './systems/arsenal'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { Post } from './world/post'
+import { Post, tonos } from './world/post'
 import { Grass, Balconies } from './world/detail'
 import { SombraLejana } from './world/lejos'
 import { Reflejo } from './world/reflejo'
@@ -123,8 +123,7 @@ export class Game {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2.5, powerPreference: 'high-performance' })
     this.r.shadowMap.enabled = true
     this.r.shadowMap.type = THREE.PCFShadowMap
-    this.r.toneMapping = THREE.ACESFilmicToneMapping
-    this.r.toneMappingExposure = 1.02
+    tonos(this.r)
     this.post = new Post(this.r)
     this.sky = new Sky(this.scene, this.r)
     this.input = new Input(canvas, $('#stick'), $('#knob'), $('#wheel'))
@@ -1401,6 +1400,8 @@ export class Game {
       this.lejana?.update(this.r)
       const n = night.value
       vitrina.uNoche.value = n
+      // con posproceso, las luces pasan del blanco para dar halo; en baja se quedan como están
+      luz.color.setScalar(this.quality ? 1 + n * 2 : 1)
       surf.uSol.value.copy(this.sky.sun.color).multiplyScalar(this.sky.sun.intensity)
       vitrina.uAbre.value = !this.state || abierto({ id: '', kind: 'shop' }, this.state.d.day, this.state.d.hour) ? 1 : 0
       this.head.intensity = this.car && n > 0.3 ? (this.car.m.tipo && this.car.m.tipo !== 'moto' ? 38 : 90) * n : 0
@@ -1446,7 +1447,10 @@ export class Game {
       }
       if (!home) this.tapados.oculta(this.cam.position, this.life.bultos(this.car))
       this.reflejo?.update(this.r, this.cam, this.quality)
-      this.post.render(this.scene, this.cam, this.quality, night.value, this.sky.warm)
+      // el desenfoque, solo conduciendo y si no se ha quitado en los ajustes
+      this.post.coche = home || d.suave || d.nitido ? null : this.car
+      this.post.dt = real
+      this.post.render(this.scene, this.cam, this.quality, night.value, this.sky.warm, this.sky)
       const i = this.r.info
       if (this.reflejo && i.autoReset) {
         i.render.calls += this.reflejo.calls
@@ -1473,6 +1477,7 @@ export class Game {
       h = Math.floor(d.hour),
       mm = Math.floor((d.hour % 1) * 6) * 10
     this.ext.update(f, this.x, this.z)
+    this.post.cauce = m.waterLevelAt(this.x, this.z) ?? this.post.cauce
     this.crowd(f)
     this.ext.openGate(this.paid && poolOpen(d.hour))
     if (this.paid && !poolOpen(d.hour)) this.paid = false

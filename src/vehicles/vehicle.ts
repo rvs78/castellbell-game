@@ -230,8 +230,13 @@ const ejes = (q: Model) => {
     [-1, 1],
   ].map(([k, i]) => [k * (q.wid / 2 - 0.115), a[i], k])
 }
-const FRENO = new THREE.MeshBasicMaterial({ color: '#ff2a1a', toneMapped: false }),
-  ATRAS = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false })
+/** El freno pasa del blanco para que deje halo con posproceso; en baja se recorta y queda rojo. */
+const FRENO = new THREE.MeshBasicMaterial({
+    color: new THREE.Color('#ff2a1a').multiplyScalar(2.5),
+    toneMapped: false,
+    side: THREE.DoubleSide,
+  }),
+  ATRAS = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, side: THREE.DoubleSide })
 
 /** Texto de los costados y la zaga, sin emblemas. */
 const TEXTO: Record<string, [string, string]> = { mossos: ["MOSSOS D'ESQUADRA", '#ffffff'], ejercito: ['EJÉRCITO DE TIERRA', '#d9d2b4'] },

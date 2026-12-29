@@ -124,6 +124,7 @@ export class Sky {
   private envT: THREE.WebGLRenderTarget | null = null
   private envH = -9
   warm = 0
+  /** Niebla del río, de 0 a 1: espesa al amanecer, menos al atardecer y casi nada a mediodía. */ bruma = 0
   constructor(
     private scene: THREE.Scene,
     r: THREE.WebGLRenderer,
@@ -144,7 +145,7 @@ export class Sky {
         c+=tint*(pow(s,900.)*28.*disc+pow(s,60.)*.35+pow(s,7.)*.16)*(1.-night);
         if(n.y>.015){vec2 p=n.xz/(n.y+.16)*1.5+vec2(T*.0035,T*.002);float k=fb(p+fb(p*.6)*.7),cv=smoothstep(.50,.78,k),l=smoothstep(.0,.16,k-fb(p+S.xz*.14+fb(p*.6)*.7)+.06);
           vec3 cl=mix(bot*.72+.05,tint*1.15+.12,l)*(1.-night*.93)+pow(s,12.)*tint*.4*(1.-night);c=mix(c,cl,cv*.82*smoothstep(.015,.2,n.y));}
-        c+=step(.9975,h(floor(n*130.)))*night*smoothstep(.02,.3,y)*.8;
+        c+=step(.9975,h(floor(n*130.)))*night*smoothstep(.02,.3,y)*.45;
         if(n.y<0.)c=mix(c,mix(bot,vec3(.30,.25,.19),.75)*(1.-night*.85),smoothstep(0.,-.12,n.y)*(1.-disc));
         if(disc<.5)c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.5)*vec3(1.04,1.,.95);
         gl_FragColor=vec4(c,1.);
@@ -190,6 +191,7 @@ export class Sky {
     this.sun.intensity = 0.35 + day * 3.3
     this.u.tint.value.copy(this.sun.color)
     this.warm = gold * 0.8 + 0.15 * day
+    this.bruma = 0.05 + 0.95 * Math.exp(-(((hour - 6.9) / 1.3) ** 2)) + 0.7 * Math.exp(-(((hour - 20) / 1.2) ** 2)) + 0.2 * night.value
     this.hemi.intensity = 1.15 - day * 0.8
     this.hemi.groundColor.setRGB(0.08 + 0.21 * day, 0.09 + 0.12 * day, 0.15 - 0.025 * day)
     this.hemi.color.set('#6377ad').lerp(new THREE.Color('#d6e8ff'), day)
