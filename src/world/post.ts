@@ -145,7 +145,12 @@ export class Post {
       },
       vertexShader: this.mat.vertexShader,
       fragmentShader: `varying vec2 v;uniform highp sampler2D tD;uniform mat4 uP,uI;uniform vec2 uR;
-      vec3 vp(vec2 u){vec4 p=uI*vec4(vec3(u,textureLod(tD,u,0.).r)*2.-1.,1.);return p.xyz/p.w;}
+      // en alta, la posición se toma en el centro del punto leído: entre dos puntos, el redondeo dejaba rayas en las paredes de refilón
+      vec3 vp(vec2 u){
+        #if TAPS > 7
+        vec2 t=vec2(textureSize(tD,0));u=(floor(u*t)+.5)/t;
+        #endif
+        vec4 p=uI*vec4(vec3(u,textureLod(tD,u,0.).r)*2.-1.,1.);return p.xyz/p.w;}
       float ao(out float z){float d=textureLod(tD,v,0.).r;z=1.;if(d>=1.)return 1.;vec3 p=vp(v);z=min(-p.z/100.,1.);if(-p.z>90.)return 1.;vec2 e=1./uR;
         vec3 a=vp(v+vec2(e.x,0.))-p,b=p-vp(v-vec2(e.x,0.)),c=vp(v+vec2(0.,e.y))-p,f=p-vp(v-vec2(0.,e.y));
         vec3 n=cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(f.z)?c:f);n/=max(length(n),1e-9);

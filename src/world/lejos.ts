@@ -1,6 +1,7 @@
 /** Segunda cascada de sombras, solo en calidad alta: hasta 170 m y sin lo que se mueve, así que se rehace de tarde en tarde. */
 import * as THREE from 'three'
 import { nivel } from './geo'
+import { penumbra } from './penumbra'
 
 const RADIO = 170
 /** Metros recorridos y giro del sol (coseno) a partir de los que se rehace. */
@@ -57,6 +58,9 @@ export class SombraLejana {
   ajusta(on: boolean) {
     if (on === this.luz.castShadow) return
     this.luz.castShadow = on
+    penumbra(on ? this.sol : null)
+    // la penumbra ya cuenta con la inclinación del suelo: con menos margen, la sombra arranca más cerca del pie
+    this.sol.shadow.bias = on ? -0.00036 : -0.0006
     this.centro.setX(1e6)
     if (on) this.scene.add(this.luz, this.luz.target)
     else {
