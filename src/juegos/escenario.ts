@@ -20,6 +20,7 @@ export class Escenario {
   voz = el('p')
   musica: Estilo
   sky: Sky
+  /** Centro de las sombras. */ centro = new THREE.Vector3(0, 0, -6)
   /** Segundos jugados, sin contar las pausas. */ t = 0
   private cuadro = reloj()
   private antes: Game['mode']
@@ -64,7 +65,7 @@ export class Escenario {
     this.cam.aspect = innerWidth / innerHeight
     this.cam.updateProjectionMatrix()
     eye.copy(this.cam.position)
-    this.sky.update(this.hora, new THREE.Vector3(0, 0, -6))
+    this.sky.update(this.hora, this.centro)
   }
   /** Vertical: hace falta más campo para que quepa lo mismo a lo ancho. */
   get alto() {
@@ -145,6 +146,49 @@ export class Escenario {
     for (const n of ['pointerup', 'pointercancel'] as const) zona.addEventListener(n, () => (dedo = -1))
     this.caja.prepend(zona)
   }
+  /** Palanca que aparece donde se apoya el dedo, en la mitad izquierda. */
+  palanca() {
+    const zona = el('div', 'zona palanca'),
+      base = el('i'),
+      pomo = el('b')
+    base.append(pomo)
+    zona.append(base)
+    let dedo = -1,
+      ox = 0,
+      oy = 0
+    zona.addEventListener('pointerdown', e => {
+      if (dedo >= 0) return
+      dedo = e.pointerId
+      ox = e.clientX
+      oy = e.clientY
+      try {
+        zona.setPointerCapture(dedo)
+      } catch {
+        /* sin captura */
+      }
+      base.style.left = ox + 'px'
+      base.style.top = oy + 'px'
+      base.classList.add('on')
+    })
+    zona.addEventListener('pointermove', e => {
+      if (e.pointerId !== dedo) return
+      const x = e.clientX - ox,
+        y = e.clientY - oy,
+        l = Math.max(48, Math.hypot(x, y))
+      this.M.palanca.x = x / l
+      this.M.palanca.y = -y / l
+      pomo.style.transform = `translate(${(x / l) * 34}px,${(y / l) * 34}px)`
+    })
+    for (const n of ['pointerup', 'pointercancel'] as const)
+      zona.addEventListener(n, e => {
+        if (e.pointerId !== dedo) return
+        dedo = -1
+        this.M.palanca.x = this.M.palanca.y = 0
+        pomo.style.transform = ''
+        base.classList.remove('on')
+      })
+    this.caja.prepend(zona)
+  }
   /** Siguiente fotograma: segundos transcurridos, o -1 si se quiere salir. Con una ficha abierta el juego espera. */
   async paso() {
     let dt = await this.cuadro()
@@ -177,11 +221,6 @@ export class Escenario {
     g.mode = this.antes
     g.input.take('action')
   }
-}
-/** Fuerza de una carga mantenida: sube y baja, hay que soltar en el momento justo. */
-export const vaiven = (t: number, ritmo = 0.62) => {
-  const c = (t * ritmo) % 2
-  return c > 1 ? 2 - c : c
 }
 /** Con la policía detrás no se juega: el pueblo se detiene y sería un escondite perfecto. */
 export function buscado(g: Game) {

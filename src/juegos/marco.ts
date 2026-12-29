@@ -97,6 +97,11 @@ export function reloj() {
     )
 }
 
+/** Fuerza de una carga mantenida: sube y baja, hay que soltar en el momento justo. */
+export const vaiven = (t: number, ritmo = 0.62) => {
+  const c = (t * ritmo) % 2
+  return c > 1 ? 2 - c : c
+}
 /** Juego de recreativa: lógica pura con pintado sobre un lienzo de 240 × 288. */
 export interface Partida {
   puntos: number

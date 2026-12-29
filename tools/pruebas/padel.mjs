@@ -1,8 +1,7 @@
-// Partido de pádel: pista, saque, peloteo automático y final.
+// Pádel por parejas: ficha, saque cargado, peloteo automático, final y vuelta al pueblo.
 import { ligero, start } from './lib.mjs'
 export default async (p, foto) => {
   await start(p)
-  const shot = await ligero(p, foto)
   const mal = [],
     ok = (n, v) => {
       console.log(n, v)
@@ -12,50 +11,60 @@ export default async (p, foto) => {
     w = ms => p.waitForTimeout(ms)
   await D(() => {
     game.state.d.hour = 11
-    tp(-34, -228, -2.4, 0.3)
+    tp(-44, -236, Math.PI, 0.3)
   })
-  await w(1200)
-  await shot('pista')
-  await D(() => tp(-44, -236, Math.PI, 0.3))
   await w(900)
   ok('se ofrece', (await D(() => label())) === 'Jugar a pádel')
+  await D(() => void act())
+  await p.waitForSelector('#sheet:not([hidden]) .opt')
+  await foto('ficha')
+  const antes = await D(() => game.state.d.money)
+  await p.getByRole('button', { name: /Nivel domingo/ }).click()
+  await p.waitForFunction(() => game.expuesto.padel?.fase === 'saque' && document.querySelector('.escenario'), null, { timeout: 20000 })
+  await w(2500)
+  await foto('saque')
+  const c = await D(() => ({ ...game.r.info.render }))
+  console.log('llamadas', c.calls, 'triángulos', c.triangles)
+  ok('coste', c.calls < 150 && c.triangles < 400000)
+  const shot = await ligero(p, foto)
+  // quien juega: saca a media fuerza y golpea cuando la bola entra en su alcance
   await D(() => {
-    act()
+    const t = (k, on) => dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: k, bubbles: true }))
+    window.visto = new Set()
+    let listo = false
+    window.auto = setInterval(() => {
+      const P = game.expuesto.padel
+      if (!P || game.ui.open) return
+      visto.add(P.fase + P.K.texto)
+      const y = P.J[0]
+      if (P.fase === 'saque' && !P.quien) t('Space', P.f < 0.45)
+      else if (P.b.de > 0 && P.b.x < 0 && P.turno === 0 && Math.hypot(P.b.x - y.x, P.b.z - y.z) < 1.5) {
+        t('Space', !listo)
+        listo = true
+      } else {
+        listo = false
+        t('Space', false)
+      }
+    }, 25)
   })
-  await p.locator('.opt.main').click()
-  await p.waitForSelector('.padel')
-  await w(900)
-  await shot('saque')
-  // jugador automático: golpea sin parar y se coloca solo
-  const fin = Date.now() + 55000
-  let n = 0,
-    vistos = new Set()
-  while (Date.now() < fin && (await p.locator('.padel').count())) {
-    await p.keyboard.press(n % 9 === 8 ? 'KeyG' : 'Space')
-    n++
-    vistos.add(await D(() => document.querySelector('.tanteo strong')?.textContent))
-    if (n === 12) await shot('peloteo')
-    if (vistos.size === 3)
-      await D(() => {
-        const K = game.marcador
-        if (K && !K.juegos[0]) {
-          K.juegos = [2, 0]
-          K.p = [3, 0]
-        }
-      })
-    await w(140)
-  }
-  console.log([...vistos].join(' | '))
-  ok('hay varios puntos', vistos.size >= 3)
-  if (await p.locator('.padel').count()) await p.locator('.padel .sec').click()
-  await w(900)
-  if (await p.locator('#sheet:not([hidden]) .opt').count()) {
-    await shot('final')
-    ok('cobra el premio', await D(() => game.state.d.money === 116 && game.state.d.record.padel === 1))
-    await p.locator('.opt').last().click()
-  }
-  await w(300)
-  ok('vuelve a andar', await D(() => game.mode === 'walk' && !game.fija))
-  await shot('despues')
+  await p.waitForFunction(() => game.expuesto.padel?.golpes >= 3, null, { timeout: 30000 })
+  await shot('peloteo')
+  await p.waitForFunction(() => game.expuesto.padel?.K.p.some(q => q), null, { timeout: 40000 })
+  await shot('punto')
+  ok('se puntúa', true)
+  // lo demás ya lo simula Vitest: se adelanta a la última bola
+  await D(() => {
+    const K = game.expuesto.padel.K
+    K.juegos = [1, 0]
+    K.p = [3, 0]
+  })
+  await p.waitForFunction(() => !game.expuesto.padel, null, { timeout: 45000 })
+  await p.waitForSelector('#sheet:not([hidden]) .opt')
+  await shot('final')
+  const [m, r] = await D(() => [game.state.d.money, game.state.d.record?.padel ?? 0])
+  ok('cobra solo si gana', r ? m === antes - 4 + 12 : m === antes - 4)
+  await p.locator('.opt').last().click()
+  await w(400)
+  ok('vuelve a andar', await D(() => game.mode === 'walk' && !game.escenario && !document.querySelector('.escenario')))
   if (mal.length) throw new Error(mal.join(' | '))
 }

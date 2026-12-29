@@ -8,14 +8,11 @@ import { boxRing } from '../world/map'
 import { PADEL } from './ajustes'
 
 let pista: THREE.Group | null = null
-/** Se construye al acercarse por primera vez y se oculta desde lejos. */
-function monta(g: Game) {
-  const { x: X, z: Z, y: Y } = PADEL,
-    G = new Geo(),
+/** Pista centrada en el origen, con la red en x = 0. `choque` recibe los obstáculos. Con `abierta`, sin el fondo cercano, que taparía el partido. */
+export function obra(choque: (x: number, z: number, hx: number, hz: number, alto?: number) => void = () => {}, abierta = false) {
+  const G = new Geo(),
     V = new Geo(),
-    hierro = '#23303a',
-    choque = (x: number, z: number, hx: number, hz: number, alto = 3) =>
-      g.map.addSolid({ r: boxRing(X + x, Z + z, hx, hz), bottom: Y - 1, top: Y + alto })
+    hierro = '#23303a'
   G.layer = L.concrete + 1
   G.box(23, 0.5, 13, 0, -0.23, 0, '#b9b5ab')
   G.layer = SMOOTH
@@ -27,8 +24,9 @@ function monta(g: Game) {
   G.layer = METAL
   for (const s of [-1, 1]) {
     // fondos de cristal con malla encima, y laterales escalonados
-    for (let i = 0; i <= 5; i++) G.box(0.08, 4, 0.08, s * 10.05, 2, -5 + i * 2, hierro)
-    for (const y of [3, 4]) G.box(0.06, 0.06, 10, s * 10.05, y, 0, hierro)
+    const fondo = !abierta || s > 0
+    if (fondo) for (let i = 0; i <= 5; i++) G.box(0.08, 4, 0.08, s * 10.05, 2, -5 + i * 2, hierro)
+    if (fondo) for (const y of [3, 4]) G.box(0.06, 0.06, 10, s * 10.05, y, 0, hierro)
     choque(s * 10.1, 0, 0.08, 5.1)
     for (const t of [-1, 1]) {
       for (const x of [10, 8, 6]) G.box(0.08, x > 7 ? 4 : 3, 0.08, s * x, x > 7 ? 2 : 1.5, t * 5.05, hierro)
@@ -37,8 +35,8 @@ function monta(g: Game) {
       G.box(5, 0.06, 0.06, s * 3.55, 3, t * 5.05, hierro)
       choque(s * 5.55, t * 5.1, 4.45, 0.08)
     }
-    for (let y = 3.2; y < 4; y += 0.2) G.box(0.02, 0.012, 10, s * 10.05, y, 0, '#6b757d')
-    for (let z = -5; z < 5; z += 0.25) G.box(0.012, 1, 0.012, s * 10.05, 3.5, z, '#6b757d')
+    if (fondo) for (let y = 3.2; y < 4; y += 0.2) G.box(0.02, 0.012, 10, s * 10.05, y, 0, '#6b757d')
+    if (fondo) for (let z = -5; z < 5; z += 0.25) G.box(0.012, 1, 0.012, s * 10.05, 3.5, z, '#6b757d')
     for (const t of [-1, 1]) {
       for (let y = 0.15; y < 3; y += 0.2) G.box(4.9, 0.012, 0.02, s * 3.55, y, t * 5.05, '#6b757d')
       for (let x = 1.1; x < 6; x += 0.25) G.box(0.012, 3, 0.012, s * x, 1.5, t * 5.05, '#6b757d')
@@ -82,8 +80,14 @@ function monta(g: Game) {
     }),
   )
   v.renderOrder = 5
-  pista = new THREE.Group()
-  pista.add(m, v)
+  const o = new THREE.Group()
+  o.add(m, v)
+  return o
+}
+/** Se construye al acercarse por primera vez y se oculta desde lejos. */
+function monta(g: Game) {
+  const { x: X, z: Z, y: Y } = PADEL
+  pista = obra((x, z, hx, hz, alto = 3) => g.map.addSolid({ r: boxRing(X + x, Z + z, hx, hz), bottom: Y - 1, top: Y + alto }))
   pista.position.set(X, Y, Z)
   g.scene.add(pista)
 }

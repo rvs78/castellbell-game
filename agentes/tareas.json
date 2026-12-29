@@ -389,7 +389,7 @@
   {
    "id": "JUE-13",
    "titulo": "Pádel en pantalla propia",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Pista cerrada con público, saque en diagonal, volea, globo, remate y paredes.",
@@ -404,7 +404,8 @@
    ],
    "dependeDe": [
     "JUE-11"
-   ]
+   ],
+   "nota": "Partido por parejas en juegos/padelPartido.ts (puro) y juegos/padel.ts. Prueba: padel."
   },
   {
    "id": "JUE-14",

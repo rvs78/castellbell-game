@@ -5,6 +5,7 @@ import { Naves } from '../src/juegos/naves'
 import { mueve, NIVELES, Saltos, type Cuerpo } from '../src/juegos/saltos'
 import { premio } from '../src/juegos/recreativa'
 import { cita, golpe, Marcador, vuela, type Bola } from '../src/juegos/padelReglas'
+import { hueco, NIVELES as PADEL, Partido } from '../src/juegos/padelPartido'
 
 const semilla = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647
 describe('cerveza', () => {
@@ -123,6 +124,60 @@ describe('pádel', () => {
     expect(q).not.toBeNull()
     expect(q.x).toBeGreaterThan(0)
     expect(q.t).toBeGreaterThan(0.5)
+  })
+  it('el saque debe botar en el cuadro cruzado', () => {
+    for (const [tx, tz, falta] of [
+      [5, -2, false],
+      [8.5, -2, true],
+      [5, 2, true],
+    ] as const) {
+      const b = nueva()
+      golpe(b, -1, tx, tz, 1)
+      b.cruz = -1
+      let r = 0
+      for (let i = 0; i < 400 && !r && !b.botes; i++) r = vuela(b, 1 / 120)
+      expect(!!b.falta).toBe(falta)
+      expect(r).toBe(falta ? 1 : 0)
+    }
+  })
+  it('busca el hueco entre los rivales', () => {
+    expect(hueco(-2.4, 2.4)).toBe(0)
+    expect(hueco(0, 2.4)).toBe(-3.9)
+  })
+  it('jugar bien gana al nivel domingo y sufre en el campeonato', () => {
+    const juega = (n: number, atento: number) => {
+      let ganados = 0,
+        largo = 0
+      for (let k = 0; k < 14; k++) {
+        const r = semilla(k * 77 + 5),
+          p = new Partido(PADEL[n], false, r)
+        let t = 0,
+          listo = false
+        for (; t < 1500 && p.fase !== 'fin'; t += 1 / 30) {
+          const m = { x: 0, y: 0, a: false, pulsa: false, b: false, pulsaB: false },
+            b = p.b,
+            y = p.J[0]
+          if (p.fase === 'saque') m.a = m.pulsa = p.f < 0.5
+          else if (b.de > 0 && b.x < 0 && p.turno === 0 && Math.hypot(b.x - y.x, b.z - y.z) < 1.4) {
+            if (!listo) {
+              listo = true
+              m.pulsa = r() < atento
+            }
+          } else listo = false
+          p.paso(1 / 30, m)
+        }
+        expect(p.fase).toBe('fin')
+        if (p.K.gana < 0) ganados++
+        largo += t / 14
+      }
+      return [ganados / 14, largo]
+    }
+    const R = [juega(0, 0.95), juega(1, 0.95), juega(2, 0.95), juega(0, 0)]
+    console.log(JSON.stringify(R))
+    expect(R[0][0]).toBeGreaterThan(0.75)
+    expect(R[2][0]).toBeLessThan(0.7)
+    expect(R[2][0]).toBeGreaterThan(0.1)
+    expect(R[3][0]).toBeLessThan(0.3)
   })
   it('punto de oro y tres juegos', () => {
     const k = new Marcador()

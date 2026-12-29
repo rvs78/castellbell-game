@@ -1,313 +1,131 @@
-/** Partido de pádel contra un rival del juego. */
+/** Pádel por parejas en pista propia. Las reglas y los rivales están en `padelPartido.ts`. */
 import * as THREE from 'three'
 import type { Game } from '../game'
-import { el, eur, $ } from '../ui/ui'
-import { Geo, flat } from '../world/geo'
-import { human } from '../player/people'
+import { obra } from '../places/padel'
+import { human, type Figure } from '../player/people'
+import { eur } from '../ui/ui'
+import { flora } from '../world/detail'
+import { flat, Geo } from '../world/geo'
 import { rnd } from '../world/map'
-import { PADEL } from '../places/ajustes'
-import { mandos, reloj } from './marco'
-import { ALCANCE, ANCHO, cita, golpe, LARGO, Marcador, vuela, type Bola, type Lado } from './padelReglas'
+import { L, solid } from '../world/surface'
+import { buscado, Escenario, propia } from './escenario'
+import { NIVELES, NOMBRES, Partido } from './padelPartido'
 
 const PRECIO = 4,
-  PREMIO = 20,
-  RIVAL = 'Laia'
+  V = THREE.Vector3
 function pala(c: string) {
   const g = new Geo()
   g.cyl(0.018, 0.018, 0.16, 0, 0, 0.04, '#22262b', 8, 0, Math.PI / 2)
   g.cyl(0.125, 0.125, 0.035, 0, 0, 0.26, c, 18)
   g.cyl(0.105, 0.105, 0.04, 0, 0, 0.26, '#20262c', 18)
-  const m = new THREE.Mesh(g.build(), flat)
+  const m = propia(g.build(), flat)
   m.userData.arma = true
-  m.castShadow = true
   return m
 }
+/** Zona deportiva: pista, gradas, caseta, valla y arboleda. */
+function club(E: Escenario) {
+  E.grupo.add(obra(undefined, true))
+  const g = new Geo()
+  g.layer = L.grass + 1
+  g.add(new THREE.PlaneGeometry(220, 180, 1, 1).rotateX(-Math.PI / 2).translate(0, -0.3, 0), '#93a864')
+  g.layer = L.concrete + 1
+  g.box(46, 0.3, 34, 4, -0.4, 0, '#c4bfb2')
+  // gradas a la izquierda
+  for (let i = 0; i < 3; i++) g.box(17, 0.42, 0.95, 0, -0.04 + i * 0.42, -8.2 - i * 0.95, ['#bdb7a9', '#c6c0b2', '#cdc7ba'][i])
+  g.box(17, 2.2, 0.2, 0, 0.8, -11.1, '#d9d3c4')
+  // caseta con porche al fondo
+  g.layer = L.plaster + 1
+  g.box(5, 3.2, 11, 21, 1.35, -3, '#ece4d3')
+  g.layer = L.roof + 1
+  g.box(6.6, 0.18, 12, 20.4, 3.1, -3, '#b96f4c', 0, 0, 0, 0.08)
+  g.layer = 0
+  for (const z of [-7, -3.6, 0.6]) g.box(0.08, 1.1, 1.5, 18.48, 1.5, z, '#33474f')
+  g.box(0.08, 2.2, 1.05, 18.48, 0.9, -1.5, '#2d5d8c')
+  // valla perimetral
+  for (let i = -9; i <= 9; i++) {
+    g.cyl(0.04, 0.04, 2.4, 25.5, 1, i * 2.4, '#7b858a', 6)
+    if (i > -9) g.cyl(0.04, 0.04, 2.4, i * 2.4 + 4, 1, 14.5, '#7b858a', 6)
+  }
+  for (const y of [0.4, 1.3, 2.1]) {
+    g.box(0.03, 0.03, 43.2, 25.5, y, 0, '#8d979b')
+    g.box(43.2, 0.03, 0.03, 4, y, 14.5, '#8d979b')
+  }
+  // banco de descanso con botellas y toalla
+  g.layer = L.wood + 1
+  g.box(1.8, 0.06, 0.4, -4, 0.42, 7.2, '#a8713f')
+  g.layer = 0
+  for (const x of [-4.7, -3.3]) g.box(0.06, 0.6, 0.36, x, 0.1, 7.2, '#33393c')
+  for (const [x, k] of [
+    [-4.4, '#4a90c2'],
+    [-4.2, '#d9dfe2'],
+  ] as const)
+    g.cyl(0.035, 0.035, 0.24, x, 0.57, 7.2, k, 10)
+  g.box(0.42, 0.05, 0.3, -3.6, 0.48, 7.2, '#c22f2b')
+  // montes al fondo
+  g.layer = L.grass + 1
+  for (let i = 0; i < 9; i++) {
+    const h = 9 + rnd(i) * 13
+    g.ball(1, 88 + rnd(i + 5) * 18, -4, -78 + i * 19, ['#6f8650', '#7b9058', '#667d4c'][i % 3], 24, h, 17, 0, 3)
+  }
+  E.grupo.add(propia(g.build(), solid))
+  const T = Array.from({ length: 44 }, (_, i) => {
+      const fondo = i % 2,
+        x = fondo ? 29 + rnd(i) * 20 : -24 + rnd(i) * 56,
+        z = fondo ? (rnd(i + 30) - 0.5) * 80 : (i % 4 ? -1 : 1) * (17 + rnd(i + 30) * 16),
+        s = 0.95 + rnd(i + 60) * 0.6
+      return new THREE.Matrix4().compose(
+        new V(x, -0.4, z),
+        new THREE.Quaternion().setFromAxisAngle(new V(0, 1, 0), i * 1.7),
+        new V(s, s * 1.15, s),
+      )
+    }),
+    m = new THREE.InstancedMesh(flora.far, flora.mat, T.length)
+  T.forEach((k, i) => m.setMatrixAt(i, k))
+  m.computeBoundingSphere()
+  E.grupo.add(m)
+}
 export async function partido(g: Game) {
+  if (buscado(g)) return
   const d = g.state.d,
     i = await g.ui.card(
       'Pistes de pàdel',
-      `${RIVAL} busca rival. Gana quien llega antes a tres juegos, con punto de oro.\nMuévete, golpea cuando la bola esté cerca y dirige el tiro con la palanca. El globo la manda alta y al fondo.${d.record?.padel ? `\nPartidos ganados: ${d.record.padel}.` : ''}`,
-      [{ t: 'Alquilar la pista y jugar', sub: `Si ganas, ${eur(PREMIO)}`, price: eur(PRECIO), main: true, off: d.money < PRECIO }],
+      `Con ${NOMBRES[1]} de pareja, contra ${NOMBRES[2]} y ${NOMBRES[3]}. A dos juegos, con punto de oro.\nPulsa «Golpe» cuando la bola llegue al aro. La palanca te mueve y dirige el tiro; hacia atrás, dejada. En la red voleas y, si llega alta, rematas. El globo aleja a los rivales de la red.\nEl saque va al cuadro cruzado, con dos intentos. Tras botar, la bola puede tocar el cristal.${d.record?.padel ? `\nPartidos ganados: ${d.record.padel}.` : ''}`,
+      [
+        ...NIVELES.map((n, i) => ({
+          t: n.t,
+          sub: `${n.sub}. Premio: ${eur(n.premio).replace(' ', '\u00a0')}`,
+          price: eur(PRECIO),
+          main: !i,
+          off: d.money < PRECIO,
+        })),
+        { t: 'Peloteo de práctica', sub: 'Sin marcador ni alquiler' },
+      ],
       { close: 'Otro día' },
     )
   if (i < 0) return
-  g.state.pay(PRECIO)
-  const { x: X, y: Y, z: Z } = PADEL,
-    S = Y + 0.05,
-    M = mandos(),
-    cuadro = reloj(),
-    K = (g.marcador = new Marcador()),
-    hud = $('#hud')
-  g.mode = 'busy'
-  hud.classList.add('pescando', 'jugando')
-  let n = 71
-  const rival = human('adult', () => rnd((n += 1.7))),
-    mia = pala('#c22f2b'),
-    suya = pala('#f4b730'),
-    bola = new THREE.Mesh(
-      new THREE.SphereGeometry(0.07, 12, 8),
-      new THREE.MeshStandardMaterial({ color: '#d8f04a', emissive: '#7d8f14', emissiveIntensity: 0.5, roughness: 0.8 }),
-    ),
-    sombra = new THREE.Mesh(
-      new THREE.CircleGeometry(0.12, 16).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: '#0a1420', transparent: true, opacity: 0.45, depthWrite: false }),
-    ),
-    aro = new THREE.Mesh(
-      new THREE.RingGeometry(0.5, 0.6, 28).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: '#f4b730', transparent: true, opacity: 0.85, depthWrite: false }),
-    )
-  g.me.hold(mia)
-  rival.hold(suya)
-  g.scene.add(rival.root, bola, sombra, aro)
-  // mandos: palanca a la izquierda, golpe y globo a la derecha
-  const caja = el('div', 'padel'),
-    tanteo = el('div', 'tanteo'),
-    voz = el('p'),
-    zona = el('div', 'zona'),
-    b1 = el('button', 'accion'),
-    b2 = el('button', 'accion b'),
-    sal = el('button', 'sec'),
-    base = el('i'),
-    pomo = el('b')
-  tanteo.setAttribute('role', 'status')
-  b1.textContent = 'Golpe'
-  b2.textContent = 'Globo'
-  sal.textContent = 'Salir'
-  sal.onclick = () => M.sal()
-  base.append(pomo)
-  zona.append(base)
-  caja.append(tanteo, voz, zona, b2, b1, sal)
-  document.body.append(caja)
-  M.une(b1, 'a')
-  M.une(b2, 'b')
-  let dedo = -1,
-    ox = 0,
-    oy = 0
-  zona.addEventListener('pointerdown', e => {
-    e.preventDefault()
-    if (dedo >= 0) return
-    dedo = e.pointerId
-    ox = e.clientX
-    oy = e.clientY
-    try {
-      zona.setPointerCapture(dedo)
-    } catch {
-      /* sin captura */
-    }
-    base.style.left = ox + 'px'
-    base.style.top = oy + 'px'
-    base.classList.add('on')
+  const practica = i === NIVELES.length,
+    n = NIVELES[practica ? 0 : i]
+  if (!practica) g.state.pay(PRECIO)
+  let E!: Escenario
+  const P = new Partido(n, practica)
+  await g.ui.fade(() => {
+    E = new Escenario(g, { nombre: 'Pádel', musica: 'bauma', hora: 17.6 })
+    club(E)
   })
-  zona.addEventListener('pointermove', e => {
-    if (e.pointerId !== dedo) return
-    const x = e.clientX - ox,
-      y = e.clientY - oy,
-      l = Math.max(48, Math.hypot(x, y))
-    M.palanca.x = x / l
-    M.palanca.y = -y / l
-    pomo.style.transform = `translate(${(x / l) * 34}px,${(y / l) * 34}px)`
-  })
-  const fin = (e: PointerEvent) => {
-    if (e.pointerId === dedo) {
-      dedo = -1
-      M.palanca.x = M.palanca.y = 0
-      pomo.style.transform = ''
-      base.classList.remove('on')
-    }
-  }
-  zona.addEventListener('pointerup', fin)
-  zona.addEventListener('pointercancel', fin)
-  const pinta = () => {
-      tanteo.innerHTML = `<span>Tú <b>${K.juegos[0]}</b></span><strong>${K.texto}</strong><span><b>${K.juegos[1]}</b> ${RIVAL}</span>`
-    },
-    di = (t: string) => {
-      voz.textContent = t
-    }
-  const yo = { x: -7, z: 1.5, v: 0, swing: 0, brazo: 0 },
-    el2 = { x: 7, z: -1.5, v: 0, brazo: 0, falla: false },
-    b: Bola = { x: -7, y: 1, z: 1.5, vx: 0, vy: 0, vz: 0, de: -1, botes: 0 }
-  let globo = false
-  const ojo = new THREE.Vector3(),
-    mirada = new THREE.Vector3()
-  const ruido = (v = 0.5) => g.audio.play('boules', v)
-  const dibuja = (dt: number) => {
-    yo.brazo -= dt
-    el2.brazo -= dt
-    g.x = X + yo.x
-    g.z = Z + yo.z
-    g.y = S
-    g.yaw += Math.atan2(Math.sin(Math.PI / 2 - g.yaw), Math.cos(Math.PI / 2 - g.yaw)) * Math.min(1, dt * 10)
-    g.speed = yo.v
-    g.me.pose = yo.brazo > 0 ? 'golpea' : yo.v > 0.4 ? 'walk' : 'idle'
-    rival.root.position.set(X + el2.x, S, Z + el2.z)
-    rival.root.rotation.y = -Math.PI / 2
-    rival.pose = el2.brazo > 0 ? 'golpea' : el2.v > 0.4 ? 'walk' : 'idle'
-    rival.update(dt, el2.v)
-    bola.position.set(X + b.x, S + b.y, Z + b.z)
-    sombra.position.set(X + b.x, S + 0.03, Z + b.z)
-    sombra.scale.setScalar(1 + b.y * 0.35)
-    const alta = innerHeight > innerWidth,
-      D = alta ? 13 : 8.5
-    ojo.set(X + Math.min(-LARGO - 1, yo.x * 0.5 - 5) - D * 0.55, S + (alta ? 9 : 6.2), Z + yo.z * 0.55)
-    mirada.set(X + (alta ? 0 : 1.5), S + 0.2, Z + yo.z * 0.3)
-    g.fija = [ojo, mirada]
-  }
-  const anda = (q: { x: number; z: number; v: number }, x: number, z: number, vel: number, dt: number) => {
-    const dx = x - q.x,
-      dz = z - q.z,
-      l = Math.hypot(dx, dz),
-      p = Math.min(l, vel * dt)
-    if (l > 0.02) {
-      q.x += (dx / l) * p
-      q.z += (dz / l) * p
-    }
-    q.v = l > 0.1 ? vel : 0
-  }
-  const espera = async (s: number) => {
-    while (s > 0 && !M.fuera) {
-      const dt = await cuadro()
-      s -= dt
-      yo.v = el2.v = 0
-      dibuja(dt)
-    }
-    M.lee()
-  }
   try {
-    pinta()
-    while (!K.gana && !M.fuera) {
-      // saque
-      const z = (K.p[0] + K.p[1]) % 2 ? -1 : 1,
-        s = K.saca
-      yo.x = s < 0 ? -8.2 : -7
-      yo.z = z * 2.2
-      el2.x = s > 0 ? 8.2 : 7
-      el2.z = -z * 2.2
-      b.x = s < 0 ? yo.x + 0.5 : el2.x - 0.5
-      b.z = s < 0 ? yo.z : el2.z
-      b.y = 0.9
-      b.botes = 0
-      aro.visible = false
-      yo.swing = 0
-      if (s < 0) {
-        di('Tu saque: pulsa Golpe')
-        for (;;) {
-          const dt = await cuadro(),
-            m = M.lee()
-          yo.v = el2.v = 0
-          dibuja(dt)
-          if (m.pulsa || m.pulsaB || M.fuera) break
-        }
-      } else {
-        di(`Saca ${RIVAL}`)
-        await espera(1.1)
-      }
-      if (M.fuera) break
-      golpe(b, s, -s * (3.6 + Math.random() * 2), -z * (1 + Math.random() * 2) * (s < 0 ? 1 : -1), 1.02)
-      ;(s < 0 ? yo : el2).brazo = 0.35
-      ruido()
-      di('')
-      let gana: Lado | 0 = 0
-      el2.falla = Math.random() < 0.1
-      while (!gana && !M.fuera) {
-        const dt = await cuadro(),
-          m = M.lee()
-        for (let t = dt; t > 0 && !gana; t -= 1 / 120) {
-          const c = b.botes
-          gana = vuela(b, Math.min(t, 1 / 120))
-          if (b.botes > c) ruido(0.25)
-        }
-        if (gana) break
-        // jugador: con la palanca suelta, se coloca solo a medio gas
-        const l = Math.hypot(m.x, m.y),
-          C = cita(b, -1, yo.x, yo.z, 5.4)
-        if (l > 0.15) {
-          const v = 5.6 * Math.min(1, l)
-          yo.x = Math.max(-LARGO + 0.5, Math.min(-0.7, yo.x + (m.y * v * dt) / Math.max(1, l)))
-          yo.z = Math.max(-ANCHO + 0.4, Math.min(ANCHO - 0.4, yo.z + (m.x * v * dt) / Math.max(1, l)))
-          yo.v = v
-        } else if (C) anda(yo, C.x - 0.4, C.z, 3.4, dt)
-        else anda(yo, -6.6, 0, 1.6, dt)
-        aro.visible = !!C
-        if (C) {
-          aro.position.set(X + C.x, S + 0.035, Z + C.z)
-          aro.scale.setScalar(1 + Math.max(0, C.t) * 0.8)
-        }
-        if (m.pulsa || m.pulsaB) {
-          yo.swing = 0.34
-          yo.brazo = 0.35
-          globo = m.pulsaB
-        }
-        yo.swing -= dt
-        if (yo.swing > 0 && b.de === 1 && b.x < 0 && b.y < 2.5 && Math.hypot(b.x - yo.x, b.z - yo.z) < ALCANCE) {
-          const zt = Math.abs(m.x) > 0.2 ? m.x * 3.9 : -Math.sign(el2.z || 1) * (1.4 + Math.random() * 2),
-            remate = !globo && b.y > 1.7
-          golpe(
-            b,
-            -1,
-            globo ? 8.4 : remate ? 5.5 : 6.4 + Math.random() * 1.6,
-            Math.max(-4.3, Math.min(4.3, zt + (Math.random() - 0.5) * 0.8)),
-            globo ? 1.95 : remate ? 0.62 : 0.98,
-          )
-          yo.swing = 0
-          ruido(0.7)
-          navigator.vibrate?.(20)
-          el2.falla = Math.random() < (remate ? 0.4 : 0.13)
-        }
-        // rival
-        const R = cita(b, 1, el2.x, el2.z, 4.3)
-        if (R) anda(el2, R.x + 0.4, R.z, el2.falla ? 2.9 : 4.3, dt)
-        else anda(el2, 6.4, -yo.z * 0.25, 2.2, dt)
-        if (R && R.t < 0.05 && b.de === -1 && b.x > 0 && b.y < 2.2 && Math.hypot(b.x - el2.x, b.z - el2.z) < 1.5) {
-          const lob = Math.random() < 0.16
-          golpe(
-            b,
-            1,
-            -(lob ? 8.4 : 5.6 + Math.random() * 2.6),
-            Math.max(-4.2, Math.min(4.2, -Math.sign(yo.z || 1) * Math.random() * 3.4 + (Math.random() - 0.5) * 1.5)),
-            lob ? 1.9 : 1.08,
-          )
-          if (Math.random() < 0.07) b.vy *= 0.55
-          el2.brazo = 0.35
-          ruido()
-        }
-        dibuja(dt)
-      }
-      if (M.fuera) break
-      aro.visible = false
-      const juego = K.punto(gana as Lado),
-        mio = gana < 0
-      pinta()
-      g.audio.play(mio ? 'coin' : 'fail')
-      di(juego ? (mio ? '¡Juego para ti!' : `Juego para ${RIVAL}`) : mio ? '¡Punto tuyo!' : `Punto de ${RIVAL}`)
-      await espera(1.2)
-    }
+    await juega(E, P)
   } finally {
-    M.suelta()
-    caja.remove()
-    g.fija = null
-    g.marcador = null
-    g.me.hold(null)
-    rival.root.removeFromParent()
-    for (const m of [bola, sombra, aro, mia, suya]) {
-      m.removeFromParent()
-      m.geometry.dispose()
-    }
-    hud.classList.remove('pescando', 'jugando')
-    g.speed = 0
-    g.me.pose = 'idle'
-    g.x = X
-    g.z = Z + 5.9
-    g.y = g.map.ground(g.x, g.z, S + 1)
-    g.mode = 'walk'
-    g.input.take('action')
+    await g.ui.fade(() => E.cierra())
   }
+  if (practica) return
+  const K = P.K
   if (!K.gana) {
     g.ui.toast('Partido abandonado')
     return
   }
   const gana = K.gana < 0
   if (gana) {
-    g.state.earn(PREMIO)
+    g.state.earn(n.premio)
     const R = (d.record ??= {})
     R.padel = (R.padel ?? 0) + 1
     g.audio.play('win')
@@ -316,9 +134,149 @@ export async function partido(g: Game) {
   g.state.emit({ type: 'padel' })
   g.save()
   await g.ui.card(
-    gana ? '¡Partido ganado!' : `Gana ${RIVAL}`,
-    `${K.juegos[0]} a ${K.juegos[1]} en juegos.\n${gana ? `Te llevas ${eur(PREMIO)}.` : 'Te ofrece la revancha cuando quieras.'}`,
+    gana ? '¡Partido ganado!' : `Ganan ${NOMBRES[2]} y ${NOMBRES[3]}`,
+    `${K.juegos[0]} a ${K.juegos[1]} en juegos. Peloteo más largo: ${P.mejor} golpes.\n${gana ? `Te llevas ${eur(n.premio)}.` : 'Os ofrecen la revancha cuando queráis.'}`,
     [],
     { close: 'Seguir' },
   )
+}
+async function juega(E: Escenario, P: Partido) {
+  const { g, M } = E,
+    A = E.alto
+  E.centro.set(0, 0, 0)
+  E.palanca()
+  const golpe = E.boton('Golpe', 'a'),
+    globo = E.boton('Globo', 'b', 'accion b'),
+    fuerza = E.medidor()
+  // figuras: tu pareja, los rivales y el público
+  let semilla = 71
+  const azar = () => rnd((semilla += 1.7)),
+    otros = [1, 2, 3].map(() => human('adult', azar)),
+    palas = ['#c22f2b', '#c22f2b', '#f4b730', '#f4b730'].map(pala),
+    publico: Figure[] = [
+      [-5.5, 0],
+      [-4.4, 0],
+      [-0.6, 1],
+      [2.3, 0],
+      [3.3, 1],
+      [6.2, 0],
+    ].map(([x, f], i) => {
+      const a = human(i === 3 ? 'kid' : 'adult', azar)
+      a.root.position.set(x, 0.17 + f * 0.42, -8.2 - f * 0.95)
+      a.pose = i % 3 === 1 ? 'talk' : 'idle'
+      return a
+    })
+  g.me.hold(palas[0])
+  otros.forEach((o, i) => o.hold(palas[i + 1]))
+  for (const o of [...otros, ...publico]) E.grupo.add(o.root)
+  const disco = (geo: THREE.BufferGeometry, color: string, opacity: number, o = 0) => {
+      const m = propia(
+        geo.rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }),
+        false,
+      )
+      m.renderOrder = 3 + o
+      E.grupo.add(m)
+      return m
+    },
+    bola = propia(
+      new THREE.SphereGeometry(0.075, 14, 10),
+      new THREE.MeshStandardMaterial({ color: '#d8f04a', emissive: '#7d8f14', emissiveIntensity: 0.55, roughness: 0.8 }),
+    ),
+    sombra = disco(new THREE.CircleGeometry(0.12, 18), '#0a1420', 0.45),
+    aro = disco(new THREE.RingGeometry(0.5, 0.6, 32), '#f4b730', 0.9, 1),
+    mira = disco(new THREE.RingGeometry(0.28, 0.38, 28), '#ffffff', 0.9, 1),
+    // estela: se lee mejor hacia dónde va la bola
+    N = 12,
+    eG = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)),
+    estela = new THREE.Line(eG, new THREE.LineBasicMaterial({ color: '#eaf78c', transparent: true, opacity: 0.55 }))
+  estela.frustumCulled = false
+  E.grupo.add(bola, estela)
+  const ojo = new V(),
+    a = new V(),
+    b = P.b
+  let marca = '',
+    yaw = Math.PI / 2
+  const camara = () => {
+    const y = P.J[0]
+    ojo.set(Math.min(-11, y.x * 0.4 - 7) - (A ? 6.6 : 3.4), A ? 9.2 : 6, y.z * 0.5)
+    a.set(A ? -1 : 0.5, 0, y.z * 0.28)
+  }
+  camara()
+  E.cam.fov = A ? 56 : 46
+  E.cam.position.copy(ojo)
+  E.foco.copy(a)
+  g.expuesto.padel = P
+  try {
+    for (;;) {
+      const dt = await E.paso()
+      if (dt < 0 || P.fase === 'fin') return
+      const m = M.lee()
+      P.paso(dt, m)
+      E.di(P.aviso)
+      const t = P.practica
+        ? `<span>Peloteo <b>${P.golpes}</b></span><strong>Mejor ${P.mejor}</strong>`
+        : `<span>Vosotros <b>${P.K.juegos[0]}</b></span><strong>${P.K.texto}</strong><span><b>${P.K.juegos[1]}</b> Rivales</span>`
+      if (t !== marca) E.tanteo.innerHTML = marca = t
+      for (const q of P.pasa) {
+        if (q === 'mio' || q === 'suyo') g.audio.play(q === 'mio' ? 'coin' : 'fail')
+        else g.audio.play('boules', q === 'bote' ? 0.22 : q === 'remate' ? 0.9 : 0.5)
+        if (q === 'remate') navigator.vibrate?.(25)
+      }
+      P.pasa.length = 0
+      const saco = P.fase === 'saque' && !P.quien
+      golpe.textContent = saco ? 'Sacar' : 'Golpe'
+      globo.hidden = saco
+      fuerza.el.hidden = !saco
+      fuerza.pon(P.carga < 0 ? 0 : P.f)
+      mira.visible = saco && P.carga >= 0
+      if (mira.visible) {
+        const x = 2.6 + P.f * 5.6
+        mira.position.set(x, 0.075, Math.max(-4.7, Math.min(4.7, -P.banda * 2.4 + m.x * 2.2)))
+        ;(mira.material as THREE.MeshBasicMaterial).color.set(x > 6.7 ? '#ff5a43' : '#ffffff')
+      }
+      // figuras
+      P.J.forEach((q, i) => {
+        const o = i ? otros[i - 1] : g.me,
+          r = o.root
+        r.position.set(q.x, 0.05, q.z)
+        // miran a la bola sin darle nunca la espalda a la red
+        const v = Math.atan2(b.x - q.x, b.z - q.z),
+          f = (q.lado < 0 ? 1 : -1) * (Math.PI / 2),
+          w = f + Math.max(-0.7, Math.min(0.7, Math.atan2(Math.sin(v - f), Math.cos(v - f))))
+        if (i) r.rotation.y += (w - r.rotation.y) * Math.min(1, dt * 8)
+        else r.rotation.y = yaw += (w - yaw) * Math.min(1, dt * 8)
+        o.pose = q.brazo > 0 ? 'golpea' : q.v > 0.4 ? 'walk' : 'idle'
+        o.update(dt, q.v)
+      })
+      publico.forEach((o, i) => {
+        o.root.rotation.y = Math.atan2(b.x * 0.7 - o.root.position.x, 8) * (0.8 + i * 0.03)
+        o.update(dt, 0)
+      })
+      bola.position.set(b.x, 0.05 + b.y, b.z)
+      sombra.position.set(b.x, 0.07, b.z)
+      sombra.scale.setScalar(1 + b.y * 0.35)
+      aro.visible = !!P.aro
+      if (P.aro) {
+        aro.position.set(P.aro.x, 0.075, P.aro.z)
+        aro.scale.setScalar(1 + Math.max(0, P.aro.t) * 0.8)
+        ;(aro.material as THREE.MeshBasicMaterial).color.set(P.aro.t < 0.25 ? '#7fd08e' : '#f4b730')
+      }
+      const p = eG.getAttribute('position') as THREE.BufferAttribute
+      if (P.fase !== 'vuelo') for (let i = 0; i < N; i++) p.setXYZ(i, bola.position.x, bola.position.y, bola.position.z)
+      else {
+        ;(p.array as Float32Array).copyWithin(3, 0, (N - 1) * 3)
+        p.setXYZ(0, bola.position.x, bola.position.y, bola.position.z)
+      }
+      p.needsUpdate = true
+      camara()
+      E.lleva(ojo, a, 1 - Math.exp(-dt * 4))
+    }
+  } finally {
+    g.me.hold(null)
+    for (const o of [...otros, ...publico]) o.dispose()
+    for (const p of palas) p.geometry.dispose()
+    eG.dispose()
+    delete g.expuesto.padel
+  }
 }

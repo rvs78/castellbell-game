@@ -24,7 +24,6 @@ import { Audio, giro } from './audio/audio'
 import { UI, $ } from './ui/ui'
 import { MISSIONS } from './places/content'
 import { Actions } from './systems/actions'
-import type { Marcador } from './juegos/padelReglas'
 import { nivel } from './world/geo'
 import { MODULOS } from './systems/modulos'
 import { CHAT_URL } from './ui/chat-url'
@@ -81,7 +80,6 @@ export class Game {
   quality = 2
   fps = 60
   time = 0
-  /** Marcador del partido en curso. */ marcador: Marcador | null = null
   /** Efecto de la bebida, de 0 a 1. */ ebrio = 0
   /** Cámara fija de un minijuego: desde dónde y hacia dónde. */ fija: [THREE.Vector3, THREE.Vector3] | null = null
   camYaw = 0

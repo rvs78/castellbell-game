@@ -47,7 +47,8 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | Despistar a la policía, Mossos y ejército | `systems/busqueda.ts`, `systems/despiste.ts`, `world/refuerzos.ts`, `vehicles/militares.ts`, `chase` en `world/life.ts` | `despiste`, `mossos`, `persecuciones` | Hecho. Escondido, una estrella cada 25 s (tras un plazo inicial de otros 25); a la vista, una cada 150 s. Los soldados son personajes del reparto con uniforme teñido: no había modelos militares libres disponibles |
 | Petanca en pantalla propia | `juegos/escenario.ts`, `juegos/petanca.ts`, `juegos/petancaReglas.ts` | `petanca` | Hecho. A siete puntos, tres niveles de rival y práctica |
 | Pesca en pantalla propia | `juegos/pesca.ts`, `systems/pescar.ts` | `pesca` | Hecho. Cebo, lance con fuerza, zonas, pelea con la caña y récords |
-| Resto de minijuegos en pantalla propia | — | — | Pendiente: `JUE-13` a `JUE-16` |
+| Pádel por parejas en pantalla propia | `juegos/padel.ts`, `juegos/padelPartido.ts`, `juegos/padelReglas.ts` | `padel` | Hecho. Saque cruzado con dos intentos, volea, remate, globo, dejada, cristal y tres niveles. Vitest simula partidos completos |
+| Resto de minijuegos en pantalla propia | — | — | Pendiente: `JUE-14` a `JUE-16` |
 
 ## Lo que solo puede cerrar el autor
 - Fotografías de las gradas, el estanco, el pádel y el centro médico.

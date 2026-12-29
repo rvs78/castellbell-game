@@ -9,17 +9,30 @@ export interface Bola {
   vz: number
   /** Quién la golpeó. */ de: Lado
   /** Botes desde el último golpe. */ botes: number
+  /** Saque: lado (signo de z) del cuadro donde debe botar; 0 si no es saque. */ cruz?: number
+  /** El punto se ha perdido sacando: vale repetir una vez. */ falta?: boolean
+  /** Cómo acabó el punto. */ por?: 'red' | 'fuera' | 'botes' | 'x3'
 }
 export const LARGO = 10,
   ANCHO = 5,
   RED = 0.9,
   G = 9.8,
   RADIO = 0.05,
-  ALCANCE = 1.9
+  ALCANCE = 1.9,
+  /** Línea de saque. */ SAQUE = 6.95
 /** Avanza la bola. Devuelve quién gana el punto, o 0 si sigue. */
 export function vuela(b: Bola, dt: number): Lado | 0 {
   const x0 = b.x,
-    otro = -b.de as Lado
+    otro = -b.de as Lado,
+    /** Pierde quien la golpeó. */ mal = (por: Bola['por']) => {
+      b.falta = !!b.cruz
+      b.por = por
+      return otro
+    },
+    bien = (por: Bola['por']) => {
+      b.por = por
+      return b.de
+    }
   b.vy -= G * dt
   b.x += b.vx * dt
   b.y += b.vy * dt
@@ -28,13 +41,15 @@ export function vuela(b: Bola, dt: number): Lado | 0 {
     if (b.y < RED) {
       b.x = x0
       b.vx *= -0.1
-      return otro
+      return mal('red')
     }
-    if (b.botes) return b.de
+    if (b.botes) return bien('botes')
   }
   if (b.y <= RADIO && b.vy < 0) {
-    if (b.botes) return b.de
-    if (Math.sign(b.x) === b.de) return otro
+    if (b.botes) return bien('botes')
+    if (Math.sign(b.x) === b.de) return mal('red')
+    if (b.cruz && (Math.abs(b.x) > SAQUE || Math.sign(b.z) !== b.cruz)) return mal('fuera')
+    b.cruz = 0
     b.botes = 1
     b.y = RADIO
     b.vy *= -0.74
@@ -42,12 +57,14 @@ export function vuela(b: Bola, dt: number): Lado | 0 {
     b.vz *= 0.85
   }
   if (Math.abs(b.x) > LARGO - RADIO) {
-    if (!b.botes) return otro
+    if (!b.botes) return mal('fuera')
+    if (b.y > 4) return bien('x3')
     b.x = Math.sign(b.x) * (LARGO - RADIO)
     b.vx *= -0.62
   }
   if (Math.abs(b.z) > ANCHO - RADIO) {
-    if (!b.botes) return otro
+    if (!b.botes) return mal('fuera')
+    if (b.y > (Math.abs(b.x) > 6 ? 4 : 3)) return bien('x3')
     b.z = Math.sign(b.z) * (ANCHO - RADIO)
     b.vz *= -0.65
   }
@@ -65,26 +82,30 @@ export function golpe(b: Bola, de: Lado, tx: number, tz: number, T: number) {
   }
   b.de = de
   b.botes = 0
+  b.cruz = 0
+  b.falta = false
 }
-/** Dónde conviene esperar la bola: primer punto tras el bote al que se llega a tiempo. */
-export function cita(b: Bola, lado: Lado, x: number, z: number, vel: number): { x: number; z: number; t: number } | null {
+/** Dónde conviene esperar la bola: primer punto tras el bote al que se llega a tiempo. Con `volea`, también antes si se está en la red. */
+export function cita(b: Bola, lado: Lado, x: number, z: number, vel: number, volea = false): { x: number; z: number; t: number } | null {
   if (b.de === lado) return null
   const q = { ...b }
   let ultimo: { x: number; z: number; t: number } | null = null
   for (let t = 0; t < 4; t += 1 / 60) {
     if (vuela(q, 1 / 60)) break
-    if (Math.sign(q.x) !== lado || !q.botes || q.y < 0.3 || q.y > 1.7) continue
+    if (Math.sign(q.x) !== lado || q.y < 0.3) continue
+    if (q.botes ? q.y > 1.7 : !volea || q.cruz || Math.abs(q.x) > 5.5 || q.y > 2.4) continue
     ultimo = { x: q.x, z: q.z, t }
     if (Math.hypot(q.x - x, q.z - z) - ALCANCE * 0.6 < vel * t) return ultimo
   }
   return ultimo
 }
-/** Marcador con punto de oro: gana quien llega antes a tres juegos. */
+/** Marcador con punto de oro: gana quien llega antes a `meta` juegos. */
 export class Marcador {
   p: [number, number] = [0, 0]
   juegos: [number, number] = [0, 0]
   saca: Lado = -1
   gana: Lado | 0 = 0
+  constructor(private meta = 3) {}
   punto(l: Lado) {
     const i = l < 0 ? 0 : 1
     if (this.gana) return false
@@ -93,7 +114,7 @@ export class Marcador {
     this.juegos[i]++
     this.p = [0, 0]
     this.saca = -this.saca as Lado
-    if (this.juegos[i] >= 3) this.gana = l
+    if (this.juegos[i] >= this.meta) this.gana = l
     return true
   }
   get texto() {

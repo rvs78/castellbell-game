@@ -11,7 +11,7 @@ Los minijuegos viven en `src/juegos/` y se cargan con `import()` al abrirlos: no
 4. Bucle: `const dt = await E.paso()`; si es negativo, quien juega ha salido. `E.lleva()` mueve la cámara y `E.di()` cambia el rótulo.
 5. `E.cierra()` en `finally`, dentro de `g.ui.fade`.
 
-**En el mundo (3D).** Sigue `padel.ts` o `src/juegos/pesca.ts`:
+**En el mundo (3D).** Sigue `helicoptero.ts`:
 1. Pon `g.mode = 'busy'`: detiene los mandos normales. Usa `mandos()` y `reloj()` de `marco.ts`.
 2. Cámara fija con `g.fija = [desde, hacia]`; vuelve a `null` al salir.
 3. Oculta el resto de la interfaz con la clase `jugando` en `#hud`.

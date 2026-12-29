@@ -7,7 +7,8 @@ import { Geo, smooth } from '../world/geo'
 import { rnd } from '../world/map'
 import { L, METAL, solid } from '../world/surface'
 import { el } from '../ui/ui'
-import { buscado, Escenario, propia, vaiven } from './escenario'
+import { buscado, Escenario, propia } from './escenario'
+import { vaiven } from './marco'
 import {
   ALTURAS,
   ANCHO,

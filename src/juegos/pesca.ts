@@ -7,7 +7,8 @@ import { rnd } from '../world/map'
 import { L, solid } from '../world/surface'
 import { materialAgua, waterUniforms } from '../world/town'
 import { el, eur } from '../ui/ui'
-import { buscado, Escenario, propia, vaiven } from './escenario'
+import { buscado, Escenario, propia } from './escenario'
+import { vaiven } from './marco'
 import {
   CEBOS,
   contra,
