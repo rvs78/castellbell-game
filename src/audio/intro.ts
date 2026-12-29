@@ -77,7 +77,7 @@ export class Intro {
       t0 = performance.now(),
       id = setInterval(() => {
         const k = 1 - (performance.now() - t0) / 1800
-        if (k > 0 && !a.paused) a.volume = v * k
+        if (k > 0 && !a.paused) a.volume = v * Math.min(1, k)
         else {
           clearInterval(id)
           a.pause()

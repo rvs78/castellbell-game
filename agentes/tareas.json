@@ -680,7 +680,7 @@
   {
    "id": "MOB-01",
    "titulo": "Mobiliario urbano del Borràs",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "fachadas",
    "prioridad": "media",
    "que": "Joaquim Borràs ya tiene papelera, farolas, marquesina, señales y paso de peatones. El paseo ya tiene bancos, papeleras, árboles y señales. Extender a las demás calles: bancos, bolardos, cables, macetas y árboles de alineación.",
@@ -699,7 +699,8 @@
    ],
    "dependeDe": [
     "BASE-02"
-   ]
+   ],
+   "nota": "world/mobiliario.ts reparte bolardos, bancos, papeleras, jardineras y cables por todo el pueblo, solo ante fachadas y fundidos por sectores de 150 m. Los árboles de alineación ya salían de la ortofoto (nature.ts). De paso, world/tapados.ts no dibuja a quien queda detrás de un edificio, y makeSlots deja libres los cruces. Prueba: mobiliario."
   },
   {
    "id": "MAP-01",
@@ -943,7 +944,7 @@
   {
    "id": "TRA-03",
    "titulo": "Persecuciones que no llegan",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "trafico",
    "prioridad": "baja",
    "que": "En una de cada diez simulaciones el coche patrulla se queda trabado junto a varios aparcados (por ejemplo, cerca de -27,-62). Se mejoró de 9 de 14 a 12 de 14 con esquiva y un breve paso sin choque.",
@@ -957,7 +958,8 @@
     "persecuciones",
     "policia"
    ],
-   "dependeDe": []
+   "dependeDe": [],
+   "nota": "10 de 10 con la semilla de la prueba y 39 de 40 con cuatro semillas. Frena antes de girar, rodea casas y obstáculos fijos, vuelve a la calzada si se sale y respeta el ancho de las calles estrechas."
   },
   {
    "id": "IMG-01",

@@ -32,3 +32,15 @@ export function ocupa(p: Paso, x: number, z: number) {
   const q = enPaso(p, x, z)
   return Math.abs(q.b) < 1.8 && Math.abs(q.a) < p.l + 1.1
 }
+
+interface Rumbo {
+  x: number
+  z: number
+  yaw: number
+}
+/** Cada uno tiene al otro delante: ninguno puede arrancar. En una cola solo lo tiene el de atrás. */
+export const mutuo = (a: Rumbo, b: Rumbo) =>
+  (b.x - a.x) * Math.sin(a.yaw) + (b.z - a.z) * Math.cos(a.yaw) > 0 && (a.x - b.x) * Math.sin(b.yaw) + (a.z - b.z) * Math.cos(b.yaw) > 0
+
+/** Velocidad máxima a `d` metros de una esquina que gira `giro` radianes, para llegar a ella pudiendo tomarla. */
+export const enCurva = (d: number, giro: number) => (giro < 0.35 ? 99 : Math.sqrt(Math.max(5, 15 - giro * 7) ** 2 + 2 * 7 * Math.max(0, d)))

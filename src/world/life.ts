@@ -1,4 +1,5 @@
 /** Vecinos, tráfico, coches aparcados, policía y tren. Todo vive solo cerca del jugador. */
+import type { Bulto } from './tapados'
 import * as THREE from 'three'
 import { WorldMap, Road, rnd } from './map'
 import { human, Figure, preparaUniformes } from '../player/people'
@@ -9,7 +10,7 @@ import type { Seat } from '../places/exterior'
 import { Scenes } from './scenes'
 import { Perro, RAZAS } from './perro'
 import { drones, fuerza, type Unidad } from '../systems/busqueda'
-import { cede, enPaso, frenada, ocupa, type Paso } from '../systems/trafico'
+import { enCurva, mutuo, cede, enPaso, frenada, ocupa, type Paso } from '../systems/trafico'
 import { agente, Control, Dron, PINTA, vista } from './refuerzos'
 
 export const POSTURA = { moto: 'moto', bici: 'cycle', patin: 'patin' } as const
@@ -131,6 +132,7 @@ interface Driver {
   busca?: [number, number]
   bajan?: number
   /** Dónde estaba y hace cuánto, para saber si avanza. */ hito?: [number, number, number]
+  /** Punto de calzada al que volver si se ha salido. */ vuelta?: [number, number] | null
   /** Relevada: segundos que lleva marchándose para dejar sitio a la siguiente. */ marcha?: number
   /** Segundos cediendo el paso, y si es en un cruce o en un paso de peatones. */ cede?: number
   cedio?: number
@@ -299,7 +301,9 @@ export class Life {
           m.slope(px, pz) > 0.35 ||
           [2, 0, -2].some(t => m.blocked(px + (dx / l) * t, pz + (dz / l) * t, 1, m.terrain(px, pz) + 0.5)) ||
           this.near(px, pz, 2.6) ||
-          m.enAcera(px, pz)
+          m.enAcera(px, pz) ||
+          // junto a un cruce taparía la calle que sale
+          [2.4, 0, -2.4].some(t => m.calzada(px + (dx / l) * t, pz + (dz / l) * t, false) < 0.45)
         )
           continue
         s = 0
@@ -336,6 +340,15 @@ export class Life {
     const c = this.cars.find(q => q.v === v)
     if (c) this.cars = this.cars.filter(q => q !== c)
     return !!c
+  }
+  /** Todo lo que se mueve y puede quedar tapado por un edificio. */
+  bultos(mio: Vehicle | null): Bulto[] {
+    const L: Bulto[] = []
+    for (const v of this.all()) if (v !== mio) L.push({ root: v.root, x: v.x, y: v.y, z: v.z, r: v.m.len / 2 + 2.5, h: v.m.h + 0.3 })
+    for (const p of [...this.peds, ...this.scenes.actors]) L.push({ root: p.a.root, x: p.x, y: p.y, z: p.z, r: 1.4, h: 2 })
+    for (const s of this.sitters) L.push({ root: s.a.root, x: s.s.x, y: s.s.y, z: s.s.z, r: 0.8, h: 1.6 })
+    for (const { p } of this.perros.values()) L.push({ root: p.root, x: p.x, y: p.y, z: p.z, r: 2, h: 1.2 })
+    return L
   }
   all(): Vehicle[] {
     return [
@@ -744,8 +757,14 @@ export class Life {
         return f > 0 && f < 10 && s < w ? f : 99
       }
     let f = ahead(px, pz, 1.7)
+    // dos parados que se cortan el paso el uno al otro: sale el que antes está en la lista
+    const sale = (o: Vehicle) => {
+      if (c.stuck < 1.5) return false
+      const j = this.cars.findIndex(q => q.v === o)
+      return j > this.cars.indexOf(c) && this.cars[j].stuck > 1 && mutuo(v, o)
+    }
     for (const o of all)
-      if (o !== v) {
+      if (o !== v && !sale(o)) {
         const same = Math.cos(o.yaw - v.yaw)
         f = Math.min(f, ahead(o.x, o.z, esq && !o.v ? 0.5 : same > 0.3 ? 1.6 : 1.05) - o.m.len * 0.3)
       }
@@ -981,13 +1000,34 @@ export class Life {
         }
       }
       while (c.route.length && Math.hypot(this.graph.pos(c.route[0])[0] - v.x, this.graph.pos(c.route[0])[1] - v.z) < 5) c.route.shift()
-      let T = D < 22 || !c.route.length ? [gx, gz] : this.graph.pos(c.route[0])
-      if (D >= 22 && c.route.length) {
+      // de cerca va recto si no hay nada en medio; si lo hay, sigue por la calle
+      const recto = !c.route.length || D < 9 || (D < 22 && vista(this.map, v.x, v.y + 0.7, v.z, gx, y + 0.7, gz))
+      let T = recto ? [gx, gz] : this.graph.pos(c.route[0]),
+        curva = 99
+      if (!recto) {
         const P = c.route[1] === undefined ? T : this.graph.pos(c.route[1]),
           ax = P === T ? T[0] - v.x : P[0] - T[0],
           az = P === T ? T[1] - v.z : P[1] - T[1],
-          l = Math.hypot(ax, az) || 1
-        T = [T[0] - (az / l) * 1.7, T[1] + (ax / l) * 1.7] /* por su carril: en el eje hay isletas con postes */
+          l = Math.hypot(ax, az) || 1,
+          bx = T[0] - v.x,
+          bz = T[1] - v.z
+        // frena antes de la esquina según lo cerrada que sea
+        if (P !== T) curva = enCurva(Math.hypot(bx, bz) - 5, Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz)))
+        // por su carril: en el eje hay isletas con postes, y en las calles estrechas no hay sitio para apartarse tanto
+        const k = Math.min(1.7, (this.graph.adj[c.route[0]].find(e => e.to === c.route[1])?.hw ?? 7) / 4)
+        T = [T[0] - (az / l) * k, T[1] + (ax / l) * k]
+      }
+      // si se ha salido y una casa le corta el paso, primero vuelve a la calzada
+      if (c.re === 1.1 || c.vuelta === undefined) {
+        c.vuelta = null
+        if (!recto && this.map.calzada(v.x, v.z, false) > 0.6 && !vista(this.map, v.x, v.y + 0.7, v.z, T[0], v.y + 0.7, T[1])) {
+          const r = this.map.nearestRoad(v.x, v.z)
+          c.vuelta = [r.x, r.z]
+        }
+      }
+      if (c.vuelta) {
+        if (Math.hypot(c.vuelta[0] - v.x, c.vuelta[1] - v.z) < 3.5) c.vuelta = null
+        else T = c.vuelta
       }
       let a = Math.atan2(T[0] - v.x, T[1] - v.z) - v.yaw
       a = Math.atan2(Math.sin(a), Math.cos(a))
@@ -1001,14 +1041,24 @@ export class Life {
               s = ex * uz - ez * ux
             if (f > 0 && f < 11 && Math.abs(s) < 1.9 && Math.abs(o.v) < 3) a -= (s < 0 ? -1 : 1) * 0.6 * (1 - f / 13)
           }
+      // palpa lo que tiene delante y se aparta de muros, postes e isletas
+      if (D > 9) {
+        const cabe = (b: number) =>
+          [2.6, 4.6].every(k => !this.map.blocked(v.x + Math.sin(v.yaw + b) * k, v.z + Math.cos(v.yaw + b) * k, 0.95, v.y + 0.5))
+        const m = Math.max(-0.8, Math.min(0.8, a))
+        if (!cabe(m)) a = [0.3, -0.3, 0.6, -0.6, 1, -1].map(b => m + b).find(cabe) ?? a
+      }
       const stop = has || (!inCar && !c.marcha && d < 11 && !!c.ve),
         goal = stop
           ? 0
-          : (D < 14
-              ? Math.max(3, sigue ? Math.abs(speed) : 5)
-              : sigue || !c.busca
-                ? Math.max(13 + lvl * 2.6, Math.min(34, Math.abs(speed) + 1.5))
-                : 9) *
+          : Math.min(
+              curva,
+              D < 14
+                ? Math.max(3, sigue ? Math.abs(speed) : 5)
+                : sigue || !c.busca
+                  ? Math.max(13 + lvl * 2.6, Math.min(34, Math.abs(speed) + 1.5))
+                  : 9,
+            ) *
             (1 - Math.min(0.7, Math.abs(a) * 0.6)),
         rev = c.stuck > 1.4
       v.step(

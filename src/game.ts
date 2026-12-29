@@ -1,4 +1,5 @@
 /** Núcleo del juego: escena, bucle, movimiento, cámara, conducción y policía. */
+import { Tapados } from './world/tapados'
 import type { Escenario } from './juegos/escenario'
 import { DESPEJES } from './places/suelo'
 import * as THREE from 'three'
@@ -106,6 +107,7 @@ export class Game {
   private roads!: THREE.Object3D
   private dancers: Figure[] = []
   limits!: Limits
+  tapados!: Tapados
   private post: Post
   private roomEnv: THREE.Texture | null = null
   private grass!: Grass
@@ -157,6 +159,7 @@ export class Game {
     this.forest = new Forest(m)
     const bins = buildContainers(m, [...this.ext.seats, ...m.places], this.ext.borras.bins)
     this.limits = new Limits(m)
+    this.tapados = new Tapados(m)
     this.scene.add(bins.mesh, this.limits.group, buildSerra(m.serra, this.sky.fog.color, m))
     this.life = new Life(m, this.ext.seats, bins.sites)
     for (const [x, z, r] of DESPEJES) this.life.despeja(x, z, r)
@@ -1420,7 +1423,9 @@ export class Game {
         this.cochesCerca()
         this.pinta(real)
       }
+      if (!home) this.tapados.oculta(this.cam.position, this.life.bultos(this.car))
       this.post.render(this.scene, this.cam, this.quality, night.value, this.sky.warm)
+      this.tapados.devuelve()
       if (!home) this.retro()
     }
     if (home) return

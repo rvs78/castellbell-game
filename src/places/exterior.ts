@@ -1,4 +1,5 @@
 /** Edificios emblemáticos, rótulos, terrazas, farolas y mobiliario del pueblo. */
+import { Mobiliario } from '../world/mobiliario'
 import * as THREE from 'three'
 import { WorldMap, Place, boxRing, rnd } from '../world/map'
 import { Geo, basta, flat, glow, nivel } from '../world/geo'
@@ -90,6 +91,7 @@ export class Exterior {
   hoops: THREE.Mesh[] = []
   private bulbs = new THREE.MeshBasicMaterial({ vertexColors: true })
   borras: ReturnType<typeof buildBorras>
+  muebles: Mobiliario
   constructor(private map: WorldMap) {
     this.borras = buildBorras(map, this.seats)
     this.group.add(this.borras.group)
@@ -106,6 +108,8 @@ export class Exterior {
     this.signs()
     for (const p of map.places) this.place(p)
     this.lamps()
+    this.muebles = new Mobiliario(map)
+    this.group.add(this.muebles.group)
     this.square()
     this.fair()
   }
@@ -663,6 +667,7 @@ export class Exterior {
   update(festa: boolean, x: number, z: number) {
     this.recorta(x, z)
     this.cercanas(x, z)
+    this.muebles.update(x, z, nivel.q)
     const n = night.value
     this.lampGlow.color.set('#6d7278').lerp(new THREE.Color('#ffe0a0'), n)
     this.signMat.emissiveIntensity = 0.12 + n * 0.6

@@ -334,6 +334,40 @@ export class WorldMap implements Level {
   blocked(x: number, z: number, r: number, y: number) {
     return this.collide(x, z, r, y).hit
   }
+  private tramos?: Map<number, { a: number[]; hw: number; pie: boolean }[]>
+  /** Metros hasta el borde de la calzada más cercana, contando el tramo entero; negativo si está dentro y 9 si no hay ninguna cerca. */
+  calzada(x: number, z: number, conSendas = true) {
+    const C = 24,
+      k = (v: number) => Math.floor(v / C)
+    if (!this.tramos) {
+      this.tramos = new Map()
+      for (const r of this.roads) {
+        if (r.b || /rail|train|fgc/.test(r.k)) continue
+        const pie = /footway|path|steps/.test(r.k),
+          hw = pie ? 0.9 : r.w / 2,
+          p = r.p
+        for (let i = 0; i + 5 < p.length; i += 3) {
+          const t = { a: [p[i], p[i + 2], p[i + 3], p[i + 5]], hw, pie },
+            m = hw + 9
+          for (let u = k(Math.min(p[i], p[i + 3]) - m); u <= k(Math.max(p[i], p[i + 3]) + m); u++)
+            for (let v = k(Math.min(p[i + 2], p[i + 5]) - m); v <= k(Math.max(p[i + 2], p[i + 5]) + m); v++) {
+              const q = key(u + 512, v + 512),
+                L = this.tramos.get(q)
+              L ? L.push(t) : this.tramos.set(q, [t])
+            }
+        }
+      }
+    }
+    let b = 9
+    for (const { a, hw, pie } of this.tramos.get(key(k(x) + 512, k(z) + 512)) ?? []) {
+      if (pie && !conSendas) continue
+      const dx = a[2] - a[0],
+        dz = a[3] - a[1],
+        t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)))
+      b = Math.min(b, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) - hw)
+    }
+    return b
+  }
   /** Punto de calzada más cercano para vehículos. */
   nearestRoad(x: number, z: number, kinds = DRIVE) {
     let b = 1e12,
