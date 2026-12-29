@@ -1159,7 +1159,7 @@
   {
    "id": "IMG-08",
    "titulo": "Barniz de los coches y reflejo del agua",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "imagen",
    "prioridad": "alta",
    "que": "Capa de barniz en la chapa y reflejo planar en el río y las piscinas; el reflejo, solo en calidad alta.",
@@ -1180,7 +1180,8 @@
    ],
    "dependeDe": [
     "REN-01"
-   ]
+   ],
+   "nota": "Publicada. Barniz solo en la pintura, en media y alta; reflejo planar en río y piscinas, solo en alta. Peor punto del río en alta: 310 llamadas y 837 mil triángulos. Personas y coches no se reflejan. Descartado el material físico completo. El rojo pierde algo de saturación. Falta confirmar la fluidez en un móvil real."
   },
   {
    "id": "IMG-09",
