@@ -12,6 +12,8 @@ export function borrasOest(o: Obra) {
     N: P2 = [P.nx, P.nz],
     TEJA = '#a9573a',
     BLANCO = '#eceae4',
+    /** Muro encalado: más claro que en la foto porque el revoco le suma vetas y sombras, y el cielo lo enfría. */
+    CAL = '#fffaee',
     t = o.rotulos()
   const casa = (i: number, muro: string, s = 0.1, dir = N) => {
     const f = cara(i, dir, muro, s)
@@ -95,7 +97,7 @@ export function borrasOest(o: Obra) {
   }
   // ---- 48 ----
   {
-    const f = casa(95, '#e4e0d4')
+    const f = casa(95, '#f7efdf')
     f.plinth(0.7, '#c9c4b8', L.concrete + 1)
     f.win(1, 1, 0.95, 1.5, { c: '#4a3a2c', bars: true })
     f.box(1.35, 2.5, 0.05, -1, 0, 0.03, '#14181a', GLASS)
@@ -157,7 +159,7 @@ export function borrasOest(o: Obra) {
   // ---- 56 ----
   {
     map.buildings[123].f = 2
-    const f = casa(123, '#efece4')
+    const f = casa(123, CAL)
     f.plinth(0.95, '#6f7a80', L.rubble + 1)
     f.win(-f.w * 0.2, 1.1, 0.95, 1.4, { c: '#4a4f55', bars: true })
     f.door(f.w * 0.27, 0.85, 2.3, '#5a4a3a', { step: '#8a8987' })
@@ -182,7 +184,7 @@ export function borrasOest(o: Obra) {
   }
   // ---- 60 ----
   {
-    const f = casa(101, '#eeebe2')
+    const f = casa(101, CAL)
     f.plinth(0.95, '#b9b6ad', L.concrete + 1)
     f.shutter(0.1, 2.2, 2.4, '#e9e7e1')
     for (let i = 0; i < 8; i++) for (let k = 0; k < 6; k++) f.box(0.15, 0.07, 0.02, -0.75 + i * 0.245, 0.65 + k * 0.2, 0.12, '#3a4146')
@@ -192,7 +194,7 @@ export function borrasOest(o: Obra) {
   zona()
   // ---- 62: puerta verde y local con pilastras de piedra ----
   {
-    const f = casa(104, '#ecebe5'),
+    const f = casa(104, CAL),
       e = f.w / 2
     f.plinth(0.6, '#cfcdc6', L.concrete + 1)
     f.win(e - 0.95, 1, 0.75, 1.3, { c: BLANCO, bars: true })
@@ -210,7 +212,7 @@ export function borrasOest(o: Obra) {
   }
   // ---- 64 ----
   {
-    const f = casa(106, '#efede6')
+    const f = casa(106, CAL)
     f.plinth(0.55, '#cfcdc6', L.concrete + 1)
     tijera(f, f.w * 0.14, f.w * 0.5, 2.3, 0.35)
     f.door(-f.w * 0.34, 0.8, 2.3, '#a9bccb', { step: '#8a8987' })
@@ -305,7 +307,7 @@ export function borrasOest(o: Obra) {
   }
   // ---- 78 ----
   {
-    const f = casa(815, '#f0eee7'),
+    const f = casa(815, CAL),
       e = f.w / 2
     f.plinth(1, '#cdd2d4', L.concrete + 1)
     f.door(e - 1.6, 0.9, 2.5, '#5a3427')

@@ -9,6 +9,7 @@ export const night = { value: 0 }
 const WALL = ['#e9dcc0', '#dcb98f', '#f2ead9', '#cf9a72', '#e6cdab', '#f4f0e6', '#c08f6c', '#d9d2c2', '#b06d4f', '#e3b9a0', '#eadfa9'].map(
   c => new THREE.Color(c),
 )
+const CAL = new THREE.Color(1.42, 1.32, 1.2)
 const ROOF = ['#b5623f', '#a9573a', '#c07148', '#9c5238'].map(c => new THREE.Color(c))
 const FLAT = ['#b9a48c', '#a8553b', '#c8bda9'].map(c => new THREE.Color(c))
 
@@ -147,6 +148,8 @@ function building(
   const wall = WALL[Math.floor(seed * WALL.length)].clone()
   if (ind) wall.set(seed > 0.5 ? '#cfcac0' : '#b98a6c')
   if (muro) wall.set(muro.c)
+  // los blancos de cal: vetas, zócalo y cielo les quitan luz y los enfrían; se compensa para que sigan siendo blancos
+  if (muro && wall.b > 0.75) wall.multiply(CAL)
   const type = ind ? 2 : area < 22 ? 0 : shop ? 5 : 1
   const quad = (a: number[], b: number[], c: number[], d: number[], col: THREE.Color, fa: number[][], t: number, bw: number) => {
     const o = g.n
