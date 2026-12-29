@@ -119,14 +119,43 @@ export function surfaceMaterial(o: {
 export const GLASS = 101,
   METAL = 102,
   CLOTH = 103,
-  SMOOTH = 104
-/** Piezas sueltas (iglesia, castillo, puentes, mobiliario): la capa va por vértice; 0 = sin textura. */
+  SMOOTH = 104,
+  /** Vidrio de escaparate con el local detrás. El color del vértice no es un color: cota del suelo, centro a lo largo de la fachada y semiancho más 16 veces la semilla. */
+  VITRINA = 105
+/** Hora del día para lo que se ve tras los escaparates: noche y tienda abierta, de 0 a 1. */
+export const vitrina = { uNoche: { value: 0 }, uAbre: { value: 1 } }
+/** Un local de 4,4 m de fondo calculado por rayo: suelo, techo con luces, estantes al fondo y a los lados, y mostrador. */
+const LOCAL = `
+vec3 local(vec3 q){
+  vec3 N=normalize(vWn);
+  vec3 T=normalize(vec3(N.z,0.,-N.x)),V=normalize(vWp-cameraPosition); float lejos=smoothstep(16.,42.,distance(vWp,cameraPosition));
+  vec3 d=vec3(dot(V,T),V.y,max(-dot(V,N),.02)),p=vec3(dot(vWp,T)-q.g,vWp.y-q.r,0.); d+=step(abs(d),vec3(1e-4))*1e-4;
+  float n0=floor(q.b/16.),s=h21(vec2(n0,3.)),W=q.b-n0*16.+.5,H=3.,D=4.4; vec3 lado=vec3(sign(d.x)*W,d.y>0.?H:0.,D),k=(lado-p)/d; float t=min(k.x,min(k.y,k.z)); vec3 h=p+d*t,c;
+  vec3 pared=s<.33?vec3(.62,.56,.46):s<.66?vec3(.50,.55,.56):vec3(.60,.50,.42),madera=mix(vec3(.30,.18,.10),vec3(.55,.52,.48),step(.5,fract(s*7.)));
+  if(t==k.y){
+    if(d.y>0.)c=mix(pared*.75,vec3(1.7,1.6,1.4),step(abs(fract(h.x/1.6+.5)-.5),.07)*step(abs(fract(h.z/1.5)-.5),.36));
+    else{vec2 b=fract(h.xz/.6);c=mix(vec3(.34,.31,.27),vec3(.26,.24,.21),step(.5,h21(floor(h.xz/.6)+s)))*mix(1.,.8,step(.96,max(b.x,b.y))*(1.-lejos));}
+  }else{
+    // estantes: baldas cada 40 cm con género de colores apagados
+    float u=t==k.x?h.z:h.x+20.; c=pared; float e=h.y/.42,f=fract(e);
+    if(h.y<2.3&&h.y>.1&&(t==k.z||s>.4)){vec2 id=vec2(floor(u/.24),floor(e));float r=h21(id+floor(s*90.)),a=.3+.5*fract(r*17.);
+      vec3 g=mix(vec3(.55,.22,.16),vec3(.20,.34,.42),fract(r*5.));g=mix(g,vec3(.66,.60,.42),step(.6,fract(r*11.)));g=mix(g,vec3(.28,.40,.22),step(.8,fract(r*23.)));
+      c=mix(madera*.45,g*(.7+.3*smoothstep(0.,.4,f)),step(.12,f)*step(f,.12+a)*step(.12,fract(u/.24))*step(.15,r));c=mix(c,madera,step(f,.1));c=mix(c,mix(madera*.6,vec3(.40,.34,.27),.5),lejos);}
+  }
+  c*=mix(1.,.5,smoothstep(.5,4.4,h.z))*(.75+.25*smoothstep(0.,.5,min(h.y,min(H-h.y,D-h.z))));
+  // mostrador a mitad del local
+  float m=(2.5-p.z)/d.z,cx=(fract(s*13.)-.5)*W*.7; vec3 z=p+d*m; if(m<t&&abs(z.x-cx)<W*.45&&z.y<1.02)c=z.y>.96?vec3(.62,.58,.52):madera*(.75-.12*step(.94,fract(z.x*1.6)));
+  // zócalo y género expuesto junto al cristal
+  float n=.45/d.z; z=p+d*n; float o=.16+.2*h21(vec2(floor(z.x/.42),s*50.)); if(n<t&&z.y<.42)c=mix(madera*.85,madera*.6,step(z.y,.36)); else if(n<t&&z.y<.42+o&&abs(fract(z.x/.42)-.5)<.3&&fract(s*29.)>.35)c=mix(vec3(.60,.30,.20),vec3(.70,.66,.56),h21(vec2(floor(z.x/.42),s*9.)))*(.65+.35*(z.y-.42)/o);
+  return c;
+}` /** Piezas sueltas (iglesia, castillo, puentes, mobiliario): la capa va por vértice; 0 = sin textura. */
 export const solid = surfaceMaterial({
   attrs: 'attribute float lay; flat varying int vLay;',
   vars: 'vLay=int(lay+.5);',
-  head: 'flat varying int vLay;',
+  head: 'flat varying int vLay; uniform float uNoche,uAbre;' + LOCAL,
+  uniforms: vitrina,
   params: { flatShading: true },
-  body: `gRough=.72; if(vLay==104){gRough=.55;}else if(vLay==103){gRough=.95;float q=smoothstep(3.,5.5,length(cameraPosition-vWp));if(h21(floor(gl_FragCoord.xy/2.)+.5)>q*1.04-.02)discard;}else if(vLay==101){gRough=.05;}else if(vLay==102){gRough=.38;gMetal=.65;}else if(vLay>0){ int l=vLay-1; vec3 fw=fwidth(vWn);vec3 N=dot(fw,fw)<1e-6?normalize(vWn):normalize(cross(dFdx(vWp),dFdy(vWp))),T,B; vec2 p; if(abs(N.y)>.8){T=vec3(1.,0.,0.);B=vec3(0.,0.,-1.);p=vec2(vWp.x,-vWp.z);}else{T=normalize(vec3(N.z,0.,-N.x));B=cross(N,T);p=vec2(dot(vWp,T),dot(vWp,B));}
+  body: `gRough=.72; if(vLay==104){gRough=.55;}else if(vLay==103){gRough=.95;float q=smoothstep(3.,5.5,length(cameraPosition-vWp));if(h21(floor(gl_FragCoord.xy/2.)+.5)>q*1.04-.02)discard;}else if(vLay==101){gRough=.05;}else if(vLay==105){gRough=.05;vec3 c=local(diffuseColor.rgb);diffuseColor.rgb=vec3(.012);gEmit=c*mix(.32,.85*uAbre+.02,uNoche);}else if(vLay==102){gRough=.38;gMetal=.65;}else if(vLay>0){ int l=vLay-1; vec3 fw=fwidth(vWn);vec3 N=dot(fw,fw)<1e-6?normalize(vWn):normalize(cross(dFdx(vWp),dFdy(vWp))),T,B; vec2 p; if(abs(N.y)>.8){T=vec3(1.,0.,0.);B=vec3(0.,0.,-1.);p=vec2(vWp.x,-vWp.z);}else{T=normalize(vec3(N.z,0.,-N.x));B=cross(N,T);p=vec2(dot(vWp,T),dot(vWp,B));}
     float sc=l==1?2.4:l==3?3.6:l==11?1.6:l==12?1.6:l==13?1.8:l==14?1.2:l==15?2.2:l==16?2.6:l==17?1.4:l==18?.9:l==19?1.8:3.;if(l==17)p=p.yx; diffuseColor.rgb*=lay(p,l,sc,.8,T,B)*macro(vWp.xz+vWp.y);
     // Veladuras verticales sobre revoco y piedra, con la lámina existente.
     if(uDet>.5 && (l==0 || l==19) && abs(N.y)<.25){

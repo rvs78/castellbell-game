@@ -34,7 +34,8 @@ import { cambia as cambiaArma } from './systems/arsenal'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Post } from './world/post'
 import { Grass, Balconies } from './world/detail'
-import { surf, loadSurfaces } from './world/surface'
+import { surf, loadSurfaces, vitrina } from './world/surface'
+import { abierto } from './systems/horario'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
 import { Fireworks } from './world/fireworks'
 
@@ -1387,6 +1388,8 @@ export class Game {
         this.sky.sun.position.sub(this.cam.position).add(this.sky.sun.target.position)
       }
       const n = night.value
+      vitrina.uNoche.value = n
+      vitrina.uAbre.value = !this.state || abierto({ id: '', kind: 'shop' }, this.state.d.day, this.state.d.hour) ? 1 : 0
       this.head.intensity = this.car && n > 0.3 ? (this.car.m.tipo && this.car.m.tipo !== 'moto' ? 38 : 90) * n : 0
       if (this.car) {
         const [s, c] = this.car.dir

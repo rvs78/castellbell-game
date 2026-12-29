@@ -1,7 +1,8 @@
 /** Piezas para componer fachadas y rótulos: las usan todos los edificios modelados según fotografías. */
 import * as THREE from 'three'
 import { Geo } from '../world/geo'
-import { L, GLASS, METAL, SMOOTH } from '../world/surface'
+import { rnd } from '../world/map'
+import { L, GLASS, METAL, SMOOTH, VITRINA } from '../world/surface'
 
 export const FONT = '"Barlow Semi Condensed",sans-serif',
   IRON = '#17181a',
@@ -137,7 +138,14 @@ export class Fachada {
   }
   /** Caja con la base en y. */
   box(w: number, h: number, d: number, u: number, y: number, v: number, c: string, lay = 0, rx = 0, rz = 0, r = 0) {
-    this.add(new THREE.BoxGeometry(w, h, d), u, y + h / 2, v, c, lay, rx, rz, r)
+    // los vidrios grandes a pie de calle son escaparates: el sombreador pone el local detrás
+    const local = lay === GLASS && w > 1.35 && h > 1.7 && y < 0.7 && !r,
+      i0 = this.g.col.length
+    this.add(new THREE.BoxGeometry(w, h, d), u, y + h / 2, v, c, local ? VITRINA : lay, rx, rz, r)
+    if (!local) return
+    const [x, z] = this.at(u, v),
+      q = [this.y, x * this.nz - z * this.nx, w / 2 + 16 * Math.floor(rnd(x + z) * 60)]
+    for (let i = i0; i < this.g.col.length; i++) this.g.col[i] = q[(i - i0) % 3]
   }
   cyl(a: number, b: number, h: number, u: number, y: number, v: number, c: string, lay = 0, seg = 10) {
     this.add(new THREE.CylinderGeometry(a, b, h, seg), u, y + h / 2, v, c, lay)

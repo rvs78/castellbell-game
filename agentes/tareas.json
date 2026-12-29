@@ -1062,7 +1062,7 @@
   {
    "id": "IMG-04",
    "titulo": "Interiores visibles tras los cristales",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "imagen",
    "prioridad": "baja",
    "que": "Interior simulado por sombreador en los escaparates del Borràs.",
@@ -1076,7 +1076,8 @@
    "pruebas": [
     "rendimiento"
    ],
-   "dependeDe": []
+   "dependeDe": [],
+   "nota": "Capa VITRINA de surface.ts: Fachada.box la pone en los vidrios grandes a pie de calle y el sombreador calcula el local por rayo. A oscuras fuera de horario. Cero triángulos añadidos."
   },
   {
    "id": "AUD-01",
