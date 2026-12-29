@@ -1,4 +1,5 @@
 /** Todo lo que se puede hacer: lugares, interiores, puertas, trabajos, menú y misiones. */
+import { cuerpo } from './busqueda'
 import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos } from './ruta'
 import { MODULOS } from './modulos'
 import { progreso } from './escala'
@@ -1215,6 +1216,7 @@ export class Actions {
     const c = g.car
     g.audio.siren(0)
     g.audio.play('fail')
+    const quien = cuerpo(this.s.d.wanted)
     const r = this.s.bust()
     let devuelve = false
     for (const [k, n] of Object.entries(this.robado)) {
@@ -1228,10 +1230,10 @@ export class Actions {
     g.life.chase(0, 0, 0, 0, 0, false, 0, 0)
     g.me.pose = 'idle'
     await this.ui.card(
-      'Alto, Guàrdia Municipal',
-      `${pick(['Documentación, por favor.', 'Bájese un momento, si es tan amable.', 'Ya van dos avisos este mes.'])}\n${r.paid ? `Pagas una multa de ${eur(r.fine)}.` : `Multa de ${eur(r.fine)}. No llevas bastante: queda pendiente en el Ajuntament.`}${c && !c.owned ? '\nEl coche vuelve con su dueño.' : ''}${devuelve ? '\nLo que te llevaste del bonÀrea vuelve a la tienda.' : ''}`,
+      { police: 'Alto, Guàrdia Municipal', mossos: "Alto, Mossos d'Esquadra", ejercito: 'Alto, Ejército de Tierra' }[quien],
+      `${quien === 'ejercito' ? 'Está rodeado. Se acabó la carrera: queda en manos de la policía.' : quien === 'mossos' ? 'Todas las salidas están cortadas. Acompáñenos.' : pick(['Documentación, por favor.', c ? 'Bájese un momento, si es tan amable.' : 'Un momento, si es tan amable.', 'Ya van dos avisos este mes.'])}\n${r.paid ? `Pagas una multa de ${eur(r.fine)}.` : `Multa de ${eur(r.fine)}. No llevas bastante: queda pendiente en el Ajuntament.`}${c && !c.owned ? '\nEl coche vuelve con su dueño.' : ''}${devuelve ? '\nLo que te llevaste del bonÀrea vuelve a la tienda.' : ''}`,
       [],
-      { img: 'guardia.webp', close: 'Entendido' },
+      { img: quien === 'police' ? 'guardia.webp' : undefined, close: 'Entendido' },
     )
     if (c) {
       g.exitCar(true)

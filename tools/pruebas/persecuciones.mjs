@@ -17,6 +17,7 @@ export default async p => {
           r = game.map.nearestRoad(k * 9 - 40, 0)
         L.cops.forEach(c => c.v.root.removeFromParent())
         L.cops = []
+        L.ultima = null
         let t = 0,
           ll = 0,
           trab = 0,

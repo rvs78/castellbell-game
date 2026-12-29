@@ -47,6 +47,9 @@ No las cambies sin consultar al autor.
 | Comercios de 9 a 20 h y domingo cerrado; bonÀrea, domingo de 9 a 15 h; bares hasta las 00 h | Decisión del autor. Se cambia en `datos/horarios.json`; no son los horarios reales de cada negocio |
 | Con la puerta cerrada se puede esperar a que abra, salvo si te busca la policía | La noche dura 13 minutos reales |
 | Salir sin pagar avisa una vez y da una estrella; que cierre la tienda no es robo | Petición del autor, sin castigar un descuido |
-| Mossos y ejército cercan y detienen, sin disparar | Decisión del autor |
+| Mossos y ejército cercan y detienen, sin disparar | Decisión del autor. Los soldados no llevan armas |
+| La policía solo ve con línea de visión y busca donde te vio por última vez | Petición del autor: esconderse tiene que servir |
+| Uniformes y vehículos oficiales con texto, sin escudos; blindado y camión de diseño genérico | Regla de no usar logotipos |
+| Con cuatro estrellas o más se retiran el tráfico y casi todos los peatones | Deja sitio al despliegue dentro del presupuesto de dibujo |
 | Un toque dispara con ayuda y mantener apunta a mano | En el móvil hace falta una forma rápida |
 | La lengua de cada persona depende de su nombre | Así habla siempre igual, como pidió el autor |

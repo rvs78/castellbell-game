@@ -3,6 +3,7 @@ import { Geo } from '../world/geo'
 import { Level, WorldMap } from '../world/map'
 import { Apoyo, apoyos, DOS, Dos, giroDireccion, montar, PiezasDos } from './bikes'
 import { abolla, Bollo, choca, frena } from './choque'
+import { construirMilitar } from './militares'
 import { chapa, conductor, construir, cristal, Ficha, FICHAS, formaDe, luz, pantallas, Piezas, puesto, rueda, volante } from './cars'
 
 export interface Motor {
@@ -92,6 +93,11 @@ export const MODELS: Model[] = [
   m('proace', 'Toyota Proace', 160, 14.6, 10.5, DIESEL, 1600, { fem: true, van: true, rev: 7 }),
   m('testarossa', 'Ferrari Testarossa', 290, 5.3, 20, V12, 0, { raro: true, rev: 11 }),
 ]
+/** Vehículos del ejército: solo acuden con cinco estrellas; no se compran ni se ven aparcados. No pasan de 100 km/h: la aceleración va aparte. */
+const MILITARES: Model[] = [
+  m('blindado', 'blindado', 100, 16, 11, { ...DIESEL, base: 24, tono: 34 }, 0, { rev: 6, acc: 3.4 }),
+  m('camion', 'camión militar', 95, 20, 9.5, { ...DIESEL, base: 26, tono: 36 }, 0, { rev: 6, acc: 3 }),
+]
 /** Identificadores de partidas anteriores. */
 const ANTES: Record<string, string> = {
   petit: 'ibiza',
@@ -101,7 +107,8 @@ const ANTES: Record<string, string> = {
   furgo: 'kangoo',
   llarga: 'proace',
 }
-export const modelo = (id: string) => MODELS.find(q => q.id === (ANTES[id] ?? id)) ?? BIKES.find(q => q.id === id) ?? MODELS[0]
+export const modelo = (id: string) =>
+  MODELS.find(q => q.id === (ANTES[id] ?? id)) ?? BIKES.find(q => q.id === id) ?? MILITARES.find(q => q.id === id) ?? MODELS[0]
 /** Coches que se ven por el pueblo: los corrientes salen más a menudo. */
 const COMUNES = [
   'ibiza',
@@ -199,7 +206,7 @@ function piezas(q: Model, color: string, wheels: boolean, livery: string, det: b
   const k = [q.id, color, wheels, livery, det].join()
   let g = cache.get(k)
   if (!g) {
-    g = construir(q.f!, color, { det, wheels, livery })
+    g = livery === 'ejercito' ? construirMilitar(q.id, q.f!, { det, wheels }) : construir(q.f!, color, { det, wheels, livery })
     // los modelos detallados ocupan memoria: se conservan los últimos
     if (det) {
       const l = [...cache.keys()].filter(c => c.endsWith('true'))
@@ -225,6 +232,66 @@ const ejes = (q: Model) => {
 }
 const FRENO = new THREE.MeshBasicMaterial({ color: '#ff2a1a', toneMapped: false }),
   ATRAS = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false })
+
+/** Texto de los costados y la zaga, sin emblemas. */
+const TEXTO: Record<string, [string, string]> = { mossos: ["MOSSOS D'ESQUADRA", '#ffffff'], ejercito: ['EJÉRCITO DE TIERRA', '#d9d2b4'] },
+  tintas = new Map<string, THREE.Material>()
+function tinta(l: string) {
+  let m = tintas.get(l)
+  if (!m) {
+    const c = document.createElement('canvas'),
+      g = c.getContext('2d')!
+    c.width = 512
+    c.height = 64
+    g.font = '700 46px "Barlow Semi Condensed", sans-serif'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillStyle = TEXTO[l][1]
+    g.fillText(TEXTO[l][0], 256, 34, 500)
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = 4
+    tintas.set(l, (m = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.6, depthWrite: false })))
+  }
+  return m
+}
+const letrero = (q: Model, l: string) =>
+  una(`x${q.id}${l}`, () => {
+    const f = q.f!,
+      F = formaDe(f),
+      et = l === 'ejercito',
+      a = et ? 2 : 1.9,
+      h = a / 8,
+      y = q.id === 'camion' ? 1.4 : et ? 1.45 : f.gc + (f.hc - f.gc) * 0.42,
+      z = et ? -0.7 : (F.A0 + F.C0) / 2,
+      x = q.id === 'blindado' ? f.W / 2 - 0.13 : et ? f.W / 2 + 0.03 : F.lado(z, y) + 0.03,
+      P: number[] = [],
+      N: number[] = [],
+      U: number[] = [],
+      I: number[] = [],
+      cara = (p: (u: number, v: number) => number[], n: number[]) => {
+        const o = P.length / 3
+        for (const [u, v] of [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+        ]) {
+          P.push(...p(u - 0.5, v - 0.5))
+          N.push(...n)
+          U.push(u, v)
+        }
+        I.push(o, o + 1, o + 2, o, o + 2, o + 3)
+      }
+    for (const k of [1, -1]) cara((u, v) => [k * x, y + v * h, z - k * u * a], [k, 0, 0])
+    if (q.id === 'camion') cara((u, v) => [-u * a, 1.4 + v * h, -f.L / 2 - 0.05], [0, 0, -1])
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3))
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3))
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2))
+    g.setIndex(I)
+    return g
+  })
 
 /** Quien conduce una moto, una bici o un patinete se agarra a estos puntos. */
 export interface Jinete {
@@ -288,6 +355,7 @@ export class Vehicle {
   private luces: Partial<Record<'luces' | 'freno' | 'atras', THREE.Mesh>> = {}
   private piloto: THREE.Mesh | null = null
   private quien = -1
+  private texto: THREE.Mesh | null = null
   constructor(
     public m: Model,
     public color: string,
@@ -297,6 +365,7 @@ export class Vehicle {
     this.body.castShadow = true
     this.body.receiveShadow = true
     if (m.two) this.roll = -0.17
+    if (TEXTO[livery]) this.root.add((this.texto = new THREE.Mesh(letrero(m, livery), tinta(livery))))
     this.root.add(this.body)
   }
   /** Separa las ruedas para animarlas solo cuando alguien conduce. */
@@ -383,6 +452,7 @@ export class Vehicle {
     if (on === this.lejos) return
     this.lejos = on
     for (const w of this.wheels) w.visible = !on
+    if (this.texto) this.texto.visible = !on
     if (this.partes) {
       this.lanza!.visible = !on
       for (const k of ['rt', 'piloto'] as const) this.partes[k].visible = !on

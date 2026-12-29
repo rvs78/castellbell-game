@@ -9,7 +9,7 @@
 | Si has tocado… | Pasa |
 |---|---|
 | Vehículos o conducción | `conduccion cabina dosruedas manillar caida` |
-| Tráfico, policía o aparcamientos | `rutinas persecuciones policia trafico aparcabicis` |
+| Tráfico, policía o aparcamientos | `rutinas persecuciones policia despiste mossos trafico aparcabicis` |
 | Fachadas, mapa o vallas | `limites edificios aparcabicis` |
 | Menús, tiendas o guardado | `compras conduccion caida portada` |
 | Cualquier cosa que se dibuje | además, `rendimiento` |

@@ -36,5 +36,7 @@
   "armadura": { "que": "Garaje, rayos, vuelo, inmunidad, valla y final secreto", "esperado": "todo true", "vertical": true },
   "chat": { "que": "Dos personas hablan: apodo, filtro, denuncia, silencio y salida (con el servidor de servidor/chat en marcha)", "esperado": "todo true", "vertical": true },
   "horarios": { "que": "Horarios de los locales, cesto y caja del bonÀrea, salida sin pagar, sirena e hilo musical", "esperado": "todo true" },
-  "punteria": { "que": "Apuntar manteniendo pulsado, tirachinas, piedras, daño según la fuerza, retroceso y cancelar", "esperado": "todo true" }
+  "punteria": { "que": "Apuntar manteniendo pulsado, tirachinas, piedras, daño según la fuerza, retroceso y cancelar", "esperado": "todo true" },
+  "despiste": { "que": "Línea de visión, estrellas que bajan escondido, búsqueda en el último lugar y agente que entra en el local", "esperado": "todo true" },
+  "mossos": { "que": "Mossos con cuatro estrellas, ejército y drones con cinco, control de carretera y coste en la plaza", "esperado": "todo true" }
 }

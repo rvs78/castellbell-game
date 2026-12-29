@@ -19,6 +19,7 @@ import type { Apoyo } from '../vehicles/bikes'
 import { chapa } from '../vehicles/cars'
 import { LEJOS, aligera, eligeVersion, entera, preparaLigera } from './ligera'
 import { HUESOS, brillo, pieza } from './coraza'
+import type { Cuerpo } from '../systems/busqueda'
 import { conMascaras, loadMedidas, tienePiezas, vestir } from './wardrobe'
 
 export type Kind = 'adult' | 'kid' | 'police' | 'waiter' | 'cook' | 'pharm' | 'worker' | 'courier' | 'gardener'
@@ -270,7 +271,7 @@ export class Person {
     if (o) this.root.add(o)
   }
   /** Casco integral abierto para la moto o ventilado para la bici y el patinete. */
-  casco(t: 'moto' | 'bici' | null, color: string) {
+  casco(t: 'moto' | 'bici' | 'militar' | null, color: string) {
     this.casq?.removeFromParent()
     this.casq = null
     for (const m of this.bajoCasco) m.visible = true
@@ -287,7 +288,15 @@ export class Person {
         },
         S = (r: number, a: number, z: number) =>
           new THREE.SphereGeometry(r, 24, 14, 0, Math.PI * 2, 0, a).scale(0.93, 1, 1.12).translate(0, 0, z)
-      if (t === 'moto') {
+      if (t === 'militar') {
+        add(2, S(0.152, 1.5, -0.004), color, new THREE.Matrix4().makeRotationX(-0.12).setPosition(0, 0.095, 0.006))
+        add(
+          2,
+          new THREE.TorusGeometry(0.15, 0.009, 5, 22).rotateX(Math.PI / 2).scale(0.93, 1, 1.12),
+          '#363d29',
+          new THREE.Matrix4().makeRotationX(-0.12).setPosition(0, 0.106, 0.002),
+        )
+      } else if (t === 'moto') {
         add(1, S(0.152, 1.92, -0.008), color, new THREE.Matrix4().makeRotationX(-0.62).setPosition(0, 0.085, 0.008))
         add(1, S(0.1535, 0.42, -0.008), '#c1272d', new THREE.Matrix4().makeRotationX(-0.62).setPosition(0, 0.085, 0.008))
         add(
@@ -317,6 +326,30 @@ export class Person {
     m.castShadow = true
     b.add(m)
     if (!this.hero) this.bajoCasco = this.a.skinnedMeshes.filter(q => q.visible && /opacity/.test((q.material as THREE.Material).name))
+  }
+  /** Chaleco con portacargadores vacíos, sobre el pecho. */
+  chaleco(color: string) {
+    const b = this.bones.get('Spine2') ?? this.bones.get('Spine1'),
+      o = this.order.find(q => q.b === b)
+    if (!o) return
+    let q = CASCOS.get('chaleco' + color)
+    if (!q) {
+      const g = new Geo()
+      g.layer = 2
+      g.add(
+        new THREE.CylinderGeometry(0.195, 0.19, 0.36, 18, 1, true).scale(1, 1, 0.78),
+        color,
+        new THREE.Matrix4().setPosition(0, -0.05, 0.01),
+      )
+      for (const x of [-0.11, 0, 0.11]) g.box(0.085, 0.13, 0.045, x, -0.13, 0.165, '#3a412c')
+      g.box(0.24, 0.25, 0.09, 0, -0.02, -0.16, '#3a412c')
+      for (const x of [-0.12, 0.12]) g.box(0.06, 0.025, 0.25, x, 0.13, 0.01, color, 0, 0, 0, x * 1.4)
+      CASCOS.set('chaleco' + color, (q = g.build()))
+    }
+    const m = new THREE.Mesh(q, chapa)
+    m.quaternion.copy(o.world).invert()
+    m.castShadow = true
+    o.b.add(m)
   }
   private placas: THREE.Mesh[] = []
   /** Armadura completa, pieza a pieza, sobre los huesos. */
@@ -511,6 +544,39 @@ export function human(kind: Kind, r: () => number, look: Partial<Look> = {}): Fi
   const a = new Avatar({ ...randomLook(r), ...look, ...(kind === 'kid' ? { beard: 0, body: 0.15, height: 0 } : {}) })
   if (kind === 'kid') a.root.scale.setScalar(0.66)
   return a
+}
+/** Uniformes: gente del reparto con la ropa teñida, gorra o casco y un texto en el pecho. Sin emblemas. */
+const UNIFORME: Record<'mossos' | 'ejercito', { quien: string[]; l: Partial<Look> }> = {
+  mossos: {
+    quien: ['Male_Adult_05', 'Male_Adult_12'],
+    l: {
+      tinte: { top: '#1d2a55', bottom: '#171d33', shoes: '#15171a' },
+      gorro: 1,
+      gorroColor: '#171d33',
+      marca: { t: 'MOSSOS', c: '#ffffff' },
+    },
+  },
+  ejercito: {
+    quien: ['Male_Adult_05', 'Male_Adult_12'],
+    l: { tinte: { top: '#5a6040', bottom: '#5a6040', shoes: '#2b241b' }, tejido: { top: 7, bottom: 7 } },
+  },
+}
+const aspecto = (c: 'mossos' | 'ejercito', q: string): Look => ({ ...PRESETS[0], real: q, ropa: q, ...UNIFORME[c].l })
+/** Descarga lo que falta para vestir a los agentes. */
+export const preparaUniformes = () => Promise.all(UNIFORME.mossos.quien.map(q => prepara(aspecto('mossos', q)))).catch(() => {})
+export function uniformado(c: Exclude<Cuerpo, 'police'>): Figure | null {
+  const L = sets.size === 2 ? UNIFORME[c].quien.filter(q => pool.has(q) && tienePiezas(aspecto(c, q))) : []
+  if (!L.length) {
+    void preparaUniformes()
+    return null
+  }
+  const q = L[Math.floor(Math.random() * L.length)],
+    p = new Person(q, Math.random(), 0.97 + Math.random() * 0.06, false, aspecto(c, q))
+  if (c === 'ejercito') {
+    p.casco('militar', '#4d5538')
+    p.chaleco('#474e35')
+  }
+  return p
 }
 /** Una persona concreta del reparto, siempre la misma. Devuelve null mientras se descarga. */
 export function fija(id: string): Figure | null {

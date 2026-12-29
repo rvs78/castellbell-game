@@ -44,7 +44,7 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | Cesto, caja y robo en el bonÀrea | `systems/actions.ts` | `horarios`, `compras` | Hecho |
 | Sirena congelada y música en los locales | `game.ts`, `audio/audio.ts` | `horarios` | Hecho. Música generada; no se ha escuchado, solo se comprueba que suena |
 | Apuntar, tensar y lanzar | `systems/arsenal.ts`, `punteria.ts`, `balistica.ts` | `punteria`, `armas` | Hecho. El tacto en un móvil real lo confirma el autor |
-| Despistar a la policía, Mossos y ejército | — | — | Pendiente: `JUE-10` |
+| Despistar a la policía, Mossos y ejército | `systems/busqueda.ts`, `systems/despiste.ts`, `world/refuerzos.ts`, `vehicles/militares.ts`, `chase` en `world/life.ts` | `despiste`, `mossos`, `persecuciones` | Hecho. Escondido, una estrella cada 25 s (tras un plazo inicial de otros 25); a la vista, una cada 150 s. Los soldados son personajes del reparto con uniforme teñido: no había modelos militares libres disponibles |
 | Minijuegos en pantalla propia | — | — | Pendiente: `JUE-11` a `JUE-16` |
 
 ## Lo que solo puede cerrar el autor

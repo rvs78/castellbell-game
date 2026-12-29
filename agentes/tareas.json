@@ -320,7 +320,7 @@
   {
    "id": "JUE-10",
    "titulo": "Despistar a la policía, Mossos y ejército",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "La policía solo ve con línea de visión. Escondido se pierde una estrella cada 20-30 s; a la vista, mucho más despacio. Nivel 4: Mossos d'Esquadra con coches, furgonetas y control. Nivel 5: ejército con blindado, camión, soldados y drones con foco. Cercan y detienen, nunca disparan. Rótulos de texto, sin escudos.",
@@ -342,7 +342,8 @@
    ],
    "dependeDe": [
     "JUE-09"
-   ]
+   ],
+   "nota": "Reglas en systems/busqueda.ts, despliegue en chase (world/life.ts) y world/refuerzos.ts, interiores en systems/despiste.ts. Los soldados son personajes del reparto con uniforme teñido. Pruebas: despiste, mossos y persecuciones (10 de 10)."
   },
   {
    "id": "JUE-11",

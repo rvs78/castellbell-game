@@ -46,6 +46,8 @@ export interface Ficha {
   alto: number
   plazas?: 2 | 3
   bar?: boolean
+  /** Ancho del neumático. */ ancho?: number
+  /** Color del cubo de la rueda. */ cubo?: string
   aleron?: boolean
 }
 /** Capas del material propio de los coches. */
@@ -290,7 +292,7 @@ export function volante(f: Ficha) {
 /** Rueda con neumático redondeado y llanta de radios, centrada en el origen. */
 export function rueda(g: Geo, f: Ficha, m: THREE.Matrix4, s: number, det: boolean) {
   const r = f.r,
-    w = f.plazas === 3 ? 0.2 : f.dash === 'ferrari' ? 0.25 : 0.19,
+    w = f.ancho ?? (f.plazas === 3 ? 0.2 : f.dash === 'ferrari' ? 0.25 : 0.19),
     ri = r * (f.tapacubos ? 0.64 : 0.7),
     ry = new THREE.Matrix4().makeRotationZ((-Math.PI / 2) * s),
     k = det ? 26 : 12,
@@ -320,7 +322,7 @@ export function rueda(g: Geo, f: Ficha, m: THREE.Matrix4, s: number, det: boolea
   )
   if (!det) {
     g.layer = CROMO
-    add(new THREE.CylinderGeometry(ri, ri, 0.01, 12).translate(0, w / 2 - 0.025, 0), f.tapacubos ? '#9a9fa3' : '#b4b8bc')
+    add(new THREE.CylinderGeometry(ri, ri, 0.01, 12).translate(0, w / 2 - 0.025, 0), f.cubo ?? (f.tapacubos ? '#9a9fa3' : '#b4b8bc'))
     return
   }
   g.layer = MATE
@@ -527,6 +529,13 @@ export function construir(f: Ficha, color: string, o: { det: boolean; wheels: bo
     banda(mix(f.gc, f.hc, 0.3), mix(f.gc, f.hc, 0.55), '#f07a1f', PINTURA, 0.008)
     banda(mix(f.gc, f.hc, 0.6), mix(f.gc, f.hc, 0.68), '#1d3f8f', PINTURA, 0.008)
     pF(g, '#f07a1f', PINTURA, -0.75, 0.75, f.hn - 0.02, f.hn, 0.008)
+  }
+  if (o.livery === 'mossos') {
+    const y = mix(f.gc, f.hc, 0.16)
+    banda(y, mix(f.gc, f.hc, 0.62), '#14234f', PINTURA, 0.008)
+    banda(mix(f.gc, f.hc, 0.62), mix(f.gc, f.hc, 0.68), '#c3202d', PINTURA, 0.009)
+    pF(g, '#14234f', PINTURA, -0.9, 0.9, f.hn - 0.03, f.hn, 0.008)
+    pF(g, '#14234f', PINTURA, -0.95, 0.95, f.ht - 0.2, f.ht - 0.06, 0.008, B)
   }
   if (o.livery === 'police') {
     banda(mix(f.gc, f.hc, 0.42), mix(f.gc, f.hc, 0.68), '#1d3f8f', PINTURA, 0.008)
@@ -1147,6 +1156,30 @@ export function conductor(f: Ficha, n: number, poli: boolean) {
 }
 
 const EU = { kf: 0.24, kr: 0.15 }
+const MILITAR = {
+  gc: 0.6,
+  hn: 1.2,
+  hc: 1.5,
+  hb: 1.5,
+  ht: 1.5,
+  a0: 0.5,
+  a1: 0.9,
+  c1: 5.4,
+  c0: 5.7,
+  pil: [2.4],
+  faro: 'cuadrado' as const,
+  piloto: 'franja' as const,
+  llanta: 6,
+  dash: 'sencillo' as const,
+  int: '#3a3f30',
+  seat: '#3a3f30',
+  acc: '#3a3f30',
+  radio: '#7fd08e',
+  volante: 4,
+  asiento: 1.2,
+  alto: 0.6,
+  cubo: '#434a33',
+}
 /** Fichas de los modelos, con medidas aproximadas a las reales. */
 export const FICHAS: Record<string, Ficha> = {
   kadett: {
@@ -1536,6 +1569,27 @@ export const FICHAS: Record<string, Ficha> = {
     asiento: 1.9,
     alto: 0.47,
     plazas: 3,
+  },
+  // militares: solo cuentan las medidas; la carrocería está en militares.ts
+  blindado: {
+    ...MILITAR,
+    L: 6,
+    W: 2.5,
+    H: 2.4,
+    wb: 3.3,
+    fo: 1.3,
+    r: 0.52,
+    ancho: 0.34,
+  },
+  camion: {
+    ...MILITAR,
+    L: 6.9,
+    W: 2.4,
+    H: 3,
+    wb: 4.4,
+    fo: 1.05,
+    r: 0.5,
+    ancho: 0.3,
   },
   testarossa: {
     L: 4.49,

@@ -15,6 +15,7 @@ import { autobus } from './autobus'
 import { futbol } from './futbol'
 import { encargos } from './encargos'
 import { armadura } from './armadura'
+import { despiste } from './despiste'
 import { pintadas } from './pintadas'
 import { banistas } from '../places/banistas'
 
@@ -35,4 +36,5 @@ export const MODULOS: Modulo[] = [
   banistas,
   encargos,
   armadura,
+  despiste,
 ]

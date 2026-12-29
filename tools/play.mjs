@@ -45,12 +45,12 @@ try {
   await (
     await import(pathToFileURL(script).href)
   ).default(p, async n => {
-    await p.screenshot({ path: `${out}/${n}.png` })
+    await p.screenshot({ timeout: 25000, path: `${out}/${n}.png` })
     console.log(n, (await p.textContent('#debug')).replace(/\n/, ' '))
   })
 } catch (e) {
   console.log('FALLO', e.message.slice(0, 600))
-  await p.screenshot({ path: `${out}/fallo.png` })
+  await p.screenshot({ timeout: 25000, path: `${out}/fallo.png` })
 }
 console.log(errs.length ? 'ERRORES:\n' + [...new Set(errs)].slice(0, 12).join('\n').slice(0, 3000) : 'consola limpia')
 await Promise.race([b.close(), new Promise(r => setTimeout(r, 3000))])

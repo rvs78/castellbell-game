@@ -169,6 +169,28 @@ button {
 #wanted i.on {
   background: #ffcf48;
 }
+/* escondido: parpadea la estrella que se va a perder */
+#wanted.oculto i.on:not(:has(+ .on)) {
+  animation: estrella 0.9s steps(2, jump-none) infinite;
+}
+#wanted.oculto {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#wanted.oculto::after {
+  content: attr(data-t);
+  flex-basis: 100%;
+  text-align: right;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px #000a;
+}
+@keyframes estrella {
+  to {
+    opacity: 0.25;
+  }
+}
 #wanted:not(.on) {
   display: none;
 }

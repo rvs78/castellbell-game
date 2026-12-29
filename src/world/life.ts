@@ -1,12 +1,14 @@
 /** Vecinos, tráfico, coches aparcados, policía y tren. Todo vive solo cerca del jugador. */
 import * as THREE from 'three'
 import { WorldMap, Road, rnd } from './map'
-import { human, Figure } from '../player/people'
+import { human, Figure, preparaUniformes } from '../player/people'
 import { Vehicle, CAR_COLORS, corriente, modelo, rodado } from '../vehicles/vehicle'
 import { Geo, flat } from './geo'
 import { chapa, CROMO } from '../vehicles/cars'
 import type { Seat } from '../places/exterior'
 import { Scenes } from './scenes'
+import { drones, fuerza, type Unidad } from '../systems/busqueda'
+import { agente, Control, Dron, PINTA, vista } from './refuerzos'
 
 export const POSTURA = { moto: 'moto', bici: 'cycle', patin: 'patin' } as const
 export const NAMES = [
@@ -119,6 +121,13 @@ interface Driver {
   esq?: number
   honk: number
   rider?: Figure
+  /** Patrulla: qué es, si te ve, dónde busca y cuánta gente ha bajado. */ u?: Unidad
+  ve?: boolean
+  ojo?: number
+  busca?: [number, number]
+  bajan?: number
+  /** Dónde estaba y hace cuánto, para saber si avanza. */ hito?: [number, number, number]
+  /** Relevada: segundos que lleva marchándose para dejar sitio a la siguiente. */ marcha?: number
   /** Destino de una ambulancia. */ aviso?: { x: number; z: number; t: number; llega: () => void }
 }
 export class Life {
@@ -129,7 +138,24 @@ export class Life {
   cops: Driver[] = []
   /** Autobús de línea: lo mueve autobus.ts. */ linea: Vehicle[] = []
   graph: Graph
-  officers: { a: Figure; x: number; y: number; z: number; yaw: number; home: Driver }[] = []
+  officers: {
+    a: Figure
+    x: number
+    y: number
+    z: number
+    yaw: number
+    home: Driver
+    ve?: boolean
+    ojo?: number
+    busca?: [number, number]
+    /** Segundos volviendo al coche. */ vuelve?: number
+  }[] = []
+  drones: Dron[] = []
+  control: Control | null = null
+  /** Estrellas de la persecución en curso. */ nivel = 0
+  /** Último lugar donde te vieron y segundos desde entonces. */ ultima: [number, number] | null = null
+  perdido = 0
+  /** Segundos desde que alguien te vio de verdad. */ ojos = 99
   sitters: { a: Figure; s: Seat; name: string }[] = []
   private walk: Road[]
   private slots: { x: number; z: number; yaw: number; id: number; used: Vehicle | null; gone: boolean; dos?: string }[] = []
@@ -300,7 +326,13 @@ export class Life {
     return !!c
   }
   all(): Vehicle[] {
-    return [...this.parked, ...this.cars.map(c => c.v), ...this.cops.map(c => c.v), ...this.linea]
+    return [
+      ...this.parked,
+      ...this.cars.map(c => c.v),
+      ...this.cops.map(c => c.v),
+      ...this.linea,
+      ...(this.control ? [this.control.v] : []),
+    ]
   }
   update(dt: number, x: number, z: number, y: number, extra: Vehicle[], quality: number, hour: number, busy = false) {
     this.scenes.update(dt, x, z, quality, hour, busy)
@@ -318,10 +350,11 @@ export class Life {
   }
   private population(x: number, z: number, quality: number, hour: number) {
     const night = hour < 6 || hour > 23,
-      nP = night ? 3 : quality > 1 ? 10 : quality > 0 ? 7 : 4,
-      nC = night ? 2 : quality > 1 ? 9 : quality > 0 ? 6 : 4
+      nP = this.nivel > 3 ? 2 : night ? 3 : quality > 1 ? 10 : quality > 0 ? 7 : 4,
+      // con los Mossos o el ejército en la calle, el tráfico se retira
+      nC = this.nivel > 3 ? 0 : night ? 2 : quality > 1 ? 9 : quality > 0 ? 6 : 4
     this.peds = this.peds.filter(p => {
-      if (Math.hypot(p.x - x, p.z - z) < 120) return true
+      if (Math.hypot(p.x - x, p.z - z) < (this.nivel > 3 ? 45 : 120)) return true
       p.a.dispose()
       return false
     })
@@ -364,7 +397,7 @@ export class Life {
       }
     }
     this.cars = this.cars.filter(c => {
-      if (Math.hypot(c.v.x - x, c.v.z - z) < 260 && c.stuck < 12) return true
+      if (Math.hypot(c.v.x - x, c.v.z - z) < (this.nivel > 3 ? 55 : 260) && c.stuck < 12) return true
       c.rider?.dispose()
       c.v.root.removeFromParent()
       return false
@@ -381,14 +414,19 @@ export class Life {
       }
     }
     for (const s of this.sitters)
-      if (Math.hypot(s.s.x - x, s.s.z - z) > 75) {
+      if (Math.hypot(s.s.x - x, s.s.z - z) > (this.nivel > 3 ? 25 : 75)) {
         s.a.dispose()
         s.s.taken = false
       }
     this.sitters = this.sitters.filter(s => s.s.taken)
     if (!night)
       for (const [i, s] of this.seats.entries())
-        if (!s.taken && this.sitters.length < (quality > 0 ? 9 : 4) && rnd(i * 7.7) < 0.5 && Math.hypot(s.x - x, s.z - z) < 60) {
+        if (
+          !s.taken &&
+          this.sitters.length < (this.nivel > 3 ? 2 : quality > 0 ? 9 : 4) &&
+          rnd(i * 7.7) < 0.5 &&
+          Math.hypot(s.x - x, s.z - z) < 60
+        ) {
           let n = i * 13.1
           const a = human('adult', () => rnd((n += 1.3)))
           a.pose = 'sit'
@@ -510,20 +548,20 @@ export class Life {
     }
     return false
   }
-  private spawn(node: number, cop: boolean, two = 0, librea = cop ? 'police' : ''): Driver | null {
+  private spawn(node: number, cop: boolean, two = 0, librea = cop ? 'police' : '', u?: Unidad): Driver | null {
     const e = this.graph.adj[node][0]
     if (!e) return null
     const a = this.graph.pos(node),
       b = this.graph.pos(e.to),
       bk = !cop && Math.random() < two ? rodado(Math.random()) : null,
       v = new Vehicle(
-        bk ? bk : cop ? modelo('golf') : librea ? modelo('proace') : corriente(Math.random()),
-        librea ? '#f2efe6' : CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)],
+        bk ? bk : u ? modelo(u.modelo) : cop ? modelo('golf') : librea ? modelo('proace') : corriente(Math.random()),
+        u ? PINTA[u.cuerpo] : librea ? '#f2efe6' : CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)],
         librea,
       )
     v.set(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1]), this.map)
     v.fuel = 45
-    if (!bk) v.conduce(Math.floor(Math.random() * 12))
+    if (!bk && librea !== 'ejercito') v.conduce(Math.floor(Math.random() * 12))
     this.group.add(v.root)
     let rider: Figure | undefined
     if (bk) {
@@ -540,7 +578,7 @@ export class Life {
       v.root.add(rider.root)
       v.place(this.map, 1)
     }
-    return { rider, v, from: node, to: e.to, hw: e.hw, route: [], stuck: 0, cop, re: 0, honk: 0 }
+    return { rider, v, from: node, to: e.to, hw: e.hw, route: [], stuck: 0, cop, re: 0, honk: 0, u }
   }
   private drive(c: Driver, dt: number, px: number, pz: number, all: Vehicle[]) {
     if (c.v.aturdido > 0 || c.v.ex || c.v.ez) {
@@ -622,38 +660,142 @@ export class Life {
     v.place(this.map, Math.min(1, dt * 7), dt)
     c.rider?.update(dt, v.v)
   }
-  /** Persecución: rodean por la red de calles y rematan a la vista. */
-  chase(dt: number, n: number, x: number, y: number, z: number, inCar: boolean, speed: number, lvl: number) {
-    while (this.cops.length > n) {
-      const c = this.cops.pop()!
-      c.v.root.removeFromParent()
-      for (const o of this.officers.filter(o => o.home === c)) o.a.dispose()
-      this.officers = this.officers.filter(o => o.home !== c)
+  private retira(c: Driver) {
+    c.v.root.removeFromParent()
+    this.cops = this.cops.filter(q => q !== c)
+    for (const o of this.officers.filter(o => o.home === c)) o.a.dispose()
+    this.officers = this.officers.filter(o => o.home !== c)
+  }
+  /** Ajusta patrullas, drones y control a las estrellas de este momento. */
+  private despliega(dt: number, x: number, z: number, lvl: number, q: number, n: number) {
+    const U = fuerza(lvl, q).slice(0, n),
+      falta = [...U],
+      yaDron = drones(n ? lvl : 0, q)
+    for (const c of [...this.cops]) {
+      const i = falta.findIndex(u => u.modelo === c.u!.modelo && u.cuerpo === c.u!.cuerpo)
+      if (i >= 0 && !c.marcha) falta.splice(i, 1)
+      else {
+        c.marcha = (c.marcha ?? 0) + dt
+        if (!n || Math.hypot(c.v.x - x, c.v.z - z) > 45 || c.marcha > 14) this.retira(c)
+      }
     }
-    if (this.cops.length < n) {
-      const N = this.map.raw.nodes,
-        L = N.map((p, i) => ({ i, d: Math.hypot(p[0] - x, p[1] - z) })).filter(q => q.d > 85 && q.d < 190 && this.graph.adj[q.i].length)
-      const q = L[Math.floor(Math.random() * L.length)],
-        c = q && this.spawn(q.i, true)
+    // si ya te han perdido, no llegan más
+    if (falta.length && this.cops.filter(c => !c.marcha).length < U.length && this.perdido < 20) {
+      const L = this.map.raw.nodes
+          .map((p, i) => ({ i, d: Math.hypot(p[0] - x, p[1] - z) }))
+          .filter(q => q.d > 70 && q.d < 130 && this.graph.adj[q.i].length),
+        q = L[Math.floor(Math.random() * L.length)],
+        c = q && this.spawn(q.i, true, 0, falta[0].cuerpo, falta[0])
       if (c) {
         c.v.activate(true)
         this.cops.push(c)
       }
     }
+    while (this.drones.length > yaDron) this.drones.pop()!.root.removeFromParent()
+    if (this.drones.length < yaDron && this.perdido < 20) {
+      const a = Math.random() * 6.28,
+        d = new Dron(this.map, x + Math.sin(a) * 90, z + Math.cos(a) * 90, this.drones.length)
+      this.drones.push(d)
+      this.group.add(d.root)
+    }
+    const k = this.control
+    if (k && (!n || lvl < 4 || Math.hypot(k.x - x, k.z - z) > 260)) {
+      k.dispose()
+      this.control = null
+    }
+    if (n && lvl > 3 && !this.control && this.perdido < 5) {
+      const N = this.map.raw.nodes,
+        E = this.map.raw.edges.filter(([a, b, , w]) => {
+          const X = (N[a][0] + N[b][0]) / 2,
+            Z = (N[a][1] + N[b][1]) / 2,
+            d = Math.hypot(X - x, Z - z)
+          return (
+            d > 80 &&
+            d < 180 &&
+            w > 5 &&
+            Math.hypot(N[a][0] - N[b][0], N[a][1] - N[b][1]) > 16 &&
+            this.map.inside(X, Z, 40) &&
+            this.map.slope(X, Z) < 0.12 &&
+            !this.cops.some(c => Math.hypot(c.v.x - X, c.v.z - Z) < 15)
+          )
+        }),
+        e = E[Math.floor(Math.random() * E.length)]
+      if (e) {
+        const [A, B] = [N[e[0]], N[e[1]]]
+        this.control = new Control(this.map, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, Math.atan2(B[0] - A[0], B[1] - A[1]), e[3])
+        this.group.add(this.control.root)
+      }
+    }
+  }
+  /** Nudo de calle a unos cien metros, para quien se retira. */
+  private lejana(x: number, z: number): [number, number] {
+    const L = this.map.raw.nodes.filter((p, i) => {
+        const d = Math.hypot(p[0] - x, p[1] - z)
+        return d > 80 && d < 140 && this.graph.adj[i].length
+      }),
+      p = L[Math.floor(Math.random() * L.length)]
+    return p ? [p[0], p[1]] : [x + 90, z]
+  }
+  /** Punto de la red de calles cerca de donde te perdieron. */
+  private rincon(): [number, number] {
+    const [x, z] = this.ultima!,
+      L = this.map.raw.nodes.filter((p, i) => {
+        const d = Math.hypot(p[0] - x, p[1] - z)
+        return d > 18 && d < 75 && this.graph.adj[i].length
+      }),
+      p = L[Math.floor(Math.random() * L.length)]
+    return p ? [p[0], p[1]] : [x, z]
+  }
+  /** Persecución: rodean por la red de calles, buscan donde te vieron por última vez y rematan a la vista. `n`, tope de vehículos. */
+  chase(dt: number, n: number, x: number, y: number, z: number, inCar: boolean, speed: number, lvl: number, q = 1, hour = 12) {
+    if (!n) {
+      if (this.nivel || this.cops.length) this.despliega(dt, x, z, 0, q, 0)
+      this.nivel = 0
+      this.ultima = null
+      this.ojos = 99
+      return { seen: false, caught: false, close: 1e9, pincha: false }
+    }
+    if (lvl > this.nivel || !this.ultima) {
+      this.ultima = [x, z]
+      this.perdido = 0
+      if (lvl > 3) void preparaUniformes()
+    }
+    this.nivel = lvl
+    this.despliega(dt, x, z, lvl, q, n)
+    const noche = hour < 7 || hour > 20.5,
+      lejos = noche ? 45 : 75,
+      ve = (ax: number, ay: number, az: number, m: number) => Math.hypot(ax - x, az - z) < m && vista(this.map, ax, ay, az, x, y + 1.3, z),
+      a0 = this.ojos < 1 /* lo tienen a la vista */
     let seen = false,
       caught = false,
       close = 1e9
     const others = this.all()
-    for (const c of this.cops) {
+    for (const c of [...this.cops]) {
       const v = c.v,
         d = Math.hypot(v.x - x, v.z - z)
       close = Math.min(close, d)
-      if (d < 55) seen = true
-      const has = this.officers.some(o => o.home === c)
+      c.ojo = (c.ojo ?? 0) - dt
+      if (c.ojo <= 0) {
+        c.ojo = 0.25
+        c.ve = ve(v.x, v.y + 1.5, v.z, lejos)
+      }
+      if (c.ve) seen = true
+      // a la vista, a por ti; si no, donde te vieron y después, por los alrededores
+      const sigue = a0 && !c.marcha
+      if (c.marcha) {
+        if (!c.busca || Math.hypot(c.busca[0] - x, c.busca[1] - z) < 60) c.busca = this.lejana(x, z)
+      } else if (a0) c.busca = undefined
+      else if (this.perdido > 1 && Math.hypot(v.x - (c.busca ?? this.ultima)[0], v.z - (c.busca ?? this.ultima)[1]) < 12) {
+        c.busca = this.rincon()
+        c.re = 0
+      }
+      const [gx, gz] = sigue ? [x, z] : (c.busca ?? this.ultima),
+        D = Math.hypot(v.x - gx, v.z - gz),
+        has = this.officers.some(o => o.home === c)
       c.re -= dt
       if (c.re < 0) {
         c.re = 1.1
-        c.route = this.graph.path(this.graph.nearest(v.x, v.z), this.graph.nearest(x, z, false))
+        c.route = this.graph.path(this.graph.nearest(v.x, v.z), this.graph.nearest(gx, gz, false))
         if (c.route.length > 1) {
           const a = this.graph.pos(c.route[0]),
             b = this.graph.pos(c.route[1])
@@ -661,8 +803,8 @@ export class Life {
         }
       }
       while (c.route.length && Math.hypot(this.graph.pos(c.route[0])[0] - v.x, this.graph.pos(c.route[0])[1] - v.z) < 5) c.route.shift()
-      let T = d < 22 || !c.route.length ? [x, z] : this.graph.pos(c.route[0])
-      if (d >= 22 && c.route.length) {
+      let T = D < 22 || !c.route.length ? [gx, gz] : this.graph.pos(c.route[0])
+      if (D >= 22 && c.route.length) {
         const P = c.route[1] === undefined ? T : this.graph.pos(c.route[1]),
           ax = P === T ? T[0] - v.x : P[0] - T[0],
           az = P === T ? T[1] - v.z : P[1] - T[1],
@@ -671,7 +813,7 @@ export class Life {
       }
       let a = Math.atan2(T[0] - v.x, T[1] - v.z) - v.yaw
       a = Math.atan2(Math.sin(a), Math.cos(a))
-      if (d > 9)
+      if (D > 9)
         for (const o of others)
           if (o !== v) {
             const ex = o.x - v.x,
@@ -681,10 +823,14 @@ export class Life {
               s = ex * uz - ez * ux
             if (f > 0 && f < 11 && Math.abs(s) < 1.9 && Math.abs(o.v) < 3) a -= (s < 0 ? -1 : 1) * 0.6 * (1 - f / 13)
           }
-      const stop = has || (!inCar && d < 11),
+      const stop = has || (!inCar && !c.marcha && d < 11 && !!c.ve),
         goal = stop
           ? 0
-          : (d < 14 ? Math.max(3, Math.abs(speed)) : Math.max(13 + lvl * 2.6, Math.min(34, Math.abs(speed) + 1.5))) *
+          : (D < 14
+              ? Math.max(3, sigue ? Math.abs(speed) : 5)
+              : sigue || !c.busca
+                ? Math.max(13 + lvl * 2.6, Math.min(34, Math.abs(speed) + 1.5))
+                : 9) *
             (1 - Math.min(0.7, Math.abs(a) * 0.6)),
         rev = c.stuck > 1.4
       v.step(
@@ -704,53 +850,100 @@ export class Life {
         c.stuck = 0
         c.esq = 1.6
       }
-      if (d > 230 || v.sunk) {
-        v.root.removeFromParent()
-        this.cops = this.cops.filter(q => q !== c)
-        for (const o of this.officers.filter(o => o.home === c)) o.a.dispose()
-        this.officers = this.officers.filter(o => o.home !== c)
+      const H = (c.hito ??= [v.x, v.z, 0])
+      if (Math.hypot(v.x - H[0], v.z - H[1]) > 7 || c.ve || has) c.hito = [v.x, v.z, 0]
+      else H[2] += dt
+      // atascada lejos de tu vista: la releva otra por otra calle
+      if (d > 230 || v.sunk || (H[2] > 7 && d > 28)) {
+        this.retira(c)
         continue
       }
-      if (!inCar && d < 12 && !has && Math.abs(v.v) < 3) {
-        const A = human('police', Math.random, {
-          top: 1,
-          topColor: '#1d3f8f',
-          bottom: 0,
-          bottomColor: '#16203a',
-          hat: 2,
-          hatColor: '#1d3f8f',
-          bag: 0,
-        })
+      const topan = [3, 3, 6][q] ?? 3
+      if (!has) c.bajan = 0
+      if (
+        !inCar &&
+        !c.marcha &&
+        (d < 12 || (d < 28 && (c.stuck > 1 || has))) &&
+        c.ve &&
+        c.bajan! < c.u!.gente &&
+        this.officers.length < topan &&
+        Math.abs(v.v) < 3
+      ) {
+        const A = agente(c.u!.cuerpo),
+          k = c.bajan! % 2 ? -1 : 1,
+          w = v.m.wid / 2 + 0.7,
+          r = 1 - c.bajan!++ * 0.9
         this.group.add(A.root)
-        this.officers.push({ a: A, x: v.x + v.dir[1] * 1.6, y: v.y, z: v.z - v.dir[0] * 1.6, yaw: v.yaw, home: c })
+        this.officers.push({
+          a: A,
+          x: v.x + v.dir[1] * w * k + v.dir[0] * r,
+          y: v.y,
+          z: v.z - v.dir[0] * w * k + v.dir[1] * r,
+          yaw: v.yaw,
+          home: c,
+        })
       }
-      if (inCar && d < 6.5 && Math.abs(speed) < 1.6) caught = true
+      if (inCar && d < 4.4 + v.m.len / 2 && Math.abs(speed) < 1.6 && c.ve) caught = true
     }
-    for (const o of [...this.officers]) {
+    for (const [i, o] of [...this.officers].entries()) {
       const h = o.home.v,
-        back = inCar || Math.hypot(o.x - x, o.z - z) > 45,
-        X = back ? h.x : x,
-        Z = back ? h.z : z,
-        d = Math.hypot(X - o.x, Z - o.z)
-      if (back && d < 2.2) {
+        D = Math.hypot(o.x - x, o.z - z)
+      o.ojo = (o.ojo ?? 0) - dt
+      if (o.ojo <= 0) {
+        o.ojo = 0.25
+        o.ve = ve(o.x, o.y + 1.6, o.z, Math.min(50, lejos))
+      }
+      if (o.ve) seen = true
+      const back = inCar || !!o.home.marcha || D > 45 || this.perdido > 16
+      let [X, Z] = back ? [h.x, h.z] : a0 ? [x, z] : (o.busca ?? this.ultima)
+      if (!back && a0) {
+        o.busca = undefined
+        // cercan: cada cual llega por un lado
+        if (D > 3.5) {
+          const a = (i / Math.max(1, this.officers.length)) * Math.PI * 2
+          X += Math.sin(a) * 2.6
+          Z += Math.cos(a) * 2.6
+        }
+      } else if (!back && Math.hypot(X - o.x, Z - o.z) < 1.5) {
+        const a = Math.random() * 6.28
+        o.busca = [this.ultima[0] + Math.sin(a) * 13, this.ultima[1] + Math.cos(a) * 13]
+      }
+      const d = Math.hypot(X - o.x, Z - o.z)
+      o.vuelve = back ? (o.vuelve ?? 0) + dt : 0
+      if (back && (d < h.m.wid / 2 + 1.3 || o.vuelve > 14)) {
         o.a.dispose()
         this.officers = this.officers.filter(q => q !== o)
         continue
       }
       o.yaw = Math.atan2(X - o.x, Z - o.z)
-      const s = 5.1 + lvl * 0.25,
-        q = this.map.collide(o.x + Math.sin(o.yaw) * s * dt, o.z + Math.cos(o.yaw) * s * dt, 0.3, o.y + 0.4)
-      o.x = q.x
-      o.z = q.z
+      const s = !back && !a0 && o.busca ? 2.4 : 5.1 + lvl * 0.15,
+        c = this.map.collide(o.x + Math.sin(o.yaw) * s * dt, o.z + Math.cos(o.yaw) * s * dt, 0.3, o.y + 0.4)
+      // contra una pared, cambia de rumbo
+      if (c.hit && !back && !a0 && Math.random() < dt) o.busca = [o.x + (Math.random() - 0.5) * 16, o.z + (Math.random() - 0.5) * 16]
+      o.x = c.x
+      o.z = c.z
       o.y = this.map.ground(o.x, o.z, o.y)
-      o.a.pose = 'walk'
+      o.a.pose = s > 3 ? 'run' : 'walk'
       o.a.root.position.set(o.x, o.y, o.z)
       o.a.root.rotation.y = o.yaw
       o.a.update(dt, s)
-      if (!back && d < 1.3 && Math.abs(o.y - y) < 1.6) caught = true
-      if (!back) seen = true
+      if (!inCar && D < 1.3 && Math.abs(o.y - y) < 1.6 && o.ve) caught = true
     }
-    return { seen, caught, close }
+    for (const d of this.drones) {
+      d.update(dt, a0 ? x : this.ultima[0], a0 ? z : this.ultima[1], x, y, z, noche)
+      if (d.ve) seen = true
+    }
+    const k = this.control
+    if (k) {
+      k.a.update(dt)
+      if (ve(k.x, this.map.ground(k.x, k.z, 1e4) + 1.6, k.z, 22)) seen = true
+    }
+    this.ojos = seen ? 0 : this.ojos + dt
+    if (seen) {
+      this.ultima = [x, z]
+      this.perdido = 0
+    } else this.perdido += dt
+    return { seen, caught, close, pincha: inCar && Math.abs(speed) > 2 && !!k?.pincha(x, z) }
   }
 }
 /** Tren de cercanías sobre el trazado real de la línea de Manresa. */

@@ -127,6 +127,8 @@ export default async (p, foto) => {
   ok('la piedra rebota y se para', await D(() => game.state.d.bag.pedra === 5 && game.expuesto.vuelan.some(v => v.quieto)))
   // arma de fuego: apuntar cierra la mira y el disparo da retroceso
   const retro = await D(() => {
+    // las fechorías anteriores ya habrían traído a la policía
+    game.state.d.wanted = game.state.d.heat = 0
     game.state.d.mano = 'pistola'
     pasos(5)
     game.input.pulsa = true

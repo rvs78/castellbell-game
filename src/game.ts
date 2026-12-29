@@ -95,7 +95,6 @@ export class Game {
   private slow = 0
   private radarT = 0
   private drunkT = 0
-  private seen = false
   private bellH = -1
   private lamps = [new THREE.PointLight('#ffcf8a', 0, 17, 1.4), new THREE.PointLight('#ffcf8a', 0, 17, 1.4)]
   private head = new THREE.SpotLight('#fff0cf', 0, 46, 0.55, 0.6, 1.1)
@@ -1146,10 +1145,15 @@ export class Game {
   }
   private police(dt: number) {
     const d = this.state.d
-    const c = this.life.chase(dt, Math.min(d.wanted, this.quality ? 3 : 2), this.x, this.y, this.z, !!this.car, this.car?.v ?? 0, d.wanted)
-    this.seen = c.seen
+    const c = this.life.chase(dt, d.wanted ? 3 : 0, this.x, this.y, this.z, !!this.car, this.car?.v ?? 0, d.wanted, this.quality, d.hour)
     this.audio.siren(d.wanted && c.close < 160 ? Math.max(0.1, 1 - c.close / 160) : 0)
     this.state.cool(dt, c.seen)
+    if (this.car && c.pincha) {
+      this.car.v *= 0.35
+      this.car.health = Math.min(this.car.health, 34)
+      this.audio.play('crash', 0.35)
+      this.ui.toast('Has pisado la banda de pinchos: ruedas reventadas', 'bad', 3600)
+    }
     if (c.caught && !this.inmune && this.mode !== 'busy' && d.wanted && !this.ui.open) void this.act.busted()
   }
 
@@ -1426,7 +1430,7 @@ export class Game {
     this.crowd(f)
     this.ext.openGate(this.paid && poolOpen(d.hour))
     if (this.paid && !poolOpen(d.hour)) this.paid = false
-    this.ui.status(d.money, `${WEEK[(d.day - 1) % 7]}, ${h}:${String(mm).padStart(2, '0')}`, d.wanted)
+    this.ui.status(d.money, `${WEEK[(d.day - 1) % 7]}, ${h}:${String(mm).padStart(2, '0')}`, d.wanted, this.state.escondido)
     this.ui.faltas(vigentes(d, 'choques'), vigentes(d, 'robos'))
     const R = [450, 800, 1700][this.quality]
     // a ras de suelo, una calzada a más de 600 m no llega a un píxel de alto

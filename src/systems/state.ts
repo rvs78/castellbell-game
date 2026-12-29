@@ -1,4 +1,5 @@
 /** Estado de la partida y reglas puras (sin gráficos): fáciles de probar. */
+import { AVISO, MARGEN, olvida } from './busqueda'
 import type { Copas } from './copas'
 import type { Look } from '../player/avatar'
 import { consume, desgasta } from './vital'
@@ -171,6 +172,7 @@ export class State {
   addWanted(n: number) {
     if (this.d.hitos?.includes('alcaldia')) return
     this.d.heat = Math.min(5, this.d.heat + n)
+    this.sin = Math.min(this.sin, -AVISO)
     this.d.wanted = Math.min(5, Math.max(this.d.wanted, Math.ceil(this.d.heat - 1e-6)))
   }
   /** Robo o choque: solo trae estrellas al repetirlo (ley.ts). */
@@ -183,11 +185,14 @@ export class State {
   multa(n: number) {
     this.d.fines += n
   }
-  /** Sin que te vean, la policía se olvida poco a poco de ti. */
+  /** Segundos que llevas sin que te vean; negativo mientras la policía va de camino. */ sin = 0
+  get escondido() {
+    return this.d.wanted > 0 && this.sin > MARGEN
+  }
+  /** La policía se olvida poco a poco de ti; escondido, mucho antes. */
   cool(dt: number, seen: boolean) {
-    if (!this.d.wanted || seen) return
-    this.d.heat = Math.max(0, this.d.heat - dt / 28)
-    this.d.wanted = Math.max(0, Math.ceil(this.d.heat - 1e-6)) + 0
+    if (!this.d.wanted) return
+    this.sin = olvida(this.d, dt, seen, this.sin)
     if (!this.d.wanted) perdona(this.d)
   }
   /** Multa al ser detenido: se paga en el acto o queda pendiente en el Ajuntament. */

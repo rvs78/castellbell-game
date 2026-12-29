@@ -213,14 +213,16 @@ export class UI {
       ;(g.querySelector('button:not(:disabled)') as HTMLElement).focus({ preventScroll: true })
     })
   }
-  status(money: number, clock: string, wanted: number) {
+  status(money: number, clock: string, wanted: number, escondido = false) {
     const m = $('#money'),
       t = eur(money)
     if (m.textContent !== t) m.textContent = t
     const c = $('#clock')
     if (c.textContent !== clock) c.textContent = clock
     const w = $('#wanted')
-    w.setAttribute('aria-label', `Búsqueda ${wanted} de 5`)
+    w.setAttribute('aria-label', `Búsqueda ${wanted} de 5${escondido ? ', escondido' : ''}`)
+    w.classList.toggle('oculto', escondido)
+    w.dataset.t = escondido ? 'Escondido' : ''
     w.classList.toggle('on', wanted > 0)
     ;[...w.children].forEach((e, i) => e.classList.toggle('on', i < wanted))
   }
