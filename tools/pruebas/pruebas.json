@@ -13,7 +13,7 @@
   "persecuciones": { "que": "Diez persecuciones simuladas con semilla fija", "esperado": "llegan al menos 8 de 10" },
   "rutinas": { "que": "Cuatro minutos de rutinas vecinales y dos de tráfico", "esperado": "dentroDeMuro por debajo del 3 %, atascos 0 o un episodio aislado (menos de 150)" },
   "limites": { "que": "Nadie sale del mapa y la terraza de La Cova está en la acera de enfrente", "esperado": "fuera 0, nodosFuera 0, mismaAcera 0, enCalzada 0" },
-  "rendimiento": { "que": "Llamadas de dibujo y miles de triángulos en La Cova, la plaza y la Avinguda, por grupo", "esperado": "sin errores: en q1, menos de 220 llamadas y 500 mil triángulos en La Cova y la Avinguda; la plaza, menos de 240 y 530 mil" },
+  "rendimiento": { "que": "Llamadas de dibujo y miles de triángulos en La Cova, la plaza y la Avinguda, por grupo", "esperado": "sin errores: en q1, menos de 220 llamadas y 500 mil triángulos en los tres sitios" },
   "edificios": { "que": "Índices de los edificios cercanos a un lugar (LUGAR=bonarea RADIO=45)", "esperado": "lista de edificios y si ya tienen fachada" },
   "intro": { "que": "Tema de la portada: suena con el primer toque, se puede callar y se apaga al empezar", "esperado": "true, false, true, true, sin botón; si no hay tema declarado, termina sin más" },
   "radio": { "que": "Cada canción de la lista se reproduce en la radio del coche", "esperado": "«suena» en todas; ningún «NO SUENA»" },

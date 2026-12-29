@@ -1,4 +1,5 @@
 /** Vestidor: combina la cabeza de una persona con la ropa de otra, cambia colores por zonas y ajusta altura, complexión y complementos. */
+import { aligera, entera } from './ligera'
 import * as THREE from 'three'
 import type { Avatar as Rocket } from 'rocketbox-threejs'
 import type { Look } from './avatar'
@@ -260,7 +261,7 @@ function swell(m: THREE.SkinnedMesh, k: number) {
 const keep = (g: THREE.BufferGeometry, f: (a: number, b: number, c: number) => boolean) => {
   const I = g.index!,
     o: number[] = []
-  for (let i = 0; i < I.count; i += 3) {
+  for (let i = 0; i < entera(g); i += 3) {
     const a = I.getX(i),
       b = I.getX(i + 1),
       c = I.getX(i + 2)
@@ -268,6 +269,9 @@ const keep = (g: THREE.BufferGeometry, f: (a: number, b: number, c: number) => b
   }
   const q = g.clone()
   q.setIndex(o)
+  q.userData = {}
+  q.setDrawRange(0, Infinity)
+  aligera(q)
   return q
 }
 

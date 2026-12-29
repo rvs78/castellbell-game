@@ -484,7 +484,7 @@ export class Life {
     p.y = this.map.ground(p.x, p.z, p.y)
     p.a.root.position.set(p.x, p.y, p.z)
     p.a.root.rotation.y = p.yaw
-    if (d < 70) p.a.update(dt, sp)
+    p.a.update(dt, sp)
   }
   /** Ambulancia por la red de calles hasta un herido. */
   ambulancia(x: number, z: number, llega: () => void) {
@@ -620,9 +620,7 @@ export class Life {
       v.pedalea = v.m.tipo === 'bici' && v.v > 0.5
     }
     v.place(this.map, Math.min(1, dt * 7), dt)
-    if (c.rider) {
-      if (Math.hypot(v.x - px, v.z - pz) < 80) c.rider.update(dt, v.v)
-    }
+    c.rider?.update(dt, v.v)
   }
   /** Persecución: rodean por la red de calles y rematan a la vista. */
   chase(dt: number, n: number, x: number, y: number, z: number, inCar: boolean, speed: number, lvl: number) {

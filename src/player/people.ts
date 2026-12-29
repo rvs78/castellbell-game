@@ -17,6 +17,7 @@ import { Geo, flat, nivel } from '../world/geo'
 import { monta } from './ik'
 import type { Apoyo } from '../vehicles/bikes'
 import { chapa } from '../vehicles/cars'
+import { LEJOS, aligera, eligeVersion, entera, preparaLigera } from './ligera'
 import { HUESOS, brillo, pieza } from './coraza'
 import { conMascaras, loadMedidas, tienePiezas, vestir } from './wardrobe'
 
@@ -53,9 +54,12 @@ const BASE = './people/',
   sets = new Map<ClipSkeleton, ClipSet>(),
   use = new Map<string, number>()
 export const eye = new THREE.Vector3()
+let simplificador: Promise<void> | null = null
 async function one(id: string) {
   if (pool.has(id)) return
   const a = await loadAvatar({ id, lod: 'low', baseUrl: BASE }, { castShadow: true, receiveShadow: true })
+  await (simplificador ??= preparaLigera())
+  for (const m of a.skinnedMeshes) aligera(m.geometry)
   pool.set(id, a)
 }
 /** Primero, lo imprescindible para empezar; el resto del reparto llega después, de uno en uno. */
@@ -185,6 +189,10 @@ export class Person {
   private carry: THREE.Object3D | null = null
   private off: (() => void) | null = null
   private skip = 0
+  private lejos = false
+  private mano: THREE.Object3D | null = null
+  /** Pelo y pestañas de quien lleva casco: de lejos no se ven. */
+  private bajoCasco: THREE.Mesh[] = []
   private v = new THREE.Vector3()
   private base = Q()
   private trash: { dispose(): void }[] = []
@@ -244,6 +252,9 @@ export class Person {
         b => w.get(b) ?? world(b),
       )
     }
+    this.root.traverse(o => {
+      if ((o as THREE.SkinnedMesh).isSkinnedMesh) eligeVersion(o as THREE.SkinnedMesh, () => this.lejos, this.hero)
+    })
     const p = this.bones.get('Pelvis')!
     this.hip = p.getWorldPosition(this.v).y / scale
     this.hipY = p.position.y
@@ -260,6 +271,8 @@ export class Person {
   casco(t: 'moto' | 'bici' | null, color: string) {
     this.casq?.removeFromParent()
     this.casq = null
+    for (const m of this.bajoCasco) m.visible = true
+    this.bajoCasco = []
     const b = this.bones.get('Head')
     if (!b || !t) return
     const k = t + color
@@ -301,6 +314,7 @@ export class Person {
     m.quaternion.copy(w).invert()
     m.castShadow = true
     b.add(m)
+    if (!this.hero) this.bajoCasco = this.a.skinnedMeshes.filter(q => q.visible && /opacity/.test((q.material as THREE.Material).name))
   }
   private placas: THREE.Mesh[] = []
   /** Armadura completa, pieza a pieza, sobre los huesos. */
@@ -348,6 +362,7 @@ export class Person {
     const act = this.an.play(c, { fade, inPlace: true, loop: true })
     if (!['walk', 'wave', 'knock_door'].includes(name)) act.time = this.rnd() * c.duration
     const h = name === 'drink' ? cup() : name === 'phone_text' ? phone() : null
+    this.mano = h
     if (h) this.off = attachToHand(this.a, h, 'right', name === 'drink' ? 'cup' : 'phone_screen')
   }
   private rnd() {
@@ -357,13 +372,16 @@ export class Person {
     this.t += dt
     const e = this.root.matrixWorld.elements,
       d = Math.hypot(e[12] - eye.x, e[14] - eye.z)
+    const L = LEJOS[nivel.q]
+    this.lejos = !this.hero && d > (this.lejos ? L - 3 : L)
+    if (this.mano) this.mano.visible = d < 40
+    for (const m of this.bajoCasco) m.visible = d < 50
     this.skip += dt
-    if (!this.hero && d > 28 && this.skip < (d > 55 ? 0.09 : 0.045)) return
+    if (!this.hero && d > 28 && this.skip < (d > 80 ? 0.2 : d > 55 ? 0.09 : 0.045)) return
     dt = this.skip
     this.skip = 0
     const near = this.hero || d < 26
-    for (const m of this.a.skinnedMeshes)
-      m.castShadow = near && (this.hero || nivel.q > 1 || (m.geometry.index ?? m.geometry.attributes.position).count > 1800)
+    for (const m of this.a.skinnedMeshes) m.castShadow = near && (this.hero || nivel.q > 1 || entera(m.geometry) > 1800)
     let p = this.pose
     if (p === 'walk' && speed > 2.35) p = 'run'
     if (!this.apoyo && this.montado) {

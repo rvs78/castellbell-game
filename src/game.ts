@@ -1066,7 +1066,9 @@ export class Game {
         nuevo ||= on
         v.detalle(on)
       }
-      v.aleja(d > [28, 30, 120][this.quality])
+      // parado y con las ruedas rectas, el coche fundido en una pieza es idéntico: en un atasco ahorra tres llamadas por coche
+      const quieto = !v.m.two && Math.abs(v.v) < 0.1 && Math.abs(v.steer) < 0.05
+      v.aleja(d > (quieto && this.quality < 2 ? 8 : [28, 30, 120][this.quality]))
       v.proyecta(d < [0, 27, 80][this.quality], this.quality > 1)
       if (d < 220) v.alumbra(night.value)
     })

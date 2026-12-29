@@ -605,7 +605,7 @@
   {
    "id": "REN-04",
    "titulo": "Plaça de Barcelona dentro del presupuesto con atasco",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "rendimiento",
    "prioridad": "media",
    "que": "En calidad media y con atasco, unas 232 llamadas y 522.000 triángulos frente a 220 y 500.000. Lo que queda son personas (unos 5.000 triángulos y tres mallas cada una, también las que van en moto), motos aparcadas lejos (unos 3.000) y la sombra del coche detallado (13.400). REN-02 puede bastar.",
@@ -625,12 +625,13 @@
    "dependeDe": [
     "REN-02"
    ],
-   "flujo": "agentes/flujos/rendimiento.md"
+   "flujo": "agentes/flujos/rendimiento.md",
+   "nota": "Seis medidas seguidas en media: 186-217 llamadas y 426.000-456.000 triángulos. Sin tope propio. El margen de llamadas es corto con mucho atasco."
   },
   {
    "id": "REN-02",
    "titulo": "Segundo nivel de detalle para personas lejanas",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "rendimiento",
    "prioridad": "media",
    "que": "Mallas reducidas o carteles a partir de unos 25 m. Las personas actuales vienen de tools/people/strip.mjs.",
@@ -646,7 +647,8 @@
     "rendimiento",
     "rutinas"
    ],
-   "dependeDe": []
+   "dependeDe": [],
+   "nota": "Con 14-17 personas a la vista en media, el peor caso fue de 206 llamadas y 476.000 triángulos. Versión sencilla calculada al cargar cada personaje (src/player/ligera.ts), sin modelos nuevos. De paso, los vecinos a más de 70 m ya no quedan con los brazos en cruz."
   },
   {
    "id": "REN-03",

@@ -37,7 +37,7 @@ const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1
 export class Terrain {
   group = new THREE.Group()
   private chunks: { i: number; j: number; x: number; z: number; lod: number; m: THREE.Mesh; g: (THREE.BufferGeometry | null)[] }[] = []
-  /** Las losetas lejanas se dibujan juntas en bloques de 4 × 4 o de 2 × 2: una llamada por bloque. Los grandes, a media resolución y solo donde ya no se dibujan calles ni casas. */
+  /** Las losetas lejanas se dibujan juntas en bloques de 4 × 4 o de 2 × 2: una llamada por bloque. Donde ya no se dibujan calles ni casas, a media resolución. */
   private bloques: { m: THREE.Mesh; c: Terrain['chunks']; min: number }[] = []
   constructor(private map: WorldMap) {
     for (let j = 0; j < map.nz / N; j++)
@@ -48,16 +48,20 @@ export class Terrain {
         this.group.add(m)
         this.chunks.push({ i, j, x: map.x0 + (i + 0.5) * N * 4, z: map.z0 + (j + 0.5) * N * 4, lod: 4, m, g: [null, null, m.geometry] })
       }
-    for (const k of [4, 2])
+    for (const [k, st, min] of [
+      [4, 8, 900],
+      [4, 4, 0],
+      [2, 4, 0],
+    ])
       for (let j = 0; (j + 1) * k * N <= map.nz; j++)
         for (let i = 0; (i + 1) * k * N <= map.nx; i++) {
-          const m = new THREE.Mesh(this.geo(i, j, k === 4 ? 8 : 4, N * k), mat)
+          const m = new THREE.Mesh(this.geo(i, j, st, N * k), mat)
           m.receiveShadow = true
           m.matrixAutoUpdate = false
           this.group.add(m)
           this.bloques.push({
             m,
-            min: k === 4 ? 900 : 0,
+            min,
             c: this.chunks.filter(c => Math.floor(c.i / k) === i && Math.floor(c.j / k) === j),
           })
         }

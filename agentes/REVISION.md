@@ -43,6 +43,6 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 
 ## En qué fijarse
 1. **Límites de `AGENTS.md`:** nadie muere, a los niños no se les hiere, ningún negocio vende armas, no hay logotipos ni datos personales.
-2. **Rendimiento:** la calidad media cumple 220 llamadas y 500.000 triángulos en La Cova y l'Avinguda. En la plaça de Barcelona, con atasco, llega a unas 232 y 522.000 (`REN-04`). La prueba `rendimiento` falla si algo empeora.
+2. **Rendimiento:** la calidad media cumple 220 llamadas y 500.000 triángulos en La Cova, l'Avinguda y la plaça de Barcelona con atasco. En la plaza el margen de llamadas es corto (186-217 según el tráfico). La prueba `rendimiento` falla si algo empeora.
 3. **Partidas antiguas:** los campos nuevos de `Save` son opcionales; comprueba que una partida guardada sigue abriendo.
 4. **Formato:** todo el código sigue Prettier (`npm run formato`). Para que `git blame` se salte ese cambio: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.

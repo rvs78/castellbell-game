@@ -1,8 +1,6 @@
 // Coste de dibujo por calidad y por grupo. Falla si la calidad media, la de los móviles, se sale del presupuesto.
 import { start } from './lib.mjs'
 const PRESUPUESTO = [220, 500]
-/** La plaza aún lo supera con atasco (REN-04): este tope solo impide que empeore. */
-const TOPE = { plaza: [240, 530] }
 /** [nombre, x, z, hacia x, hacia z] */
 const SITIOS = [
   ['lacova', null],
@@ -61,7 +59,7 @@ export default async (p, foto) => {
               nota =
                 i =>
                 (...a) => {
-                  if (i) antes[1].apply(m, a)
+                  antes[i].apply(m, a)
                   const s = (suma[g] ??= [0, 0, 0])
                   s[i] += n() / 1000
                   s[2]++
@@ -97,7 +95,7 @@ export default async (p, foto) => {
         for (const [k, [a, b, n]] of Object.entries(r.suma).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]))
           if (a + b > 3)
             console.log(`   ${k.padEnd(20)} imagen ${a.toFixed(0).padStart(4)}  sombra ${b.toFixed(0).padStart(4)}  llamadas ${n}`)
-        if (c > (TOPE[s[0]] ?? PRESUPUESTO)[0] || t > (TOPE[s[0]] ?? PRESUPUESTO)[1]) mal.push(`${s[0]}: ${c} llamadas y ${t} mil`)
+        if (c > PRESUPUESTO[0] || t > PRESUPUESTO[1]) mal.push(`${s[0]}: ${c} llamadas y ${t} mil`)
         await foto(s[0])
       }
     }

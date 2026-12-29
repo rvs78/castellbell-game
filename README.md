@@ -50,7 +50,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - `src/vehicles/bikes.ts`: motos, bicicletas y patinete (medidas, piezas y puntos de apoyo); `src/player/ik.ts` coloca manos y pies sobre ellos..
 - `public/music/`: canciones de la radio; instrucciones en `LEEME.md`.
 - `tools/bake-map/`: generación del mapa a partir de datos abiertos.
-- `src/player/people.ts`: personas realistas, reparto y poses propias.
+- `src/player/people.ts`: personas realistas, reparto y poses propias. `ligera.ts`: su versión sencilla para verlas de lejos.
 - `src/player/wardrobe.ts` y `creator.ts`: vestidor (cabeza, ropa, colores, complexión y complementos) y su pantalla.
 - `src/places/fachada.ts`: piezas para componer fachadas y rótulos; `suelo.ts`: suelo, señales y mobiliario comunes.
 - `src/places/calles/`: un archivo por calle modelada a mano; `borras.ts` las monta. `piscina.ts`: la piscina; `ajustes.ts` corrige el mapa base.
