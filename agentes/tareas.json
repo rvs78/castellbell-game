@@ -621,6 +621,7 @@
  "dependeDe": [
   "FAC-01"
  ],
+"necesitaDelAutor": "El número de la casa que hace esquina con la primera travesía después del 78 y qué comercios siguen abiertos",
  "flujo": "agentes/flujos/fachada.md"
 },
   {
