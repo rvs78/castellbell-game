@@ -29,7 +29,10 @@ const mat = surfaceMaterial({
   if(w.z>.01){c+=w.z*lay(p,9,3.,1.,T,B);b+=w.z*gBump;ro+=w.z*gRough;}
   if(w.w>.01){c+=w.w*lay(p,5,1.5,1.3,T,B)*.92;b+=w.w*gBump;ro+=w.w*gRough;}
   if(rk>.01){vec2 q=abs(N.x)>abs(N.z)?vec2(vWp.z,vWp.y):vec2(vWp.x,vWp.y);if(N.y>.75)q=p;c+=rk*lay(q,8,9.,1.6,T,B);b+=rk*gBump;ro+=rk*gRough;}
-  c/=sum;gBump=b/sum;gRough=ro/sum; diffuseColor.rgb=tint*mix(c,vec3(1.),smoothstep(300.,1400.,ds)*.6)*mc;`,
+  c/=sum;gBump=b/sum;gRough=ro/sum;
+  // tierra irregular: calvas secas y zonas húmedas; se apaga antes de que se vea la repetición. En calidad media vale la mancha ya leída
+  if(uDet>.5&&ds<110.){float r=uDet>1.5?texture(uRui,p*.06).r:clamp(.5+n*.7,0.,1.),k=1.-smoothstep(45.,110.,ds),d=smoothstep(.5,.8,r),h=smoothstep(.45,.18,r);c*=mix(vec3(1.),mix(vec3(1.),vec3(1.14,1.08,.96),d*(1.-vC.w))*(1.-(.26-.12*vC.w)*h),k);gRough=clamp(gRough+(.1*d-.14*h)*k,.3,1.);grano(p*.9,.9-.4*vC.w,T,B);}
+  diffuseColor.rgb=tint*mix(c,vec3(1.),smoothstep(300.,1400.,ds)*.6)*mc;`,
 })
 const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
 

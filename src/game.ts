@@ -35,7 +35,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Post } from './world/post'
 import { Grass, Balconies } from './world/detail'
 import { SombraLejana } from './world/lejos'
-import { surf, loadSurfaces, luzRebotada, vitrina } from './world/surface'
+import { surf, loadSurfaces, cotaSuelo, luzRebotada, vitrina } from './world/surface'
 import { abierto } from './systems/horario'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
 import { Fireworks } from './world/fireworks'
@@ -142,6 +142,7 @@ export class Game {
     await pause()
     this.terrain = new Terrain(m)
     this.ext = new Exterior(m)
+    cotaSuelo(m)
     progress(0.5, 'Construyendo las casas…')
     await pause()
     const { root: town, balconies } = buildTown(
@@ -201,7 +202,7 @@ export class Game {
     this.quality = q
     this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q]))
     this.sky.sun.castShadow = q > 0
-    surf.uDet.value = q > 0 ? 1 : 0
+    surf.uDet.value = q
     nivel.q = q
     const sh = this.sky.sun.shadow
     sh.normalBias = q > 1 ? 0.028 : 0.05

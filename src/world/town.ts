@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { WorldMap, rnd, Road } from './map'
 import { Geo } from './geo'
-import { surfaceMaterial, solid, L } from './surface'
+import { surfaceMaterial, solid, L, ALTO_V, ALTO_F } from './surface'
 import { MUROS } from '../places/calles/comun'
 
 export const night = { value: 0 }
@@ -13,11 +13,11 @@ const ROOF = ['#b5623f', '#a9573a', '#c07148', '#9c5238'].map(c => new THREE.Col
 const FLAT = ['#b9a48c', '#a8553b', '#c8bda9'].map(c => new THREE.Color(c))
 
 export const facade = surfaceMaterial({
-  attrs: 'attribute vec3 aw; attribute vec4 fuv; flat varying vec3 vAw; varying vec2 vF; flat varying vec2 vM;',
-  vars: 'vAw=aw; vF=fuv.xy; vM=fuv.zw;',
+  attrs: 'attribute vec3 aw; attribute vec4 fuv; flat varying vec3 vAw; varying vec2 vF; flat varying vec2 vM;' + ALTO_V,
+  vars: 'vAw=aw; vF=fuv.xy; vM=fuv.zw; vAlto=alto(vWp,vWn);',
   uniforms: { uNight: night },
   // aw.x: tipo (0 pared ciega, 1 vivienda, 2 nave, 3 teja, 4 azotea); aw.y: semilla; aw.z: plantas; fuv.zw: ancho de tramo y alto de planta en metros
-  head: `flat varying vec3 vAw; varying vec2 vF; flat varying vec2 vM; uniform float uNight;
+  head: `${ALTO_F} flat varying vec3 vAw; varying vec2 vF; flat varying vec2 vM; uniform float uNight;
   vec3 slats(float y,float step,vec3 c,float fade){float t=fract(y/step);gBump=mix(gBump,vec3(0.,(t-.5)*1.1,0.),fade);return c*mix(1.,.62+.5*smoothstep(0.,.35,t),fade);}
   float sh(vec2 q,vec2 r){vec2 e=r-abs(q);return .45+.55*smoothstep(0.,.32,min(e.x,min(e.y,r.y-q.y)));}`,
   body: `
@@ -33,6 +33,9 @@ export const facade = surfaceMaterial({
     float gr=texture(uCol,vec3(vec2(p.x*.55,p.y*.045)+sd,9.)).g/.3111; base*=mix(1.,clamp(gr,.6,1.1),.35);
     if(ty==1&&l==0&&fract(sd*17.7)>.45){float z=smoothstep(.02,-.02,zoc-.95);base=mix(base,vec3(.46,.42,.37)*tx(p/2.,10),z*.85);}
     base*=1.-.32*smoothstep(1.1,0.,zoc)*(.5+.5*gr); base*=1.-.22*smoothstep(.5,0.,(vAw.z-vF.y)*vM.y);
+    float ru=.5; if(uDet>.5){if(uDet>1.5||vAlto<1.7)ru=texture(uRui,p*.19+sd).r;base=bajos(base,vAlto,ru);
+      // chorretones bajo el alero: largos donde la veta es oscura
+      float al=(vAw.z-vF.y)*vM.y,ch=smoothstep(.25+2.4*(1.-clamp(gr,0.,1.)),0.,al);base*=1.-ch*vec3(.24,.25,.27);gRough=mix(gRough,1.,ch*.6);grano(p*1.1,l==0?.6:.8,T,B);}
     if((ty==1||ty==2)&&vF.y>0.){
       vec2 id=floor(vF),m=fract(vF)*vM,w=max(fwidth(vF*vM)*.6,vec2(.002)); float fade=clamp(1.5-max(w.x,w.y)*6.,0.,1.),s=h21(id+floor(sd*97.)),cx=vM.x*.5;
       float k=floor(fract(sd*13.7)*5.); vec3 wood=k<1.?vec3(.045,.12,.075):k<2.?vec3(.16,.075,.035):k<3.?vec3(.52,.50,.46):k<4.?vec3(.30,.17,.08):vec3(.22,.24,.26);
@@ -43,7 +46,9 @@ export const facade = surfaceMaterial({
       else{r=vec2(.52+.08*fract(sd*5.),.68);c=vec2(cx,1.62);}
       // recerco y alféizar
       float fr=bx(m,c+vec2(0.,gf||bal?.06:0.),r+vec2(.13,gf||bal?.07:.13),w); if(ty==1&&fract(sd*23.)>.4)base=mix(base,mix(tint*1.2+.05,vec3(.62,.58,.5),fract(sd*3.))*mix(1.,mc,.5),fr*fade*(shop&&gf?0.:1.));
-      if(ty==1&&!gf&&!bal){float si=bx(m,vec2(c.x,c.y-r.y-.05),vec2(r.x+.12,.045),w);base=mix(base,vec3(.55,.51,.45),si*fade);base*=1.-.35*fade*bx(m,vec2(c.x,c.y-r.y-.17),vec2(r.x+.1,.07),w+.03);}
+      if(ty==1&&!gf&&!bal){float si=bx(m,vec2(c.x,c.y-r.y-.05),vec2(r.x+.12,.045),w);base=mix(base,vec3(.55,.51,.45),si*fade);base*=1.-.35*fade*bx(m,vec2(c.x,c.y-r.y-.17),vec2(r.x+.1,.07),w+.03);
+        // lavado del alféizar, más marcado en las esquinas
+        if(uDet>.5){float by=c.y-r.y-.1-m.y,bw=abs(m.x-c.x);base*=1.-step(0.,by)*smoothstep(.35+.9*ru,0.,by)*smoothstep(r.x+.16,r.x+.02,bw)*(.35+.65*smoothstep(.1,r.x,bw))*vec3(.26,.27,.29);}}
       float op=shop&&gf?0.:bx(m,c,r,w); vec2 q=m-c; vec3 inn=base; vec3 bump0=gBump; float ro=gRough,me=0.; vec3 em=vec3(0.);
       if(op>.001){
         vec2 h=q-Vt.xy/Vt.z*dp; vec2 a=abs(h)-r; float occ=sh(h,r);
@@ -322,11 +327,22 @@ const roadMaterial = () =>
   else if(vR.w>.5){
     c*=lay(p,4,3.4,.8,T,B)*mix(.72,1.12,smoothstep(.75,1.2,mc)); // parches y desgaste
     float ru=exp(-pow((abs(abs(x)-hw*.5)-.75)*2.2,2.));c*=1.-.13*ru; gRough=clamp(gRough-.08*ru,.3,1.);
-    float cr=texture(uCol,vec3(p*.11,8.)).g/.2832; c*=1.-.35*smoothstep(.62,.5,cr)*step(.5,uDet);
-    float ed=hw-abs(x); vec3 kerb=vec3(.50,.48,.44)*tx(p/1.5,10)*(1.-.5*ln(fract(vR.y)-.5,.012));
+    vec4 r=uDet>.5?texture(uRui,p*.085):vec4(.5,.5,0.,.5); // en calidad media esta lectura sustituye a la de la roca
+    float cr=uDet>.5&&uDet<1.5?.45+r.r*1.1:texture(uCol,vec3(p*.11,8.)).g/.2832; c*=1.-.35*smoothstep(.62,.5,cr)*step(1.5,uDet);
+    float ed=hw-abs(x);
+    if(uDet>.5){
+      // zanjas tapadas: un rectángulo de asfalto más nuevo en uno de cada cuatro tramos de 11 m, con la junta sellada
+      float tr=vR.y/11.,id=floor(tr),s=h21(vec2(id,floor(vR.z*7.+.37))); vec2 q=vec2(x-(s*4.-.5)*hw*.9,(tr-id-.5)*11.),t=vec2(.55+s*2.2,1.+s*12.),w=max(fwidth(vec2(x,vR.y)),vec2(.015));
+      if(s<.25){float z=bx(q,vec2(0.),t,w)*step(.6,ed),j=bx(q,vec2(0.),t+.05,w)*step(.6,ed)-z;c*=1.-.24*z-.45*max(j,0.);gRough=mix(gRough,gRough*.8,z);}
+      float mo=smoothstep(.52,.8,r.r);c*=1.-.2*mo;gRough=mix(gRough,gRough*.72,mo);
+      c*=1.-.45*smoothstep(.45,.9,r.b)*smoothstep(.5,.7,1.-r.r);
+      float po=smoothstep(.35+1.1*r.r,.3,ed);c=mix(c,vec3(.30,.27,.22),po*.38);gRough=mix(gRough,1.,po);
+      grano(p*1.3,.8,T,B);
+    }
+    vec3 kerb=vec3(.50,.48,.44)*tx(p/1.5,10)*(1.-.5*ln(fract(vR.y)-.5,.012));
     if(vR.w<1.5){float k=smoothstep(.40,.37,ed);c=mix(c,kerb,k);c*=1.-.45*smoothstep(.12,0.,abs(ed-.42));}
     if(vR.w>1.5){float wr=smoothstep(.62,.95,cr*.6+mc*.4)*.75+.12;c=mix(c,vec3(.78),max(ln(abs(x)-hw+.35,.06),ln(x,.06)*step(.5,fract(vR.y/9.)))*wr);}
-  }else c*=lay(p,9,2.8,1.2,T,B)*mc;
+  }else{c*=lay(p,9,2.8,1.2,T,B)*mc;if(uDet>.5){float r=texture(uRui,p*.06).r,h=smoothstep(.5,.2,r);c*=mix(vec3(1.),vec3(1.12,1.07,.97),smoothstep(.5,.8,r))*(1.-.24*h);gRough=clamp(gRough-.14*h,.3,1.);grano(p*.9,.9,T,B);}}
   diffuseColor.rgb=c;`,
   })
 export function buildRoads(map: WorldMap) {
