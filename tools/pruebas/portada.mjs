@@ -1,4 +1,6 @@
+import { comprueba } from './lib.mjs'
 export default async (p, shot) => {
+  const { ok, fin } = comprueba()
   const w = ms => p.waitForTimeout(ms),
     bad = []
   p.on('response', r => r.status() >= 400 && bad.push(r.status() + ' ' + r.url()))
@@ -12,5 +14,7 @@ export default async (p, shot) => {
   await p.evaluate(() => document.querySelector('#maker .big').click())
   await w(6000)
   await shot('calle')
-  console.log('errores http', bad.length, bad.slice(0, 5).join(' '))
+  ok('sin errores http', !bad.length, bad.slice(0, 5).join(' '))
+  ok('sale a la calle', await p.evaluate(() => !document.querySelector('#hud').hidden && !document.querySelector('#maker')?.offsetParent))
+  fin()
 }

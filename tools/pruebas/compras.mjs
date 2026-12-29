@@ -1,15 +1,16 @@
-import { start, go } from './lib.mjs'
+import { comprueba, start, go } from './lib.mjs'
 const card = async (p, i) => {
   console.log('  carta:', (await p.$$eval('#sheet:not([hidden]) .opt', e => e.map(q => q.textContent))).join(' | '))
   await p.locator('.opt').nth(i).click()
   await p.waitForTimeout(500)
 }
 export default async (p, shot) => {
+  const { ok, fin } = comprueba()
   await start(p)
   const M = () =>
     p
-      .evaluate(() => JSON.stringify({ m: game.state.d.money, bolsa: game.state.d.bag, fuel: game.car && +game.car.fuel.toFixed(0) }))
-      .then(console.log)
+      .evaluate(() => ({ m: game.state.d.money, bolsa: Object.keys(game.state.d.bag).length, fuel: game.car && +game.car.fuel.toFixed(0) }))
+      .then(q => (console.log(JSON.stringify(q)), q))
   await go(p, () => {
     game.state.d.money = 200
     at('bonarea', 1.5)
@@ -32,7 +33,9 @@ export default async (p, shot) => {
   await p.click('#act')
   await p.waitForTimeout(400)
   await card(p, 0)
-  await M()
+  const pagado = await M()
+  ok('paga en la caja', pagado.m < 200, pagado.m)
+  ok('se lleva la compra', pagado.bolsa > 0)
   await p.waitForTimeout(500)
   await go(p, () => {
     game.z = game.room.d / 2 - 0.8
@@ -60,6 +63,9 @@ export default async (p, shot) => {
   await p.waitForTimeout(500)
   await card(p, 0)
   await p.waitForTimeout(500)
-  await M()
+  const lleno = await M()
+  ok('llena el depósito', lleno.fuel >= 59, lleno.fuel)
+  ok('paga la gasolina', lleno.m < pagado.m, lleno.m)
   await shot('gasolina')
+  fin()
 }

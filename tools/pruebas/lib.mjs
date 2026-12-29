@@ -69,3 +69,16 @@ export const ligero = async (p, foto) => {
     })
   }
 }
+/** Anota comprobaciones: `ok` escribe el resultado y `fin`, al acabar la prueba, falla si alguna no se cumple. */
+export const comprueba = () => {
+  const mal = []
+  return {
+    ok: (nombre, v, dato = '') => {
+      console.log(nombre, !!v, dato)
+      if (!v) mal.push(`${nombre} ${dato}`.trim())
+    },
+    fin: () => {
+      if (mal.length) throw new Error(mal.join(' | '))
+    },
+  }
+}

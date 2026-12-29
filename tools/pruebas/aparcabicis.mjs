@@ -1,11 +1,12 @@
-import { start } from './lib.mjs'
+import { comprueba, start } from './lib.mjs'
 export default async (p, shot) => {
+  const { ok, fin } = comprueba()
   await start(p)
   const w = ms => p.waitForTimeout(ms)
   await p.evaluate(() => {
     document.querySelector('#debug').style.display = 'none'
   })
-  console.log(
+  const lista = JSON.parse(
     await p.evaluate(() => {
       const o = {}
       for (const s of game.life.slots)
@@ -15,6 +16,12 @@ export default async (p, shot) => {
           )
       return JSON.stringify(o)
     }),
+  )
+  console.log(JSON.stringify(lista))
+  ok('diez lugares', Object.keys(lista).length === 10, Object.keys(lista).length)
+  ok(
+    'ninguna dentro de una pared',
+    await p.evaluate(() => !game.life.slots.some(s => s.dos && game.map.blocked(s.x, s.z, 0.2, game.map.ground(s.x, s.z, 1e4) + 0.4))),
   )
   for (const id of ['piscina', 'renfe', 'taller']) {
     await p.evaluate(id => {
@@ -26,7 +33,7 @@ export default async (p, shot) => {
     await w(1500)
     await shot(id)
   }
-  console.log(
+  const circulan = JSON.parse(
     await p.evaluate(() => {
       at('jackpot', 5)
       let n = {}
@@ -49,4 +56,6 @@ export default async (p, shot) => {
   )
   await w(250)
   await shot('trafico')
+  ok('circulan motos o bicis', Object.keys(circulan).length > 0, Object.keys(circulan).join(' '))
+  fin()
 }

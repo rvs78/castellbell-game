@@ -1,5 +1,6 @@
-import { start, go } from './lib.mjs'
+import { comprueba, start, go } from './lib.mjs'
 export default async (p, shot) => {
+  const { ok, fin } = comprueba()
   await start(p)
   const w = ms => p.waitForTimeout(ms)
   await p.evaluate(() => {
@@ -10,6 +11,7 @@ export default async (p, shot) => {
   await shot('fuera')
   await p.evaluate(() => game.vista())
   await w(2000)
+  ok('se ve desde dentro', await p.evaluate(() => game.dentro))
   await shot('dentro')
   await p.evaluate(() => {
     document.querySelector('#rDial').click()
@@ -26,19 +28,25 @@ export default async (p, shot) => {
     game.vista()
     game.input.gas = 1
   })
-  await w(1800)
+  // se mide al coger velocidad: después puede tocar algo aparcado detrás
+  const atras = await p
+    .waitForFunction(() => game.car.v < -0.5)
+    .then(
+      () => true,
+      () => false,
+    )
   await shot('atras')
-  console.log(
-    await p.evaluate(() => {
-      const v = game.car.v
-      game.input.gas = 0
-      return 'v ' + v.toFixed(2) + ' ' + game.audio.sesion
-    }),
-  )
+  const sesion = await p.evaluate(() => {
+    game.input.gas = 0
+    return game.audio.sesion
+  })
+  ok('va marcha atrás', atras)
+  ok('la radio tiene emisora', sesion !== undefined, sesion)
   await p.evaluate(() => {
     game.exitCar(true)
     tp(-586, -836, -0.7)
   })
   await w(2500)
   await shot('ferrari')
+  fin()
 }

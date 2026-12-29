@@ -1,5 +1,6 @@
-import { start } from './lib.mjs'
+import { comprueba, start } from './lib.mjs'
 export default async (p, shot) => {
+  const { ok, fin } = comprueba()
   await start(p)
   const w = ms => p.waitForTimeout(ms),
     ids = (process.env.IDS ?? 'vespa,mtb,patin').split(',')
@@ -51,6 +52,7 @@ export default async (p, shot) => {
     }, id)
     await w(700)
     await shot(id + 'a')
+    ok(id + ': va montado', await p.evaluate(() => !!game.car?.m.two && !!game.me.apoyo))
     await p.evaluate(() => {
       game.camera = window.cm
       game.vista()
@@ -63,4 +65,5 @@ export default async (p, shot) => {
       game.step = window.st
     })
   }
+  fin()
 }

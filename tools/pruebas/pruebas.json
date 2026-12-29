@@ -13,7 +13,7 @@
   "aparcabicis": { "que": "Motos y bicis aparcadas en diez lugares, y en circulación", "esperado": "diez lugares en la lista; ninguna bici dentro de una pared" },
   "compras": { "que": "bonÀrea por dentro, cobro y gasolinera", "esperado": "el dinero baja y el depósito sube a 60" },
   "policia": { "que": "Persecución corta hasta la multa", "esperado": "carta «Alto, Guàrdia Municipal», dinero 100 menos la multa, busqueda 0 y multas 50" },
-  "persecuciones": { "que": "Diez persecuciones simuladas con semilla fija", "esperado": "llegan al menos 8 de 10" },
+  "persecuciones": { "que": "Diez persecuciones simuladas con semilla fija", "esperado": "llegan 9 de 10 o más" },
   "rutinas": { "que": "Cuatro minutos de rutinas vecinales y dos de tráfico", "esperado": "dentroDeMuro por debajo del 3 %, atascos 0 o un episodio aislado (menos de 150)" },
   "limites": { "que": "Nadie sale del mapa y la terraza de La Cova está en la acera de enfrente", "esperado": "fuera 0, nodosFuera 0, mismaAcera 0, enCalzada 0" },
   "rendimiento": { "que": "Llamadas de dibujo y miles de triángulos en La Cova, la plaza y la Avinguda, por grupo", "esperado": "sin errores: en q1, menos de 220 llamadas y 500 mil triángulos en los tres sitios" },

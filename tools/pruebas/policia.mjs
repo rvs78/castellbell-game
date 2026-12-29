@@ -1,5 +1,6 @@
-import { start, go } from './lib.mjs'
+import { comprueba, start, go } from './lib.mjs'
 export default async (p, shot) => {
+  const { ok, fin } = comprueba()
   await start(p)
   await p.evaluate(() => {
     game.r0 = game.post.render
@@ -48,14 +49,14 @@ export default async (p, shot) => {
   })
   await p.waitForTimeout(900)
   await shot('detenido')
-  console.log(
-    'carta:',
-    await p.textContent('#sheet h2'),
-    (await p.$$eval('#sheet:not([hidden]) .opt', e => e.map(q => q.textContent))).join(' | '),
-  )
+  const titulo = await p.textContent('#sheet h2')
+  ok('lo detienen', titulo === 'Alto, Guàrdia Municipal', titulo)
+  console.log((await p.$$eval('#sheet:not([hidden]) .opt', e => e.map(q => q.textContent))).join(' | '))
   await p.locator('.opt').first().click()
   await p.waitForTimeout(1500)
-  console.log(
-    await p.evaluate(() => JSON.stringify({ dinero: game.state.d.money, busqueda: game.state.d.wanted, multas: game.state.d.fines })),
-  )
+  const d = await p.evaluate(() => ({ dinero: game.state.d.money, busqueda: game.state.d.wanted, multas: game.state.d.fines }))
+  console.log(JSON.stringify(d))
+  ok('paga la multa', d.dinero < 100)
+  ok('deja de buscarlo', d.busqueda === 0)
+  fin()
 }

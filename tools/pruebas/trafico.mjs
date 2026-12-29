@@ -1,5 +1,6 @@
-import { start } from './lib.mjs'
+import { comprueba, start } from './lib.mjs'
 export default async (p, shot) => {
+  const { ok, fin } = comprueba()
   await start(p)
   const w = ms => p.waitForTimeout(ms)
   await p.evaluate(() => {
@@ -27,14 +28,9 @@ export default async (p, shot) => {
   })
   await w(700)
   await shot('trafico')
-  console.log(
-    await p.evaluate(() =>
-      game.life
-        .all()
-        .map(v => v.m.id)
-        .join(),
-    ),
-  )
+  const ids = await p.evaluate(() => game.life.all().map(v => v.m.id))
+  ok('hay modelos variados', new Set(ids).size >= 5, ids.join())
+  ok('hay coches en marcha', await p.evaluate(() => game.life.cars.some(c => c.v.v > 1)))
   await p.evaluate(() => {
     at('lacova', 6)
     game.enterCar(game.mine)
@@ -49,4 +45,5 @@ export default async (p, shot) => {
   })
   await w(1200)
   await shot('retro')
+  fin()
 }

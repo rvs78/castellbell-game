@@ -2,7 +2,7 @@ import { start } from './lib.mjs'
 // simula 4 minutos de rutinas y mide atascos, paredes atravesadas y ciclos completos
 export default async p => {
   await start(p)
-  console.log(
+  const r = JSON.parse(
     await p.evaluate(() => {
       const g = game,
         L = g.life,
@@ -58,4 +58,10 @@ export default async p => {
       return JSON.stringify(r)
     }),
   )
+  console.log(JSON.stringify(r))
+  const mal = Object.entries(r)
+    .filter(([, q]) => q?.dentroDeMuro && (parseFloat(q.dentroDeMuro) >= 3 || !q.ciclos))
+    .map(([k, q]) => `${k}: ${q.ciclos} ciclos, ${q.dentroDeMuro} dentro de muros`)
+  if (r.atascos >= 150) mal.push(`atascos ${r.atascos}`)
+  if (mal.length) throw new Error(mal.join(' | '))
 }

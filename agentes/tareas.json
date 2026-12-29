@@ -523,7 +523,7 @@
   {
    "id": "BASE-03",
    "titulo": "Convertir las pruebas de juego en comprobaciones automáticas",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "base",
    "prioridad": "media",
    "que": "Varios guiones de tools/pruebas solo imprimen datos y capturas, y alguien debe leer el campo «esperado» de pruebas.json. Hacer que cada guion lance un error si el resultado no se cumple.",
@@ -540,7 +540,8 @@
     "rutinas",
     "limites"
    ],
-   "dependeDe": []
+   "dependeDe": [],
+   "nota": "Todas las pruebas fallan solas: comprueba() en lib.mjs. Con la marcha atrás rota a propósito fallan «conduccion» y «cabina»."
   },
   {
    "id": "FAC-01",

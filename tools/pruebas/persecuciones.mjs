@@ -65,4 +65,6 @@ export default async p => {
       .map(o => o[3])
       .join(' | '),
   )
+  const n = out.filter(o => o[0]).length
+  if (n < 9) throw new Error(`llegan ${n} de 10, y deben ser 9 o más`)
 }

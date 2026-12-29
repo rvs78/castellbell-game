@@ -1,5 +1,6 @@
-import { start } from './lib.mjs'
+import { comprueba, start } from './lib.mjs'
 export default async (p, shot) => {
+  const { ok, fin } = comprueba()
   await start(p)
   const w = ms => p.waitForTimeout(ms),
     box = async s => {
@@ -21,35 +22,38 @@ export default async (p, shot) => {
     game.enterCar(game.mine)
   })
   await w(700)
-  console.log('gas', await pulsa('#bGas', 1500))
-  console.log('freno', await pulsa('#bBrake', 700))
+  const mira = (n, si, v) => ok(n, si(v), v)
+  const gas = await pulsa('#bGas', 1500)
+  mira('gas', v => v > 3, gas)
+  mira('freno', v => v < gas && v >= -8, await pulsa('#bBrake', 700))
   await pulsa('#bGear', 60)
-  console.log('R+gas', await pulsa('#bGas', 1500))
-  console.log('freno en R', await pulsa('#bBrake', 900))
+  const atras = await pulsa('#bGas', 1500)
+  mira('marcha atrás', v => v < -1, atras)
+  mira('freno en R', v => v > atras, await pulsa('#bBrake', 900))
   await pulsa('#bGear', 60)
-  console.log('D+freno largo', await pulsa('#bBrake', 1600))
+  mira('freno largo, retrocede despacio', v => v <= 0 && v > -9, await pulsa('#bBrake', 1600))
   await p.keyboard.down('KeyS')
   await w(900)
-  console.log('tecla S', await p.evaluate(() => game.car.v.toFixed(2) + document.querySelector('#gear').textContent))
+  mira('tecla S', v => v < 0, await p.evaluate(() => +game.car.v.toFixed(2)))
   await p.keyboard.up('KeyS')
   await p.keyboard.down('KeyW')
   await w(1500)
-  console.log('tecla W', await p.evaluate(() => game.car.v.toFixed(2) + document.querySelector('#gear').textContent))
+  mira('tecla W', v => v > 0, await p.evaluate(() => +game.car.v.toFixed(2)))
   await p.keyboard.up('KeyW')
   await pulsa('#rNext', 60)
-  console.log(await p.textContent('#rDial'))
+  const suena = await p.textContent('#rDial')
   await pulsa('#rOff', 60)
-  console.log(await p.textContent('#rDial'))
+  const calla = await p.textContent('#rDial')
   await pulsa('#rOff', 60)
-  console.log(await p.textContent('#rDial'))
-  console.log(
-    await p.evaluate(() => {
-      game.exitCar(true)
-      game.save()
-      const d = JSON.parse(localStorage.getItem('castellbell.v1'))
-      return JSON.stringify([d.radio, d.dentro, d.car, game.me.root.scale.x, game.me.root.parent === game.scene])
-    }),
-  )
+  const vuelve = await p.textContent('#rDial')
+  ok('la radio se apaga y vuelve a la misma emisora', suena !== calla && vuelve === suena, [suena, calla, vuelve].join(' / '))
+  const guardado = await p.evaluate(() => {
+    game.exitCar(true)
+    game.save()
+    const d = JSON.parse(localStorage.getItem('castellbell.v1'))
+    return { car: d.car?.id, escala: game.me.root.scale.x, suelto: game.me.root.parent === game.scene }
+  })
+  ok('se guarda y baja del coche entero', !!guardado.car && guardado.escala === 1 && guardado.suelto, JSON.stringify(guardado))
   await p.evaluate(() => {
     const t = game.map.place('taller')
     game.state.d.tesoro = true
@@ -62,5 +66,7 @@ export default async (p, shot) => {
   await shot('compra')
   await p.evaluate(() => [...document.querySelectorAll('.opt')].find(b => /Cupra/.test(b.textContent)).click())
   await w(700)
-  console.log(await p.evaluate(() => game.mine.m.name + ' ' + game.state.d.money))
+  const [nuevo, dinero] = await p.evaluate(() => [game.mine.m.name, game.state.d.money])
+  ok('compra el Cupra', nuevo === 'Cupra León' && dinero < 5000, `${nuevo} ${dinero}`)
+  fin()
 }
