@@ -19,10 +19,10 @@ Para el autor. Un minuto de vídeo propio por acera sustituye a decenas de fotos
 3. Sant Jeroni, de la plaça de Barcelona a la Bauma (`FAC-03`).
 4. Carrer de Sant Geroni (`FAC-04`).
 5. Calles interiores del Borràs (`FAC-05`).
-6. Pádel, CAP, demás paradas y contenedores (`MAP-03`).
+6. CAP, demás paradas y contenedores (`MAP-03`).
 
 Con la primera calle basta para empezar.
 
 ## Para quien modela
 
-Los vídeos y sus fotogramas se quedan fuera del repositorio. `python3 tools/referencias/fotogramas.py <vídeo> <carpeta fuera del repositorio>` saca el fotograma más nítido de cada segundo y medio, con su marca de tiempo; con `--gpx` e `--inicio` añade la posición en el mapa del juego. Se anotan plantas, huecos, balcones, colores y rótulos, y se sigue [`fachada.md`](fachada.md).
+Los vídeos y sus fotogramas no se suben. `python3 tools/referencias/fotogramas.py <carpeta de vídeos> <lote> --propios --todas` saca una toma cada cuatro segundos, la más nítida del intervalo, en `referencias/<lote>/`, que Git ignora. Con `--gpx` e `--inicio` añade la posición en el mapa del juego. Se anotan plantas, huecos, balcones, colores y rótulos, y se sigue [`fachada.md`](fachada.md).

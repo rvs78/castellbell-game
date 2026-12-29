@@ -36,15 +36,22 @@ const fuera = (x: number, z: number) => {
 }
 export const enRecinto = (x: number, z: number) => fuera(x, z) === 0
 
-/** Pista de pádel provisional, en la explanada junto al campo de fútbol. */
-export const PADEL = { x: -44, z: -242, hx: 11.5, hz: 6.8, y: 0 }
+/** Zona deportiva sobre el campo de fútbol, medida en la ortofoto y el LiDAR del ICGC: terraza de tenis y pádel, y pista cubierta. */
+export const TERRAZA = { x: -52.5, z: -325, hx: 18.5, hz: 20.5, y: 185.9, a: -0.42 }
+export const COBERTA = { x: -18.5, z: -314.5, hx: 15.6, hz: 22.6, y: 184.8, a: -0.42 }
+/** Las dos pistas de pádel. Se juega en la primera. */
+export const PADEL = { x: -51, z: -313.7, y: TERRAZA.y, a: -0.42 },
+  PADEL2 = { x: -67.5, z: -319.7, y: TERRAZA.y, a: -0.42 + Math.PI / 2 }
+/** Recinto de los módulos escolares y parque infantil, al norte de l'Avinguda. */
+export const ESCOLA = [-551, -310, -543.5, -325.5, -505, -335.5, -503.5, -339.5, -458, -355, -455.8, -360, -489.5, -282, -501, -277],
+  PARC = [-479.5, -269.5, -460, -301, -452, -302, -443.5, -269, -447, -261.5, -459, -259]
 /** Casa en venta y helipuerto: ficticios, en prados sin edificar junto a la parroquia. */
 export const CASA = { x: -20, z: -145, hx: 9, hz: 8, y: 0 },
   HELI = { x: -45, z: -170, hx: 9, hz: 9, y: 0 }
 /** Campo de fútbol: centro, medios lados y giro medidos sobre la ortofoto; cota intermedia de la parcela. */
 export const CAMPO = { x: 56.5, z: -291, hx: 57, hz: 35.5, y: 182.22, a: -0.4335 }
 /** Allana un rectángulo, girado si lleva `a`; `lejos` es el ancho del talud y `clase`, el suelo que queda. */
-function explana(m: WorldMap, P: typeof PADEL & { a?: number }, lejos = 13, clase = 2) {
+function explana(m: WorldMap, P: { x: number; z: number; hx: number; hz: number; y: number; a?: number }, lejos = 13, clase = 2) {
   const W = m.nx + 1,
     Y = (P.y ||= m.terrain(P.x, P.z)),
     antes = m.llano,
@@ -251,7 +258,7 @@ export function ajustar(m: WorldMap) {
     ['forn', 0, 0, -0.35, 0.94, 27],
     ['estanc', 0, 0, -0.35, 0.94, 0],
     ['cap', -14.35, -119.75, 0.3, 0.954, 75],
-    ['padel', -44, -234.5, 0, 1, 0],
+    ['padel', PADEL.x - 7.4 * Math.sin(PADEL.a), PADEL.z - 7.4 * Math.cos(PADEL.a), -Math.sin(PADEL.a), -Math.cos(PADEL.a), 0],
     ['casa', CASA.x, CASA.z + 1.6, 0, 1, 0],
     ['helipuerto', HELI.x, HELI.z + 4, 0, 1, 0],
     [
@@ -267,10 +274,19 @@ export function ajustar(m: WorldMap) {
   piscina(m)
   plaza(m)
   esglesia(m)
-  explana(m, PADEL)
   explana(m, CASA, 8, 1)
   explana(m, HELI, 10, 1)
   explana(m, CAMPO)
+  explana(m, TERRAZA, 9)
+  explana(m, COBERTA, 5)
+  for (let j = 0; j <= m.nz; j++)
+    for (let i = 0; i <= m.nx; i++) {
+      const x = m.x0 + i * m.s,
+        z = m.z0 + j * m.s
+      if (x < -555 || x > -440 || z < -365 || z > -255) continue
+      if (inPoly(ESCOLA, x, z)) m.cls[j * (m.nx + 1) + i] = 7
+      else if (inPoly(PARC, x, z)) m.cls[j * (m.nx + 1) + i] = 2
+    }
   m.buildings[1252].lo = CAMPO.y - 1
   // el castillo corona el peñasco: sin allanarlo, la roca asoma por delante de la puerta
   const cas = m.places.find(q => q.id === 'castell')!

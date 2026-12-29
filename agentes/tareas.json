@@ -623,7 +623,7 @@
     "FAC-01"
    ],
    "flujo": "agentes/flujos/fachada.md",
-   "nota": "MAP-05 cubre los grupos 322 a 326 y corrige el 334. Revisar el resto del tramo, los accesos y el reconocimiento con el autor."
+   "nota": "MAP-05 cubre los grupos 322 a 326 y corrige el 334. MAP-06 añade pasos, tapias y arbolado: quedan las fachadas. Revisar el resto del tramo, los accesos y el reconocimiento con el autor."
   },
   {
    "id": "FAC-02",
@@ -1450,6 +1450,38 @@
    ],
    "flujo": "agentes/flujos/actualizar-mapa.md",
    "nota": "Revisión parcial de FAC-06. Las vistas no se convierten en texturas ni se deducen comercios automáticamente."
+  },
+  {
+   "id": "MAP-06",
+   "titulo": "Contrastar MAP-05 y añadir lo que falta en el mapa",
+   "estado": "hecha",
+   "zona": "mapa",
+   "prioridad": "alta",
+   "que": "Comparar el tramo oeste y la zona deportiva con la ortofoto, el LiDAR, el Catastro y Mapillary, y añadir lo ausente.",
+   "aceptacion": [
+    "Cada elemento con su fuente en actualizar-mapa.md",
+    "Límites, rutinas y rendimiento sin empeorar"
+   ],
+   "archivos": [
+    "src/places/calles/ponent.ts",
+    "src/places/calles/equipaments.ts",
+    "src/places/ajustes.ts",
+    "src/places/padel.ts",
+    "tools/referencias/fotogramas.py"
+   ],
+   "pruebas": [
+    "limites",
+    "edificios",
+    "mobiliario",
+    "rutinas",
+    "padel",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "MAP-05"
+   ],
+   "flujo": "agentes/flujos/actualizar-mapa.md",
+   "nota": "Faltan las grabaciones del autor, sin acceso todavía, y contrastar los laterales de la Bauma. Las paredes de la pista cubierta y de los módulos son aproximadas."
   }
  ]
 }

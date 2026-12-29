@@ -11,9 +11,11 @@ export default async (p, foto) => {
     w = ms => p.waitForTimeout(ms)
   await D(() => {
     game.state.d.hour = 11
-    tp(-44, -236, Math.PI, 0.3)
+    const q = game.map.places.find(l => l.id === 'padel')
+    tp(q.x + q.nx * 0.6, q.z + q.nz * 0.6, Math.atan2(q.nx, q.nz) + Math.PI, 0.3)
   })
   await w(900)
+  await foto('lugar')
   ok('se ofrece', (await D(() => label())) === 'Jugar a pádel')
   await D(() => void act())
   await p.waitForSelector('#sheet:not([hidden]) .opt')

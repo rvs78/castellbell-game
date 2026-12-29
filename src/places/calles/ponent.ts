@@ -1,6 +1,8 @@
 /** Joaquim Borràs, tramo oeste. La fila tiene tres cuerpos escalonados por parcela.
  * La entrada ocupa el bajo saliente. Los pisos se retranquean hacia el interior. */
+import * as THREE from 'three'
 import { L, METAL } from '../../world/surface'
+import type { Fachada } from '../fachada'
 import { utiles } from '../suelo'
 import type { Obra } from './comun'
 
@@ -37,7 +39,7 @@ export function ponent(o: Obra) {
   }
 
   o.zona()
-  const { M, Y, choque, franja, pinta, poste, arbusto } = utiles(o.map, () => o.g, o.t, o.paint)
+  const { M, Y, choque, franja, pinta, poste, arbusto, banco, papelera } = utiles(o.map, () => o.g, o.t, o.paint)
   // Los tramos cortos siguen la pendiente. Las aberturas quedan libres de colisión.
   function cierre(x: number, z: number, X: number, Z: number, color: string, alto: number) {
     const l = Math.hypot(X - x, Z - z),
@@ -62,7 +64,7 @@ export function ponent(o: Obra) {
   }
   cierre(-484, -175.3, -479, -172.7, '#51654c', 0.42)
   cierre(-477.7, -172, -466.4, -165.8, '#51654c', 0.42)
-  cierre(-451.4, -157.9, -425.4, -142.5, '#343334', 0.83)
+  cierre(-451.4, -157.9, -425.4, -142.5, '#51654c', 0.83)
   franja(o.g, -452.1, -156.6, -426.1, -141.2, 2.52, 0.14, '#d7c8b3', L.panot + 1)
   for (let k = 0; k < 10; k++) pinta(-453 + k * 2.6, -154.9 + k * 1.54, -451.7 + k * 2.6, -154.13 + k * 1.54, 0.14)
 
@@ -92,7 +94,10 @@ export function ponent(o: Obra) {
       pinta(a - 1.5 * nz, b + 1.5 * nx, a + 1.5 * nz, b - 1.5 * nx, 0.46)
     }
   }
-  paso(-470, -161.08, 0.49, -0.872, 7)
+  // Pasos de peatones, medidos en la ortofoto del ICGC: cruzan la calle y las bocacalles.
+  paso(-468.3, -160.5, 0.49, -0.872, 8)
+  paso(-479.3, -166.8, 0.49, -0.872, 8)
+  paso(-476.2, -158.9, 0.872, 0.49, 6)
   const senal = M(-466.2, -164.2, 0.87, 0.49)
   poste(senal, 0, 2.64)
   senal.box(0.66, 0.66, 0.05, 0, 2, 0, '#235899')
@@ -100,13 +105,10 @@ export function ponent(o: Obra) {
   senal.box(0.06, 0.2, 0.02, 0, 2.15, 0.05, '#28292d')
 
   o.zona()
-  paso(-532.7, -201.2, 0.812, 0.584, 6)
-  franja(o.g, -536.27, -201.1, -531.4, -197.6, 0.32, 0.13, '#494741')
-  for (let i = 0; i < 40; i++) {
-    const a = -536.27 + i * 0.122,
-      b = -201.1 + i * 0.0875
-    franja(o.g, a - 0.09, b + 0.13, a + 0.09, b - 0.13, 0.027, 0.14, '#a39c90')
-  }
+  paso(-529.9, -204.1, 0.81, 0.585, 6)
+  paso(-541.4, -200.6, 0.585, -0.81, 8)
+  paso(-559.5, -203.5, 0.79, 0.62, 6)
+  paso(-497.1, -252.5, 0.81, 0.58, 5)
   cierre(-529.2, -198.6, -523.8, -206.1, '#696655', 0)
   cierre(-529.2, -198.6, -495, -181, '#696655', 0)
   for (const [j, x] of [-526, -521, -514, -508].entries()) arbusto(x, -200 + (x + 529) * 0.51, 0.84, j, ['#998245', '#937b47', '#aa914f'])
@@ -115,4 +117,82 @@ export function ponent(o: Obra) {
   esquina.win(0, esquina.h - 2.26, 1.5, 1.42, { blind: 0.72, bc: '#ede6da', sill: '#eee8da' })
   esquina.win(0, 0.94, 1.3, 1.25, { bars: true })
   esquina.cornice(esquina.h - 0.16, '#e7dece', 0.3)
+
+  o.zona()
+  paso(-429.5, -145.9, 0.87, 0.5, 6)
+  paso(-423.9, -135, 0.53, -0.85, 8)
+  paso(-419.9, -125.8, 0.85, 0.53, 6)
+  paso(-373.8, -103.3, 0.52, -0.855, 7)
+  /** Tapia por tramos que sigue la pendiente y deja paso delante de cada puerta. */
+  function tapia(
+    x: number,
+    z: number,
+    X: number,
+    Z: number,
+    alto: number,
+    color: string,
+    lay: number,
+    encima?: (f: Fachada, w: number, p: number) => void,
+  ) {
+    const l = Math.hypot(X - x, Z - z),
+      n = Math.ceil(l / 2.4),
+      w = l / n,
+      dx = (X - x) / l,
+      dz = (Z - z) / l
+    for (let i = 0; i < n; i++) {
+      const a = x + dx * w * (i + 0.5),
+        b = z + dz * w * (i + 0.5)
+      if (o.map.doors.some(d => Math.abs((d.x - a) * dx + (d.z - b) * dz) < w / 2 + 0.3 && Math.hypot(d.x - a, d.z - b) < 7)) continue
+      const f = M(a, b, -dz, dx),
+        p = Math.atan2(Y(...f.at(w / 2, 0)) - Y(...f.at(-w / 2, 0)), w)
+      f.box(w + 0.03, alto + 0.4, 0.26, 0, -0.4, 0, color, lay, 0, p)
+      f.box(w + 0.03, 0.07, 0.32, 0, alto, 0, '#d9ccb4', L.concrete + 1, 0, p)
+      encima?.(f, w, p)
+      choque(a, b, w / 2, 0.14, f.ry, alto + (encima ? 0.9 : 0.1))
+    }
+  }
+  // Jardines delanteros de la acera norte y pretil sobre el río, según las fotos libres de 2019.
+  tapia(-424.5, -142.2, -412.4, -134.2, 1.5, '#e4e0d6', L.plaster + 1)
+  tapia(-395.5, -127.7, -370.5, -111.5, 0.95, '#b3a58c', L.stone + 1, (f, w, p) =>
+    f.box(w + 0.02, 0.75, 0.16, 0, 1, 0, '#d8a878', L.plaster + 1, 0, p),
+  )
+  cierre(-370, -111, -362.2, -106, '#696655', 0)
+  tapia(-361.3, -100.6, -337.3, -85.1, 0.9, '#d9c7a2', L.plaster + 1, (f, w, p) => {
+    f.box(0.42, 1.75, 0.42, -w / 2, 0, 0, '#b77a58', L.brick + 1)
+    f.add(new THREE.SphereGeometry(0.2, 10, 8), -w / 2, 1.95, 0, '#cbbb98')
+    for (const y of [1.05, 1.62]) f.box(w, 0.035, 0.03, 0, y, 0, '#e2d6b4', METAL, 0, p)
+    for (let u = -w / 2 + 0.35; u < w / 2; u += 0.16) f.box(0.02, 0.72, 0.02, u, 0.95 + Math.tan(p) * u, 0, '#e2d6b4', METAL)
+  })
+  banco(-364.5, -103.4, 0.55)
+  papelera(-366.5, -104.8)
+
+  o.zona()
+  paso(-306.3, -69.7, 0.17, -0.985, 8)
+  paso(-211.5, -50, 0.24, -0.97, 8)
+  for (const [x, z, X, Z] of [
+    [-295, -58.4, -256, -52.4],
+    [-256, -52.4, -231, -47.8],
+    [-231, -47.8, -214, -43],
+  ])
+    tapia(x, z, X, Z, 0.85, '#a89a80', L.stone + 1)
+  // Plátanos de acera que se ven en la ortofoto.
+  for (const [x, z] of [
+    [-419.5, -137.5],
+    [-411.5, -131.6],
+    [-399.5, -123.8],
+    [-375, -109.3],
+    [-367.5, -104],
+    [-358.5, -97.5],
+    [-328.5, -79.5],
+    [-320, -75.6],
+    [-281, -66.4],
+    [-272, -65],
+    [-236.5, -59],
+    [-224, -55.8],
+    [-314.5, -66],
+    [-341, -76.4],
+    [-357, -87],
+    [-372.5, -96.5],
+  ])
+    if (o.map.calzada(x, z) > 0.7) o.map.orto.trees.push(x, z, 24)
 }

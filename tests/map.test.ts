@@ -133,6 +133,12 @@ describe('mapa', () => {
       }
     }
   })
+  it('las pistas de pádel están en la terraza del tenis y se llega a pie', () => {
+    const p = m.places.find(q => q.id === 'padel')!
+    expect(Math.hypot(p.x + 51, p.z + 313.7)).toBeLessThan(9)
+    expect(m.terrain(-51, -313.7)).toBeCloseTo(m.terrain(-67.5, -319.7), 1)
+    expect(m.blocked(p.x + p.nx, p.z + p.nz, 0.35, m.terrain(p.x + p.nx, p.z + p.nz))).toBe(false)
+  })
   it('el río siempre desciende', () => {
     const l = m.raw.water.lev
     for (let i = 1; i < l.length; i++) expect(l[i]).toBeLessThanOrEqual(l[i - 1])

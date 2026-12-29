@@ -1,11 +1,11 @@
-/** Pista de pádel provisional en la zona deportiva: la posición real está pendiente de una foto del autor. */
+/** Las dos pistas de pádel de la zona deportiva, situadas con la ortofoto. Se juega en la que da al sur. */
 import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Modulo } from '../systems/registro'
 import { Geo } from '../world/geo'
 import { GLASS, L, METAL, SMOOTH, solid } from '../world/surface'
 import { boxRing } from '../world/map'
-import { PADEL } from './ajustes'
+import { PADEL, PADEL2 } from './ajustes'
 
 let pista: THREE.Group | null = null
 /** Pista centrada en el origen, con la red en x = 0. `choque` recibe los obstáculos. Con `abierta`, sin el fondo cercano, que taparía el partido. */
@@ -86,14 +86,37 @@ export function obra(choque: (x: number, z: number, hx: number, hz: number, alto
 }
 /** Se construye al acercarse por primera vez y se oculta desde lejos. */
 function monta(g: Game) {
-  const { x: X, z: Z, y: Y } = PADEL
-  pista = obra((x, z, hx, hz, alto = 3) => g.map.addSolid({ r: boxRing(X + x, Z + z, hx, hz), bottom: Y - 1, top: Y + alto }))
-  pista.position.set(X, Y, Z)
+  const sitio =
+      (P: typeof PADEL) =>
+      (x: number, z: number, hx: number, hz: number, alto = 3) => {
+        const c = Math.cos(P.a),
+          s = Math.sin(P.a)
+        g.map.addSolid({ r: boxRing(P.x + x * c + z * s, P.z - x * s + z * c, hx, hz, P.a), bottom: P.y - 1, top: P.y + alto })
+      },
+    pon = (o: THREE.Object3D, P: typeof PADEL) => {
+      o.position.set(P.x, P.y, P.z)
+      o.rotation.y = P.a
+    },
+    una = obra(sitio(PADEL)),
+    otra = una.clone(),
+    choque = sitio(PADEL2)
+  for (const s of [-1, 1]) {
+    choque(s * 10.1, 0, 0.08, 5.1)
+    for (const t of [-1, 1]) choque(s * 5.55, t * 5.1, 4.45, 0.08)
+    choque(s * 3, 6, 0.9, 0.2, 0.55)
+  }
+  pon(una, PADEL)
+  pon(otra, PADEL2)
+  pista = new THREE.Group().add(una, otra)
   g.scene.add(pista)
 }
 export const padel: Modulo = {
   calle(g, pon) {
-    if (Math.abs(g.x - PADEL.x) < 11.5 && Math.abs(g.z - PADEL.z) < 7)
+    const x = g.x - PADEL.x,
+      z = g.z - PADEL.z,
+      c = Math.cos(PADEL.a),
+      s = Math.sin(PADEL.a)
+    if (Math.abs(x * c - z * s) < 11.5 && Math.abs(x * s + z * c) < 8.6)
       pon('Jugar a pádel', 5, () => import('../juegos/padel').then(m => m.partido(g)))
   },
   update(g) {

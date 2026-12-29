@@ -34,7 +34,7 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | 26 | Encargos con diálogo | `systems/encargos.ts`, `datos/encargos.json` | `misiones` | Hecho: 14. La prueba recorre dos; el resto se valida con `npm test` |
 | 27 | Castellano o catalán | `datos/encargos.json`, `places/content.ts` | `npm test` | Hecho. El catalán convendría que lo leyera una persona nativa |
 | 28 | Avisos y final a las diez | `systems/encargos.ts`, `ui/final.ts` | `misiones` | Hecho. Se puede seguir jugando |
-| 29 | Pádel | `places/padel.ts`, `juegos/` | `padel` | Hecho. **Posición provisional** |
+| 29 | Pádel | `places/padel.ts`, `juegos/` | `padel` | Hecho. Situado con la ortofoto (`MAP-06`) |
 
 ## Correcciones posteriores
 
@@ -53,7 +53,7 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | Instrucciones, pausa y música en todos los juegos | `juegos/marco.ts` (`ayuda`), `juegos/recreativa.ts`, `juegos/helicoptero.ts` | `bares`, `helicoptero`, `baile` | Hecho. El botón «?» pausa y repite las instrucciones |
 
 ## Lo que solo puede cerrar el autor
-- Fotografías de las gradas, el estanco, el pádel y el centro médico.
+- Fotografías de las gradas, el estanco y el centro médico.
 - Cuenta gratuita de Cloudflare para el chat y revisión de su aviso de privacidad.
 - Fluidez y tacto en un móvil real: todo se ha probado en un navegador de escritorio que simula el móvil.
 

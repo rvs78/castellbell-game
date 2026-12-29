@@ -1,18 +1,19 @@
 # Revisar una calle y sus efectos
 
-Trabaja en una rama desde el mapa vigente. Usa las [reglas de grabación](grabar.md) para nuevas referencias. Las imágenes se quedan en `capturas/`, fuera del índice de Git y del directorio público. No incrustes fotografías en el juego. La fuente geométrica son Catastro, ICGC y los datos de vía existentes.
+Trabaja en una rama desde el mapa vigente. Usa las [reglas de grabación](grabar.md) para nuevas referencias. Las imágenes se quedan en `capturas/` y `referencias/`, fuera del índice de Git y del directorio público. No incrustes fotografías en el juego. La fuente geométrica son Catastro, ICGC y los datos de vía existentes.
 
 ## Del vídeo a la revisión
 
 Con Python 3, OpenCV y NumPy instalados, desde la raíz y con Vite en marcha en otra terminal:
 
 ```sh
-python tools/referencias/fotogramas.py capturas/referencias tramo-01 --intervalo 5
+python tools/referencias/fotogramas.py <carpeta_de_vídeos> tramo-01 --propios --intervalo 4 --todas
 node tools/play.mjs capturas/revision tools/referencias/inventario.mjs landscape
 ```
 
-- El primer comando elige la vista más nítida entre tres por intervalo, descarta imágenes casi planas o repetidas y escribe un lote nuevo. Revisa manualmente los saltos y panorámicas. Los tiempos se estiman con la frecuencia media.
-- Abre `capturas/tramo-01/indice.csv` y `capturas/inventario.json`. Busca por vía cercana, x, z, plantas y grupo. La vía más cercana puede ser la trasera. Una marca en MUROS solo indica intervención manual. Un grupo puede incluir varios cuerpos o edificios. Un desfase de base superior a 3 m merece revisión en laderas, sin corregir en masa.
+- **Solo grabaciones hechas por el autor en la calle.** `--propios` lo confirma. Un vídeo de la pantalla con Google Maps o Street View no sirve: mira una imagen de cada vídeo antes de extraer.
+- El primer comando elige la vista más nítida entre tres por intervalo y escribe un lote nuevo. Sin `--todas`, descarta imágenes casi planas o repetidas. Con `--gpx` e `--inicio` añade la posición. Revisa manualmente los saltos y panorámicas. Los tiempos se estiman con la frecuencia media.
+- Abre `referencias/tramo-01/indice.csv` y `capturas/inventario.json`. Busca por vía cercana, x, z, plantas y grupo. La vía más cercana puede ser la trasera. Una marca en MUROS solo indica intervención manual. Un grupo puede incluir varios cuerpos o edificios. Un desfase de base superior a 3 m merece revisión en laderas, sin corregir en masa.
 - Anota tramo, edificio y observación en la copia privada del índice. Confirma los candidatos por forma y ancho en el mapa y con una segunda vista. Si hay dudas, deja el índice vacío. Confirma el local con el autor antes de rotularlo. Las observaciones no se importan automáticamente.
 - Consulta [fachadas](fachada.md) y [mapa](mapa.md). Usa las huellas existentes sin reordenarlas. Para una calle nueva registra su módulo en `src/places/calles/index.ts`. Antes de modificar alturas comprueba que las colisiones partan de la misma cota.
 
@@ -53,3 +54,24 @@ Para otros tramos agrega cámaras en `tools/efectos.mjs` en coordenadas del jueg
 
 - Tramo occidental de Joaquim Borràs. Los grupos 322 a 326 se resuelven como cinco casas escalonadas con bajo, pisos y ático. Las proporciones de huecos y materiales son aproximaciones. En el grupo 334 se conservan los cinco bloques de avinguda.ts. La base sigue el terreno de cada uno y las franjas rojas dejan visibles los vidrios.
 - Queda contrastar el tramo completo de FAC-06 y el entorno de El Racó en FAC-02. Verificar sobre el terreno los accesos, cierres y recorridos de acera. No reasignar negocios por el aspecto de un escaparate.
+
+## MAP-06 · 29/12/2026
+
+Contraste de la entrega MAP-05 con fuentes libres: ortofoto y LiDAR del ICGC, Catastro y fotos de Mapillary de 2019.
+
+| Elemento | Posición (x, z) | Fuente | Resultado |
+|---|---|---|---|
+| Cinco casas escalonadas, 322–326 | −440, −130 | Catastro, foto | Se mantienen |
+| Bloques granates, 334, cada uno a su cota | −460, −180 | Relieve de 1 m, foto | Se mantienen |
+| Edificio 711 | −458, −166 | LiDAR sin altura, ortofoto | Es patio: se mantiene |
+| Escalinata, muretes, señal y solar vallado | −464, −165 | Foto | Se mantienen |
+| Malla del bloque 715 | −438, −150 | Foto | Era negra, pasa a verde |
+| Rejilla de desagüe | −534, −199 | Ninguna | Retirada |
+| Pasos de peatones | De −560 a −211 | Ortofoto | Había 2; ahora 13, medidos |
+| Tapias, verjas, pretil, banco y 16 plátanos | De −425 a −214 | Foto, ortofoto | Faltaban |
+| Pista cubierta | −18, −314 | LiDAR (8 m), ortofoto | Faltaba |
+| Dos pistas de pádel y tenis | −51, −314 | Ortofoto | El pádel estaba 70 m al sur |
+| Módulos escolares y patio | −520, −310 | LiDAR (3 m), ortofoto | Faltaban |
+| Laterales de la Bauma | 388, 725 | Ninguna libre | Sin contrastar |
+
+Quedan por hacer: una construcción de unos 16 × 7 m junto a la nave de (−16, 92), la nave sin huella de (−542, −254) y las fachadas en detalle (`FAC-06`). Los edificios ausentes se buscan restando las huellas del mapa al modelo de alturas de `alturas.py`; los puentes y el arbolado denso dan falsos positivos.
