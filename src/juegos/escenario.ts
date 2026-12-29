@@ -5,7 +5,7 @@ import type { Estilo } from '../audio/audio'
 import { eye } from '../player/people'
 import { Sky } from '../world/nature'
 import { el } from '../ui/ui'
-import { mandos, reloj } from './marco'
+import { ayuda, mandos, reloj } from './marco'
 
 /** Escena y cielo compartidos: crear otro mapa de reflejos en cada partida sería lento. */
 let base: { scene: THREE.Scene; sky: Sky } | null = null
@@ -29,7 +29,7 @@ export class Escenario {
   private hora: number
   constructor(
     public g: Game,
-    o: { nombre: string; musica: Estilo; hora?: number },
+    o: { nombre: string; musica: Estilo; ayuda: string; hora?: number },
   ) {
     if (!base) {
       const scene = new THREE.Scene()
@@ -54,7 +54,7 @@ export class Escenario {
     const sal = el('button', 'sec')
     sal.textContent = 'Salir'
     sal.onclick = () => this.M.sal()
-    this.caja.append(this.tanteo, this.voz, sal)
+    this.caja.append(this.tanteo, this.voz, ayuda(g, o.nombre, o.ayuda), sal)
     document.body.append(this.caja)
     document.body.classList.add('en-escenario')
     this.antes = g.mode

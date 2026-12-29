@@ -105,13 +105,14 @@ function plaza(E: Escenario) {
   arb.receiveShadow = true
   E.grupo.add(arb)
 }
+const AYUDA = `${RIVAL} busca rival para una partida a ${META} puntos. Cada uno tiene ${BOLAS} bolas y gana la mano quien deja la suya más cerca del boliche.\nArrastra para apuntar, elige la altura y mantén «Lanzar» hasta la fuerza que quieras. Una bola alta se clava; una rodada corre mucho más. También puedes golpear la bola del rival.\nTira siempre quien tiene su mejor bola más lejos.`
 export async function petanca(g: Game) {
   if (buscado(g)) return
   const d = g.state.d,
     ganadas = d.record?.petanca ?? 0,
     i = await g.ui.card(
       'Petanca',
-      `${RIVAL} busca rival para una partida a ${META} puntos. Cada uno tiene ${BOLAS} bolas y gana la mano quien deja la suya más cerca del boliche.\nArrastra para apuntar, elige la altura y mantén «Lanzar» hasta la fuerza que quieras. Una bola alta se clava; una rodada corre mucho más. También puedes golpear la bola del rival.\nTira siempre quien tiene su mejor bola más lejos.${ganadas ? `\nPartidas ganadas: ${ganadas}.` : ''}`,
+      `${AYUDA}${ganadas ? `\nPartidas ganadas: ${ganadas}.` : ''}`,
       [
         ...NIVELES.map((n, k) => ({ t: `Nivel ${n.t.toLowerCase()}`, sub: n.sub, price: `${n.premio} €`, main: k === 0 })),
         { t: 'Practicar a solas', sub: 'Bolas sin límite y se ve dónde caerá' },
@@ -122,7 +123,7 @@ export async function petanca(g: Game) {
   let fin: { yo: number; el: number; manos: number } | null = null
   let E!: Escenario
   await g.ui.fade(() => {
-    E = new Escenario(g, { nombre: 'Petanca', musica: 'ascensor', hora: 16.6 })
+    E = new Escenario(g, { ayuda: AYUDA, nombre: 'Petanca', musica: 'ascensor', hora: 16.6 })
     plaza(E)
   })
   try {

@@ -7,7 +7,7 @@ import { flora } from '../world/detail'
 import { flat, Geo } from '../world/geo'
 import { rnd } from '../world/map'
 import { L, METAL, SMOOTH, solid } from '../world/surface'
-import { Baile, ENTRADA, NIVELES } from './baileReglas'
+import { Baile, desfase, encaja, ENTRADA, NIVELES } from './baileReglas'
 import { casas } from './decorado'
 import { buscado, Escenario, propia } from './escenario'
 
@@ -151,12 +151,13 @@ function flecha(c: CanvasRenderingContext2D, d: number, x: number, y: number, r:
   c.fill()
   c.restore()
 }
+const AYUDA = `Las flechas bajan al ritmo de la música. Pulsa cada dirección justo cuando llegue a su silueta: cuanto más exacto, más puntos. Los pasos dobles se marcan con dos dedos.\nCon teclado, usa las flechas.`
 export async function baile(g: Game) {
   if (buscado(g)) return
   const d = g.state.d,
     i = await g.ui.card(
       'Baile de fiesta mayor',
-      `Las flechas bajan al ritmo de la música. Pulsa cada dirección justo cuando llegue a su silueta: cuanto más exacto, más puntos. Los pasos dobles se marcan con dos dedos.\nCon teclado, usa las flechas.${d.record?.baile ? `\nTu mejor baile: ${d.record.baile} %.` : ''}`,
+      `${AYUDA}${d.record?.baile ? `\nTu mejor baile: ${d.record.baile} %.` : ''}`,
       NIVELES.map((n, i) => ({ t: n.t, sub: `${n.sub}. Hasta ${eur(n.premio).replace(' ', '\u00a0')} de propina`, main: !i })),
       { close: 'Mejor en la barra' },
     )
@@ -165,7 +166,7 @@ export async function baile(g: Game) {
   let E!: Escenario,
     b: Baile | null = null
   await g.ui.fade(() => {
-    E = new Escenario(g, { nombre: 'Baile', musica: n.estilo, hora: 22.4 })
+    E = new Escenario(g, { ayuda: AYUDA, nombre: 'Baile', musica: n.estilo, hora: 22.4 })
     E.volumen = 0.75
     plaza(E)
   })
@@ -288,7 +289,7 @@ async function danza(E: Escenario, n: (typeof NIVELES)[number]): Promise<Baile |
     mira = new V()
   let s = 0,
     antesS = 0,
-    cero: number | null = null,
+    oido = -9,
     juicio = '',
     tj = 9,
     colorJ = '#fff',
@@ -306,20 +307,28 @@ async function danza(E: Escenario, n: (typeof NIVELES)[number]): Promise<Baile |
     get s() {
       return s
     },
+    /** Segundos de error respecto a la música. */ get error() {
+      const { ahora } = g.audio.compas(n.estilo)
+      return ahora === null ? null : desfase(s, ahora, corchea * 8)
+    },
   }
   try {
     for (;;) {
       const dt = await E.paso()
       if (dt < 0) return null
       // el reloj es el de la música; sin sonido, el de los fotogramas
-      const { ahora: T } = g.audio.compas(n.estilo)
+      const { ahora: T } = g.audio.compas(n.estilo),
+        antes = s
       s += dt
       if (T !== null) {
-        const real = T - (cero ??= Math.ceil((T - s) / (corchea * 8)) * corchea * 8)
-        if (Math.abs(real - s) < 0.12) s += (real - s) * 0.12
-        else cero = Math.round((T - s) / (corchea * 8)) * corchea * 8
+        // al empezar y tras una pausa la música ha seguido sola: se vuelve atrás hasta el mismo punto del compás
+        if (T - oido > 0.4) s = encaja(s, T, corchea * 8)
+        else {
+          const d = desfase(s, T, corchea * 8)
+          s = Math.max(antes, s + d * (Math.abs(d) < 0.12 ? 0.12 : 1))
+        }
+        oido = T
       }
-      s = Math.max(s, antesS)
       for (const d of ahora) {
         const k = b.pisa(d, s)
         destello[d] = 1
@@ -353,7 +362,7 @@ async function danza(E: Escenario, n: (typeof NIVELES)[number]): Promise<Baile |
       const t = `<span>Racha <b>${b.combo}</b></span><strong>${b.puntos}</strong><span>${Math.max(0, Math.round((s / b.dura) * 100))} %</span>`
       if (t !== marca) E.tanteo.innerHTML = marca = t
       // figuras: el gesto de baile sigue el compás
-      const ds = ((s - antesS) * Math.PI) / (corchea * 2) / 7.5
+      const ds = (Math.max(0, s - antesS) * Math.PI) / (corchea * 2) / 7.5
       antesS = s
       meta.multiplyScalar(Math.exp(-dt * 5))
       paso.lerp(meta, 1 - Math.exp(-dt * 16))

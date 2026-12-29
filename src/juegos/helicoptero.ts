@@ -4,7 +4,7 @@ import type { Game } from '../game'
 import { el, $ } from '../ui/ui'
 import { Geo } from '../world/geo'
 import { GLASS, METAL, SMOOTH, solid } from '../world/surface'
-import { mandos, reloj } from './marco'
+import { ayuda, mandos, reloj } from './marco'
 import { palanca } from './palanca'
 
 const TECHO = 150,
@@ -99,7 +99,15 @@ export function modelo(): Heli {
   grupo.add(pieza(G), vidrio, rotor, cola)
   return { grupo, rotor, cola, gira: 0 }
 }
+const NOMBRE = 'Helicóptero',
+  AYUDA =
+    'Mantén «Subir» para despegar: el rotor tarda un par de segundos en coger fuerza. La palanca de la izquierda avanza, frena y gira.\nPara aterrizar, busca un sitio llano, frena y mantén «Bajar» con suavidad. Sobre el agua no se puede.\n«Salir» solo funciona con los patines en el suelo. Con teclado: flechas, espacio para subir y G para bajar.'
 export async function vuela(g: Game, h: Heli) {
+  const R = (g.state.d.record ??= {})
+  if (!R.vuelo) {
+    if ((await g.ui.card(NOMBRE, AYUDA, [{ t: 'Despegar', main: true }], { close: 'Ahora no' })) < 0) return
+    R.vuelo = 1
+  }
   const M = mandos(),
     cuadro = reloj(),
     hud = $('#hud'),
@@ -113,13 +121,14 @@ export async function vuela(g: Game, h: Heli) {
   baja.textContent = 'Bajar'
   sal.textContent = 'Salir'
   sal.onclick = () => M.sal()
-  caja.append(dato, zona, baja, sube, sal)
+  caja.append(dato, zona, baja, sube, ayuda(g, NOMBRE, AYUDA), sal)
   document.body.append(caja)
   M.une(sube, 'a')
   M.une(baja, 'b')
   g.mode = 'busy'
   hud.classList.add('pescando', 'volando')
   g.me.root.visible = false
+  g.fondo = 'llobregat'
   const o = h.grupo,
     v = { x: 0, y: 0, z: 0 },
     ojo = new THREE.Vector3(),
@@ -143,6 +152,7 @@ export async function vuela(g: Game, h: Heli) {
       S = suelo(p.x, p.z, p.y),
       alto = p.y - S.y,
       posado = alto < 0.12 && !S.agua
+    if (g.ui.open) continue
     h.gira = Math.min(1, h.gira + dt * 0.55)
     aviso -= dt
     if (M.fuera && posado) {
@@ -217,6 +227,7 @@ export async function vuela(g: Game, h: Heli) {
   }
   M.suelta()
   caja.remove()
+  g.fondo = null
   g.fija = null
   hud.classList.remove('pescando', 'volando')
   g.audio.engine(false)

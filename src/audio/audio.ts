@@ -140,6 +140,24 @@ const SESIONES = {
     onda: 'triangle' as OscillatorType,
     voz: 'sine' as OscillatorType,
   },
+  /** Musiquilla de recreativa: ondas cuadradas y notas cortas. */
+  recreativa: {
+    bpm: 138,
+    ch: [
+      [262, 330, 392],
+      [220, 262, 330],
+      [294, 349, 440],
+      [196, 247, 392],
+    ],
+    ras: [2, 6],
+    bajo: [0, 2, 4, 6],
+    caja: [4],
+    bombo: [0],
+    mel: 1,
+    dur: 0.09,
+    onda: 'square' as OscillatorType,
+    voz: 'square' as OscillatorType,
+  },
   festa: {
     bpm: 128,
     ch: [

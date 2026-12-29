@@ -6,7 +6,7 @@ Los minijuegos viven en `src/juegos/` y se cargan con `import()` al abrirlos: no
 
 **Con escena propia (3D).** Es la forma preferida. Sigue `petanca.ts`:
 1. Empieza con `if (buscado(g)) return` y una ficha con las instrucciones, los niveles y la práctica.
-2. `new Escenario(g, { nombre, musica })` crea la escena, el cielo, la salida y la música baja. Mientras dura, el pueblo ni avanza ni se dibuja.
+2. `new Escenario(g, { nombre, musica, ayuda })` crea la escena, el cielo, la salida, la música baja y el botón «?», que pausa y repite las instrucciones (`ayuda`, el mismo texto que la ficha de entrada). Mientras dura, el pueblo ni avanza ni se dibuja.
 3. Añade tus mallas a `E.grupo`; las de geometría propia, con `propia()`, se liberan solas. Material `solid` para lo que lleve textura.
 4. Bucle: `const dt = await E.paso()`; si es negativo, quien juega ha salido. `E.lleva()` mueve la cámara y `E.di()` cambia el rótulo.
 5. `E.cierra()` en `finally`, dentro de `g.ui.fade`.

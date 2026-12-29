@@ -176,19 +176,15 @@ function rincon(E: Escenario) {
   b.box(0.54, 0.12, 0.034, -1.85, 1.62, -0.548, '#7d8f52')
   E.grupo.add(m, propia(b.build(), solid))
 }
+const AYUDA = `Tres figuras iguales en la línea central dan premio; dos cerezas devuelven la apuesta. A veces la máquina deja retener tambores para la tirada siguiente o regala avances, que bajan un tambor una figura.\nEl dinero es del juego y, a la larga, la máquina siempre gana: de cada 100 € devuelve menos de 95.`
 export async function tragaperras(g: Game) {
   if (buscado(g)) return
   const s = g.state,
-    i = await g.ui.card(
-      'Triple 7',
-      `Tres figuras iguales en la línea central dan premio; dos cerezas devuelven la apuesta. A veces la máquina deja retener tambores para la tirada siguiente o regala avances, que bajan un tambor una figura.\nEl dinero es del juego y, a la larga, la máquina siempre gana: de cada 100 € devuelve menos de 95.`,
-      [{ t: 'Jugar', sub: `Tienes ${eur(s.d.money)}`, main: true }],
-      { close: 'Dejarlo' },
-    )
+    i = await g.ui.card('Triple 7', AYUDA, [{ t: 'Jugar', sub: `Tienes ${eur(s.d.money)}`, main: true }], { close: 'Dejarlo' })
   if (i < 0) return
   let E!: Escenario
   await g.ui.fade(() => {
-    E = new Escenario(g, { nombre: 'Tragaperras Triple 7', musica: 'ascensor', hora: 17 })
+    E = new Escenario(g, { ayuda: AYUDA, nombre: 'Tragaperras Triple 7', musica: 'ascensor', hora: 17 })
     rincon(E)
   })
   try {

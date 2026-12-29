@@ -31,6 +31,9 @@ export default async (p, foto) => {
   await D(() => {
     act()
   })
+  await p.waitForSelector('#sheet:not([hidden]) .opt.main')
+  ok('instrucciones', /rotor/.test(await p.locator('#sheet').textContent()))
+  await p.locator('.opt.main').click()
   await p.waitForSelector('.vuelo')
   await p.keyboard.down('Space')
   await w(5500)
@@ -39,6 +42,15 @@ export default async (p, foto) => {
   ok('sube', alto > 12)
   console.log('altura', alto)
   await shot('vuelo')
+  await p.getByRole('button', { name: 'Pausa e instrucciones' }).click()
+  await w(300)
+  const parado = await D(() => game.y)
+  await w(700)
+  ok('se pausa', parado === (await D(() => game.y)))
+  await shot('pausa')
+  await p.keyboard.press('Escape')
+  await w(300)
+  ok('sigue en vuelo', await D(() => game.mode === 'busy' && game.fondo === 'llobregat' && !!document.querySelector('.vuelo')))
   await p.keyboard.down('ArrowUp')
   await w(4000)
   await shot('pueblo')
@@ -48,12 +60,12 @@ export default async (p, foto) => {
   // aterriza en un llano conocido
   await p.keyboard.down('KeyG')
   const fin = Date.now() + 22000
-  while (Date.now() < fin && (await p.locator('.vuelo .sec:disabled').count())) await w(300)
+  while (Date.now() < fin && (await p.locator('.vuelo .sec:not(.ayuda):disabled').count())) await w(300)
   await p.keyboard.up('KeyG')
-  ok('aterriza', !(await p.locator('.vuelo .sec:disabled').count()))
+  ok('aterriza', !(await p.locator('.vuelo .sec:not(.ayuda):disabled').count()))
   await shot('aterrizado')
-  if (await p.locator('.vuelo .sec:not(:disabled)').count()) {
-    await p.locator('.vuelo .sec').click()
+  if (await p.locator('.vuelo .sec:not(.ayuda):not(:disabled)').count()) {
+    await p.locator('.vuelo .sec:not(.ayuda)').click()
     await w(700)
     ok('a pie', await D(() => game.mode === 'walk'))
   }

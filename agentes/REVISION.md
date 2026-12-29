@@ -50,7 +50,7 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | Pádel por parejas en pantalla propia | `juegos/padel.ts`, `juegos/padelPartido.ts`, `juegos/padelReglas.ts` | `padel` | Hecho. Saque cruzado con dos intentos, volea, remate, globo, dejada, cristal y tres niveles. Vitest simula partidos completos |
 | Tragaperras en pantalla propia | `juegos/tragaperras.ts`, `juegos/tragaReglas.ts` | `tragaperras` | Hecho. Retención, avances y tabla de premios. Vitest comprueba que devuelve menos del 95 % incluso jugando de forma perfecta |
 | Baile en pantalla propia | `juegos/baile.ts`, `juegos/baileReglas.ts` | `baile` | Hecho. Cuatro direcciones sobre el reloj de la música, tres niveles |
-| Instrucciones y música en recreativas y helicóptero | — | — | Pendiente: `JUE-16` |
+| Instrucciones, pausa y música en todos los juegos | `juegos/marco.ts` (`ayuda`), `juegos/recreativa.ts`, `juegos/helicoptero.ts` | `bares`, `helicoptero`, `baile` | Hecho. El botón «?» pausa y repite las instrucciones |
 
 ## Lo que solo puede cerrar el autor
 - Fotografías de las gradas, el estanco, el pádel y el centro médico.

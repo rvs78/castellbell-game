@@ -41,6 +41,16 @@ export function coreografia(n: (typeof NIVELES)[number], r: () => number = Math.
   for (let c = 0; c < COMPASES; c += 2) for (const [t, d] of [A, B, A, C][(c / 2) % 4]) L.push({ t: ENTRADA + c * 8 + t, d, e: 0 })
   return L
 }
+/** Desfase entre el juego y la música, en segundos: ambos han de estar en el mismo punto del compás. */
+export const desfase = (s: number, musica: number, compas: number) => {
+  const d = (((musica - s) % compas) + compas) % compas
+  return d > compas / 2 ? d - compas : d
+}
+/** Tras un corte de la música, retrocede lo justo (menos de un compás) para volver a encajar. */
+export const encaja = (s: number, musica: number, compas: number) => {
+  const d = desfase(s, musica, compas)
+  return s + (d > 0 ? d - compas : d)
+}
 export class Baile {
   notas: Nota[]
   combo = 0

@@ -84,12 +84,13 @@ function club(E: Escenario) {
   m.computeBoundingSphere()
   E.grupo.add(m)
 }
+const AYUDA = `Con ${NOMBRES[1]} de pareja, contra ${NOMBRES[2]} y ${NOMBRES[3]}. A dos juegos, con punto de oro.\nPulsa «Golpe» cuando la bola llegue al aro. La palanca te mueve y dirige el tiro; hacia atrás, dejada. En la red voleas y, si llega alta, rematas. El globo aleja a los rivales de la red.\nEl saque va al cuadro cruzado, con dos intentos. Tras botar, la bola puede tocar el cristal.`
 export async function partido(g: Game) {
   if (buscado(g)) return
   const d = g.state.d,
     i = await g.ui.card(
       'Pistes de pàdel',
-      `Con ${NOMBRES[1]} de pareja, contra ${NOMBRES[2]} y ${NOMBRES[3]}. A dos juegos, con punto de oro.\nPulsa «Golpe» cuando la bola llegue al aro. La palanca te mueve y dirige el tiro; hacia atrás, dejada. En la red voleas y, si llega alta, rematas. El globo aleja a los rivales de la red.\nEl saque va al cuadro cruzado, con dos intentos. Tras botar, la bola puede tocar el cristal.${d.record?.padel ? `\nPartidos ganados: ${d.record.padel}.` : ''}`,
+      `${AYUDA}${d.record?.padel ? `\nPartidos ganados: ${d.record.padel}.` : ''}`,
       [
         ...NIVELES.map((n, i) => ({
           t: n.t,
@@ -109,7 +110,7 @@ export async function partido(g: Game) {
   let E!: Escenario
   const P = new Partido(n, practica)
   await g.ui.fade(() => {
-    E = new Escenario(g, { nombre: 'Pádel', musica: 'bauma', hora: 17.6 })
+    E = new Escenario(g, { ayuda: AYUDA, nombre: 'Pádel', musica: 'bauma', hora: 17.6 })
     club(E)
   })
   try {

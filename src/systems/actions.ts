@@ -105,7 +105,8 @@ export class Actions {
   /** Música del sitio: la emisora sin canciones, la fiesta o el hilo musical del local. */
   private musica() {
     const g = this.g
-    if (g.car && g.audio.sesion) g.audio.band(0.5, g.audio.sesion)
+    if (g.fondo) g.audio.band(0.2, g.fondo)
+    else if (g.car && g.audio.sesion) g.audio.band(0.5, g.audio.sesion)
     else if (g.room) {
       if (g.room.kind !== 'casa') g.audio.band(g.room.kind === 'bar' ? 0.32 : 0.26, g.room.kind === 'bar' ? 'ambiente' : 'ascensor')
     } else if (isFesta(this.s.d.day, this.s.d.hour)) {

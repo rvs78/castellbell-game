@@ -20,7 +20,7 @@ import { impacto } from './systems/golpes'
 import { vigentes } from './systems/ley'
 import { ritmo } from './systems/vital'
 import { State, Save, newSave, isFesta, poolOpen, WEEK } from './systems/state'
-import { Audio, giro } from './audio/audio'
+import { Audio, type Estilo, giro } from './audio/audio'
 import { UI, $ } from './ui/ui'
 import { MISSIONS } from './places/content'
 import { Actions } from './systems/actions'
@@ -478,6 +478,8 @@ export class Game {
   }
   /** Minijuego con escena propia: mientras dura, el pueblo ni avanza ni se dibuja. */
   escenario: Escenario | null = null
+  /** Música de un juego que se dibuja sobre el pueblo o el local; sustituye a la del lugar. */
+  fondo: Estilo | null = null
   step(dt: number, last = true) {
     if (this.escenario) {
       this.audio.siren(0)

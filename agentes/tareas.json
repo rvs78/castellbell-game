@@ -450,7 +450,7 @@
   {
    "id": "JUE-16",
    "titulo": "Instrucciones y música en recreativas y helicóptero",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Añadirlas a los juegos que ya tienen pantalla o vista propia.",
@@ -466,7 +466,8 @@
    ],
    "dependeDe": [
     "JUE-11"
-   ]
+   ],
+   "nota": "Botón de pausa con instrucciones en todos los juegos (juegos/marco.ts), música baja en recreativas y helicóptero, y compás del baile corregido. Pruebas: bares, helicoptero, baile."
   },
   {
    "id": "BASE-01",

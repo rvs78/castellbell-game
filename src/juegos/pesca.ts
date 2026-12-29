@@ -255,6 +255,7 @@ function pez(e: number) {
   }
   return g.build()
 }
+const AYUDA = `Elige cebo, arrastra para apuntar y mantén «Lanzar» hasta la fuerza que quieras. Cae cerca de las sombras, no encima: los peces se asustan.\nCuando el flotador se hunda del todo, clava. En la pelea, mantén «Recoger» sin que la barra llegue al rojo e inclina la caña al lado contrario del pez.\nLas anguilas viven entre las rocas y les gusta la lombriz; las carpas, en el remanso, con pan o maíz; los barbos, en la corriente.`
 export async function pescar(g: Game) {
   if (buscado(g)) return
   const P = (g.state.d.pesca ??= nueva())
@@ -265,7 +266,7 @@ export async function pescar(g: Game) {
   }
   const i = await g.ui.card(
     'Pescar en el Llobregat',
-    `Elige cebo, arrastra para apuntar y mantén «Lanzar» hasta la fuerza que quieras. Cae cerca de las sombras, no encima: los peces se asustan.\nCuando el flotador se hunda del todo, clava. En la pelea, mantén «Recoger» sin que la barra llegue al rojo e inclina la caña al lado contrario del pez.\nLas anguilas viven entre las rocas y les gusta la lombriz; las carpas, en el remanso, con pan o maíz; los barbos, en la corriente.`,
+    AYUDA,
     [
       {
         t: 'Empezar a pescar',
@@ -278,7 +279,7 @@ export async function pescar(g: Game) {
   if (i < 0) return
   let E!: Escenario
   await g.ui.fade(() => {
-    E = new Escenario(g, { nombre: 'Pesca', musica: 'llobregat', hora: 9.4 })
+    E = new Escenario(g, { ayuda: AYUDA, nombre: 'Pesca', musica: 'llobregat', hora: 9.4 })
     rio(E)
   })
   try {

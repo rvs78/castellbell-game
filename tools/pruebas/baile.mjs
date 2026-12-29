@@ -28,6 +28,17 @@ export default async (p, foto) => {
   console.log('llamadas', c.calls, 'triángulos', c.triangles)
   ok('coste', c.calls < 150 && c.triangles < 400000)
   const shot = await ligero(p, foto)
+  // pausa: se repasan las instrucciones, Escape vuelve al juego y la música vuelve a encajar
+  await p.getByRole('button', { name: 'Pausa e instrucciones' }).click()
+  await w(200)
+  const s0 = await D(() => game.expuesto.baile.s)
+  await w(900)
+  ok('se pausa', s0 === (await D(() => game.expuesto.baile.s)) && /silueta/.test(await p.locator('#sheet').textContent()))
+  await p.keyboard.press('Escape')
+  await w(700)
+  const error = await D(() => game.expuesto.baile?.error)
+  console.log('error con la música', error)
+  ok('sigue y al compás', error !== undefined && error !== null && Math.abs(error) < 0.12)
   // baila sola: pisa cada nota cuando toca, menos las diez últimas
   await D(() => {
     const L = game.expuesto.baile.b.notas

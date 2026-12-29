@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Baile, COMPASES, coreografia, ENTRADA, NIVELES } from '../src/juegos/baileReglas'
+import { Baile, COMPASES, coreografia, desfase, encaja, ENTRADA, NIVELES } from '../src/juegos/baileReglas'
 
 const semilla = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647
 describe('baile', () => {
@@ -30,6 +30,18 @@ describe('baile', () => {
     const q = new Baile(NIVELES[1], 0.234, semilla(5))
     q.pasa(999)
     expect([q.nota, q.cuenta.falla]).toEqual([0, q.notas.length])
+  })
+  it('vuelve a encajar con la música tras una pausa, sin saltarse pasos', () => {
+    for (const [s, m] of [
+      [0, 73.31],
+      [12.7, 100.02],
+      [5, 6.99],
+    ]) {
+      const r = encaja(s, m, 2)
+      expect(Math.abs(desfase(r, m, 2))).toBeLessThan(1e-9)
+      expect(r).toBeLessThanOrEqual(s + 1e-9)
+      expect(r).toBeGreaterThan(s - 2)
+    }
   })
   it('un paso a destiempo corta la racha', () => {
     const b = new Baile(NIVELES[0], 0.25, semilla(5)),

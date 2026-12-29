@@ -1,5 +1,6 @@
 /** Marco común de los minijuegos: pantalla propia, botones táctiles y teclado. */
 import type { Game } from '../game'
+import type { Estilo } from '../audio/audio'
 import { el } from '../ui/ui'
 
 export interface Mando {
@@ -20,6 +21,8 @@ export function mandos() {
     fuera = false
   const T = (e: KeyboardEvent) => {
     const baja = e.type === 'keydown'
+    // con una ficha abierta, el teclado es suyo
+    if (baja && document.querySelector('#sheet:not([hidden])')) return
     if (e.code === 'Escape' && baja) {
       fuera = true
       return
@@ -84,6 +87,16 @@ export function mandos() {
     },
   }
 }
+/** Botón que pausa el juego y vuelve a enseñar las instrucciones. */
+export function ayuda(g: Game, nombre: string, texto: string) {
+  const b = el('button', 'sec ayuda')
+  b.textContent = '?'
+  b.setAttribute('aria-label', 'Pausa e instrucciones')
+  b.onclick = () => {
+    if (!g.ui.open) void g.ui.card(nombre, texto, [], { close: 'Seguir jugando' })
+  }
+  return b
+}
 /** Espera al siguiente fotograma y devuelve los segundos transcurridos. */
 export function reloj() {
   let antes = performance.now()
@@ -114,7 +127,14 @@ export interface Partida {
 }
 export const W = 240,
   H = 288
-export async function pantalla(g: Game, nombre: string, boton: string, crea: () => Partida): Promise<number> {
+export async function pantalla(
+  g: Game,
+  nombre: string,
+  boton: string,
+  texto: string,
+  musica: Estilo,
+  crea: () => Partida,
+): Promise<number> {
   const caja = el('div', 'arcade'),
     barra = el('div', 'marcador'),
     pts = el('b'),
@@ -135,7 +155,7 @@ export async function pantalla(g: Game, nombre: string, boton: string, crea: () 
   sal.onclick = () => M.sal()
   lienzo.width = W
   lienzo.height = H
-  barra.append(pts, info, sal)
+  barra.append(pts, info, ayuda(g, nombre, texto), sal)
   dir.append(izq, der)
   caja.append(barra, lienzo, dir, a)
   document.body.append(caja)
@@ -147,11 +167,13 @@ export async function pantalla(g: Game, nombre: string, boton: string, crea: () 
     cuadro = reloj(),
     antes = g.mode
   g.mode = 'busy'
+  g.fondo = musica
   let cola = 0.9
   try {
     while (!M.fuera && cola > 0) {
       let dt = await cuadro()
       const m = M.lee()
+      if (g.ui.open) continue
       if (p.fin) cola -= dt
       else
         for (; dt > 0; dt -= 1 / 120) {
@@ -168,6 +190,7 @@ export async function pantalla(g: Game, nombre: string, boton: string, crea: () 
   } finally {
     M.suelta()
     caja.remove()
+    g.fondo = null
     g.mode = antes
     g.input.take('action')
   }

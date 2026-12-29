@@ -2456,3 +2456,10 @@ input[type='text'] {
     width: 44px;
   }
 }
+/* Pausa e instrucciones, junto a «Salir» */
+.escenario .ayuda,
+.vuelo .ayuda {
+  right: calc(84px + var(--sr));
+  width: 44px;
+  padding: 0;
+}
