@@ -206,7 +206,10 @@ function piezas(q: Model, color: string, wheels: boolean, livery: string, det: b
   const k = [q.id, color, wheels, livery, det].join()
   let g = cache.get(k)
   if (!g) {
-    g = livery === 'ejercito' ? construirMilitar(q.id, q.f!, { det, wheels }) : construir(q.f!, color, { det, wheels, livery })
+    g =
+      livery === 'ejercito'
+        ? construirMilitar(q.id, q.f!, { det, wheels })
+        : construir(q.f!, color, { det, wheels, livery: livery === 'peixos' ? '' : livery, sinPlaca: livery === 'peixos' })
     // los modelos detallados ocupan memoria: se conservan los últimos
     if (det) {
       const l = [...cache.keys()].filter(c => c.endsWith('true'))
@@ -239,7 +242,11 @@ const FRENO = new THREE.MeshBasicMaterial({
   ATRAS = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, side: THREE.DoubleSide })
 
 /** Texto de los costados y la zaga, sin emblemas. */
-const TEXTO: Record<string, [string, string]> = { mossos: ["MOSSOS D'ESQUADRA", '#ffffff'], ejercito: ['EJÉRCITO DE TIERRA', '#d9d2b4'] },
+const TEXTO: Record<string, [string, string]> = {
+    peixos: ['Peixos 92', '#1f4f7a'],
+    mossos: ["MOSSOS D'ESQUADRA", '#ffffff'],
+    ejercito: ['EJÉRCITO DE TIERRA', '#d9d2b4'],
+  },
   tintas = new Map<string, THREE.Material>()
 function tinta(l: string) {
   let m = tintas.get(l)
@@ -265,11 +272,12 @@ const letrero = (q: Model, l: string) =>
     const f = q.f!,
       F = formaDe(f),
       et = l === 'ejercito',
-      a = et ? 2 : 1.9,
+      px = l === 'peixos',
+      a = et ? 2 : px ? 2.5 : 1.9,
       h = a / 8,
-      y = q.id === 'camion' ? 1.4 : et ? 1.45 : f.gc + (f.hc - f.gc) * 0.42,
-      z = et ? -0.7 : (F.A0 + F.C0) / 2,
-      x = q.id === 'blindado' ? f.W / 2 - 0.13 : et ? f.W / 2 + 0.03 : F.lado(z, y) + 0.03,
+      y = q.id === 'camion' ? 1.4 : px ? 1.42 : et ? 1.45 : f.gc + (f.hc - f.gc) * 0.42,
+      z = et ? -0.7 : px ? -1.05 : (F.A0 + F.C0) / 2,
+      x = q.id === 'blindado' ? f.W / 2 - 0.13 : et ? f.W / 2 + 0.03 : px ? 0.9 : F.lado(z, y) + 0.03,
       P: number[] = [],
       N: number[] = [],
       U: number[] = [],
@@ -388,6 +396,7 @@ export class Vehicle {
   private piloto: THREE.Mesh | null = null
   private quien = -1
   private texto: THREE.Mesh | null = null
+  /** Cerrado con llave: no se ofrece cogerlo. */ cerrado = false
   constructor(
     public m: Model,
     public color: string,
@@ -484,7 +493,7 @@ export class Vehicle {
     if (on === this.lejos) return
     this.lejos = on
     for (const w of this.wheels) w.visible = !on
-    if (this.texto) this.texto.visible = !on
+    if (this.texto) this.texto.visible = !on || this.cerrado
     if (this.partes) {
       this.lanza!.visible = !on
       for (const k of ['rt', 'piloto'] as const) this.partes[k].visible = !on

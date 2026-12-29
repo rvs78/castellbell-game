@@ -27,7 +27,7 @@ Para revisar sin haber estado en la conversación. El plan está en [`PLAN-JUEGO
 | 19 | Caza de jabalíes | `systems/caza.ts` | `caza` | Hecho |
 | 20 | Pintadas | `systems/pintadas.ts` | `pintadas` | Hecho. En tapias añadidas, no en fincas reales |
 | 21 | Historia de la Bauma | `places/content.ts` | sin prueba | Hecho, con fuente. La ficha ampliada no se ha revisado en captura |
-| 22 | Estanco, tabaco y centro médico | `systems/necesidades.ts` | `hambre` | Hecho. **Posición e interior del estanco, provisionales** |
+| 22 | Estanco, tabaco y centro médico | `systems/necesidades.ts` | `hambre` | Hecho. Está en Riera, situado por el autor. **Interior aproximado** |
 | 23 | Bañistas | `places/banistas.ts` | `piscina` | Hecho |
 | 24 | Fútbol, grada y apuesta | `places/futbol.ts`, `systems/futbol.ts`, `juegos/partido.ts` | `futbol` | Hecho. **Lado de las gradas, provisional** |
 | 25 | Armadura y final secreto | `systems/armadura.ts`, `player/coraza.ts` | `armadura` | Hecho. El autor confirmó la posición del garaje (`GARAJE`) |

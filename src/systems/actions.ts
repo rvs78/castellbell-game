@@ -258,7 +258,7 @@ export class Actions {
     const b = this.fence()
     if (b) add(b.inside ? 'Saltar la valla y salir' : 'Saltar la valla', 4, () => this.hop(b))
     for (const v of [...g.life.parked, ...g.life.cars.map(c => c.v), ...g.extras]) {
-      if (v.jinete || v === this.bajado?.v) continue
+      if (v.jinete || v.cerrado || v === this.bajado?.v) continue
       const [S, C] = v.dir,
         X = x - v.x,
         Z = z - v.z,
@@ -291,7 +291,7 @@ export class Actions {
     for (const s of g.ext.seats)
       if (!s.taken) {
         const d = Math.hypot(s.x - x, s.z - z)
-        if (d < 1.3) add('Sentarse en la terraza', 4.5 - d, () => this.sit(s))
+        if (d < 1.3) add(s.place === 'futbol' ? 'Sentarse en la grada' : 'Sentarse en la terraza', 4.5 - d, () => this.sit(s))
       }
     for (const d of map.doors)
       if (
@@ -651,6 +651,7 @@ export class Actions {
   private async terrace() {
     const s = this.seat
     if (!s) return this.stand()
+    if (s.place === 'futbol') return this.stand()
     const p = this.g.map.place(s.place),
       abre = this.abre(p),
       i = await this.ui.card(

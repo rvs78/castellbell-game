@@ -12,7 +12,7 @@ type P2 = [number, number]
 export function ponentOest(o: Obra) {
   const { map, medida } = o,
     t = o.rotulos(512),
-    { M, choque } = utiles(map, () => o.g, t, o.paint),
+    { M, choque, franja } = utiles(map, () => o.g, t, o.paint),
     BLANCO = '#f1ede3',
     TEJA = '#9a5a40'
   const casa = (i: number, dir: P2, muro: string, s = 0.1, alto?: number, agua?: number) => {
@@ -146,16 +146,6 @@ export function ponentOest(o: Obra) {
             ['#4d6b3c', '#5f7a45'][j % 2],
           )
     }
-    // una mesa bajo el porche, junto a la jardinera
-    const v = 0.95
-    mesa(f, -1.6, 0.05, v, '#e6e2d8', 0.7)
-    for (const e of [-1, 1]) {
-      const u = -1.6 + e * 0.78,
-        [x, z] = f.at(u, v)
-      silla(f, u, 0.05, v, (-e * Math.PI) / 2, 'negra')
-      o.seats.push({ place: 'refugi', x, y: y + 0.05, z, yaw: f.ry - (e * Math.PI) / 2 })
-    }
-    choque(...f.at(-1.6, v), 0.35, 0.35, f.ry, 0.8)
     // rótulo de bandera, legible en los dos sentidos
     const [x, z] = f.at(f.w / 2 - 1.9, 2.15)
     for (const s of [-1, 1]) {
@@ -200,6 +190,38 @@ export function ponentOest(o: Obra) {
   }
 
   // ---- Casas bajas tras la esquina ----
+  // ---- terraza de El Refugi: cruzando la calle, junto al talud. Contorno y altura del techo, de la ortofoto y el LiDAR ----
+  o.zona()
+  {
+    const X = -516,
+      Z = -209,
+      T = M(X, Z, 0, -1),
+      hu = 4.6,
+      hv = 1.9,
+      techo = 170.85 - T.y,
+      suelo = (u: number, v: number) => map.terrain(...T.at(u, v)) - T.y
+    franja(o.paint, X - hu, Z, X + hu, Z, hv * 2, 0.05, '#b5a999', L.panot + 1)
+    for (const u of [-hu + 0.12, -hu / 3, hu / 3, hu - 0.12])
+      for (const v of [-hv + 0.12, hv - 0.12]) {
+        const y = suelo(u, v)
+        T.box(0.12, techo - y + 0.3, 0.12, u, y - 0.3, v, '#6b4128', L.wood + 1)
+        choque(...T.at(u, v), 0.08, 0.08, T.ry, 2.4)
+      }
+    for (const v of [-hv + 0.12, hv - 0.12]) T.box(hu * 2 + 0.2, 0.16, 0.1, 0, techo, v, '#6b4128', L.wood + 1)
+    T.box(hu * 2 + 0.5, 0.07, hv * 2 + 0.5, 0, techo + 0.17, 0, '#a5503a', L.roof + 1, 0.04)
+    for (const u of [-3, 0, 3]) {
+      const y = suelo(u, 0)
+      mesa(T, u, y, 0, '#e6e2d8')
+      choque(...T.at(u, 0), 0.36, 0.36, T.ry, 0.8)
+      for (const e of [-1, 1]) {
+        const v = e * 0.72,
+          h = suelo(u, v),
+          [x, z] = T.at(u, v)
+        silla(T, u, h, v, e > 0 ? Math.PI : 0, 'negra')
+        o.seats.push({ place: 'refugi', x, y: T.y + h, z, yaw: T.ry + (e > 0 ? Math.PI : 0) })
+      }
+    }
+  }
   o.zona()
   const muro = (x: number, z: number, X: number, Z: number, h: number, c: string) => {
     const f = M((x + X) / 2, (z + Z) / 2, z - Z, X - x),

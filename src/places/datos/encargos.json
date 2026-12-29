@@ -406,7 +406,7 @@
    "u": 4
   },
   "titulo": "Caramels per a la sala d’espera",
-  "resumen": "Compra caramelos en el estanco",
+  "resumen": "Compra caramelos en Riera",
   "tarea": {
    "tipo": "compra",
    "item": "caramels",
@@ -415,7 +415,7 @@
   "premio": {
    "euros": 22
   },
-  "espera": "A l’estanc en tenen, de menta.",
+  "espera": "A cal Riera en tenen, de menta.",
   "dialogo": {
    "inicio": {
     "t": "Fa tres quarts que espero i tinc la gola seca. Em portaries uns caramels de menta?",

@@ -1,7 +1,7 @@
 /** Núcleo del juego: escena, bucle, movimiento, cámara, conducción y policía. */
 import { Tapados } from './world/tapados'
 import type { Escenario } from './juegos/escenario'
-import { DESPEJES } from './places/suelo'
+import { DESPEJES, FIJOS } from './places/suelo'
 import * as THREE from 'three'
 import { WorldMap, Level } from './world/map'
 import { Terrain } from './world/terrain'
@@ -173,6 +173,7 @@ export class Game {
     this.scene.add(bins.mesh, this.limits.group, buildSerra(m.serra, this.sky.fog.color, m))
     this.life = new Life(m, this.ext.seats, bins.sites)
     for (const [x, z, r] of DESPEJES) this.life.despeja(x, z, r)
+    for (const q of FIJOS) this.life.fija(q)
     this.life.onHonk = () => this.audio.play('horn', 0.3)
     this.life.train.onArrive = () => {
       if (this.near('renfe') < 160) this.audio.play('whistle')

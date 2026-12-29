@@ -1482,6 +1482,43 @@
    ],
    "flujo": "agentes/flujos/actualizar-mapa.md",
    "nota": "Faltan las grabaciones del autor, sin acceso todavía, y contrastar los laterales de la Bauma. Las paredes de la pista cubierta y de los módulos son aproximadas."
+  },
+  {
+   "id": "FAC-07",
+   "titulo": "El Refugi, Riera, Peixos 92 y pista cubierta",
+   "estado": "hecha",
+   "zona": "fachadas",
+   "prioridad": "alta",
+   "que": "Llevar al juego lo que ha confirmado el autor: la terraza de El Refugi al otro lado de la calle, Riera con comestibles y tabaco, Peixos 92 a dos puertas con su furgoneta y la pista cubierta abierta con una grada interior.",
+   "aceptacion": [
+    "Se llega andando a los cuatro sitios y nadie se sienta en la calzada",
+    "La furgoneta sigue en su plaza al irse y volver, y no se puede coger",
+    "Una partida anterior completa el encargo de los caramelos en Riera"
+   ],
+   "archivos": [
+    "src/places/calles",
+    "src/places/salas.ts",
+    "src/places/suelo.ts",
+    "src/world/life.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "bares",
+    "compras",
+    "hambre",
+    "horarios",
+    "misiones",
+    "rutinas",
+    "mobiliario",
+    "toques",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "FAC-06",
+    "MAP-06"
+   ],
+   "flujo": "agentes/flujos/actualizar-mapa.md",
+   "nota": "Escaparates, interiores y grada, aproximados. Falta que el autor confirme el 49 de Peixos 92 y el 60 de la academia, y que sitúe la tienda de ropa y la del final de la calle."
   }
  ]
 }

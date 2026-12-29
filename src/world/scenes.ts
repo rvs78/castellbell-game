@@ -194,20 +194,25 @@ export class Scenes {
             ],
           })
       }
-    const lc = map.place('lacova'),
-      T = seats.filter(s => s.place === 'lacova')
-    if (T.length) {
+    for (const bar of ['lacova', 'refugi']) {
+      const lc = map.place(bar),
+        T = seats.filter(s => s.place === bar)
+      if (!T.length) continue
       const L = [T[0], T[Math.floor(T.length / 2)], T[T.length - 1]],
         o = { x: lc.x + lc.nx * 1.2, z: lc.z + lc.nz * 1.2 },
         steps: Step[] = []
-      for (const s of L)
+      // en La Cova sirve desde la acera; en El Refugi, por el lado de la mesa que da a la calle
+      for (const s of L) {
+        const [a, b] = bar === 'refugi' ? [1, 0] : [lc.nx, lc.nz],
+          q = { x: s.x - a * 0.9, z: s.z - b * 0.9, face: [a, b] as [number, number] }
         steps.push(
           { x: lc.x + lc.nx * 0.2, z: lc.z + lc.nz * 0.2, hide: true, t: 5, prop: 'bandeja' },
           { ...o },
-          { x: s.x - lc.nx * 0.9, z: s.z - lc.nz * 0.9, face: [lc.nx, lc.nz], t: 4, pose: 'talk' },
-          { x: s.x - lc.nx * 0.9, z: s.z - lc.nz * 0.9, face: [lc.nx, lc.nz], t: 0.5, prop: null },
+          { ...q, t: 4, pose: 'talk' },
+          { ...q, t: 0.5, prop: null },
           { ...o },
         )
+      }
       add({ id: 'camarero', x: lc.x, z: lc.z, from: 10, to: 23.5, steps })
     }
     // vecinos que barren su portal o riegan las macetas por la mañana, repartidos por todo el pueblo

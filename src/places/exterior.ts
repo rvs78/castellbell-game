@@ -19,6 +19,8 @@ const PROPIOS = new Set([
   'ajuntament',
   'casino',
   'forn',
+  'estanc',
+  'peixos',
   'bonarea',
   'taller',
   'farmacia',
@@ -273,14 +275,6 @@ export class Exterior {
       f.box(g, 1.4, 2.2, 0.1, 0, 1.1, 0.05, '#d5ecec')
       f.box(g, 0.12, 0.9, 0.3, 1.8, 3.6, 0.75, '#29c463')
       f.box(g, 0.12, 0.3, 0.9, 1.8, 3.6, 0.75, '#29c463')
-    } else if (p.kind === 'estanc') {
-      f.box(g, 3.4, 2.5, 0.08, 0, 1.25, 0.04, '#5a2f1f')
-      g.layer = GLASS
-      f.box(g, 1.7, 1.5, 0.1, -0.65, 1.45, 0.05, '#10181b')
-      f.box(g, 0.85, 2.1, 0.1, 1.05, 1.08, 0.05, '#18242a')
-      g.layer = 0
-      f.box(g, 0.1, 0.5, 0.9, 1.95, 3.1, 0.6, '#5a2f1f')
-      f.box(g, 0.11, 0.12, 0.7, 1.95, 3.1, 0.6, '#f4d58a')
     } else if (p.kind === 'garage') {
       f.box(g, 4.2, 2.8, 0.12, 0, 1.4, 0.06, '#1d2126')
       f.box(g, 4.4, 0.25, 0.3, 0, 2.85, 0.12, '#d9dde0')

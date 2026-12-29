@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 // @ts-expect-error ídem
 import { gunzipSync } from 'node:zlib'
+import { FIJOS } from '../src/places/suelo'
 import { describe, expect, it } from 'vitest'
 import { WorldMap } from '../src/world/map'
 
@@ -138,6 +139,25 @@ describe('mapa', () => {
     expect(Math.hypot(p.x + 538.9, p.z + 204.8)).toBeLessThan(1.5)
     expect(m.blocked(p.x + p.nx * 0.8, p.z + p.nz * 0.8, 0.35, m.terrain(p.x, p.z))).toBe(false)
     for (const i of [625, 634, 644, 1087]) expect(m.buildings[i].patio).toBe(true)
+  })
+  it('Riera ocupa el 45-47 y Peixos 92 queda a dos puertas, con la acera libre', () => {
+    const r = m.place('estanc'),
+      p = m.place('peixos')
+    expect(r.name).toBe('Riera')
+    expect(Math.hypot(r.x - p.x, r.z - p.z)).toBeLessThan(26)
+    for (const q of [r, p])
+      for (const d of [0.7, 1.2]) {
+        const x = q.x + q.nx * d,
+          z = q.z + q.nz * d
+        expect(m.blocked(x, z, 0.35, m.terrain(x, z))).toBe(false)
+      }
+    // la furgoneta fija queda en la acera sur, a menos de diez metros de su tienda, y no invade el carril
+    const [f] = FIJOS
+    expect(Math.hypot(f.x - p.x, f.z - p.z)).toBeLessThan(10)
+    expect(m.calzada(f.x, f.z, false)).toBeGreaterThan(-0.9)
+  })
+  it('la terraza de El Refugi y la pista cubierta están fuera de la calzada', () => {
+    for (const x of [-520, -516, -512]) for (const z of [-210.6, -207.4]) expect(m.calzada(x, z, false)).toBeGreaterThan(0)
   })
   it('las pistas de pádel están en la terraza del tenis y se llega a pie', () => {
     const p = m.places.find(q => q.id === 'padel')!

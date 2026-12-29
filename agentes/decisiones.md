@@ -23,7 +23,7 @@ No las cambies sin consultar al autor.
 | La farmacia está en la esquina con el carrer Londres | Así aparece en las fotos; la coordenada de origen la situaba a mitad del bloque |
 | Bar Jackpot abierto en el juego | Petición expresa del autor |
 | Acción sin sangre ni muertes; los niños no pueden ser heridos | Decisión del autor: sustituye a «sin violencia» y sigue siendo apto para compartir |
-| Estanco y gradas en posición provisional | El autor enviará fotos |
+| Gradas del campo en posición provisional | El autor enviará fotos |
 | La armadura está en un garaje de Joan Grau, sin número ni datos que identifiquen la finca | Lugar elegido por el autor; es una propiedad real |
 | Alcohol: solo baja con el tiempo; conducir bebido se multa | Rigor sanitario |
 | Tragaperras con dinero ficticio y ventaja de la casa | No presentar el juego como rentable |

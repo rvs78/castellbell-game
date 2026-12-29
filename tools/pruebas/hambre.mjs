@@ -81,7 +81,7 @@ export default async (p, shot) => {
   await p.waitForTimeout(700)
   await shot('estanco-calle')
   await D(() => at('estanc', 1.2))
-  await boton('estanco')
+  await boton('Riera')
   await p.waitForFunction(() => game.room && game.mode === 'walk')
   await D(() => {
     game.z = 0.2
@@ -89,12 +89,34 @@ export default async (p, shot) => {
   })
   await p.waitForTimeout(900)
   await shot('estanco')
-  await boton('Comprar')
+  await boton('Comprar tabaco')
   await elige('Cajetilla')
   const e0 = await D(() => game.state.d.energia)
   await p.click('#bBag')
   await elige('Cigarrillos')
   ok('fumar resta energía', (await D(() => game.state.d.energia)) < e0 - 5)
+  await D(() => {
+    game.x = -4.2
+    game.z = 0
+  })
+  await boton('Pan y despensa')
+  await elige('Pan')
+  ok('Riera vende comestibles', await D(() => !!game.state.d.bag.pa))
+  await D(() => game.act.leave())
+  await p.waitForFunction(() => !game.room && game.mode === 'walk')
+  // pescadería
+  await D(() => at('peixos', 1.2))
+  await boton('Peixos 92')
+  await p.waitForFunction(() => game.room && game.mode === 'walk')
+  await D(() => {
+    game.x = 0
+    game.z = 0
+  })
+  await p.waitForTimeout(700)
+  await shot('peixos')
+  await boton('Comprar pescado')
+  await elige('Sard')
+  ok('Peixos 92 vende pescado', await D(() => !!game.state.d.bag.sardines))
   await D(() => game.act.leave())
   await p.waitForFunction(() => !game.room && game.mode === 'walk')
   // centro médico

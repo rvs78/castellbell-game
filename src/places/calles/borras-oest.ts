@@ -186,8 +186,9 @@ export function borrasOest(o: Obra) {
   {
     const f = casa(101, CAL)
     f.plinth(0.95, '#b9b6ad', L.concrete + 1)
-    f.shutter(0.1, 2.2, 2.4, '#e9e7e1')
-    for (let i = 0; i < 8; i++) for (let k = 0; k < 6; k++) f.box(0.15, 0.07, 0.02, -0.75 + i * 0.245, 0.65 + k * 0.2, 0.12, '#3a4146')
+    f.shutter(0.1, 2.2, 2.4, '#e9e7e1', 0.12)
+    f.door(0.1, 1.9, 2.1, '#e9e7e1', { glass: true })
+    rotulo(f, 'angles', "ACADÈMIA D'ANGLÈS", 2.3, 0.26, 0.1, 2.86, 0.22, '#f4f2ea', '#2f4f7a')
     balcon(f, 0, 3.5, 2, '#d8d4c8', '#6f9184', 0.8, '#8fb0a2')
     f.eave(f.h - 0.1, TEJA)
   }
@@ -340,13 +341,36 @@ export function borrasOest(o: Obra) {
     for (const y of [3.05, 6.1]) f.box(f.w, 0.24, 0.05, 0, y, 0.02, band, L.plaster + 1)
     for (let j = 0; j < n; j++) {
       const u = -f.w / 2 + (j + 0.5) * b
-      if (j === 1) f.door(u, 1, 2.3, '#5a4030', { trim: '#cbbf9f' })
+      const local = i === 29 || (i === 28 && j === 0) || (i === 27 && j > 1)
+      if (local) {
+        // el escaparate se añade después del bucle
+      } else if (j === 1) f.door(u, 1, 2.3, '#5a4030', { trim: '#cbbf9f' })
       else f.win(u, 1.15, 0.95, 1.2, { c: '#4b4037', bars: true })
       for (const y of [4.05, 7]) {
         f.win(u, y, 0.95, 1.45, { c: BLANCO, trim: '#d8cdb2', blind: rnd(i * 3 + j + y) * 0.8, bc: j % 2 ? '#e9e5d8' : '#cfc6b0' })
         for (const a of [0.03, 0.36]) f.box(0.95, 0.025, 0.02, u, y + a, 0.16, IRON)
         for (let k = -0.42; k < 0.45; k += 0.14) f.box(0.018, 0.34, 0.018, u + k, y + 0.03, 0.16, IRON)
       }
+    }
+    // Riera ocupa el 45-47 y Peixos 92 el 49. Escaparates aproximados: las fotos de 2019 no los enseñan
+    if (i === 29) {
+      f.door(-2.3, 0.85, 2.3, '#5a4030', { trim: '#cbbf9f' })
+      f.door(0.55, 1, 2.25, '#6b4a34', { glass: true })
+      f.win(-0.85, 0.85, 1.15, 1.4, { c: '#6b4a34' })
+      f.win(2, 0.85, 1.25, 1.4, { c: '#6b4a34' })
+      rotulo(f, 'riera', 'RIERA', 3.4, 0.42, 0.55, 2.7, 0.1, '#fbeee6', '#8c2f28')
+      rotulo(f, 'riera2', 'Queviures · Tabac', 1.1, 0.16, 2, 2.36, 0.12, '#4a3224', '#f2ead8')
+    }
+    if (i === 28) {
+      const u = -f.w / 2 + 0.5 * b
+      f.win(u, 0.85, 2.1, 1.4, { c: '#6b4a34' })
+      f.awning(2.5, 2.75, 0.9, '#8c2f28', u, '#f2efe6')
+    }
+    if (i === 27) {
+      f.panel(0, 2.85, '#e9eff0', L.losa + 1, b, 2 * b - 0.3)
+      f.door(1.58, 1, 2.25, '#e9ecec', { glass: true })
+      f.win(4.1, 0.85, 2.7, 1.4, { c: '#e9ecec' })
+      rotulo(f, 'peixos', 'Peixos 92', 4.2, 0.46, b, 2.62, 0.12, '#ffffff', '#1f6f8f')
     }
     f.cornice(f.h - 0.1, '#b9a583', 0.4)
     f.pipe(f.w / 2 - 0.15, f.h, '#dcd9d0')

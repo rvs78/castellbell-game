@@ -47,13 +47,21 @@ export function equipaments(o: Obra) {
         solido(f, e * 1.5, s * 20.1, 0.08, 0.08, 0, 2.1)
       }
       f.box(3.1, 0.1, 0.1, 0, 2.1, s * 20.1, '#c9302c', SMOOTH)
-      // murete lateral con tres pasos
-      for (const v of [-15, 0, 15]) {
-        f.box(0.18, 1, 11, s * (hx - 0.05), 0, v, '#b7a58d', L.concrete + 1)
-        solido(f, s * (hx - 0.05), v, 0.1, 5.5, -2, 1)
-      }
     }
     linea(20, 0.08, 0, 0)
+    // grada interior de tres filas en el lado oeste, de cara al campo de fútbol
+    for (let i = 0; i < 3; i++) {
+      const u = -12.9 - i * 0.75,
+        h = 0.42 * (i + 1)
+      f.box(0.75, h, 24, u, 0.06, 0, '#b3b0a8', L.concrete + 1)
+      f.box(0.38, 0.03, 23.8, u + 0.1, h + 0.06, 0, '#c9cdcc', SMOOTH)
+      solido(f, u, 0, 0.375, 12, -2, h + 0.06)
+      if (i < 2)
+        for (let v = -10.5; v <= 10.5; v += 3) {
+          const [x, z] = f.at(u + 0.1, v + i * 1.5)
+          o.seats.push({ place: 'futbol', x, y: f.y + 0.06 + h - 0.42, z, yaw: f.ry + Math.PI / 2 })
+        }
+    }
   }
 
   // ---- tenis ----

@@ -49,6 +49,9 @@ El mapa (`public/map/*`) solo lo cambia una persona a la vez, y obliga a repetir
 ## Memoria: lo que ha dicho el autor
 
 - **Comercios del Borràs** (29/12/2026): siguen abiertos la tienda del final de la calle, El Refugi, la pescadería, la tienda de ropa y la academia de inglés, y también los demás. El veterinario **cambió de acera**. No ha dado números ni nombres: en las fotos de 2019 no se distingue dónde está cada uno, así que no inventes la posición.
+- **Riera** vende comestibles y tabaco. **Peixos 92** está a dos puertas y delante hay siempre una furgoneta blanca suya. No es un coche más: no la quites ni dejes que se pueda coger.
+- La terraza de El Refugi está cruzando la calle, junto al talud, con sillas y techo.
+- La pista cubierta está abierta por los lados y tiene una sola grada, interior, que mira al campo de fútbol.
 - En los rótulos va el nombre real si se conoce y, si no, el oficio en catalán. Nunca el origen de quien lo lleva.
 - La Cova tiene la terraza en la acera de enfrente.
 - La armadura está en el garaje del 60 del mapa. No escribas el número de la finca real.
@@ -79,6 +82,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 29/12/2026 | FAC-07 | Terraza de El Refugi, Riera (antes «Estanc», en el 24), Peixos 92 con su furgoneta, academia de inglés y grada de la pista cubierta. Lo aproximado, en la [tabla](flujos/actualizar-mapa.md) |
 | 29/12/2026 | FAC-06 | Unas cincuenta fachadas de Joaquim Borràs al oeste del 78, con altura del LiDAR. El Refugi abre en su esquina real. Tres construcciones que faltaban. Arreglada la prueba `bares` |
 | 29/12/2026 | MAP-06 | MAP-05 contrastada con fuentes libres e integrada. Añade pista cubierta, tenis, pádel en su sitio, módulos escolares, 11 pasos, tapias y plátanos. Ver la [tabla](flujos/actualizar-mapa.md) |
 | 29/12/2026 | MAP-05 | Revisión visual local en `capturas/MAP-05/revision.html`. Comparar las cámaras lateral/portal, hilera/muro y rampa/acceso en ambos sentidos. El 711 es patio, sin volumen ni choque. Verificar el 133 y la orientación de la Bauma. No dar por revisado todo el mapa. |

@@ -5,6 +5,8 @@ import { Geo } from '../world/geo'
 import { L, METAL, SMOOTH } from '../world/surface'
 import { Fachada, Rotulos } from './fachada'
 
+/** Vehículos que siempre están en su sitio y no se pueden coger. */
+export const FIJOS = [{ x: -119.4, z: -13.55, yaw: Math.atan2(0.944, 0.33), modelo: 'proace', color: '#f4f5f3', texto: 'peixos' }]
 /** Puntos (x, z, radio) donde no debe quedar ningún coche aparcado. */
 export const DESPEJES: [number, number, number][] = [
   [151.5, -3.7, 9],

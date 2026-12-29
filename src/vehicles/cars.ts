@@ -413,7 +413,7 @@ function tira(g: Geo, a: P3, b: P3, w: number, t: number, c: string) {
   g.add(new THREE.BoxGeometry(t, l, w), c, new THREE.Matrix4().makeBasis(X, Y, Zz).setPosition(A.add(B).multiplyScalar(0.5)))
 }
 
-export function construir(f: Ficha, color: string, o: { det: boolean; wheels: boolean; livery: string }): Piezas {
+export function construir(f: Ficha, color: string, o: { det: boolean; wheels: boolean; livery: string; sinPlaca?: boolean }): Piezas {
   const q = formaDe(f),
     g = new Geo(),
     v = new Geo(),
@@ -652,6 +652,7 @@ export function construir(f: Ficha, color: string, o: { det: boolean; wheels: bo
     [F, f.gc + 0.2],
     [B, f.piloto === 'franja' || f.piloto === 'rejilla' ? f.gc + 0.32 : ht - 0.24],
   ] as [typeof F, number][]) {
+    if (o.sinPlaca) break
     pF(g, '#f3f3ee', MATE, (-0.26 / f.W) * 2, (0.26 / f.W) * 2, y, y + 0.11, f.parachoques && P === F ? 0.046 : 0.016, P)
     if (D) {
       pF(

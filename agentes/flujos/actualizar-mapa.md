@@ -72,7 +72,7 @@ Contraste de la entrega MAP-05 con fuentes libres: ortofoto y LiDAR del ICGC, Ca
 | Pista cubierta | −18, −314 | LiDAR (8 m), ortofoto | Faltaba |
 | Dos pistas de pádel y tenis | −51, −314 | Ortofoto | El pádel estaba 70 m al sur |
 | Módulos escolares y patio | −520, −310 | LiDAR (3 m), ortofoto | Faltaban |
-| Laterales de la Bauma | 388, 725 | Commons (CC BY-SA 4.0) tiene ocho fotos | Sin contrastar: Wikimedia rechaza la descarga automática sin contacto |
+| Laterales de la Bauma | 388, 725 | Commons (CC BY-SA 4.0) tiene ocho fotos | Sin contrastar: identificado con la dirección del repositorio, Wikimedia responde 429 (demasiadas peticiones). No insistas; hacen falta fotos del autor |
 
 Los edificios ausentes se buscan restando las huellas del mapa al modelo de alturas de `alturas.py`; los puentes y el arbolado denso dan falsos positivos.
 
@@ -81,7 +81,7 @@ Los edificios ausentes se buscan restando las huellas del mapa al modelo de altu
 | Elemento | Posición (x, z) | Fuente | Resultado |
 |---|---|---|---|
 | Hilera ocre, 624–643 | −510, −175 | Foto, Catastro | Estaba hundida tres metros y sin porches |
-| El Refugi, 1086–1088 | −539, −206 | Rótulo en foto | Abre al porche de la esquina; sin terraza en el solar vallado |
+| El Refugi, 1086–1088 | −539, −206 | Rótulo en foto | Abre al porche de la esquina |
 | Casas tras la esquina, 1083–1069 | −560, −225 | Foto | Modeladas |
 | Granito negro 739, casa moderna 735–736 y blanca 733 | −390, −124 | Foto, ortofoto | Modeladas |
 | Villa 757–758 y bloque de dos colores 761 | −355, −85 | Foto, LiDAR | Modelados |
@@ -89,5 +89,18 @@ Los edificios ausentes se buscan restando las huellas del mapa al modelo de altu
 | Números 781 a 799 | −260, −66 | Foto parcial | Anchura y altura medidas; reparto de huecos aproximado |
 | Casa de 16,6 × 12,7 m | −15, 95 | LiDAR (6,9 m), ortofoto | Faltaba; huecos aproximados |
 | Dos naves | −545, −255 | LiDAR (5,4 y 2,7 m), ortofoto | Faltaban |
+
+## FAC-07 · 29/12/2026
+
+Manda lo que ha dicho el autor; las medidas salen de fuentes libres.
+
+| Elemento | Posición (x, z) | Fuente | Resultado |
+|---|---|---|---|
+| Terraza de El Refugi | −516, −209 | Autor; ortofoto y LiDAR (9,2 × 3,8 m, techo a unos 3 m) | Cruzando la calle, con techo, tres mesas y seis sillas. Desplazada 1 m al sur porque el carril del mapa la pisaba. Materiales aproximados |
+| Riera, 45-47 (edificios 29 y 28) | −103, −5 | Autor; directorio municipal | Comestibles y tabaco. Es el lugar `estanc`. Escaparate e interior aproximados |
+| Peixos 92, 49 (edificio 27) | −125, −13 | Autor («a dos puertas»); tres directorios | El directorio municipal dice 42 y otro, 56. Escaparate e interior aproximados |
+| Furgoneta de Peixos 92 | −119, −14 | Autor | Fija (`FIJOS`, en `suelo.ts`), sin matrícula y cerrada con llave. El modelo es una suposición |
+| Academia de inglés, 60 (edificio 101) | −140, −31 | Directorio municipal, sin fecha | Rótulo con el oficio. Falta que el autor lo confirme |
+| Pista cubierta | −18, −314 | Autor | Sin muretes laterales. Una grada de tres filas al oeste, de cara al campo; sus medidas son aproximadas |
 
 La posición de las fotos de Mapillary se desvía entre 10 y 25 m en este tramo: empareja por forma y anchura, no por coordenada.

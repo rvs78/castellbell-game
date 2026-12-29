@@ -1,4 +1,5 @@
 /** Vecinos, tráfico, coches aparcados, policía y tren. Todo vive solo cerca del jugador. */
+import type { FIJOS } from '../places/suelo'
 import type { Bulto } from './tapados'
 import * as THREE from 'three'
 import { WorldMap, Road, rnd } from './map'
@@ -138,6 +139,7 @@ interface Driver {
   cedio?: number
   /** Destino de una ambulancia. */ aviso?: { x: number; z: number; t: number; llega: () => void }
 }
+type Fijo = (typeof FIJOS)[number]
 export class Life {
   group = new THREE.Group()
   peds: Ped[] = []
@@ -172,7 +174,7 @@ export class Life {
   /** Segundos desde que alguien te vio de verdad. */ ojos = 99
   sitters: { a: Figure; s: Seat; name: string }[] = []
   private walk: Road[]
-  private slots: { x: number; z: number; yaw: number; id: number; used: Vehicle | null; gone: boolean; dos?: string }[] = []
+  private slots: { x: number; z: number; yaw: number; id: number; used: Vehicle | null; gone: boolean; dos?: string; fijo?: Fijo }[] = []
   private tick = 0
   train: Train
   scenes: Scenes
@@ -318,7 +320,11 @@ export class Life {
       this.slots.some(s => Math.abs(s.x - x) < 6 && Math.hypot(s.x - x, s.z - z) < 5.6)
     )
   }
-  /** Un coche robado o comprado deja de pertenecer a su plaza. */
+  /** Reserva una plaza para un vehículo concreto. */
+  fija(q: Fijo) {
+    this.despeja(q.x, q.z, 6.5)
+    this.slots.push({ x: q.x, z: q.z, yaw: q.yaw, id: 9500 + this.slots.length, used: null, gone: false, fijo: q })
+  }
   /** Deja libre un rincón: ahí no aparcan coches corrientes. */
   despeja(x: number, z: number, r: number) {
     this.slots = this.slots.filter(s => {
@@ -330,6 +336,7 @@ export class Life {
       return false
     })
   }
+  /** Un coche robado o comprado deja de pertenecer a su plaza. */
   release(v: Vehicle) {
     for (const s of this.slots)
       if (s.used === v) {
@@ -408,9 +415,17 @@ export class Life {
     }
     for (const s of this.slots) {
       const d = Math.hypot(s.x - x, s.z - z)
-      if (d < 105 && !s.used && !s.gone && (s.dos || rnd(s.id * 3.7) < 0.62)) {
-        const m = s.dos ? modelo(s.dos) : rnd(s.id * 2.9) < 0.13 ? rodado(rnd(s.id * 9.1) * 0.5) : corriente(rnd(s.id * 9.1)),
-          v = new Vehicle(m, CAR_COLORS[Math.floor(rnd(s.id * 5.3) * CAR_COLORS.length)])
+      if (d < 105 && !s.used && !s.gone && (s.dos || s.fijo || rnd(s.id * 3.7) < 0.62)) {
+        const F = s.fijo,
+          m = F
+            ? modelo(F.modelo)
+            : s.dos
+              ? modelo(s.dos)
+              : rnd(s.id * 2.9) < 0.13
+                ? rodado(rnd(s.id * 9.1) * 0.5)
+                : corriente(rnd(s.id * 9.1)),
+          v = new Vehicle(m, F?.color ?? CAR_COLORS[Math.floor(rnd(s.id * 5.3) * CAR_COLORS.length)], F?.texto)
+        v.cerrado = !!F
         v.fuel = 15 + rnd(s.id) * 45
         v.health = 70 + rnd(s.id + 9) * 30
         v.set(s.x, s.z, s.yaw, this.map)

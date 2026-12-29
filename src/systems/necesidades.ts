@@ -3,7 +3,7 @@ import type { Game } from '../game'
 import type { Modulo } from './registro'
 import { eur } from '../ui/ui'
 import { dibujo } from '../ui/dibujos'
-import { ITEM_NAME } from '../places/content'
+import { ITEM_NAME, SHOP } from '../places/content'
 import { COMIDA, nivel } from './vital'
 import { ARMAS } from './armas'
 import { cambia } from './arsenal'
@@ -103,6 +103,23 @@ export async function mochila(g: Game): Promise<void> {
   else g.ui.toast(usar(s, id) ? `Salud ${r.salud}, vidas ${r.vidas}` : 'No puedes usarlo ahora')
   g.save()
 }
+/** Compra en un mostrador atendido: se paga y va a la mochila. */
+async function mostrador(g: Game, k: string, titulo: string): Promise<void> {
+  const s = g.state,
+    L = SHOP[k].items,
+    i = await g.ui.card(
+      titulo,
+      '¿Qué te pongo?',
+      L.map(q => ({ t: q.name, price: eur(q.price), off: s.d.money < q.price, icono: dibujo(q.id) })),
+      { close: 'Nada, gracias' },
+    )
+  if (i < 0) return
+  s.pay(L[i].price)
+  s.add(L[i].id)
+  g.audio.play('coin')
+  s.emit({ type: 'buy', id: L[i].id })
+  g.ui.toast(`${L[i].name}, a la mochila`)
+}
 async function estanco(g: Game): Promise<void> {
   const s = g.state,
     L = [
@@ -110,7 +127,7 @@ async function estanco(g: Game): Promise<void> {
       { id: 'caramels', n: 1, t: 'Caramelos de menta', sub: '', p: 1.2 },
     ]
   const i = await g.ui.card(
-    'Estanco',
+    'Tabaco',
     '¿Qué va a ser?',
     L.map(q => ({ t: q.t, sub: q.sub, price: eur(q.p), off: s.d.money < q.p, icono: dibujo(q.id) })),
     {
@@ -184,10 +201,12 @@ async function desmayo(g: Game) {
 }
 export const necesidades: Modulo = {
   lugar(g, p, k, pon) {
-    if (p.kind === 'estanc') pon('Entrar en el estanco', k, () => g.act.enter(p, p.kind))
+    if (p.kind === 'estanc') pon('Entrar en Riera', k, () => g.act.enter(p, p.kind))
+    if (p.kind === 'peix') pon('Entrar en Peixos 92', k, () => g.act.enter(p, p.kind))
     if (p.kind === 'cap') pon('Entrar en el centro médico', k, () => g.act.enter(p, p.kind))
   },
   sala(g, id) {
+    if (id.startsWith('mostrador:')) return mostrador(g, id.slice(10), id.endsWith('peix') ? 'Peixos 92' : SHOP[id.slice(10)].title)
     return id === 'estanc' ? estanco(g) : id === 'cap' ? consulta(g) : undefined
   },
   update(g) {
