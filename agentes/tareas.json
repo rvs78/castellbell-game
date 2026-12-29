@@ -576,7 +576,7 @@
   {
    "id": "FAC-01",
    "titulo": "Joaquim Borràs: resto de fachadas",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "fachadas",
    "prioridad": "alta",
    "que": "Tramos sin modelar a ambos lados de La Cova. Índices de edificio: hacia el este, 74, 70 y 69; en la esquina de Cal Mau, 330, 328, 327, 325 y 326; acera de enfrente, 224, 227, 232, 233 y 238. Referencia: fotos libres de Mapillary de 2019, con tools/referencias/mapillary.py (x de -560 a 150, z de -160 a 60). Son de hace años: si contradicen una foto o un dato del autor, manda el autor.",
@@ -596,8 +596,33 @@
    "dependeDe": [
     "BASE-02"
    ],
-   "flujo": "agentes/flujos/fachada.md"
+   "flujo": "agentes/flujos/fachada.md",
+   "nota": "Hechos el 22 y el 24, Cal Mau, la casa de piedra, la tapia y las viviendas hasta la rotonda (borras-est.ts), y del 42 al 78 con la acera sur (borras-oest.ts). Los comercios llevan el oficio y no el nombre: las fotos son de 2019 y el autor aún no ha dicho cuáles siguen abiertos. Falta que el autor reconozca el tramo. El oeste del 78 pasa a FAC-06. Pruebas: limites, edificios, rendimiento, rutinas, pintadas y toques."
   },
+  {
+ "id": "FAC-06",
+ "titulo": "Joaquim Borràs al oeste del 78",
+ "estado": "bloqueada",
+ "zona": "fachadas",
+ "prioridad": "media",
+ "que": "Fachadas de Joaquim Borràs desde el 78 hasta el final de la calle. Falta un dato del autor: el número de la casa que hace esquina con la primera travesía después del 78, para casar las fotos libres con el Catastro, y qué comercios siguen abiertos.",
+ "aceptacion": [
+  "El autor reconoce el tramo sin leer los rótulos",
+  "La calidad media no empeora más de 10 llamadas ni 40.000 triángulos"
+ ],
+ "archivos": [
+  "src/places/calles"
+ ],
+ "pruebas": [
+  "limites",
+  "edificios",
+  "rendimiento"
+ ],
+ "dependeDe": [
+  "FAC-01"
+ ],
+ "flujo": "agentes/flujos/fachada.md"
+},
   {
    "id": "FAC-02",
    "titulo": "Avinguda de Catalunya: tramo de El Racó",
