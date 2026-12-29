@@ -1302,10 +1302,10 @@ input[type='text'] {
     max-width: 80vw;
   }
   .walk #bNo {
-    bottom: calc(236px + var(--sb));
+    bottom: calc(284px + var(--sb));
   }
   .walk #act {
-    bottom: calc(110px + var(--sb));
+    bottom: calc(202px + var(--sb));
   }
   .drive #act {
     bottom: calc(300px + var(--sb));
@@ -1314,7 +1314,7 @@ input[type='text'] {
     bottom: calc(206px + var(--sb));
   }
   #speech {
-    bottom: calc(230px + var(--sb));
+    bottom: calc(284px + var(--sb));
   }
   #btns {
     gap: 8px;
@@ -2462,4 +2462,86 @@ input[type='text'] {
   right: calc(84px + var(--sr));
   width: 44px;
   padding: 0;
+}
+/* Carrera a pie: líneas en los bordes, con la opacidad que marca la velocidad */
+#prisa {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 46%,
+    rgba(255, 255, 255, 0) 0deg 3.1deg,
+    rgba(255, 255, 255, 0.5) 3.6deg 3.9deg,
+    rgba(255, 255, 255, 0) 4.4deg 8.3deg,
+    rgba(255, 255, 255, 0.32) 8.7deg 8.9deg,
+    rgba(255, 255, 255, 0) 9.4deg 11deg
+  );
+  -webkit-mask-image: radial-gradient(ellipse at 50% 46%, transparent 52%, #000 100%);
+  mask-image: radial-gradient(ellipse at 50% 46%, transparent 52%, #000 100%);
+}
+.en-escenario #prisa,
+#prisa:has(~ #hud[hidden]) {
+  display: none;
+}
+#bRun[aria-pressed='true'] {
+  background: var(--yolk);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 3px var(--white),
+    0 3px 0 3px rgba(8, 16, 44, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  #prisa {
+    display: none;
+  }
+}
+@media (orientation: landscape) {
+  .walk #act {
+    left: 45%;
+    max-width: 38vw;
+  }
+}
+/* Presentación: fundido entre planos y rótulo del lugar */
+#velo {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  background: #0b1430;
+  pointer-events: none;
+}
+#home .sitio {
+  position: absolute;
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+@media (orientation: portrait) {
+  #home .sitio {
+    top: calc(132px + env(safe-area-inset-top, 0px));
+  }
+}
+#screens > .intro.espera::after {
+  content: 'Toca para oír la música';
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(11, 20, 48, 0.78);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (orientation: portrait) {
+  #screens > .intro.espera::after {
+    top: calc(100% + 76px);
+  }
 }

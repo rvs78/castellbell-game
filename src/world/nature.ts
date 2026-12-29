@@ -116,6 +116,7 @@ export class Sky {
     sun: { value: new THREE.Vector3(0, 1, 0) },
     night,
     disc: { value: 1 },
+    fino: { value: 0 },
     T: { value: 0 },
     tint: { value: new THREE.Color() },
   }
@@ -138,14 +139,14 @@ export class Sky {
         fog: false,
         uniforms: this.u,
         vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: `varying vec3 d;uniform vec3 top,bot,sun,tint;uniform float night,disc,T;float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
+        fragmentShader: `varying vec3 d;uniform vec3 top,bot,sun,tint;uniform float night,disc,T,fino;float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
       float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
       float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
       void main(){vec3 n=normalize(d),S=normalize(sun);float y=max(n.y,0.),s=max(dot(n,S),0.);vec3 c=mix(bot,top,pow(y,.48));
-        c+=tint*(pow(s,900.)*28.*disc+pow(s,60.)*.35+pow(s,7.)*.16)*(1.-night);
+        c+=tint*(mix(pow(s,900.)*28.,pow(s,70000.)*20.+pow(s,1800.)*.35,fino)*disc+pow(s,60.)*mix(.35,.12,fino)+pow(s,7.)*.16)*(1.-night);
         if(n.y>.015){vec2 p=n.xz/(n.y+.16)*1.5+vec2(T*.0035,T*.002);float k=fb(p+fb(p*.6)*.7),cv=smoothstep(.50,.78,k),l=smoothstep(.0,.16,k-fb(p+S.xz*.14+fb(p*.6)*.7)+.06);
           vec3 cl=mix(bot*.72+.05,tint*1.15+.12,l)*(1.-night*.93)+pow(s,12.)*tint*.4*(1.-night);c=mix(c,cl,cv*.82*smoothstep(.015,.2,n.y));}
-        c+=step(.9975,h(floor(n*130.)))*night*smoothstep(.02,.3,y)*.45;
+        c+=step(.9975,h(floor(n*130.)))*night*(1.-fino)*smoothstep(.02,.3,y)*.45;
         if(n.y<0.)c=mix(c,mix(bot,vec3(.30,.25,.19),.75)*(1.-night*.85),smoothstep(0.,-.12,n.y)*(1.-disc));
         if(disc<.5)c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.5)*vec3(1.04,1.,.95);
         gl_FragColor=vec4(c,1.);
@@ -170,7 +171,7 @@ export class Sky {
     scene.add(this.dome, this.sun, this.sun.target, this.hemi)
   }
   /** hora: 0–24 */
-  update(hour: number, p: THREE.Vector3) {
+  update(hour: number, p: THREE.Vector3, sol?: THREE.Vector3 | null) {
     const a = ((hour - 6.2) / 14.2) * Math.PI,
       day = THREE.MathUtils.smoothstep(Math.sin(a), -0.06, 0.28) * (hour > 5 && hour < 22 ? 1 : 0),
       gold = Math.max(0, 1 - Math.abs(Math.sin(a) - 0.12) / 0.28) * day
@@ -180,15 +181,23 @@ export class Sky {
         .set('#25324f')
         .lerp(new THREE.Color('#b9d2e2'), day)
         .lerp(new THREE.Color('#f3b27a'), gold * 0.75)
-    void t
+    if (sol) {
+      // ocaso encendido de la presentación
+      b.lerp(new THREE.Color('#ff9226'), 0.72)
+      t.lerp(new THREE.Color('#3b4c96'), 0.6)
+    }
     const dir = day > 0.02 ? new THREE.Vector3(Math.cos(a), Math.max(0.12, Math.sin(a)), 0.45) : new THREE.Vector3(-0.4, 0.8, 0.3)
     dir.normalize()
+    if (sol) dir.copy(sol)
+    // tras la Foradada el disco es del tamaño real; en el resto, un resplandor ancho
+    this.u.fino.value = sol ? 1 : 0
     this.u.sun.value.copy(dir)
     this.sun.color
       .set('#9db4e8')
       .lerp(new THREE.Color('#fff1d6'), day)
       .lerp(new THREE.Color('#ffb070'), gold * 0.7)
     this.sun.intensity = 0.35 + day * 3.3
+    if (sol) this.sun.intensity *= 0.35
     this.u.tint.value.copy(this.sun.color)
     this.warm = gold * 0.8 + 0.15 * day
     this.bruma = 0.05 + 0.95 * Math.exp(-(((hour - 6.9) / 1.3) ** 2)) + 0.7 * Math.exp(-(((hour - 20) / 1.2) ** 2)) + 0.2 * night.value
@@ -198,6 +207,8 @@ export class Sky {
     this.sun.position.copy(p).addScaledVector(dir, 130)
     this.sun.target.position.copy(p)
     this.fog.color.copy(b)
+    // a contraluz, la montaña queda oscura
+    if (sol) this.fog.color.set('#4d4560')
     this.dome.position.copy(p)
     // la luz ambiental y los reflejos salen del propio cielo
     if (Math.abs(hour - this.envH) > 0.2) {

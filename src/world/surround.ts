@@ -13,6 +13,65 @@ interface SerraData {
   h: number[]
   n: number[]
 }
+/** Roca Foradada (41,6111 N, 1,7855 E; 928 m), en la cresta que se ve desde el Vilar. El hueco real mide 12 × 14,5 m: aquí es cuatro veces mayor para que se distinga a 6,7 km en un móvil. */
+export const FORADADA = {
+  x: -6262,
+  z: 1955,
+  /** Centro del hueco. */ hueco: [-6262, 986, 1955] as [number, number, number],
+}
+function foradada(mat: THREE.Material) {
+  // perfil de monolito, con el hueco triangular
+  const s = new THREE.Shape(
+      [
+        [-110, -260],
+        [-88, -70],
+        [-80, -8],
+        [-66, 20],
+        [-61, 44],
+        [-44, 66],
+        [-27, 73],
+        [-10, 84],
+        [9, 80],
+        [24, 66],
+        [41, 61],
+        [52, 40],
+        [61, 14],
+        [76, -12],
+        [92, -70],
+        [150, -260],
+      ].map(q => new THREE.Vector2(q[0], q[1])),
+    ),
+    h = new THREE.Path(
+      [
+        [-25, -27],
+        [-23, -6],
+        [-14, 16],
+        [-3, 32],
+        [6, 27],
+        [16, 8],
+        [25, -12],
+        [27, -29],
+        [2, -33],
+      ].map(q => new THREE.Vector2(q[0], q[1])),
+    )
+  s.holes.push(h)
+  const g = new THREE.ExtrudeGeometry(s, {
+    depth: 26,
+    bevelEnabled: true,
+    bevelSize: 6,
+    bevelThickness: 9,
+    bevelSegments: 2,
+    curveSegments: 4,
+  })
+  g.translate(0, 0, -13)
+  g.deleteAttribute('uv')
+  const m = new THREE.Mesh(g, mat)
+  m.position.set(...FORADADA.hueco)
+  // de cara al Vilar
+  m.rotation.y = Math.atan2(-120 - FORADADA.x, -526 - FORADADA.z)
+  m.updateMatrix()
+  return m
+}
 /** Macizo de Montserrat con su relieve real y agujas redondeadas sobre las cumbres. */
 export function buildSerra(d: SerraData, haze: THREE.Color, map: WorldMap) {
   const root = new THREE.Group(),
@@ -88,6 +147,10 @@ export function buildSerra(d: SerraData, haze: THREE.Color, map: WorldMap) {
         gy = H(Math.round(i), Math.round(j)),
         hi = (55 + Math.min(80, pr * 2.4)) * (e ? 0.4 + r * 0.6 : 1)
       if (gy < 600) continue
+      // nada delante ni detrás del hueco, visto desde el Vilar
+      const [fx, , fz] = FORADADA.hueco,
+        vl = Math.hypot(fx + 120, fz + 526)
+      if (Math.abs(((X + 120) * (fz + 526) - (Z + 526) * (fx + 120)) / vl) < 140 && Math.hypot(X - fx, Z - fz) < 1500) continue
       M.push(
         new THREE.Matrix4()
           .compose(
@@ -100,7 +163,7 @@ export function buildSerra(d: SerraData, haze: THREE.Color, map: WorldMap) {
     }
   const I = new THREE.InstancedMesh(p, mat, M.length)
   M.forEach((m, i) => I.setMatrixAt(i, m))
-  root.add(I)
+  root.add(I, foradada(mat))
   root.traverse(o => {
     o.matrixAutoUpdate = false
   })

@@ -470,6 +470,36 @@
    "nota": "Botón de pausa con instrucciones en todos los juegos (juegos/marco.ts), música baja en recreativas y helicóptero, y compás del baile corregido. Pruebas: bares, helicoptero, baile."
   },
   {
+    "id": "JUE-17",
+    "titulo": "Toques en el móvil, carrera a pie y presentación con planos del pueblo",
+    "estado": "hecha",
+    "zona": "juego",
+    "prioridad": "alta",
+    "que": "Corregir el botón de pescar, la diferencia entre andar y correr y los toques de más al bajar de un coche o cerrar la mochila; añadir música por defecto y planos de Borràs, la Bauma, el Burés y el Vilar con la puesta de sol por la Foradada.",
+    "aceptacion": [
+      "La acción responde con el otro dedo en la palanca",
+      "Bajar de un coche robado no vuelve a cogerlo",
+      "Correr va tres veces más deprisa que andar y se nota en la vista",
+      "La portada encadena los cinco planos"
+    ],
+    "archivos": [
+      "src/player/input.ts",
+      "src/game.ts",
+      "src/systems/actions.ts",
+      "src/world/portada.ts",
+      "src/world/surround.ts",
+      "src/audio/intro.ts"
+    ],
+    "pruebas": [
+      "toques",
+      "pesca",
+      "portada",
+      "intro"
+    ],
+    "dependeDe": [],
+    "nota": "La acción escuchaba `click`, que no llega con dos dedos en pantalla; ahora usa `Input.toca`. La Foradada está en sus coordenadas reales con el hueco cuatro veces mayor para que se distinga en un móvil. Los navegadores no dejan sonar nada hasta el primer toque: la portada lo avisa."
+  },
+  {
    "id": "BASE-01",
    "titulo": "Formatear el código de una sola vez",
    "estado": "hecha",

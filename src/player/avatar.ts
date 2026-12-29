@@ -362,7 +362,7 @@ export class Rig {
       }
     let hy = 0.92
     if (p === 'walk' && speed > 4) p = 'run'
-    this.phase += dt * (p === 'run' ? 9.5 : 4.2 + speed * 1.7)
+    this.phase += dt * (p === 'run' ? 8.2 + Math.min(4, speed * 0.33) : 4.2 + speed * 1.7)
     const s = Math.sin(this.phase),
       c = Math.cos(this.phase)
     R(0, 0)
@@ -388,7 +388,7 @@ export class Rig {
       hy += Math.abs(c) * 0.02 - 0.01
     }
     if (p === 'run') {
-      R(1, 0.18)
+      R(1, 0.12 + Math.min(0.16, speed * 0.022))
       R(7, -s * 1.05 - 0.15)
       R(9, s * 1.05 - 0.15)
       R(8, Math.max(0, -c) * 1.5 + 0.2)

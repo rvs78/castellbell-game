@@ -420,7 +420,7 @@ export class Person {
     const near = this.hero || d < 26
     for (const m of this.a.skinnedMeshes) m.castShadow = near && (this.hero || nivel.q > 1 || entera(m.geometry) > 1800)
     let p = this.pose
-    if (p === 'walk' && speed > 2.35) p = 'run'
+    if (p === 'walk' && speed > 2.6) p = 'run'
     if (!this.apoyo && this.montado) {
       this.montado = false
       this.a.scene.position.set(0, 0, 0)

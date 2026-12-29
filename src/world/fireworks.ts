@@ -96,3 +96,54 @@ export class Fireworks {
     }
   }
 }
+/** Polvo que levantan los pies al correr. */
+export class Polvo {
+  private N = 24
+  private i = 0
+  private L: { s: THREE.Sprite; t: number; vx: number; vz: number }[] = []
+  constructor(s: THREE.Scene) {
+    const c = document.createElement('canvas')
+    c.width = c.height = 32
+    const g = c.getContext('2d')!,
+      q = g.createRadialGradient(16, 16, 0, 16, 16, 16)
+    q.addColorStop(0, 'rgba(255,255,255,.9)')
+    q.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = q
+    g.fillRect(0, 0, 32, 32)
+    const map = new THREE.CanvasTexture(c)
+    for (let i = 0; i < this.N; i++) {
+      const p = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: '#b7a88e', transparent: true, depthWrite: false }))
+      p.visible = false
+      s.add(p)
+      this.L.push({ s: p, t: 9, vx: 0, vz: 0 })
+    }
+  }
+  pisa(x: number, y: number, z: number, yaw: number) {
+    for (let k = 0; k < 3; k++) {
+      const q = this.L[this.i++ % this.N],
+        a = yaw + Math.PI + (Math.random() - 0.5) * 1.7,
+        v = 0.7 + Math.random() * 0.8
+      q.t = 0
+      q.vx = Math.sin(a) * v
+      q.vz = Math.cos(a) * v
+      q.s.position.set(x + (Math.random() - 0.5) * 0.2, y, z + (Math.random() - 0.5) * 0.2)
+      q.s.visible = true
+    }
+  }
+  update(dt: number) {
+    for (const q of this.L) {
+      if (!q.s.visible) continue
+      q.t += dt
+      const k = q.t / 0.65
+      if (k >= 1) {
+        q.s.visible = false
+        continue
+      }
+      q.s.position.x += q.vx * dt
+      q.s.position.z += q.vz * dt
+      q.s.position.y += 0.45 * dt
+      q.s.scale.setScalar(0.16 + k * 0.5)
+      q.s.material.opacity = 0.42 * (1 - k)
+    }
+  }
+}

@@ -6,7 +6,6 @@ export class Input {
   lookY = 0
   gas = 0
   brake = false
-  run = false
   jump = false
   action = false
   exit = false
@@ -71,7 +70,6 @@ export class Input {
         k = l > R ? R / l : 1
       this.mx = (dx * k) / R
       this.my = (-dy * k) / R
-      this.run = l > R * 0.92
       knob.style.transform = `translate(${dx * k}px,${dy * k}px)`
     })
     const up = (e: PointerEvent) => {
@@ -79,7 +77,6 @@ export class Input {
       this.pads.delete(e.pointerId)
       if (p?.side === 'move') {
         this.mx = this.my = 0
-        this.run = false
         knob.style.transform = ''
         stick.classList.remove('on')
       }
@@ -125,7 +122,7 @@ export class Input {
   }
   release() {
     this.mx = this.my = this.gas = 0
-    this.brake = this.run = false
+    this.brake = false
     this.pulsa = this.suelta = this.cancela = false
     this.clic = null
     this.pads.clear()
@@ -156,6 +153,30 @@ export class Input {
         setTimeout(off, 120)
       }
     }) // activación por teclado
+  }
+  /** Botón de un toque: vale si el dedo baja y se levanta en él, aunque otro dedo lleve la palanca (con dos dedos no hay `click`). */
+  toca(b: HTMLElement, on: () => void) {
+    let id = -1
+    b.addEventListener('pointerdown', e => {
+      e.stopPropagation()
+      id = e.pointerId
+      b.classList.add('down')
+    })
+    b.addEventListener('pointerup', e => {
+      b.classList.remove('down')
+      if (e.pointerId !== id) return
+      id = -1
+      const r = b.getBoundingClientRect(),
+        m = 14
+      if (e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m) on()
+    })
+    b.addEventListener('pointercancel', () => {
+      id = -1
+      b.classList.remove('down')
+    })
+    b.addEventListener('click', e => {
+      if (e.detail === 0) on()
+    }) // teclado
   }
   /** Botón que apunta: arrastrar desde él dirige la vista y soltar sobre `no` anula el tiro. */
   apunta(b: HTMLElement, no: HTMLElement) {
@@ -209,7 +230,7 @@ export class Input {
     const o = {
       x: x || this.mx,
       y: y || this.my,
-      run: this.run || this.corre || k('ShiftLeft', 'ShiftRight'),
+      run: this.corre || k('ShiftLeft', 'ShiftRight'),
       gas: this.gas || y,
       pedal: this.gas,
       tecla: y,

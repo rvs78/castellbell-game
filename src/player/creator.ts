@@ -10,7 +10,7 @@ export function home(ui: UI, saved: boolean): Promise<'new' | 'continue'> {
     const s = el(
       'div',
       'screen',
-      `<div class="plate title"><h1>Castellbell</h1><p>i el Vilar</p></div><div class="go">${saved ? '<button class="big" data-k="continue">Continuar la partida</button>' : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="info">Obra no oficial. Créditos y datos</button></div>`,
+      `<div class="plate title"><h1>Castellbell</h1><p>i el Vilar</p></div><p class="sitio" aria-hidden="true"></p><div class="go">${saved ? '<button class="big" data-k="continue">Continuar la partida</button>' : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="info">Obra no oficial. Créditos y datos</button></div>`,
     )
     s.id = 'home'
     $('#screens').append(s)

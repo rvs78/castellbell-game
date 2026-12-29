@@ -152,14 +152,37 @@ export class Actions {
     this.ui.toast(`Son las ${reloj(d.hour)}. ${p.name} acaba de abrir`, 'good')
     this.g.save()
   }
+  /** Sin acción disponible durante un momento: evita que un toque de más haga otra cosa. */
+  calla(s: number) {
+    this.t = Math.max(this.t, s)
+    this.spot = null
+    this.ui.action(null)
+  }
+  /** Vehículo del que se acaba de bajar: no se vuelve a ofrecer hasta apartarse o pasados unos segundos. */
+  private bajado: { v: Vehicle; x: number; z: number; t: number } | null = null
+  private robados = new WeakSet<Vehicle>()
+  dejado(v: Vehicle) {
+    this.bajado = { v, x: this.g.x, z: this.g.z, t: this.g.time + 5 }
+    this.calla(1.1)
+  }
   async fire() {
     if (this.busy || this.ui.open || !this.spot) return
     this.busy = true
     try {
       await this.spot.run()
+    } catch (e) {
+      // sin esto, un fallo al cargar un minijuego parecía un botón que no hace nada
+      console.error(e)
+      // con la partida abierta durante una publicación, los archivos antiguos ya no existen
+      if (navigator.onLine && /module script|dynamically imported|Importing a module/i.test(String(e))) {
+        this.g.save()
+        this.ui.toast('Hay una versión nueva del juego. Se guarda la partida y se recarga', '', 4200)
+        setTimeout(() => location.reload(), 2400)
+      } else this.ui.toast('No se ha podido abrir. Comprueba la conexión y vuelve a intentarlo', 'bad', 4200)
+      if (this.g.mode === 'busy' && !this.g.escenario) this.g.mode = 'walk'
     } finally {
       this.busy = false
-      this.t = 0
+      this.t = Math.max(0, this.t)
     }
   }
 
@@ -225,6 +248,8 @@ export class Actions {
       return o
     }
     if (g.swim) return o
+    const D = this.bajado
+    if (D && (g.time > D.t || Math.hypot(D.x - x, D.z - z) > 1.8)) this.bajado = null
     for (const p of map.places) {
       const d = Math.hypot(p.x + p.nx * 0.9 - x, p.z + p.nz * 0.9 - z),
         r = p.kind === 'sight' ? 6 : p.kind === 'station' || p.kind === 'fuel' ? 7 : 2.4
@@ -233,7 +258,7 @@ export class Actions {
     const b = this.fence()
     if (b) add(b.inside ? 'Saltar la valla y salir' : 'Saltar la valla', 4, () => this.hop(b))
     for (const v of [...g.life.parked, ...g.life.cars.map(c => c.v), ...g.extras]) {
-      if (v.jinete) continue
+      if (v.jinete || v === this.bajado?.v) continue
       const [S, C] = v.dir,
         X = x - v.x,
         Z = z - v.z,
@@ -284,16 +309,22 @@ export class Actions {
     if (isFesta(this.s.d.day, this.s.d.hour) && Math.hypot(F.x - x, F.z - z) < 11)
       add('Bailar', 3.8, async () => (await import('../juegos/baile')).baile(g))
     for (const m of MODULOS) m.calle?.(g, add)
-    if (!o.length) {
-      const s = Math.sin(g.yaw),
-        c = Math.cos(g.yaw)
-      for (const r of [2, 4, 6])
-        if (map.classAt(x + s * r, z + c * r) === 4 && y - (map.waterLevelAt(x, z) ?? -99) < 4) {
-          add('Pescar', 1, async () => (await import('../juegos/pesca')).pescar(g))
-          break
-        }
-    }
+    // la placa y las personas que se tienen al lado van antes; el resto de cosas de la orilla, después
+    if (this.agua(x, y, z, g.yaw)) add('Pescar', 6.4, async () => (await import('../juegos/pesca')).pescar(g))
     return o
+  }
+  /** Río delante, algo de lado o justo al pie, y a poca altura. */
+  private agua(x: number, y: number, z: number, yaw: number) {
+    const m = this.g.map
+    for (const r of [2, 4, 6, 8])
+      for (const a of [0, 0.5, -0.5, 1, -1]) {
+        const X = x + Math.sin(yaw + a) * r,
+          Z = z + Math.cos(yaw + a) * r
+        if (m.classAt(X, Z) !== 4) continue
+        const n = m.waterLevelAt(X, Z)
+        if (n !== null && y - n < 5 && y > n - 1) return true
+      }
+    return false
   }
   private abre(p: Place) {
     return abierto(p, this.s.d.day, this.s.d.hour)
@@ -744,7 +775,8 @@ export class Actions {
   private async take(v: Vehicle) {
     const g = this.g
     if (v.m.raro) g.life.release(v)
-    else if (!v.owned) {
+    else if (!v.owned && !this.robados.has(v)) {
+      this.robados.add(v)
       const seen = g.life.peds.some(p => Math.hypot(p.x - v.x, p.z - v.z) < 26) || g.life.cars.some(c => c.v === v)
       g.life.release(v)
       const r = this.s.falta('robos')

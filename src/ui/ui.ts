@@ -140,6 +140,19 @@ export class UI {
       this.sheet.innerHTML = ''
       const c = el('div', 'card'),
         all = [...options, { t: o.close ?? 'Cerrar' }]
+      // el dedo que abrió la ficha no puede elegir en ella: solo vale el que baja con la ficha ya puesta
+      let propio = false
+      c.addEventListener('pointerdown', () => (propio = true), true)
+      c.addEventListener(
+        'click',
+        e => {
+          if (!propio && e.detail) {
+            e.stopPropagation()
+            e.preventDefault()
+          }
+        },
+        true,
+      )
       if (o.img)
         c.append(
           Object.assign(document.createElement('img'), {

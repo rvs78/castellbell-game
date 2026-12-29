@@ -38,8 +38,9 @@ import { SombraLejana } from './world/lejos'
 import { Reflejo } from './world/reflejo'
 import { surf, loadSurfaces, cotaSuelo, luzRebotada, vitrina } from './world/surface'
 import { abierto } from './systems/horario'
+import { Portada } from './world/portada'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
-import { Fireworks } from './world/fireworks'
+import { Fireworks, Polvo } from './world/fireworks'
 
 type Mode = 'home' | 'walk' | 'sit' | 'drive' | 'busy'
 const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)),
@@ -102,7 +103,6 @@ export class Game {
   private lamps = [new THREE.PointLight('#ffcf8a', 0, 17, 1.4), new THREE.PointLight('#ffcf8a', 0, 17, 1.4)]
   private head = new THREE.SpotLight('#fff0cf', 0, 46, 0.55, 0.6, 1.1)
   speed = 0
-  private home = 0
   radio = -1
   target: { x: number; z: number; name: string } | null = null
   mapGroup = new THREE.Group()
@@ -230,7 +230,7 @@ export class Game {
     i.hold($('#bJump'), () => {
       i.jump = true
     })
-    i.hold($('#bBag'), () => void this.act.bolsa())
+    i.toca($('#bBag'), () => void this.act.bolsa())
     $('#bCesta').onclick = () => void this.act.verCesta()
     if (CHAT_URL) {
       const b = $('#bChat')
@@ -276,9 +276,9 @@ export class Game {
         i.gas = 0
       },
     )
-    $('#act').onclick = () => {
+    i.toca($('#act'), () => {
       i.action = true
-    }
+    })
     $('#menu').onclick = () => void this.act.menu()
     $('#mini').onclick = () => this.openMap()
     addEventListener('keydown', e => {
@@ -298,6 +298,8 @@ export class Game {
       i.release()
       i.keys.clear()
       i.take('action')
+      // quien cierra una ficha con dos toques no debe pulsar lo que hay debajo
+      if (!o) this.act?.calla(0.45)
     }
     u.onClick = () => this.audio.play('click')
     this.audio.onTrack = () => this.dial()
@@ -317,6 +319,7 @@ export class Game {
   }
   /** Empieza o retoma una partida. */
   begin(d: Save, fresh: boolean) {
+    this.finPortada()
     this.state = new State(d, localStorage)
     for (const m of MISSIONS) this.state.missions.set(m.id, m)
     this.state.onMission = (m, step, end) => {
@@ -562,6 +565,25 @@ export class Game {
   }
 
   private corre = false
+  /** Carrera a pie, de 0 a 1: abre el campo de visión, mueve la cámara y dibuja las líneas de velocidad. */
+  private brida = 0
+  private polvo = new Polvo(this.scene)
+  private carrera(dt: number) {
+    const k =
+      this.mode === 'walk' && !this.car && !this.brio && !this.swim && this.corre ? Math.max(0, Math.min(1, (this.speed - 3) / 3.5)) : 0
+    this.brida += (k - this.brida) * Math.min(1, dt * (k > this.brida ? 5 : 7))
+    if (this.brida < 0.004 && !k) this.brida = 0
+    this.polvo.update(dt)
+    const v = this.brida.toFixed(2)
+    if (v !== this.brizna) $('#prisa').style.opacity = this.brizna = v
+    if (this.car && this.dentro) return
+    const fov = (innerWidth < innerHeight ? 74 : 60) + (this.state.d.suave ? 3 : 11) * this.brida
+    if (Math.abs(fov - this.cam.fov) > 0.02) {
+      this.cam.fov = fov
+      this.cam.updateProjectionMatrix()
+    }
+  }
+  private brizna = ''
   private walk(dt: number, L: Level) {
     const i = this.input.read(),
       l = Math.min(1, Math.hypot(i.x, i.y)),
@@ -573,7 +595,7 @@ export class Game {
       g0 = L.ground(this.x, this.z, this.y)
     this.swim = w !== null && w - g0 > 1.15 && this.y < w - 0.7
     const max =
-      (this.swim ? (i.run ? 2.6 : 1.8) : i.run ? 5.6 : 2.3) *
+      (this.swim ? (i.run ? 2.8 : 1.6) : this.brio ? (i.run ? 5.6 : 2.3) : i.run ? 7.2 : 2.4) *
       (this.brio || ritmo(this.state.d)) *
       (this.punteria < 0 ? 1 : i.run ? 0.25 : 0.55)
     this.corre = i.run && l > 0.12
@@ -673,9 +695,11 @@ export class Game {
       }
       if (!this.air && this.speed > 0.5) {
         this.stepT += this.speed * dt
-        if (this.stepT > (i.run ? 1.9 : 1.1)) {
+        const lanzado = this.speed > 4.5 && !this.brio
+        if (this.stepT > (lanzado ? 2.3 : 1.1)) {
           this.stepT = 0
-          this.audio.play('step')
+          this.audio.play('step', lanzado ? 1.9 : 1)
+          if (lanzado) this.polvo.pisa(this.x - Math.sin(this.yaw) * 0.25, this.y + 0.06, this.z - Math.cos(this.yaw) * 0.25, this.yaw)
         }
       }
     }
@@ -782,6 +806,7 @@ export class Game {
     this.vy = 0
     this.air = false
     this.ui.mode('walk')
+    this.act.dejado(v)
     this.audio.play('door')
     this.audio.engine(false)
     this.audio.level('skid', 0)
@@ -1186,20 +1211,30 @@ export class Game {
 
   // ---- cámara y dibujo ----
   private homeCam(dt: number) {
-    this.home += dt
-    const p = this.map.place('ajuntament'),
-      a = this.home * 0.035 + 2.6,
-      R = 150
-    this.x = p.x
-    this.z = p.z
-    this.cam.position.set(p.x + 30 + Math.sin(a) * R, p.y + 62, p.z + Math.cos(a) * R)
-    this.cam.lookAt(p.x + 30, p.y + 4, p.z)
+    const P = (this.portada ??= new Portada(this.map, this.scene)),
+      corte = P.update(dt, this.cam)
+    this.x = P.foco.x
+    this.y = P.foco.y
+    this.z = P.foco.z
+    if (corte)
+      for (let i = 0; i < 12; i++) {
+        this.terrain.update(this.x, this.z, this.quality)
+        this.forest.update(this.x, this.z, this.quality)
+      }
+  }
+  portada: Portada | null = null
+  private finPortada() {
+    if (!this.portada) return
+    this.portada.cierra()
+    this.portada = null
+    this.lente()
   }
   /** Encuadre del creador de personaje, con el avatar en el hueco libre. */
   private plano = 0
   /** Luz de estudio del creador; se apaga al empezar a jugar. */
   private foco = new THREE.DirectionalLight('#fff3e0', 0)
   showcase(l: Look, turn = 0, plano: 'cuerpo' | 'cara' = 'cuerpo') {
+    this.finPortada()
     const p = this.map.place('lacova'),
       q = this.free(p.x + p.nx * 2.7 + p.nz * 2.6, p.z + p.nz * 2.7 - p.nx * 2.6)
     this.x = q[0]
@@ -1365,6 +1400,11 @@ export class Game {
     this.cam.position.copy(this.eye)
     const w = this.state.d.drunk > 0.3 ? Math.sin(this.time * 1.3) * this.state.d.drunk * (this.state.d.suave ? 0.01 : 0.07) : 0
     this.cam.up.set(w, 1, 0)
+    if (this.brida && !this.state.d.suave) {
+      const f = this.time * 10.4
+      this.cam.position.y += Math.abs(Math.sin(f)) * 0.07 * this.brida
+      this.cam.up.x += Math.sin(f) * 0.006 * this.brida
+    }
     this.cam.lookAt(tx, ty, tz)
   }
   private render(real: number) {
@@ -1376,7 +1416,10 @@ export class Game {
     }
     const home = this.mode === 'home',
       d = this.state?.d
-    if (!home) this.camera(real)
+    if (!home) {
+      this.carrera(real)
+      this.camera(real)
+    }
     if (this.room) {
       if (!this.room.scene.environment) {
         this.roomEnv ??= new THREE.PMREMGenerator(this.r).fromScene(new RoomEnvironment(), 0.04).texture
@@ -1392,9 +1435,13 @@ export class Game {
       this.grass.update(cx, cz, home ? 0 : this.quality)
       this.balconies.update(cx, cz, this.quality)
       this.limits.update(cx, cz, this.time)
-      this.sky.update(home ? 18.6 : d.hour, home ? this.cam.position : new V(this.x, this.y, this.z))
+      this.sky.update(
+        home ? (this.portada?.hora ?? 18.6) : d.hour,
+        home ? this.cam.position : new V(this.x, this.y, this.z),
+        home ? this.portada?.sol : null,
+      )
       if (home) {
-        this.sky.sun.target.position.set(this.x, this.map.place('ajuntament').y, this.z)
+        this.sky.sun.target.position.set(this.x, this.portada ? this.y : this.map.place('ajuntament').y, this.z)
         this.sky.sun.position.sub(this.cam.position).add(this.sky.sun.target.position)
       }
       this.lejana?.update(this.r)

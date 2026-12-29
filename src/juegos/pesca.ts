@@ -255,7 +255,7 @@ function pez(e: number) {
   }
   return g.build()
 }
-const AYUDA = `Elige cebo, arrastra para apuntar y mantén «Lanzar» hasta la fuerza que quieras. Cae cerca de las sombras, no encima: los peces se asustan.\nCuando el flotador se hunda del todo, clava. En la pelea, mantén «Recoger» sin que la barra llegue al rojo e inclina la caña al lado contrario del pez.\nLas anguilas viven entre las rocas y les gusta la lombriz; las carpas, en el remanso, con pan o maíz; los barbos, en la corriente.`
+const AYUDA = `Elige cebo y arrastra para apuntar. Toca «Lanzar» y tócalo otra vez cuando la barra llegue a la fuerza que quieras, o mantenlo y suelta. Cae cerca de las sombras, no encima: los peces se asustan.\nCuando el flotador se hunda del todo, clava. En la pelea, mantén «Recoger» sin que la barra llegue al rojo e inclina la caña al lado contrario del pez.\nLas anguilas viven entre las rocas y les gusta la lombriz; las carpas, en el remanso, con pan o maíz; los barbos, en la corriente.`
 export async function pescar(g: Game) {
   if (buscado(g)) return
   const P = (g.state.d.pesca ??= nueva())
@@ -555,9 +555,10 @@ async function jornada(E: Escenario, P: Pesca) {
       S.vuelo = -1
       lanzar.textContent = 'Lanzar'
       lanzar.hidden = cebo.el.hidden = fuerza.el.hidden = false
-      E.di('Apunta cerca de las sombras y mantén «Lanzar»')
+      E.di('Apunta cerca de las sombras y toca «Lanzar»')
       M.lee()
       let carga = -1,
+        fijo = false,
         f = 0,
         subia = 0
       for (;;) {
@@ -571,7 +572,12 @@ async function jornada(E: Escenario, P: Pesca) {
         }
         if (carga < 0 && k.pulsa) carga = 0
         else if (carga >= 0) {
-          if (!k.a) break
+          // con un toque corto la barra sigue sola y otro toque lanza; manteniendo, lanza al soltar
+          if (fijo ? k.pulsa : !k.a) {
+            if (fijo || carga > 0.28) break
+            fijo = true
+            lanzar.textContent = '¡Ahora!'
+          }
           f = vaiven((carga += dt))
         }
         S.arma = carga < 0 ? 0 : 0.35 + f * 0.65
