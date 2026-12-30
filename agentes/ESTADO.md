@@ -61,7 +61,7 @@ El mapa (`public/map/*`) solo lo cambia una persona a la vez, y obliga a repetir
 
 ## Preguntas sin respuesta
 
-- Si el instituto se rotula «Institut Bages Sud», su nombre oficial, y si la tienda del final es el local de la esquina con carpintería de madera.
+- Si el instituto se rotula «Institut Bages Sud», su nombre oficial.
 - Fluidez en su móvil en calidad media y alta, y si la carrera le parece suficiente.
 - Si reconoce Joaquim Borràs tal como está.
 - Si los contenedores de la plaza van junto a la calzada (`MAP-03`).
@@ -82,6 +82,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 30/12/2026 | FAC-10 | La tienda del final es Super Castellbell, Joaquim Borràs 104, esquina con Joan Valls |
 | 30/12/2026 | FAC-09 | Iglesia de la Bauma rehecha con las fotos del autor; la fachada mira a la plaza |
 | 30/12/2026 | VEH-01 | Filas de coches aparcados en Borràs, l'Avinguda y Camí del Puig. La ambulancia llega siempre |
 | 29/12/2026 | FAC-02 | Cruce de El Racó: ocho fachadas con fotos libres de 2019. La puerta pasa al chaflán |

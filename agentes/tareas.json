@@ -1548,7 +1548,7 @@
     "FAC-07"
    ],
    "flujo": "agentes/flujos/actualizar-mapa.md",
-   "nota": "Falta que el autor confirme el edificio de la tienda del final y el nombre del instituto."
+   "nota": "Falta que el autor confirme el nombre del instituto. La tienda del final quedó confirmada en FAC-10."
   },
   {
    "id": "VEH-01",
@@ -1602,6 +1602,32 @@
    "dependeDe": [],
    "flujo": "agentes/flujos/fachada.md",
    "nota": "Aproximado: cabecera, parte trasera y alturas. Faltan el interior (hay una foto del autor), el pavimento rojizo de la plaza, los jardines y la marquesina."
+  },
+  {
+   "id": "FAC-10",
+   "titulo": "Super Castellbell y Carrer de Joan Valls",
+   "estado": "hecha",
+   "zona": "fachadas",
+   "prioridad": "alta",
+   "que": "Dar a la tienda del final su nombre y número, confirmados por el autor, y nombre a la calle de la esquina.",
+   "aceptacion": [
+    "Se entra y se compra",
+    "El nombre de la calle aparece al entrar en ella"
+   ],
+   "archivos": [
+    "src/places/calles/ponent-est.ts",
+    "src/places/ajustes.ts",
+    "src/places/places.json"
+   ],
+   "pruebas": [
+    "hambre",
+    "limites"
+   ],
+   "dependeDe": [
+    "FAC-08"
+   ],
+   "flujo": "agentes/flujos/actualizar-mapa.md",
+   "nota": "La puerta y los colores actuales pueden diferir de los de 2019."
   }
  ]
 }

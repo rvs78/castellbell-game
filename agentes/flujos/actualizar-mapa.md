@@ -146,3 +146,12 @@ La posición de las fotos de Mapillary se desvía entre 10 y 25 m en este tramo:
 | Cabecera y parte trasera | Sin foto | Aproximado |
 
 Una de las seis fotos parece una captura de Street View. No se ha usado: lo aplicado se ve en las demás.
+
+## FAC-10 · 30/12/2026
+
+| Elemento | Posición (x, z) | Fuente | Resultado |
+|---|---|---|---|
+| Super Castellbell, 104 (edificio 774) | −304, −74 | Autor (esquina con Joan Valls); registro abierto de establecimientos de la Diputació de Barcelona | Confirma la deducción de FAC-08. Fachada, de fotos libres de 2019; rótulo de texto, sin copiar el real |
+| Carrer de Joan Valls | −315, −70 | Autor | Calle sin nombre en OpenStreetMap |
+
+El autor envió una captura de Street View solo para señalar el sitio: no se ha tomado nada de ella.

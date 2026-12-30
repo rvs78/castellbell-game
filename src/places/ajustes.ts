@@ -385,6 +385,9 @@ export function ajustar(m: WorldMap) {
   // la tienda del final: esquina de la calle siguiente al callejón
   // la fachada de la Bauma da a la plaza, con el río del lado de la torre
   put('bauma', 1786, 0, [0.693, -0.721])
+  // la calle que sale junto a la tienda no tiene nombre en el mapa libre; lo da el autor
+  const valls = m.roads.find(r => !r.n && Math.hypot(r.p[r.p.length - 3] + 315, r.p[r.p.length - 1] + 70) < 3)
+  if (valls) valls.n = 'Carrer de Joan Valls'
   put('queviures', 774, -frente(m, 774, [-0.18, 0.98]).w * 0.2, [-0.18, 0.98])
   const s = m.places.find(o => o.id === 'cap')!
   s.y = m.terrain(s.x + s.nx * 1.5, s.z + s.nz * 1.5)

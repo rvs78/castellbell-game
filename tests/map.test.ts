@@ -179,6 +179,13 @@ describe('mapa', () => {
     expect(n['Carrer de Joaquim Borràs']).toBeGreaterThan(80)
     expect(n['Avinguda de Catalunya']).toBeGreaterThan(20)
   })
+  it('Super Castellbell hace esquina con Joan Valls', () => {
+    const p = m.place('queviures'),
+      v = m.roads.find(r => r.n === 'Carrer de Joan Valls')!
+    expect(Math.min(...Array.from({ length: v.p.length / 3 }, (_, i) => Math.hypot(v.p[i * 3] - p.x, v.p[i * 3 + 2] - p.z)))).toBeLessThan(
+      14,
+    )
+  })
   it('la fachada de la iglesia de la Bauma mira a la plaza y se llega a pie', () => {
     const p = m.place('bauma'),
       d = door(p)

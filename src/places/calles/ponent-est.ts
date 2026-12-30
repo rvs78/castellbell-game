@@ -159,7 +159,7 @@ export function ponentEst(o: Obra) {
   // ---- De la esquina con local al 78 ----
   o.zona()
   {
-    // esquina con local: carpintería de madera, aplacado claro y vuelo con antepecho macizo. Es la tienda del final de la calle
+    // esquina con local: carpintería de madera, aplacado claro y vuelo con antepecho macizo. Es Super Castellbell, en el 104, esquina con Joan Valls
     const f = medida(774, NORD2, '#e6dfcc'),
       w = f.w
     f.panel(-1, 3.8, '#d9cfb8', L.concrete + 1)
@@ -169,12 +169,12 @@ export function ponentEst(o: Obra) {
     f.door(w * 0.28, 1.3, 2.4, '#c9ccca', { glass: true })
     f.box(w + 0.2, 0.28, 1.15, 0, 2.85, 0.5, PIEDRA, L.concrete + 1)
     f.box(w + 0.2, 0.7, 0.12, 0, 3.12, 1.02, PIEDRA, L.plaster + 1)
-    f.text('queviures', 300, 2.1, 0.32, -w * 0.2, 2.72, 1.09, (g, W, H) => {
+    f.text('queviures', 460, 3.3, 0.42, -w * 0.2, 2.78, 1.1, (g, W, H) => {
       g.fillStyle = '#2f5a3c'
       g.fillRect(0, 0, W, H)
       g.fillStyle = '#f6f1e2'
       g.font = `600 ${Math.round(H * 0.66)}px ${FONT}`
-      g.fillText('QUEVIURES', W / 2, H / 2 + 2, W * 0.92)
+      g.fillText('SUPER CASTELLBELL', W / 2, H / 2 + 2, W * 0.92)
     })
     for (const u of [-w * 0.25, w * 0.25]) f.win(u, 3.13, 2, 2.2, { c: '#4a3a30', blind: 0.75, bc: '#6b5a4a' })
     f.cornice(f.h - 0.1, PIEDRA, 0.5)
