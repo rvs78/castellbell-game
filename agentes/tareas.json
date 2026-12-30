@@ -1845,6 +1845,35 @@
     "IMG-11"
    ],
    "flujo": "agentes/flujos/zona-natural.md"
+  },
+  {
+   "id": "REN-05",
+   "titulo": "Revisión del código con las guías de Three.js",
+   "estado": "hecha",
+   "zona": "rendimiento",
+   "prioridad": "alta",
+   "que": "Contrastar paisaje, modelos, física, animación, materiales, interacción, luces, geometría y texturas con las catorce guías de agentes/skills, y corregir solo lo que las medidas justifican.",
+   "aceptacion": [
+    "Una figura pedida varias veces se descarga una sola vez",
+    "Las figuras sin uso liberan geometría y texturas",
+    "Las sombras no tiemblan al andar",
+    "Los sombreadores se compilan antes de jugar donde el navegador lo permite"
+   ],
+   "archivos": [
+    "src/player/people.ts",
+    "src/world/nature.ts",
+    "src/world/post.ts",
+    "src/game.ts",
+    "agentes/skills"
+   ],
+   "pruebas": [
+    "memoria",
+    "rendimiento",
+    "vecinos"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/rendimiento.md",
+   "nota": "Ya cumplían: física con pasos acotados, selección con mallas explícitas, modelos comprimidos con meshopt y texturas WebP, mallas unidas y matrices fijas en lo inmóvil. Pendiente de valorar: texturas KTX2."
   }
  ]
 }

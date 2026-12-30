@@ -67,3 +67,7 @@ No las cambies sin consultar al autor.
 | La partida se guarda en el dispositivo, sin cuentas | Puede haber menores, y una cuenta obligaría a tratar datos personales y a mantener un servidor |
 | El traspaso entre dispositivos es un código que contiene la partida entera | Un código corto exigiría un servidor. Lo pegado se trata como ajeno: se filtra y se acota al leerlo |
 | La corriente del río sale de la pendiente del cauce | No hay medidas de caudal: el agua corre donde el nivel baja y se remansa donde es llano |
+| Las sombras avanzan a saltos de un punto exacto del mapa y el sol, a pasos de un cuarto de grado | Si se movieran de forma continua, los bordes temblarían al andar |
+| Seis figuras sin uso se quedan en la memoria gráfica; las demás se liberan | El reparto entero ocupa unos 170 MB. Lo liberado vuelve a subir solo si se dibuja |
+| Los sombreadores se compilan en segundo plano solo si el navegador lo admite | Sin la extensión, pedirlos antes no evita el tirón y alarga la carga |
+| No se añade Rapier ni otro motor de física | El integrador propio ya usa pasos acotados y colisiones explícitas, como piden las guías |

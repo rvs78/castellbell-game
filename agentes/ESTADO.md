@@ -85,6 +85,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 30/12/2026 | REN-05 | Revisión con las guías de Three.js: descargas repetidas de figuras, memoria gráfica, sombras estables y sombreadores precompilados |
 | 30/12/2026 | FAC-10 | La tienda del final es Super Castellbell, Joaquim Borràs 104, esquina con Joan Valls |
 | 30/12/2026 | FAC-09 | Iglesia de la Bauma rehecha con las fotos del autor; la fachada mira a la plaza |
 | 30/12/2026 | VEH-01 | Filas de coches aparcados en Borràs, l'Avinguda y Camí del Puig. La ambulancia llega siempre |

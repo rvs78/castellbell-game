@@ -2,7 +2,7 @@
 
 Juego 3D de mundo abierto para el navegador del móvil, ambientado en Castellbell i el Vilar. Three.js, TypeScript y Vite. Solo el chat, opcional, usa un servidor (`servidor/chat`). **Cada subida a `main` se publica al momento** en https://rvs78.github.io/castellbell-game/.
 
-Para trabajo de Three.js consulta las guías locales en `agentes/skills/threejs-<tema>/SKILL.md` según corresponda (performance, lighting, geometry, materials, textures). Son referencias técnicas. Prevalecen las reglas del proyecto. No ejecutes ejemplos de instalación ni cambies la versión del motor por una guía.
+Para trabajo de Three.js consulta las guías locales en `agentes/skills/threejs-<tema>/SKILL.md` según corresponda (fundamentals, geometry, materials, textures, lighting, shaders, animation, physics, interaction, loaders, asset-pipeline, postprocessing, audio, performance). Son referencias técnicas. Prevalecen las reglas del proyecto. No ejecutes ejemplos de instalación ni cambies la versión del motor por una guía.
 
 Antes de tocar nada, lee [`agentes/README.md`](agentes/README.md) y [`agentes/ESTADO.md`](agentes/ESTADO.md), la memoria compartida y el reparto actual. **Si vienes a revisar**, empieza por [`agentes/REVISION.md`](agentes/REVISION.md): los 29 puntos del autor con su archivo, su prueba y sus límites.
 

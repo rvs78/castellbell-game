@@ -229,6 +229,28 @@ export class Sky {
     scene.fog = this.fog
     scene.add(this.dome, this.sun, this.sun.target, this.hemi)
   }
+  private rumbo = new THREE.Vector3()
+  private ancla = new THREE.Vector3()
+  /** El mapa de sombras sigue a la persona a saltos de un punto exacto, y el sol avanza a pasos de un cuarto de grado:
+   * si se moviera de forma continua, los bordes de las sombras temblarían al andar. */
+  private centra(p: THREE.Vector3, dir: THREE.Vector3) {
+    if (this.rumbo.dot(dir) < 0.99999) {
+      this.rumbo.copy(dir)
+      this.ancla.copy(p)
+    }
+    const d = this.rumbo,
+      c = this.sun.shadow.camera,
+      paso = (c.right - c.left) / this.sun.shadow.mapSize.x,
+      t = this.sun.target.position.copy(p),
+      x = new THREE.Vector3(0, 1, 0).cross(d).normalize(),
+      y = d.clone().cross(x),
+      v = p.clone().sub(this.ancla)
+    for (const e of [x, y]) {
+      const a = v.dot(e)
+      t.addScaledVector(e, Math.round(a / paso) * paso - a)
+    }
+    this.sun.position.copy(t).addScaledVector(d, 130)
+  }
   /** hora: 0–24 */
   update(hour: number, p: THREE.Vector3, sol?: THREE.Vector3 | null) {
     const a = ((hour - 6.2) / 14.2) * Math.PI,
@@ -263,8 +285,7 @@ export class Sky {
     this.hemi.intensity = 1.15 - day * 0.8
     this.hemi.groundColor.setRGB(0.08 + 0.21 * day, 0.09 + 0.12 * day, 0.15 - 0.025 * day)
     this.hemi.color.set('#6377ad').lerp(new THREE.Color('#d6e8ff'), day)
-    this.sun.position.copy(p).addScaledVector(dir, 130)
-    this.sun.target.position.copy(p)
+    this.centra(p, dir)
     this.fog.color.copy(b)
     // a contraluz, la montaña queda oscura
     if (sol) this.fog.color.set('#4d4560')

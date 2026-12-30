@@ -53,15 +53,51 @@ export const heroLook = (i: number): Look => ({ ...PRESETS[i], name: HEROES[i][0
 const BASE = './people/',
   pool = new Map<string, Rocket>(),
   sets = new Map<ClipSkeleton, ClipSet>(),
-  use = new Map<string, number>()
+  use = new Map<string, number>(),
+  /** Figuras que ya no lleva nadie, de la más antigua a la más reciente. */ ociosas = new Set<string>(),
+  /** Cuántas de ellas se quedan en la memoria gráfica, por si vuelven. */ GUARDA = 6
 export const eye = new THREE.Vector3()
 let simplificador: Promise<void> | null = null
-async function one(id: string) {
-  if (pool.has(id)) return
+/** Descargas en curso: pedir dos veces la misma figura la dejaría repetida en la memoria. */
+const viene = new Map<string, Promise<void>>()
+function one(id: string) {
+  let q = viene.get(id)
+  if (!q) {
+    q = trae(id)
+    viene.set(id, q)
+    // si falla, se puede volver a intentar
+    q.catch(() => viene.delete(id))
+  }
+  return q
+}
+async function trae(id: string) {
   const a = await loadAvatar({ id, lod: 'low', baseUrl: BASE }, { castShadow: true, receiveShadow: true })
   await (simplificador ??= preparaLigera())
-  for (const m of a.skinnedMeshes) aligera(m.geometry)
+  for (const m of a.skinnedMeshes) {
+    aligera(m.geometry)
+    // pelo y pestañas: basta una pasada para las dos caras
+    for (const t of [m.material].flat()) t.forceSinglePass = true
+  }
   pool.set(id, a)
+}
+function ocupa(id: string, n: number) {
+  use.set(id, (use.get(id) ?? 0) + n)
+  ociosas.delete(id)
+}
+/** Cuarenta figuras a la vez en la memoria gráfica son unos 170 MB. Lo que se libera vuelve a subir solo si se dibuja. */
+function suelta(id: string, n: number) {
+  const q = (use.get(id) ?? n) - n
+  use.set(id, q)
+  if (q > 0) return
+  ociosas.add(id)
+  if (ociosas.size <= GUARDA) return
+  const [vieja] = ociosas
+  ociosas.delete(vieja)
+  for (const m of pool.get(vieja)?.skinnedMeshes ?? []) {
+    m.geometry.dispose()
+    for (const t of [m.material].flat())
+      for (const v of Object.values(t)) if ((v as THREE.Texture | null)?.isTexture) (v as THREE.Texture).dispose()
+  }
 }
 /** Primero, lo imprescindible para empezar; el resto del reparto llega después, de uno en uno. */
 export async function loadPeople() {
@@ -201,6 +237,7 @@ export class Person {
   private v = new THREE.Vector3()
   private base = Q()
   private trash: { dispose(): void }[] = []
+  private cara: string
   constructor(
     readonly id: string,
     public seed = Math.random(),
@@ -208,7 +245,10 @@ export class Person {
     private hero = false,
     look?: Look,
   ) {
-    use.set(id, (use.get(id) ?? 0) + (hero ? 3 : 1))
+    ocupa(id, hero ? 3 : 1)
+    // la cabeza puede ser de otra figura
+    this.cara = look?.real && look.real !== id && pool.has(look.real) ? look.real : ''
+    if (this.cara) ocupa(this.cara, 1)
     const src = pool.get(id)!
     this.a = src.clone()
     this.root.add(this.a.scene)
@@ -381,7 +421,8 @@ export class Person {
   }
   dispose() {
     this.coraza(false)
-    use.set(this.id, use.get(this.id)! - (this.hero ? 3 : 1))
+    suelta(this.id, this.hero ? 3 : 1)
+    if (this.cara) suelta(this.cara, 1)
     this.off?.()
     this.an.dispose()
     this.trash.forEach(t => t.dispose())

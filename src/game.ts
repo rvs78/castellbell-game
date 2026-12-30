@@ -232,6 +232,8 @@ export class Game {
       this.last = t
       this.loop(t)
     })
+    // la barra de carga sigue hasta que los sombreadores están listos
+    for (let i = 0; this.compila && i < 200; i++) await new Promise(r => setTimeout(r, 30))
   }
   near(id: string) {
     const p = this.map.place(id)
@@ -240,7 +242,22 @@ export class Game {
   private lejana?: SombraLejana
   private reflejo?: Reflejo
   azud!: Azud
+  /** Sombreadores: 2, por pedir; 1, compilándose en segundo plano, con la última imagen en pantalla; 0, listos. */
+  private compila = 2
+  private prepara() {
+    // sin esta extensión no hay segundo plano: se compila al dibujar, como siempre
+    if (!this.r.extensions.has('KHR_parallel_shader_compile')) return (this.compila = 0)
+    this.compila = 1
+    const listo = () => {
+      if (this.compila === 1) this.compila = 0
+    }
+    void this.post.compila(this.scene, this.cam, this.quality).then(listo, listo)
+    // en un controlador muy lento se sigue jugando igual
+    setTimeout(listo, 4000)
+    return 1
+  }
   setQuality(q: number) {
+    if (q !== this.quality) this.compila = 2
     this.quality = q
     this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q]))
     this.sky.sun.castShadow = q > 0
@@ -415,6 +432,7 @@ export class Game {
     this.ui.mode('walk')
     this.ui.hud.hidden = false
     this.eye.set(0, 0, 0)
+    this.compila = 2
     this.save()
   }
   /** Coloca el coche propio en la calle más próxima. */
@@ -1471,6 +1489,7 @@ export class Game {
     }
   }
   private render(real: number) {
+    if (this.compila === 1) return
     const E = this.escenario
     if (E) {
       this.post.render(E.scene, E.cam, this.quality, 0, E.sky.warm)
@@ -1505,8 +1524,10 @@ export class Game {
         home ? this.portada?.sol : null,
       )
       if (home) {
-        this.sky.sun.target.position.set(this.x, this.portada ? this.y : this.map.place('ajuntament').y, this.z)
-        this.sky.sun.position.sub(this.cam.position).add(this.sky.sun.target.position)
+        const s = this.sky.sun,
+          y = this.portada ? this.y : this.map.place('ajuntament').y
+        s.position.sub(s.target.position)
+        s.position.add(s.target.position.set(this.x, y, this.z))
       }
       this.lejana?.update(this.r)
       const n = night.value
@@ -1567,6 +1588,7 @@ export class Game {
         this.pinta(real)
       }
       if (!home) this.tapados.oculta(this.cam.position, this.life.bultos(this.car))
+      if (this.compila && this.prepara()) return this.tapados.devuelve()
       this.reflejo?.update(this.r, this.cam, this.quality)
       // el desenfoque, solo conduciendo y si no se ha quitado en los ajustes
       this.post.coche = home || d.suave || d.nitido ? null : this.car

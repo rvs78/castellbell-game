@@ -184,17 +184,8 @@ export class Post {
     this.quad.frustumCulled = false
     this.scene.add(this.quad)
   }
-  render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, quality: number, night: number, warm: number, sky?: Sky) {
-    const e = this.suave ? this.ebrio * 0.3 : this.ebrio,
-      lienzo = this.r.domElement,
-      f = !quality && e > 0.05 ? `blur(${(e * 1.8).toFixed(1)}px)` : ''
-    if (lienzo.style.filter !== f) lienzo.style.filter = f
-    this.mat.uniforms.uE.value.set(e, this.suave ? 0 : e, this.t)
-    if (!quality) {
-      this.r.setRenderTarget(null)
-      this.r.render(scene, cam)
-      return
-    }
+  /** Imagen intermedia en la que se dibuja la escena, al tamaño de la pantalla. */
+  private lienzo(quality: number) {
     const s = this.r.getDrawingBufferSize(this.size),
       n = quality > 1 ? 4 : 2
     if (this.samples !== n || !this.rt) {
@@ -218,15 +209,38 @@ export class Post {
       this.rt.setSize(s.x, s.y)
       this.r.initRenderTarget(this.rt)
     }
+    return s
+  }
+  /** Compila en segundo plano los materiales de la escena, para que ninguno dé un tirón al verse por primera vez.
+   * El sombreador depende de dónde se dibuja: hay que fijar antes el destino. */
+  async compila(scene: THREE.Scene, cam: THREE.Camera, quality: number) {
+    if (quality) this.lienzo(quality)
+    this.r.setRenderTarget(quality ? this.rt : null)
+    const q = this.r.compileAsync(scene, cam)
+    this.r.setRenderTarget(null)
+    await q
+  }
+  render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, quality: number, night: number, warm: number, sky?: Sky) {
+    const e = this.suave ? this.ebrio * 0.3 : this.ebrio,
+      lienzo = this.r.domElement,
+      f = !quality && e > 0.05 ? `blur(${(e * 1.8).toFixed(1)}px)` : ''
+    if (lienzo.style.filter !== f) lienzo.style.filter = f
+    this.mat.uniforms.uE.value.set(e, this.suave ? 0 : e, this.t)
+    if (!quality) {
+      this.r.setRenderTarget(null)
+      this.r.render(scene, cam)
+      return
+    }
+    const s = this.lienzo(quality)
     // reservados al crearla, los mipmaps de la imagen entera solo se rehacen para la vista borrosa
-    this.rt.texture.generateMipmaps = e > 0
+    this.rt!.texture.generateMipmaps = e > 0
     this.r.setRenderTarget(this.rt)
     this.r.render(scene, cam)
     this.r.setRenderTarget(null)
     const u = this.mat.uniforms,
       info = { ...this.r.info.render }
-    u.tC.value = this.rt.texture
-    u.tD.value = this.rt.depthTexture
+    u.tC.value = this.rt!.texture
+    u.tD.value = this.rt!.depthTexture
     u.uP.value.copy(cam.projectionMatrix)
     u.uR.value.copy(s)
     u.uNight.value = night
@@ -235,7 +249,7 @@ export class Post {
     const w4 = s.x >> 2,
       h4 = s.y >> 2
     if (this.luzRt.width !== w4 || this.luzRt.height !== h4) this.luzRt.setSize(w4, h4)
-    this.luzMat.uniforms.tC.value = this.rt.texture
+    this.luzMat.uniforms.tC.value = this.rt!.texture
     u.tB.value = this.luzRt.texture
     this.quad.material = this.luzMat
     this.r.setRenderTarget(this.luzRt)
