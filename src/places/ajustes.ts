@@ -95,6 +95,65 @@ const cerca = (r: number[], x: number, z: number) => {
   }
   return b
 }
+/** El Caliu: cota de la planta baja, edificios de suroeste a nordeste con su alero en metros sobre ella, y contorno de la explanada.
+ * Alturas del LiDAR 2021-2023 y contorno de la ortofoto de 2025, ambos del ICGC (CC BY 4.0). La punta oeste se recorta para no pisar el ramal. */
+export const CALIU = {
+  y: 135.3,
+  aleros: { 1574: 7.6, 1576: 8.9, 1575: 7.8 } as Record<number, number>,
+  suelo: [
+    222, 878, 223.3, 877.2, 228.9, 873.6, 243, 869.2, 253, 865.8, 256.5, 867.5, 261, 874, 268.5, 878.5, 278, 883.5, 276, 887, 270.8, 891.8,
+    264.9, 895.7, 256.4, 900.2, 252, 897.5, 249, 896.5, 243, 895, 238, 891.5, 233, 889.5, 228, 886.5, 222, 882,
+  ],
+}
+/** Rebaja el talud que la malla de 4 m mete en la explanada y contra el hastial. Solo quita tierra, y nunca junto a una calzada. */
+function explanadaCaliu(m: WorldMap) {
+  const { suelo, y: Y, aleros } = CALIU,
+    W = m.nx + 1,
+    antes = m.llano,
+    casas = Object.keys(aleros).map(i => m.buildings[+i]),
+    // hacia dentro del edificio, desde el centro de la fachada noroeste
+    fondo = (x: number, z: number) => (x - 267.85) * 0.551 + (z - 893.75) * 0.834,
+    vias = m.roads.filter(r => !r.b && r.p.some((v, i) => i % 3 === 0 && v > 190 && v < 325 && r.p[i + 2] > 840 && r.p[i + 2] < 945)),
+    // `m.calzada` guarda sus tramos la primera vez, y aquí las calles aún están cambiando
+    aCalzada = (x: number, z: number) => {
+      let b = 1e9
+      for (const { p, w } of vias)
+        for (let i = 0; i + 5 < p.length; i += 3) {
+          const dx = p[i + 3] - p[i],
+            dz = p[i + 5] - p[i + 2],
+            t = Math.min(1, Math.max(0, ((x - p[i]) * dx + (z - p[i + 2]) * dz) / (dx * dx + dz * dz || 1)))
+          b = Math.min(b, Math.hypot(x - p[i] - dx * t, z - p[i + 2] - dz * t) - w / 2)
+        }
+      return b
+    }
+  for (let j = Math.ceil((862 - m.z0) / m.s); j <= (922 - m.z0) / m.s; j++)
+    for (let i = Math.ceil((214 - m.x0) / m.s); i <= (298 - m.x0) / m.s; i++) {
+      const x = m.x0 + i * m.s,
+        z = m.z0 + j * m.s,
+        o = j * W + i,
+        dentro = inPoly(suelo, x, z),
+        d = dentro ? 0 : cerca(suelo, x, z),
+        e = casas.some(b => inPoly(b.r, x, z)) ? 0 : Math.min(...casas.map(b => cerca(b.r, x, z))),
+        f = fondo(x, z)
+      // sin hierba sobre el pavimento
+      if (d < 2.5 && m.cls[o] !== 7) m.cls[o] = 2
+      if (d > 30 || aCalzada(x, z) < 4) continue
+      // cae unos 0,9 m de la fachada a la carretera; fuera sube en talud
+      const plano = Y - 0.9 * Math.min(1, Math.max(0, -f / 34)) + Math.max(0, d - 1.5) * 0.55,
+        // detrás, el suelo real llega a unos 2 m sobre la planta baja
+        detras = Y + 0.1 + Math.max(0, f) * 0.15 + Math.max(0, e - 2) * 0.8
+      m.h[o] = Math.min(m.h[o], plano, detras)
+    }
+  // el pavimento que dibuja caliu.ts queda 5 cm por encima del terreno
+  m.llano = (x, z) => (x > 222 && x < 278 && z > 865 && z < 901 && inPoly(suelo, x, z) ? m.terrain(x, z) + 0.05 : antes(x, z))
+  for (const [i, h] of Object.entries(aleros)) {
+    const b = m.buildings[+i],
+      e = Math.round(h * 10)
+    Object.assign(b, { y: Y, lo: Math.min(b.lo, Y - 1.5), f: 2, m: [e, e, 0, 0, 0] })
+    // el choque se creó con la cota antigua, cuatro metros más alta
+    for (const l of m['solids'].values()) for (const s of l) if (s.r === b.r) Object.assign(s, { bottom: b.lo - 5, top: Y + h + 2.2 })
+  }
+}
 function piscina(m: WorldMap) {
   const W = m.nx + 1,
     Y = RECINTO.y
@@ -387,6 +446,13 @@ export function ajustar(m: WorldMap) {
   put('peixos', 27, 1.58)
   // Bauma, 33 según un directorio de recogida de paquetes; la puerta, donde el croquis del autor
   put('calmisto', 1775, 0.9)
+  // El Caliu abre a su explanada, al noroeste, y no al talud del ramal. La puerta exacta es una deducción
+  explanadaCaliu(m)
+  put('caliu', 1576, 1, [-0.55, -0.83])
+  {
+    const { x, z, nx, nz, y, g } = m.places.find(o => o.id === 'caliu')!
+    for (const d of m.doors) if (d.g === g) Object.assign(d, { x, z, nx, nz, y })
+  }
   // la tienda del final: esquina de la calle siguiente al callejón
   // la fachada de la Bauma da a la plaza, con el río del lado de la torre
   put('bauma', 1786, 0, [0.693, -0.721])

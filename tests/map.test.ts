@@ -51,7 +51,8 @@ describe('mapa', () => {
     m.terme = []
   })
   // En la realidad la piscina queda dentro de su recinto y el castillo en lo alto del cerro, lejos de las vías cartografiadas.
-  const FAR: Record<string, number> = { bauma: 25, padel: 40, futbol: 40, casa: 25, helipuerto: 65, piscina: 60, castell: 30 }
+  // El Caliu abre al fondo de su explanada de aparcamiento, a unos 22 m de la BP-1121.
+  const FAR: Record<string, number> = { bauma: 25, padel: 40, futbol: 40, casa: 25, helipuerto: 65, piscina: 60, castell: 30, caliu: 25 }
   it('todos los lugares están a menos de 15 m de una calle, salvo los que no lo están en la realidad', () =>
     expect(m.places.filter(p => street(door(p).x, door(p).z) >= (FAR[p.id] ?? 15)).map(p => p.id)).toEqual([]))
   it('se llega andando desde La Cova hasta la puerta de cada lugar', () => {

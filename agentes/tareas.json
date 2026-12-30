@@ -2114,6 +2114,35 @@
    "dependeDe": ["REN-05"],
    "flujo": "agentes/flujos/rendimiento.md",
    "nota": "Ver agentes/IMG-15.md para las técnicas, aproximaciones y límites. Falta medir en un móvil real."
+  },
+  {
+   "id": "FAC-12",
+   "titulo": "El Caliu y su explanada",
+   "estado": "hecha",
+   "zona": "fachadas",
+   "prioridad": "media",
+   "que": "Los tres cuerpos del bar-restaurante con su cota, aleros y cumbreras, fachada noroeste, porche, chimeneas, terraza y explanada con cuatro coches.",
+   "aceptacion": [
+    "La puerta da a la explanada y se llega a pie desde la carretera",
+    "Mesas y coches no pisan el paso ni la calzada",
+    "Menos de 220 llamadas y 500.000 triángulos en calidad 1",
+    "El interior del bar sigue funcionando"
+   ],
+   "archivos": [
+    "src/places/calles/caliu.ts",
+    "src/places/ajustes.ts",
+    "src/places/aparcamiento.ts",
+    "src/places/exterior.ts"
+   ],
+   "pruebas": [
+    "caliu",
+    "limites"
+   ],
+   "dependeDe": [
+    "FAC-11"
+   ],
+   "flujo": "agentes/flujos/fachada.md",
+   "nota": "Aspecto de noviembre de 2018, la última fecha con foto libre. Son aproximados: cuál es la puerta de entrada y cómo es, barandilla, vidrios y techo del porche, pavimento, luces, número de mesas y fachadas trasera y nordeste. La franja marrón se deja lisa porque no se sabe qué es. Con una foto propia de la fachada actual se puede afinar."
   }
  ]
 }

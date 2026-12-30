@@ -155,3 +155,25 @@ Una de las seis fotos parece una captura de Street View. No se ha usado: lo apli
 | Carrer de Joan Valls | −315, −70 | Autor | Calle sin nombre en OpenStreetMap |
 
 El autor envió una captura de Street View solo para señalar el sitio: no se ha tomado nada de ella.
+
+## FAC-12 · 30/12/2026
+
+Fuentes. Alturas: LiDAR 2021-2023. Planta: ortofotos de 2016, 2018 y 2021 a 2025. Ambas del ICGC, CC BY 4.0. Aspecto: fotos libres de Mapillary (CC BY-SA 4.0), solo miradas y tomadas a unos 140 m; no se ha copiado ninguna al repositorio.
+
+| Elemento | Posición (x, z) | Fuente | Resultado |
+|---|---|---|---|
+| Dirección, Carrer de la Bauma, 2 | 267, 894 | Registro abierto de establecimientos de la Diputació de Barcelona | Aplicado |
+| Cota de la planta baja, 135,3 (edificios 1574, 1575 y 1576) | 268, 897 | LiDAR | Estaba en 139,1. Corregida, con el choque y el talud de detrás |
+| Aleros y cumbreras de los tres cuerpos | 268, 899 | LiDAR | Aplicado. En el del nordeste, los dos faldones que se juntan son una lectura del relieve |
+| Lado de la entrada, noroeste | 267, 894 | Ortofotos; Mapillary 369561021165456 | La puerta estaba en el hastial. Cuál de los huecos es la entrada es una deducción; la puerta es neutra |
+| Ventanas, balcón con ménsulas, bajante, canalón, franja marrón y marquesina | 268, 894 | Mapillary 369561021165456, 475330103918627, 135040408569352 y 475073027156490 (24/11/2018) | Aplicado, con ±0,4 m. Barandilla y carpinterías, aproximadas |
+| Rótulo «RESTAURANT» | 268, 893 | Mapillary 369561021165456 | Solo texto. «El Caliu», en texto liso junto a la puerta, es un añadido |
+| Porche | 265, 890 | Las mismas; ortofotos de 2021 a 2025 para el techo | Pilares y planta, aplicados. Vidrios, luces y unión con la pared, aproximados |
+| Hastial suroeste y tubos metálicos | 259, 903 | Mapillary 381199136455440 (24/11/2018) y 475206543738379 (12/05/2018) | Aplicado |
+| Chimeneas de obra | 274, 904 y 276, 897 | Las mismas; LiDAR | Aplicado; remates aproximados |
+| Fachadas trasera y nordeste | 277, 903 y 282, 891 | Sin foto útil | Lisas |
+| Explanada | 250, 884 | Ortofoto de 2025; LiDAR | Contorno aplicado, recortado al oeste para no pisar el ramal. Material, aproximado |
+| Terraza y parasoles rojos | 273, 883 | Ortofotos; parasoles, de la de 2021 | Aplicado; número de mesas, aproximado |
+| Cuatro coches | 246, 888 | Ortofotos | Aplicado; modelos inventados |
+
+No se sabe cómo es la fachada después de 2018. El autor envió una captura de Street View: no se ha tomado nada de ella.
