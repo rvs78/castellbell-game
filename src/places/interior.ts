@@ -1,12 +1,12 @@
 import * as THREE from 'three'
-import { Geo, nivel } from '../world/geo'
+import { Geo, mat, nivel } from '../world/geo'
 import { solid, L, GLASS, METAL, SMOOTH } from '../world/surface'
 import { Level, Place, Solid, boxRing, pushOut, rnd } from '../world/map'
 import type { Pose } from '../player/avatar'
 import { human, persona, prepara, Figure, Kind } from '../player/people'
 import { penumbra } from '../world/penumbra'
 import { turno, type Fijo } from './personal'
-import { SALAS } from './salas'
+import { cartel, SALAS } from './salas'
 import { PLANTAS, levanta } from './plantas'
 import './iglesia'
 
@@ -284,6 +284,25 @@ export class Room implements Level {
       this.npc(['Josep', 'Carme', 'Manel', 'Dolors', 'Kike', 'Núria'][(i + p.g) % 6], x - 0.85, z, Math.PI / 2, 'sit', i * 11 + p.g)
       if (i === 0) this.spots.push({ x: x + 0.85, z, r: 0.9, label: 'Sentarse', id: 'sit:' + (x + 0.85) + ':' + z + ':' + -Math.PI / 2 })
     })
+    if (p.id === 'refugi') {
+      // mesa del bingo: bombo, cartones y cartel
+      const x = w / 2 - 0.6,
+        z = 3
+      g.layer = L.wood + 1
+      g.box(0.7, 0.05, 1.5, x, 0.76, z, '#6b4630')
+      for (const a of [-1, 1]) for (const b of [-1, 1]) g.box(0.06, 0.74, 0.06, x + a * 0.29, 0.37, z + b * 0.68, '#4b3322')
+      g.layer = METAL
+      for (const a of [0, 0.8, 1.6, 2.4]) g.add(new THREE.TorusGeometry(0.17, 0.006, 6, 28), '#c9a24a', mat(x, 1.08, z - 0.3, 0, a))
+      for (const s of [-1, 1]) g.box(0.03, 0.34, 0.03, x, 0.95, z - 0.3 + s * 0.2, '#2a2d31')
+      g.layer = 0
+      for (let i = 0; i < 9; i++)
+        g.ball(0.022, x + Math.sin(i * 2.4) * 0.07, 0.95 + (i % 3) * 0.03, z - 0.3 + Math.cos(i * 2.4) * 0.07, '#efe9d6')
+      for (let i = 0; i < 4; i++)
+        g.box(0.26, 0.006, 0.13, x + 0.05, 0.79 + i * 0.007, z + 0.34 + (i % 2) * 0.02, ['#f5f1e2', '#f0d9a0'][i % 2], 0.1 * i)
+      this.solid(x, z, 0.36, 0.78)
+      cartel(this, 'BINGO', w / 2 - 0.02, 1.9, z, 1.3, 0.42, '#1b3c8c', '#f4b730', -Math.PI / 2)
+      this.spots.push({ x: x - 1, z, r: 1.1, label: 'Jugar al bingo', id: 'bingo' })
+    }
     const lado = p.id === 'hostalnou'
     if (lado) {
       this.tragaperras(g, w / 2 - 0.36, 3.1, -Math.PI / 2, '#b3262e')

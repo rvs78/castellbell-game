@@ -22,7 +22,7 @@ Actualizado el 30/12/2026. Es la memoria compartida entre modelos: **léela al e
 | Imagen, solo en alta | Reflejos en el agua, niebla del río, desenfoque al conducir, penumbra (`penumbra.ts`) y volumen cercano (`cerca.ts`) |
 | Misiones, policía, minijuegos y final | Completos según [`REVISION.md`](REVISION.md) |
 | Partida | Una por dispositivo, en `localStorage` (`src/systems/partida.ts`). Se guarda cada 20 s y al ocultar la página. No hay cuentas: borrar los datos del navegador la borra. Pasa a otro dispositivo con un código (`src/systems/traspaso.ts`), sin los dibujos de las pintadas ni la calidad gráfica |
-| Voces | 448 grabaciones en `public/voces`, castellano y catalán. Cuatro voces para la calle y una propia para cada vecino con encargo. Se descargan al sonar. Volumen propio en Ajustes |
+| Voces | 588 grabaciones en `public/voces`, castellano y catalán. Cuatro voces para la calle y una propia para cada vecino con encargo. Se descargan al sonar. Volumen propio en Ajustes |
 | Chat | Programado, sin servidor publicado (`CHAT-01`) |
 
 ## Para que otro modelo refine
@@ -88,7 +88,8 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
-| 30/12/2026 | JUE-23 | Puerta del Jackpot llena el viernes por la tarde y el fin de semana, con tres recados pagados; La Cova llena las mañanas del fin de semana; tienda de ropa con Paula, probador y 51 prendas. Falta de la petición: `JUE-24`, el bingo |
+| 30/12/2026 | JUE-24 | Bingo en El Refugi: noventa bolas, cartón de 2 o 5 €, cinco rivales que cantan y cobran, números que se tachan a mano, botones de línea y bingo, y tres ritmos. Elenin canta los números, grabados. Queda completa la petición de quince puntos. |
+| 30/12/2026 | JUE-23 | Puerta del Jackpot llena el viernes por la tarde y el fin de semana, con tres recados pagados; La Cova llena las mañanas del fin de semana; tienda de ropa con Paula, probador y 51 prendas. |
 | 30/12/2026 | IMG-14 | Creador con calvo, rapado, quince peinados, tipo de pelo, barba y complementos rehechos; diez personas con nombre, aspecto y voz en La Cova, el Jackpot, El Refugi, bonÀrea y Cal Misto |
 | 30/12/2026 | FAC-12 | El Caliu y su explanada: tres cuerpos con cota y cubiertas medidas, puerta al noroeste, porche, terraza y cuatro coches. Falta que el autor confirme la puerta real y el aspecto posterior a 2018 |
 | 30/12/2026 | JUE-22 | Botón para golpear, vecinos que responden o huyen, agente a pie, insultos suaves grabados y policía al invadir el campo durante el partido |

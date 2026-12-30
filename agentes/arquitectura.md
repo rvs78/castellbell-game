@@ -31,7 +31,7 @@
 | `src/systems/arsenal.ts`, `armas.ts`, `caza.ts` | Armas en la mano, puntería asistida, daño por calibre y jabalíes |
 | `src/systems/botin.ts` | Dinero y armas escondidos; los puntos están en `datos/botin.json` |
 | `src/juegos/pesca.ts`, `pescar.ts` | Pesca (carga diferida) y sus reglas |
-| `src/juegos/` | Minijuegos con carga diferida: petanca, pesca, pádel, tragaperras, baile, recreativas y helicóptero |
+| `src/juegos/` | Minijuegos con carga diferida: petanca, pesca, pádel, tragaperras, bingo, baile, recreativas y helicóptero |
 | `src/systems/bares.ts`, `copas.ts` | Efecto de la cerveza y máquinas de los bares |
 | `src/places/padel.ts` | Pista provisional; posición en `PADEL` de `ajustes.ts` |
 | `src/systems/ambiente.ts`, `src/places/ambiente.ts` | Gente en la puerta del Jackpot y franjas en que se llenan los bares. Fija `life.corro`, `life.lleno` y `scenes.lleno`, con los que la calle descuenta peatones, tráfico y escenas. Los recados, en `datos/recados.json` |

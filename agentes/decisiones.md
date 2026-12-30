@@ -90,3 +90,5 @@ No las cambies sin consultar al autor.
 | Donde se junta gente hay menos peatones, coches y escenas, y las figuras pasan antes a la versión sencilla | Esa esquina ya superaba el presupuesto de dibujo sin nadie en la puerta |
 | En baja y media, las fachadas pequeñas hechas a mano dejan de dibujarse a 135 m, y las piezas de menos de medio metro, a 150 m | Detrás queda el volumen sencillo del edificio. A esa distancia ocupan un par de píxeles |
 | La ropa se vende por el corte que ya tienen las figuras; solo se ofrece lo que hay para cada una | Un corte sin figura que lo lleve no se puede poner |
+| El bingo reparte el 20 % de lo recaudado en la línea y el 60 % en el bingo; el resto es de la casa | Como la tragaperras, a la larga se pierde. El dinero es siempre del juego |
+| En el bingo nadie avisa al jugador de un número que se le escapa ni canta por él | El autor pide que tache y cante a mano. El contador solo mira lo tachado |

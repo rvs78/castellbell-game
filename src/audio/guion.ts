@@ -2,6 +2,7 @@
 import { CHAT, DICE as D, DOOR, FAVORES, OFFICE, XERRADA } from '../places/content'
 import encargos from '../places/datos/encargos.json'
 import recados from '../places/datos/recados.json'
+import { BOLAS, FRASES, GRITO, cantado } from '../juegos/bingoReglas'
 import { PERSONAL } from '../places/personal'
 import { CALLE, rolDe, rolEncargo } from './voces'
 
@@ -101,6 +102,8 @@ export function guion(): Linea[] {
     pon(rolDe(r.cara, r.quien)!, [r.pide, ...(r.vuelve ? [r.vuelve] : [])])
     pon(CALLE, r.puerta)
   }
+  pon('elenin', [...Object.values(FRASES), ...Array.from({ length: BOLAS }, (_, i) => cantado(i + 1))])
+  pon(CALLE, Object.values(GRITO))
   pon('berta', [D.ventanilla, D.ventanillaMulta, D.enRegla, ...OFFICE.map(o => o.a)])
   pon('barra', D.pongo)
   pon('vecina2', D.piscinaNoche)

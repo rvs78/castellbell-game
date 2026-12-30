@@ -21,6 +21,7 @@ let rotulo: HTMLElement | null = null,
 export const bares: Modulo = {
   sala(g, id) {
     if (id === 'slot') return import('../juegos/tragaperras').then(m => m.tragaperras(g))
+    if (id === 'bingo') return import('../juegos/bingo').then(m => m.bingo(g))
     if (id === 'naves' || id === 'saltos') return import('../juegos/recreativa').then(m => m.recreativa(g, id))
   },
   update(g, dt) {

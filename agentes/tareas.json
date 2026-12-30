@@ -2040,7 +2040,7 @@
   {
    "id": "JUE-24",
    "titulo": "Bingo en El Refugi",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "media",
    "que": "Bingo de noventa bolas contra cinco rivales, con cartón que se tacha tocando y botones de línea y bingo.",
@@ -2049,8 +2049,15 @@
     "Cantar en falso avisa y no paga",
     "El cartón se maneja con el pulgar en vertical"
    ],
-   "archivos": [],
-   "pruebas": [],
+   "archivos": [
+    "src/juegos/bingo.ts",
+    "src/juegos/bingoReglas.ts",
+    "src/places/interior.ts",
+    "src/audio/guion.ts"
+   ],
+   "pruebas": [
+    "bingo"
+   ],
    "dependeDe": [
     "JUE-22"
    ],

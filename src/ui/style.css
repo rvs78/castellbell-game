@@ -2577,6 +2577,205 @@ input[type='text'] {
     width: 44px;
   }
 }
+/* Bingo: la bola, los números anteriores, el cartón de papel y los cantos */
+.bingo .mesa {
+  position: absolute;
+  right: calc(14px + var(--sr));
+  bottom: calc(14px + var(--sb));
+  width: min(47vw, 430px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.bingo .mesa > p {
+  justify-self: center;
+  width: max-content;
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(16, 26, 54, 0.86);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+.bingo .bolas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+}
+.bingo .bola,
+.bingo .bolas li {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 18%, #f7f2e2 46%, #d9d0b6 100%);
+  color: var(--ink);
+}
+.bingo .bola {
+  width: 72px;
+  height: 72px;
+  border: 7px solid var(--d, #c9c0a6);
+  font:
+    400 30px/1 'Bowlby One',
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.bingo .bola:empty {
+  visibility: hidden;
+}
+.bingo .bolas ol {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  gap: 5px;
+  overflow: hidden;
+  list-style: none;
+}
+.bingo .bolas li {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--d);
+  font-size: 17px;
+  font-weight: 700;
+}
+.escenario .ritmo {
+  flex: none;
+  min-width: 82px;
+  min-height: 48px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--white);
+  font-size: 13px;
+  line-height: 1.2;
+}
+.bingo .ritmo b {
+  display: block;
+  font-size: 15px;
+}
+.bingo .carton {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 2px;
+  padding: 7px;
+  border-radius: 6px;
+  background: #fbf8ec;
+  box-shadow: 0 4px 0 rgba(8, 14, 34, 0.45);
+}
+.bingo .carton button {
+  position: relative;
+  height: 46px;
+  border-top: 4px solid var(--d);
+  background: #fff;
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bingo .carton i {
+  height: 46px;
+  border-top: 4px solid var(--d);
+  background: color-mix(in srgb, var(--d) 20%, #fbf8ec);
+}
+/* mancha de rotulador: cada una con su giro, el número se sigue leyendo */
+.bingo .carton [aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0 -1px -1px;
+  margin: auto;
+  width: 38px;
+  height: 36px;
+  border-radius: 52% 48% 45% 55% / 48% 56% 44% 52%;
+  background: rgba(194, 47, 43, 0.5);
+  mix-blend-mode: multiply;
+  transform: rotate(var(--g));
+}
+.bingo .cantos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.bingo .cantos button {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  background: var(--yolk);
+  color: var(--ink);
+  font:
+    400 21px/1.2 'Bowlby One',
+    sans-serif;
+  box-shadow: 0 4px 0 #b67f12;
+}
+.bingo .cantos small {
+  font:
+    700 16px/1 'Barlow Semi Condensed',
+    sans-serif;
+}
+.bingo .cantos button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b67f12;
+}
+.bingo .cantos button:disabled {
+  background: rgba(223, 232, 236, 0.75);
+  color: #55607a;
+  box-shadow: none;
+}
+@media (orientation: landscape) {
+  .bingo .tanteo {
+    left: calc(14px + var(--sl));
+    transform: none;
+  }
+  .bingo .mesa > p {
+    position: absolute;
+    right: calc(100% + 14px);
+    bottom: 0;
+    max-width: 36vw;
+  }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .bingo .mesa {
+    gap: 8px;
+  }
+  .bingo .carton button,
+  .bingo .carton i {
+    height: 44px;
+  }
+}
+@media (orientation: portrait) {
+  /* el panel de la pared queda a la vista bajo los rótulos */
+  .bingo .tanteo {
+    top: calc(10px + var(--st));
+    left: calc(10px + var(--sl));
+    max-width: calc(100% - 162px);
+    min-height: 44px;
+    transform: none;
+    font-size: 15px;
+  }
+  .bingo .mesa {
+    left: calc(10px + var(--sl));
+    right: calc(10px + var(--sr));
+    width: auto;
+    max-width: 520px;
+    margin: 0 auto;
+    gap: 12px;
+  }
+  .bingo .carton button,
+  .bingo .carton i {
+    height: clamp(46px, 7.4vh, 62px);
+  }
+  .bingo .cantos button {
+    min-height: 60px;
+  }
+}
 /* Pausa e instrucciones, junto a «Salir» */
 .escenario .ayuda,
 .vuelo .ayuda {
