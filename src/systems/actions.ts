@@ -125,7 +125,8 @@ export class Actions {
     if (g.fondo) g.audio.band(0.2, g.fondo)
     else if (g.car && g.audio.sesion) g.audio.band(0.5, g.audio.sesion)
     else if (g.room) {
-      if (g.room.kind !== 'casa') g.audio.band(g.room.kind === 'bar' ? 0.32 : 0.26, g.room.kind === 'bar' ? 'ambiente' : 'ascensor')
+      if (g.room.kind !== 'casa' && g.room.kind !== 'sight')
+        g.audio.band(g.room.kind === 'bar' ? 0.32 : 0.26, g.room.kind === 'bar' ? 'ambiente' : 'ascensor')
     } else if (isFesta(this.s.d.day, this.s.d.hour)) {
       const f = SQUARES.festa
       g.audio.band(Math.max(0, 0.9 - Math.hypot(g.x - f.x, g.z - f.z) / 170))
@@ -308,7 +309,10 @@ export class Actions {
     for (const s of g.ext.seats)
       if (!s.taken) {
         const d = Math.hypot(s.x - x, s.z - z)
-        if (d < 1.3) add(s.place === 'futbol' ? 'Sentarse en la grada' : 'Sentarse en la terraza', 4.5 - d, () => this.sit(s))
+        if (d < 1.3)
+          add(s.place === 'futbol' ? 'Sentarse en la grada' : s.place === 'bauma' ? 'Sentarse' : 'Sentarse en la terraza', 4.5 - d, () =>
+            this.sit(s),
+          )
       }
     for (const d of map.doors)
       if (
@@ -386,6 +390,8 @@ export class Actions {
     await this.ui.fade(() => {
       const r = (g.room = new Room(p, kind))
       r.scene.add(g.me.root)
+      const h = this.s.d.hour
+      for (const m of r.vidrieras) m.color.setScalar(h > 8 && h < 19 ? 1 : 0.14)
       g.x = r.start.x
       g.y = 0
       g.z = r.start.z
@@ -470,6 +476,7 @@ export class Actions {
     }
     if (id.startsWith('shop:')) return this.shelf(id.slice(5))
     if (id.startsWith('job:')) return this.offer(id.slice(4))
+    if (id.startsWith('historia:')) return this.card(id.slice(9))
   }
   private async order(id: string, title: string, menu: { id: string; name: string; price: number; drunk?: number; sub?: string }[]) {
     const g = this.g,
@@ -669,6 +676,23 @@ export class Actions {
     const s = this.seat
     if (!s) return this.stand()
     if (s.place === 'futbol') return this.stand()
+    // bancos de la plaza de la Bauma: no hay a quién pedir
+    if (s.place === 'bauma') {
+      const i = await this.ui.card(
+        'Plaza de la iglesia',
+        'Se oye el río al otro lado del muro.',
+        [{ t: 'Dejar pasar una hora' }, { t: 'Levantarse' }],
+        {
+          close: 'Seguir mirando la plaza',
+        },
+      )
+      if (i === 0) {
+        this.pass(1)
+        this.ui.toast('Una hora más en la plaza')
+      }
+      if (i === 1) this.stand()
+      return
+    }
     const p = this.g.map.place(s.place),
       abre = this.abre(p),
       i = await this.ui.card(

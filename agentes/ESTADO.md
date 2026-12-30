@@ -64,7 +64,8 @@ El mapa (`public/map/*`) solo lo cambia una persona a la vez, y obliga a repetir
 
 ## Preguntas sin respuesta
 
-- Estanco de la Bauma: nombre exacto, puerta y fachada (`IMG-13`).
+- Foto de la fachada del estanco Cal Misto (`IMG-13`).
+- Bauma (`FAC-11`): horario de la iglesia, cómo es el presbiterio y de qué local son las mesas de la plaza.
 - Si el instituto se rotula «Institut Bages Sud», su nombre oficial.
 - Fluidez en su móvil en calidad media y alta, y si la carrera le parece suficiente.
 - Si reconoce Joaquim Borràs tal como está.
@@ -86,6 +87,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 30/12/2026 | FAC-11 | Plaza de la Bauma e interior de la iglesia |
 | 30/12/2026 | IMG-13 | Cuatro interiores según los croquis del autor y el Estanc Cal Misto en la Bauma |
 | 30/12/2026 | REN-05 | Revisión con las guías de Three.js: descargas repetidas de figuras, memoria gráfica, sombras estables y sombreadores precompilados |
 | 30/12/2026 | FAC-10 | La tienda del final es Super Castellbell, Joaquim Borràs 104, esquina con Joan Valls |

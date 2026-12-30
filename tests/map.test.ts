@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 // @ts-expect-error ídem
 import { gunzipSync } from 'node:zlib'
 import { plazas } from '../src/places/aparcamiento'
+import { BAUMA } from '../src/places/ajustes'
 import { FIJOS } from '../src/places/suelo'
 import { describe, expect, it } from 'vitest'
 import { ABAJO, ARRIBA, corriente, enMuro, TARIMA, ZONA } from '../src/places/azud'
@@ -158,6 +159,22 @@ describe('mapa', () => {
     const [f] = FIJOS
     expect(Math.hypot(f.x - p.x, f.z - p.z)).toBeLessThan(10)
     expect(m.calzada(f.x, f.z, false)).toBeGreaterThan(-0.9)
+  })
+  it('la plaza de la Bauma es llana, con coches solo en su calle', () => {
+    const p = m.place('bauma'),
+      P = (u: number, v: number) => [p.x + p.nz * u + p.nx * v, p.z - p.nx * u + p.nz * v] as const
+    for (const [u, v] of [
+      [0, 2],
+      [-3, 11],
+      [5.5, 6],
+      [-11, 3],
+    ])
+      expect(Math.abs(m.terrain(...P(u, v)) - BAUMA.y)).toBeLessThan(0.15)
+    // el muro queda por encima de la ribera
+    expect(m.terrain(...P(16, 6))).toBeLessThan(BAUMA.y - 2)
+    const c = plazas(m, []).filter(q => Math.hypot(q.x - p.x, q.z - p.z) < 40)
+    expect(c.length).toBeGreaterThan(3)
+    for (const q of c) expect((q.x - p.x) * p.nz - (q.z - p.z) * p.nx).toBeLessThan(-11.5)
   })
   it('el estanco de la Bauma abre a su calle, con la acera libre', () => {
     const p = m.place('calmisto')

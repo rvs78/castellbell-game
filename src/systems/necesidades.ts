@@ -202,6 +202,17 @@ const REVISTAS = [
   'Cocina: «Tres guisos de butifarra para un domingo de lluvia»',
   'Deportes: «La petanca local busca relevo»',
 ]
+/** Encender una vela en la iglesia: un euro y se queda prendida hasta que se sale. */
+function vela(g: Game) {
+  const o = g.room?.items.velas,
+    q = o?.children.find(c => !c.visible)
+  if (!q) return g.ui.toast('Ya no queda sitio en el lampadario')
+  if (!g.state.pay(1)) return g.ui.toast('Una vela cuesta 1 €', 'bad')
+  q.visible = true
+  g.audio.play('coin')
+  g.ui.toast('Has encendido una vela', 'good')
+  g.save()
+}
 async function consulta(g: Game) {
   const s = g.state,
     d = s.d,
@@ -232,6 +243,8 @@ async function consulta(g: Game) {
 }
 export const necesidades: Modulo = {
   lugar(g, p, k, pon) {
+    // de noche la iglesia está cerrada, pero la placa se puede leer
+    if (p.id === 'bauma' && g.state.d.hour >= 9 && g.state.d.hour < 20) pon('Entrar en la iglesia', k + 0.5, () => g.act.enter(p, p.kind))
     if (p.kind === 'estanc') pon(p.id === 'estanc' ? 'Entrar en Riera' : 'Entrar en el estanco', k, () => g.act.enter(p, p.kind))
     if (p.kind === 'queviures') pon('Entrar en la tienda', k, () => g.act.enter(p, p.kind))
     if (p.kind === 'peix') pon('Entrar en Peixos 92', k, () => g.act.enter(p, p.kind))
@@ -240,6 +253,7 @@ export const necesidades: Modulo = {
   sala(g, id) {
     if (id.startsWith('mostrador:')) return mostrador(g, id.slice(10), id.endsWith('peix') ? 'Peixos 92' : SHOP[id.slice(10)].title)
     if (id === 'tabac') return estanco(g, true)
+    if (id === 'vela') return vela(g)
     if (id === 'revistes') return void g.ui.toast(REVISTAS[Math.floor(Math.random() * REVISTAS.length)], 'good', 4200)
     return id === 'estanc' ? estanco(g) : id === 'cap' ? consulta(g) : undefined
   },

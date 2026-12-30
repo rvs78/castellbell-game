@@ -42,6 +42,7 @@
 | `src/places/futbol.ts`, `src/systems/futbol.ts` | Campo, gradas, pantalla gigante; asiento, porra y segunda pantalla |
 | `src/places/banistas.ts` | Bañistas de la piscina, solo en horario de apertura |
 | `src/places/plantas.ts` | Interiores hechos con los croquis del autor: La Cova, Jackpot, bonÀrea y Cal Misto |
+| `src/places/iglesia.ts`, `src/places/calles/bauma-plaza.ts` | Interior de la iglesia de la Bauma y su plaza |
 | `src/places/datos/`, `src/places/salas.ts` | Valores editables e interiores añadidos |
 | `src/audio/`, `src/ui/` | Sonido generado por código y radio; interfaz |
 

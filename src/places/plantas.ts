@@ -51,7 +51,7 @@ class Mueble {
 }
 
 /** Mallas de una planta: envolvente, muebles, luces y vidrio. Cada una es una sola llamada de dibujo. */
-class Obra {
+export class Obra {
   casco = new Geo()
   luz = new Geo()
   /** Muebles pegados a la fachada: se quitan de en medio cuando la cámara queda fuera. */

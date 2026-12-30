@@ -14,6 +14,7 @@ const FILAS: { n: string; x: [number, number]; z: [number, number]; lado: [numbe
   { n: 'Carrer de Joaquim Borràs', x: [-575, 110], z: [-240, 60], lado: [-0.3, 1] },
   { n: 'Avinguda de Catalunya', x: [-88, 112], z: [-90, -10], lado: [-0.3, 1] },
   { n: 'Avinguda de Catalunya', x: [36, 84], z: [-60, -20], lado: [0.3, -1] },
+  { n: 'Carrer de la Bauma', x: [374, 440], z: [672, 752], lado: [-0.7, -0.7] },
   { n: 'Carrer del Camí del Puig', x: [8, 17], z: [-32, 12], lado: [-1, 0] },
 ]
 /** De un coche al siguiente. */

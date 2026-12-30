@@ -48,6 +48,8 @@ export const ESCOLA = [-551, -310, -543.5, -325.5, -505, -335.5, -503.5, -339.5,
 /** Casa en venta y helipuerto: ficticios, en prados sin edificar junto a la parroquia. */
 export const CASA = { x: -20, z: -145, hx: 9, hz: 8, y: 0 },
   HELI = { x: -45, z: -170, hx: 9, hz: 9, y: 0 }
+/** Plaza de la iglesia de la Bauma: cota del pavimento y distancia de la portada al muro de la ribera. */
+export const BAUMA = { x: 0, z: 0, hx: 10.6, hz: 6.6, y: 0, a: 0, rio: 9.4 }
 /** Campo de fútbol: centro, medios lados y giro medidos sobre la ortofoto; cota intermedia de la parcela. */
 export const CAMPO = { x: 56.5, z: -291, hx: 57, hz: 35.5, y: 182.22, a: -0.4335 }
 /** Allana un rectángulo, girado si lleva `a`; `lejos` es el ancho del talud y `clase`, el suelo que queda. */
@@ -388,6 +390,25 @@ export function ajustar(m: WorldMap) {
   // la tienda del final: esquina de la calle siguiente al callejón
   // la fachada de la Bauma da a la plaza, con el río del lado de la torre
   put('bauma', 1786, 0, [0.693, -0.721])
+  {
+    // delante de la portada, el relieve medido cae hacia el río; la plaza real es llana y acaba en un muro
+    const b = m.places.find(o => o.id === 'bauma')!,
+      u = BAUMA.rio - BAUMA.hx + 0.2,
+      v = BAUMA.hz + 0.1
+    BAUMA.x = b.x + b.nz * u + b.nx * v
+    BAUMA.z = b.z - b.nx * u + b.nz * v
+    BAUMA.y = b.y
+    BAUMA.a = Math.atan2(b.nx, b.nz)
+    const cls = m.cls.slice()
+    explana(m, BAUMA, 4.5, 7)
+    // al otro lado del muro sigue la ribera
+    for (let j = 0; j <= m.nz; j++)
+      for (let i = 0; i <= m.nx; i++) {
+        const x = m.x0 + i * m.s - b.x,
+          z = m.z0 + j * m.s - b.z
+        if (Math.abs(x) < 40 && Math.abs(z) < 40 && x * b.nz - z * b.nx > BAUMA.rio) m.cls[j * (m.nx + 1) + i] = cls[j * (m.nx + 1) + i]
+      }
+  }
   // la calle que sale junto a la tienda no tiene nombre en el mapa libre; lo da el autor
   const valls = m.roads.find(r => !r.n && Math.hypot(r.p[r.p.length - 3] + 315, r.p[r.p.length - 1] + 70) < 3)
   if (valls) {

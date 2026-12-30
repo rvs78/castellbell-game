@@ -1601,7 +1601,7 @@
    ],
    "dependeDe": [],
    "flujo": "agentes/flujos/fachada.md",
-   "nota": "Aproximado: cabecera, parte trasera y alturas. Faltan el interior (hay una foto del autor), el pavimento rojizo de la plaza, los jardines y la marquesina."
+   "nota": "Aproximado: cabecera, parte trasera y alturas. El interior y la plaza se hicieron en FAC-11."
   },
   {
    "id": "FAC-10",
@@ -1897,6 +1897,7 @@
    ],
    "pruebas": [
     "interiors",
+    "botigues",
     "compras",
     "despiste",
     "horarios",
@@ -1906,7 +1907,38 @@
    ],
    "dependeDe": [],
    "flujo": "agentes/arquitectura.md",
-   "nota": "Por confirmar con el autor: el nombre exacto (Cal Misto o Cal Mixto), la puerta del estanco (Bauma, 33, según un directorio público) y su fachada, el cuadrado sin rótulo del croquis del Jackpot (se ha leído como mesa) y el recinto de cristal tras el mostrador del estanco. bonÀrea ya no vende pescado porque el croquis no tiene ese mostrador."
+   "nota": "Confirmado por el autor: el nombre es Cal Misto, su posición es válida, el cuadrado sin rótulo del Jackpot es una mesa y el recinto del estanco es una mampara de cristal. Sigue pendiente una foto de la fachada del estanco, que es inventada. bonÀrea ya no vende pescado porque el croquis no tiene ese mostrador."
+  },
+  {
+   "id": "FAC-11",
+   "titulo": "Plaza e interior de la iglesia de la Bauma",
+   "estado": "hecha",
+   "zona": "fachadas",
+   "prioridad": "media",
+   "que": "Pavimento rojizo con cintas claras, jardín con reja, bancos, marquesina, coches aparcados y muro sobre la ribera; interior de la iglesia según la foto del autor.",
+   "aceptacion": [
+    "La plaza es llana y no se cae al río",
+    "Hay coches junto a la acera y ninguno encima de la plaza",
+    "Se entra de 9 a 20 h; de noche solo se lee la placa",
+    "Menos de 60 llamadas y 110.000 triángulos en el interior"
+   ],
+   "archivos": [
+    "src/places/calles/bauma-plaza.ts",
+    "src/places/iglesia.ts",
+    "src/places/ajustes.ts",
+    "src/places/aparcamiento.ts"
+   ],
+   "pruebas": [
+    "bauma",
+    "autobus",
+    "limites",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "FAC-09"
+   ],
+   "flujo": "agentes/flujos/fachada.md",
+   "nota": "De la foto salen un tramo de la nave, las ventanas y los asientos. Son aproximados el presbiterio, la bóveda, la pared de los pies y el horario. Las mesas con sombrilla salen en una foto del autor, sin saber de qué local son: no se sirve nada en ellas."
   }
  ]
 }

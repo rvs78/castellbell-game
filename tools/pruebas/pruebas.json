@@ -51,5 +51,7 @@
   "partida": { "que": "Guardado continuo y al cerrar, puerta del local, guardar y salir, continuar, finalizar y código entre dispositivos", "esperado": "todo true", "vertical": true },
   "voces": { "que": "Vecinos con voz de su sexo, música más baja al hablar, silencio al cerrar y volumen propio", "esperado": "todo true" },
   "memoria": { "que": "La memoria gráfica no crece con el reparto y las sombras no tiemblan al andar", "esperado": "todo true" },
-  "interiors": { "que": "La Cova, Jackpot, bonÀrea y Cal Misto según los croquis: se llega a todo, la cámara respeta los tabiques y la sala se libera al salir", "esperado": "todo true; diez capturas" }
+  "interiors": { "que": "La Cova y Jackpot según los croquis: se llega a todo y la cámara respeta los tabiques", "esperado": "todo true; seis capturas" },
+  "botigues": { "que": "bonÀrea y Cal Misto según los croquis; la sala se libera al salir", "esperado": "todo true; cuatro capturas" },
+  "bauma": { "que": "Plaza e interior de la iglesia de la Bauma: suelo llano, horario, vela y presbiterio", "esperado": "todo true; seis capturas" }
 }

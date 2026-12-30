@@ -7,6 +7,7 @@ import { human, Figure, Kind } from '../player/people'
 import { penumbra } from '../world/penumbra'
 import { SALAS } from './salas'
 import { PLANTAS, levanta } from './plantas'
+import './iglesia'
 
 export interface RoomSpot {
   x: number
@@ -116,6 +117,8 @@ export class Room implements Level {
   }
   /** Intensidad de los reflejos de ambiente. */
   ambiente = 0.55
+  /** Vidrieras: se apagan de noche. */
+  vidrieras: THREE.MeshBasicMaterial[] = []
   /** Muebles de espaldas a la calle. */
   frente: THREE.Mesh | null = null
   private sol: THREE.DirectionalLight | null = null
@@ -469,8 +472,12 @@ export class Room implements Level {
     this.solid(5.2, -2.4, 0.85, 0.45)
     this.spots.push({ x: 5.2, z: -1.4, r: 1.3, label: 'Mesa de candidaturas', id: 'alcaldia' })
   }
-  ground() {
-    return 0
+  /** Suelos elevados: x0, x1, z0, z1 y altura. */
+  tarimas: [number, number, number, number, number][] = []
+  ground(x = 0, z = 0) {
+    let y = 0
+    for (const t of this.tarimas) if (x > t[0] && x < t[1] && z > t[2] && z < t[3]) y = Math.max(y, t[4])
+    return y
   }
   water() {
     return null

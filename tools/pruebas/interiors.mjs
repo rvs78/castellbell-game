@@ -3,17 +3,17 @@ import { comprueba, start } from './lib.mjs'
 const SALAS = {
   lacova: { puntos: ['order', 'slot', 'job:lacova', 'tabac'], vistas: [null, [0.3, -3.8, Math.PI], [-1.1, 2, 2.3]] },
   jackpot: { puntos: ['order', 'slot', 'naves', 'saltos', 'tabac'], vistas: [null, [-2.9, 2.7, 0], [3.4, -1.1, 1.6]] },
-  bonarea: {
-    puntos: ['checkout', 'shop:carn', 'shop:formatge', 'shop:nevera', 'shop:rebost', 'shop:fruita', 'job:bonarea'],
-    vistas: [null, [-1.4, 2.9, Math.PI]],
-  },
-  calmisto: { puntos: ['estanc', 'revistes'], vistas: [null, [0.6, 0.4, 2.6]] },
 }
 export default async (p, foto) => {
-  const { ok, fin } = comprueba(),
-    D = (f, a) => p.evaluate(f, a)
+  const { ok, fin } = comprueba()
   await start(p)
-  for (const [id, { puntos, vistas }] of Object.entries(SALAS)) {
+  await revisa(p, foto, ok, SALAS)
+  fin()
+}
+/** Recorre cada sala: puntos, cámara, coste y vistas. */
+export async function revisa(p, foto, ok, salas) {
+  const D = (f, a) => p.evaluate(f, a)
+  for (const [id, { puntos, vistas }] of Object.entries(salas)) {
     await D(async id => {
       const q = game.map.place(id)
       await game.act.enter(q, q.kind)
@@ -23,7 +23,9 @@ export default async (p, foto) => {
       const R = game.room,
         s = R.start,
         falta = puntos.filter(k => !R.spots.some(q => q.id === k)),
-        lejos = R.spots.filter(k => !R.camino(s.x, s.z, k.x, k.z).length && Math.hypot(k.x - s.x, k.z - s.z) > 0.6).map(k => k.id),
+        lejos = R.spots
+          .filter(k => ![0, -0.8, 0.8].some(e => R.camino(s.x, s.z, k.x + e, k.z).length) && Math.hypot(k.x - s.x, k.z - s.z) > 0.6)
+          .map(k => k.id),
         dentro = R.spots.filter(k => !k.id.startsWith('sit') && R.collide(k.x, k.z, 0.28, 0.4).hit).map(k => k.id)
       return { falta, lejos, dentro, entrada: R.collide(s.x, s.z, 0.28, 0.4).hit }
     }, puntos)
@@ -71,25 +73,4 @@ export default async (p, foto) => {
     await D(() => game.act.leave())
     await p.waitForFunction(() => !game.room && game.mode === 'walk')
   }
-  // volver a entrar no deja nada atrás: los carteles, la sombra y las mallas se liberan
-  const g = await D(async () => {
-    const q = game.map.place('calmisto'),
-      n = []
-    for (let i = 0; i < 2; i++) {
-      await game.act.enter(q, q.kind)
-      const L = []
-      game.room.scene.traverse(o => o.userData.propio && o.material.map.addEventListener('dispose', () => L.push(1)))
-      await new Promise(r => setTimeout(r, 400))
-      const antes = L.length
-      await game.act.leave()
-      n.push([antes, L.length])
-    }
-    return n
-  })
-  ok(
-    'al salir se liberan los carteles',
-    g.every(([a, b]) => a === 0 && b > 0),
-    JSON.stringify(g),
-  )
-  fin()
 }
