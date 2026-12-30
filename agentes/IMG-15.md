@@ -26,6 +26,8 @@ Revisión inicial sobre `8033759`, medidas sobre `36b3f14` y actualización a `c
 
 ## Resultados en calidad media
 
+Primera comparación entre `8033759` y la revisión basada en `36b3f14`.
+
 | Lugar | Antes, llamadas y triángulos | Después, llamadas y triángulos | Máximo de triángulos después |
 |---|---:|---:|---:|
 | La Cova | 179 y 483.000 | 177 y 457.000 | 457.000 |
@@ -36,10 +38,14 @@ Las tres medianas cumplen el presupuesto de 220 llamadas y 500.000 triángulos. 
 
 En la prueba de las ruedas, el giro anterior equivalía a 4,76 m cuando el coche avanzaba 2,48 m. Con la duración real de cada subpaso ambos recorridos coinciden. La prueba incluye recolocar el coche sin que pase el tiempo.
 
+En la comprobación final con `cf70b59`, La Cova dio 176 llamadas y 459.000 triángulos, la plaza 179 y 461.000 y l’Avinguda 182 y 435.000. El pico de la plaza fue de 543.000. La Cova en alta quedó en 219 llamadas y 709.000 triángulos.
+
 ## Conducción y comprobaciones visuales
 
 La prueba de pedales medía tiempo de reloj aunque el juego limita cuánto avanza en un fotograma lento. El coche podía seguir parado y el criterio anterior admitía 0 km/h. Con los mismos botones, pasos de 20 ms y espacio en el carril, el freno en D durante 1,6 s lo llevaba a −17,6 km/h. Tras 0,4 s en reposo la maniobra ahora usa una velocidad de referencia de 1,2 m/s. La palanca en R y el teclado conservan su respuesta. Se exige de −5 a −1 km/h en la prueba de juego.
 
 Las pruebas de memoria y del azud antes imprimían valores falsos sin fallar. Ahora esperan a que se dibujen las figuras y aparezca la bruma, y fallan ante resultados incorrectos. La prueba de mobiliario actualiza el barrio al cambiar de posición.
+
+Sobre `cf70b59` pasan los tipos, 186 pruebas unitarias y la compilación. La prueba de conducción dio −4,3 km/h en D y −20,1 km/h acelerando en R. Se verificaron también S, W, el guardado y la compra del coche. Vite sigue avisando del tamaño del paquete principal (1,61 MB antes de comprimir).
 
 [Plaza antes](IMG-15/antes.png) · [Plaza después](IMG-15/despues.png) · [Derrape en alta](IMG-15/derrape.png)
