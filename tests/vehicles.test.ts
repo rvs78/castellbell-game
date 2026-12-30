@@ -54,7 +54,11 @@ describe('vehículos', () => {
     expect(v.deriva).toBe(0)
   })
   it('no inicia un derrape en marcha atrás, en una moto ni con las ruedas en el aire', () => {
-    for (const [id, velocidad, altura] of [['ibiza', -12, 0], ['vespa', 18, 0], ['ibiza', 20, 2]] as const) {
+    for (const [id, velocidad, altura] of [
+      ['ibiza', -12, 0],
+      ['vespa', 18, 0],
+      ['ibiza', 20, 2],
+    ] as const) {
       const v = new Vehicle(modelo(id), '#fff')
       v.v = velocidad
       v.y = altura
@@ -93,6 +97,16 @@ describe('vehículos', () => {
       expect(v.v, m.name).toBeLessThan(-6)
       expect(-v.v, m.name).toBeLessThan(12)
       expect(v.marchaAtras).toBe(true)
+    }
+  })
+  it('el freno mantenido en D permite maniobrar sin acelerar como en R', () => {
+    for (const id of ['kadett', 'cupra']) {
+      const v = new Vehicle(modelo(id), '#fff')
+      for (let i = 0; i < 60; i++) v.step(0.02, { gas: -1, steer: 0, brake: false, maniobra: true }, llano, [])
+      expect(v.v * 3.6).toBeGreaterThanOrEqual(-5)
+      expect(v.v * 3.6).toBeLessThanOrEqual(-1)
+      v.step(1, { gas: -1, steer: 0, brake: false }, llano, [])
+      expect(v.v * 3.6).toBeLessThan(-10)
     }
   })
   it('al frenar se para del todo', () => {

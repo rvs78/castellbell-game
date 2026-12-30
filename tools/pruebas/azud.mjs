@@ -10,7 +10,7 @@ export default async (p, foto) => {
     game.azud.monta(game)
     game.state.d.hour = 9
   })
-  await p.waitForTimeout(2500)
+  await p.waitForFunction(() => game.azud.agua?.visible && game.particulas.vivas > 20)
   o.enLaTarima = await D(() => Math.abs(game.y - 130.62) < 0.1 && game.mode === 'walk')
   o.montada = await D(() => game.azud.group.children.length > 10 && game.azud.agua.visible)
   o.bruma = await D(() => game.particulas.vivas > 20)
@@ -30,16 +30,16 @@ export default async (p, foto) => {
     }
     return false
   })
-  o.muro = await D(async () => {
+  o.muro = await D(() => {
     // `tp` se aparta de los sólidos, y el muro lo es: se coloca encima a mano
     Object.assign(game, { x: 230.9, z: 224, y: 131 })
-    await new Promise(r => setTimeout(r, 900))
+    for (let i = 0; i < 54; i++) game.step(1 / 60)
     return game.y > 130 && game.y < 130.7 && Math.hypot(game.x - 230.9, game.z - 224) < 0.5
   })
   o.dosNiveles = await D(() => game.map.water(224, 225) - game.map.water(238, 224) > 2)
-  o.nadaAbajo = await D(async () => {
+  o.nadaAbajo = await D(() => {
     Object.assign(game, { x: 256, z: 232, y: 127 })
-    await new Promise(r => setTimeout(r, 1500))
+    for (let i = 0; i < 90; i++) game.step(1 / 60)
     return game.y < 128 && game.y > 125
   })
   await D(() => game.act.alAzud())
@@ -50,4 +50,6 @@ export default async (p, foto) => {
   }
   await foto('azud')
   console.log(o)
+  const fallos = Object.keys(o).filter(k => !o[k])
+  if (fallos.length) throw new Error(fallos.join(', '))
 }

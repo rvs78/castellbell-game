@@ -322,6 +322,8 @@ export interface Controls {
   gas: number
   steer: number
   brake: boolean
+  /** Recular con el freno mantenido en D, a paso de peatón. */
+  maniobra?: boolean
 }
 let mHalo: THREE.SpriteMaterial | null = null
 /** Resplandor azul de los rotativos: un solo material para todos. */
@@ -715,7 +717,10 @@ export class Vehicle {
     if (c.brake) this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), (two ? (m.tipo === 'moto' ? 13 : 7.5) : 16) * dt)
     else if (c.gas * this.v < -0.5) this.v += c.gas * (two ? (m.tipo === 'moto' ? 11 : 6) : 14) * dt
     else if (two && c.gas > 0) this.v += m.acc * pw * dt * Math.max(0, 1 - this.v / max) - (this.v > max ? (this.v - max) * 0.6 * dt : 0)
-    else this.v += c.gas * m.acc * pw * dt * Math.max(-1, 1 - Math.abs(this.v) / (c.gas < 0 ? m.rev : max))
+    else {
+      const limite = c.gas < 0 ? (c.maniobra ? Math.min(1.2, m.rev) : m.rev) : max
+      this.v += c.gas * m.acc * pw * dt * Math.max(-1, 1 - Math.abs(this.v) / limite)
+    }
     this.frena = c.brake || c.gas * this.v < -0.5
     this.marchaAtras = (!c.brake && c.gas < 0 && this.v < 0.5) || this.v < -0.4
     this.v -=

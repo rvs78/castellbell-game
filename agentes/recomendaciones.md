@@ -40,6 +40,8 @@ A las 12 h, prueba `rendimiento`, tras `REN-01`, salvo la plaza, medida seis vec
 | Avinguda | Media | 202 y 473.000 |
 | Plaça de Barcelona | Media | 203 y 490.000 |
 
+Tras [IMG-15](IMG-15.md), las medianas en media son 177 llamadas y 457.000 triángulos en La Cova, 183 y 472.000 en la plaza y 179 y 437.000 en l’Avinguda. En la plaza una muestra llegó a 544.000.
+
 ### Móviles reales
 
 Pendiente (`REN-03`).

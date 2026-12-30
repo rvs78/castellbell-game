@@ -115,3 +115,4 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 | 30/12/2026 | JUE-20 | Código para copiar y pegar que lleva la partida a otro dispositivo |
 | 30/12/2026 | SON-01 | Voces de los vecinos con Gemini; nombre, figura y voz concuerdan |
 | 30/12/2026 | IMG-11 | Agua con corriente en todo el río y en la pesca, y árboles con hojas recortadas, dos especies y ramillas en los nueve más próximos |
+| 30/12/2026 | [IMG-15](IMG-15.md) | Giro de ruedas por tiempo simulado, derrape con marcas y humo en media y alta, recorte de vallas lejanas y de haces de sol invisibles. |

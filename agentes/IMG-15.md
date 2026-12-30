@@ -1,6 +1,6 @@
 # Revisión gráfica de la conducción
 
-Base `8033759`. Para contar doce apartados se separan el desenfoque y el tratamiento del color. La expresión «Shafe drift» se interpreta aquí como un derrape controlado en curva.
+Revisión inicial sobre `8033759`, medidas sobre `36b3f14` y actualización a `cf70b59`. Para contar doce apartados se separan el desenfoque y el tratamiento del color. La expresión «Shafe drift» se interpreta aquí como un derrape controlado en curva.
 
 | N.º | Técnica | Aplicación y límites |
 |---|---|---|
@@ -23,3 +23,23 @@ Base `8033759`. Para contar doce apartados se separan el desenfoque y el tratami
 - `npm run prueba -- rendimiento` compara medianas de siete muestras en calidad media. Los vehículos y las personas cambian entre ejecuciones.
 - `npm test -- tests/vehicles.test.ts` comprueba además la distancia recorrida por las ruedas, la entrada y salida de la curva y los casos sin deriva.
 - Las pruebas de navegador usan dibujo por software. Queda pendiente medir en un móvil físico en `REN-03`.
+
+## Resultados en calidad media
+
+| Lugar | Antes, llamadas y triángulos | Después, llamadas y triángulos | Máximo de triángulos después |
+|---|---:|---:|---:|
+| La Cova | 179 y 483.000 | 177 y 457.000 | 457.000 |
+| Plaça de Barcelona | 217 y 510.000 | 183 y 472.000 | 544.000 |
+| Avinguda | 189 y 464.000 | 179 y 437.000 | 450.000 |
+
+Las tres medianas cumplen el presupuesto de 220 llamadas y 500.000 triángulos. La plaza todavía tiene picos. Las muestras no son idénticas por el tráfico y la actualización de la base. El desglose de vallas permite aislar un ahorro de unos 27.000 triángulos al omitir boyas, luces y carteles lejanos en los tres puntos. Las barreras físicas se conservan.
+
+En la prueba de las ruedas, el giro anterior equivalía a 4,76 m cuando el coche avanzaba 2,48 m. Con la duración real de cada subpaso ambos recorridos coinciden. La prueba incluye recolocar el coche sin que pase el tiempo.
+
+## Conducción y comprobaciones visuales
+
+La prueba de pedales medía tiempo de reloj aunque el juego limita cuánto avanza en un fotograma lento. El coche podía seguir parado y el criterio anterior admitía 0 km/h. Con los mismos botones, pasos de 20 ms y espacio en el carril, el freno en D durante 1,6 s lo llevaba a −17,6 km/h. Tras 0,4 s en reposo la maniobra ahora usa una velocidad de referencia de 1,2 m/s. La palanca en R y el teclado conservan su respuesta. Se exige de −5 a −1 km/h en la prueba de juego.
+
+Las pruebas de memoria y del azud antes imprimían valores falsos sin fallar. Ahora esperan a que se dibujen las figuras y aparezca la bruma, y fallan ante resultados incorrectos. La prueba de mobiliario actualiza el barrio al cambiar de posición.
+
+[Plaza antes](IMG-15/antes.png) · [Plaza después](IMG-15/despues.png) · [Derrape en alta](IMG-15/derrape.png)

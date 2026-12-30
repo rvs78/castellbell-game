@@ -926,12 +926,7 @@ export class Game {
       dr = d.drunk > 0.3 ? Math.sin(this.time * 1.9) * d.drunk * 0.55 : 0,
       others = [...this.life.all(), ...this.extras],
       m = this.mando(dt, v, i),
-      hit = v.step(
-        dt,
-        { gas: m.gas, steer: Math.max(-1, Math.min(1, i.x * Math.min(1, 0.55 + Math.abs(i.x) * 0.5) + dr)), brake: m.brake },
-        this.map,
-        others,
-      )
+      hit = v.step(dt, { ...m, steer: Math.max(-1, Math.min(1, i.x * Math.min(1, 0.55 + Math.abs(i.x) * 0.5) + dr)) }, this.map, others)
     this.x = v.x
     this.y = v.y
     this.z = v.z
@@ -1090,6 +1085,7 @@ export class Game {
   private mando(dt: number, v: Vehicle, i: { pedal: number; tecla: number; brake: boolean }) {
     if (v.m.two) this.marcha = 'D'
     if (i.tecla) {
+      this.quieto = 0
       if (v.m.two) return { gas: i.tecla, brake: i.brake }
       if (i.tecla > 0 && v.v > -0.5) this.marcha = 'D'
       else if (i.tecla < 0 && v.v < 0.5) this.marcha = 'R'
@@ -1100,10 +1096,10 @@ export class Game {
       return { gas: this.marcha === 'R' ? -1 : 1, brake: i.brake }
     }
     if (i.pedal < 0) {
-      if (this.marcha === 'D' && v.v < 0.3) {
+      if (this.marcha === 'D' && (Math.abs(v.v) < 0.3 || this.quieto > 0.4)) {
         this.quieto += dt
-        if (this.quieto > 0.4) return { gas: -1, brake: false }
-      }
+        if (this.quieto > 0.4) return { gas: -1, brake: false, maniobra: true }
+      } else this.quieto = 0
       return { gas: 0, brake: true }
     }
     this.quieto = 0

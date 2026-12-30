@@ -2075,6 +2075,45 @@
     "JUE-21"
    ],
    "flujo": "agentes/arquitectura.md"
+  },
+  {
+   "id": "IMG-15",
+   "titulo": "Revisar el rendimiento gráfico y la conducción",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "alta",
+   "que": "Auditar los doce apartados de realismo, corregir las ruedas y añadir derrapes adaptados a móvil.",
+   "aceptacion": [
+    "Giro de las ruedas proporcional a la distancia recorrida",
+    "Huellas temporales y humo al derrapar en media y alta",
+    "Medianas de calidad media dentro de 220 llamadas y 500.000 triángulos"
+   ],
+   "archivos": [
+    "src/game.ts",
+    "src/vehicles/vehicle.ts",
+    "src/world/derrape.ts",
+    "src/world/particulas.ts",
+    "src/world/surround.ts",
+    "src/world/post.ts",
+    "tests/vehicles.test.ts",
+    "tools/pruebas"
+   ],
+   "pruebas": [
+    "rendimiento",
+    "derrape",
+    "conduccion",
+    "cabina",
+    "dosruedas",
+    "manillar",
+    "caida",
+    "trafico",
+    "memoria",
+    "azud",
+    "mobiliario"
+   ],
+   "dependeDe": ["REN-05"],
+   "flujo": "agentes/flujos/rendimiento.md",
+   "nota": "Ver agentes/IMG-15.md para las técnicas, aproximaciones y límites. Falta medir en un móvil real."
   }
  ]
 }
