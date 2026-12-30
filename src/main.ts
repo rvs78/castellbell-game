@@ -43,6 +43,8 @@ async function boot() {
     intro.cierra()
     game.begin(newSave(look), true)
   }
+  // enlace directo a la zona de prueba
+  if (q.has('azud')) game.act.alAzud()
 }
 boot().catch(e => {
   console.error(e)

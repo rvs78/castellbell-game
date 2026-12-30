@@ -1,4 +1,5 @@
 /** Todo lo que se puede hacer: lugares, interiores, puertas, trabajos, menú y misiones. */
+import { TARIMA } from '../places/azud'
 import { cuerpo } from './busqueda'
 import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos } from './ruta'
 import { MODULOS } from './modulos'
@@ -1396,6 +1397,7 @@ export class Actions {
           { t: 'Ruta del Borràs', sub: 'Reto opcional y escondites' },
           { t: 'Tu escala', sub: 'Qué puedes comprar y cuánto te falta' },
           { t: 'Armas y objetos', sub: 'Qué tienes, qué falta y dónde encontrarlo' },
+          { t: 'Zona de prueba: el azud', sub: 'Los once efectos nuevos, junto al río' },
         ],
         { close: 'Seguir jugando' },
       )
@@ -1406,6 +1408,7 @@ export class Actions {
     if (i === 7) return this.reto()
     if (i === 8) return progreso(this.g)
     if (i === 9) return arsenalMenu(this.g)
+    if (i === 10) this.alAzud()
     if (i === 3) this.unstick(broken)
     if (i === 4) {
       if (this.job) {
@@ -1430,6 +1433,19 @@ export class Actions {
     }
     if (i === 5) return this.settings()
     if (i === 6) await this.ui.card('Sobre el juego', CREDITS)
+  }
+  /** Lleva a la tarima del azud, de pie y mirando al salto. */
+  alAzud() {
+    const g = this.g
+    if (g.mode !== 'walk' || g.room || g.car || this.s.d.wanted) {
+      this.ui.toast('Ve de pie, en la calle y sin que te busque la policía')
+      return
+    }
+    g.x = TARIMA.x - 1
+    g.z = TARIMA.z + 1
+    g.y = TARIMA.y
+    g.yaw = g.camYaw = Math.atan2(240 - g.x, 228 - g.z)
+    this.ui.toast('El azud del Borràs: prueba a venir al amanecer y de noche', 'good', 4200)
   }
   private unstick(tow: boolean) {
     const g = this.g

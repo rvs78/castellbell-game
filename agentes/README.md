@@ -32,6 +32,7 @@ La [memoria EXP-01](EXP-01.md) recoge las fuentes visuales y el contrato de la R
 | [`chat.md`](flujos/chat.md) | Probar, publicar y moderar el chat |
 | [`minijuego.md`](flujos/minijuego.md) | Añadir una recreativa o un minijuego en el mundo |
 | [`arma.md`](flujos/arma.md) | Añadir un arma u otro objeto que se use con el botón «Usar» |
+| [`zona-natural.md`](flujos/zona-natural.md) | Tocar la zona de prueba del azud o llevar sus efectos a otro lugar |
 | [`radio.md`](flujos/radio.md) | Añadir canciones |
 | [`rendimiento.md`](flujos/rendimiento.md) | Medir y recortar el coste de dibujo |
 | [`mapa.md`](flujos/mapa.md) | Regenerar relieve, calles y edificios |

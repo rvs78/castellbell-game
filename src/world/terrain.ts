@@ -4,9 +4,11 @@ import { surfaceMaterial } from './surface'
 
 const LADO = 64
 const N = LADO
-const PAL = ['#5a6846', '#7f8656', '#a89d8b', '#c29a78', '#6f6a4d', '#c6b06a', '#66834b', '#8d8a86', '#b59a74'].map(c => new THREE.Color(c))
+export const PAL = ['#5a6846', '#7f8656', '#a89d8b', '#c29a78', '#6f6a4d', '#c6b06a', '#66834b', '#8d8a86', '#b59a74'].map(
+  c => new THREE.Color(c),
+)
 /** Pesos por clase: bosque, hierba, grava y pavimento; lo que falta hasta 1 es roca. */
-const WT = [
+export const WT = [
   [1, 0, 0, 0],
   [0, 1, 0, 0],
   [0, 0.12, 0.88, 0],
@@ -17,11 +19,8 @@ const WT = [
   [0, 0, 0, 1],
   [0, 0, 1, 0],
 ]
-const mat = surfaceMaterial({
-  attrs: 'attribute vec4 cw; varying vec4 vC;',
-  vars: 'vC=cw;',
-  head: 'varying vec4 vC;',
-  body: `vec3 T=vec3(1.,0.,0.),B=vec3(0.,0.,-1.),N=normalize(vWn),c=vec3(0.),b=vec3(0.);vec2 p=vec2(vWp.x,-vWp.z);float ro=0.,mc=macro(p),ds=length(cameraPosition-vWp);
+/** Color y relieve del suelo natural; lo comparte el relieve fino de `azud.ts`. */
+export const SUELO = `vec3 T=vec3(1.,0.,0.),B=vec3(0.,0.,-1.),N=normalize(vWn),c=vec3(0.),b=vec3(0.);vec2 p=vec2(vWp.x,-vWp.z);float ro=0.,mc=macro(p),ds=length(cameraPosition-vWp);
   float n=texture(uCol,vec3(p*.13,8.)).g/.2832-1.; vec4 w=vC; w=max(w+(w*(1.-w))*n*3.,0.); float rk=max(1.-vC.x-vC.y-vC.z-vC.w,0.); rk=max(rk,smoothstep(.80,.66,N.y+n*.05)*(1.-vC.w)); w*=1.-rk; float sum=w.x+w.y+w.z+w.w+rk;
   vec3 tint=diffuseColor.rgb;
   if(w.x>.01){c+=w.x*lay(p,7,4.,1.,T,B)*vec3(.78,.98,.75);b+=w.x*gBump;ro+=w.x*gRough;}
@@ -32,7 +31,12 @@ const mat = surfaceMaterial({
   c/=sum;gBump=b/sum;gRough=ro/sum;
   // tierra irregular: calvas secas y zonas húmedas; se apaga antes de que se vea la repetición. En calidad media vale la mancha ya leída
   if(uDet>.5&&ds<110.){float r=uDet>1.5?texture(uRui,p*.06).r:clamp(.5+n*.7,0.,1.),k=1.-smoothstep(45.,110.,ds),d=smoothstep(.5,.8,r),h=smoothstep(.45,.18,r);c*=mix(vec3(1.),mix(vec3(1.),vec3(1.14,1.08,.96),d*(1.-vC.w))*(1.-(.26-.12*vC.w)*h),k);gRough=clamp(gRough+(.1*d-.14*h)*k,.3,1.);grano(p*.9,.9-.4*vC.w,T,B);}
-  diffuseColor.rgb=tint*mix(c,vec3(1.),smoothstep(300.,1400.,ds)*.6)*mc;`,
+  diffuseColor.rgb=tint*mix(c,vec3(1.),smoothstep(300.,1400.,ds)*.6)*mc;`
+const mat = surfaceMaterial({
+  attrs: 'attribute vec4 cw; varying vec4 vC;',
+  vars: 'vC=cw;',
+  head: 'varying vec4 vC;',
+  body: SUELO,
 })
 const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
 

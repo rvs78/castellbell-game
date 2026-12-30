@@ -4,6 +4,12 @@
 import { start } from './pruebas/lib.mjs'
 /** [x, z, altura sobre el suelo, hacia x, hacia z, desnivel de la mirada] */
 const SITIOS = {
+    azud: [255.5, 265.4, 4.6, 243, 232, -3],
+    haces: [262, 238, 2.6, 300, 232, 2.4],
+    losa: [241.5, 208, 3.4, 256, 195, 0.6],
+    salto: [250, 226, 2.6, 231, 222, 0],
+    remanso: [217, 246, 3.2, 226, 200, -1.5],
+    tarima: [262, 274, 1.75, 252, 262, -1.6],
     lacova: [-20, 16, 1.7, -70, 0, 1],
     avinguda: [104, -30, 1.7, 60, -46, 1],
     placa: [148.5, 2.5, 1.7, 141, -16, 1],
@@ -73,7 +79,11 @@ export default async (p, foto) => {
   await p.evaluate(q => {
     document.querySelector('#hud').style.opacity = 0
     document.querySelector('[aria-label="Exportar el mapa a GLB"]')?.remove()
-    game.step = () => {}
+    // quieto todo, menos el agua, la bruma y los haces de la zona del azud
+    game.step = dt => {
+      game.particulas.update(dt)
+      game.azud.update(game, dt)
+    }
     window.V = null
     const c = game.camera
     game.camera = (...a) => {
@@ -104,6 +114,7 @@ export default async (p, foto) => {
             const y = m.terrain(s[0], s[1])
             V = [s[0], y + s[2], s[1], s[3], y + s[2] + s[5], s[4]]
           }
+          if (Math.hypot(V[0] - 252, V[2] - 225) < 280) game.azud.monta(game)
           game.state.d.hour = h
           await new Promise(r => setTimeout(r, 2500))
           // Medir la pasada real para conservar hora, cielo, reflejos y descarte de objetos.

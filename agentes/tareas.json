@@ -1680,6 +1680,63 @@
    ],
    "dependeDe": [],
    "flujo": "agentes/flujos/arma.md"
+  },
+  {
+   "id": "IMG-10",
+   "titulo": "Zona de prueba con once efectos: el azud del Borràs",
+   "estado": "hecha",
+   "zona": "imagen",
+   "prioridad": "alta",
+   "que": "Roca con grietas en relieve, árboles fractales, hojas recortadas, texturas por código, sombra suave, oclusión, reflejo, corriente, bruma, haces de luz y brillo de faroles, en un solo lugar para decidir qué se lleva al resto del juego.",
+   "aceptacion": [
+    "Los once efectos se ven en calidad media",
+    "Por debajo de 220 llamadas y 500.000 triángulos de media en calidad media",
+    "Se llega desde el menú y con ?azud en la dirección",
+    "El muro y la tarima se pisan y la barandilla no se atraviesa"
+   ],
+   "archivos": [
+    "src/places/azud.ts",
+    "src/world/azud.ts",
+    "src/world/horno.ts",
+    "src/world/fractal.ts",
+    "src/world/reflejo.ts",
+    "src/world/penumbra.ts"
+   ],
+   "pruebas": [
+    "azud",
+    "limites",
+    "pesca",
+    "rendimiento"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/zona-natural.md"
+  },
+  {
+   "id": "IMG-11",
+   "titulo": "Llevar los efectos del azud al resto del juego",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "media",
+   "que": "Cuando el autor dé el visto bueno a la zona de prueba: agua con corriente en todo el río, hojas recortadas en los árboles cercanos, roca con grietas en los taludes y sombra suave en calidad media en las calles.",
+   "aceptacion": [
+    "El autor ha elegido qué efectos se extienden",
+    "La plaza sigue por debajo de 220 llamadas y 500.000 triángulos en calidad media"
+   ],
+   "archivos": [
+    "src/world/azud.ts",
+    "src/world/horno.ts",
+    "src/world/detail.ts",
+    "src/world/terrain.ts",
+    "src/world/town.ts"
+   ],
+   "pruebas": [
+    "rendimiento",
+    "azud"
+   ],
+   "dependeDe": [
+    "IMG-10"
+   ],
+   "flujo": "agentes/flujos/zona-natural.md"
   }
  ]
 }

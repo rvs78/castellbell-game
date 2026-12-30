@@ -59,3 +59,5 @@ No las cambies sin consultar al autor.
 | Mapillary como referencia de calle, solo para mirar | Su licencia CC BY-SA lo permite. En el pueblo hay un recorrido de 2019; lo que diga el autor pesa más |
 | Alturas y cubiertas, del LiDAR y la ortofoto del ICGC; el PNOA del IGN no se añade | Los datos del ICGC ya cubren terreno, volúmenes y color de tejados con el mismo nivel de detalle |
 | FastNoise Lite, solo para preparar texturas; Jolt, Effekseer y ozz-animation, descartadas | Jolt añade unos 3 MB y obliga a rehacer la física de conducción; las otras dos duplican partículas y animación que el juego ya tiene |
+| Los once efectos se prueban en el azud, no en la plaza | Es un lugar real con agua, roca y árboles, y la plaza está al límite del presupuesto de dibujo |
+| Sin agua, roca ni hojas en fotografías: todo sale de código | Así no hay licencias que citar ni descargas que esperar |

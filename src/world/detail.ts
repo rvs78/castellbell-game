@@ -219,6 +219,8 @@ export class Grass {
         const k = this.map.classAt(px, pz)
         if (
           (k !== 0 && k !== 1 && k !== 5) ||
+          (this.map.fino?.en(px, pz) &&
+            (this.map.deckAt(px, pz) > 0 || this.map.water(px, pz) !== null || this.map.fino.roca(px, pz) > 0.4)) ||
           this.map.classAt(px + 1.6, pz) === 7 ||
           this.map.classAt(px - 1.6, pz) === 7 ||
           this.map.classAt(px, pz + 1.6) === 7 ||

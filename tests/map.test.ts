@@ -5,6 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import { plazas } from '../src/places/aparcamiento'
 import { FIJOS } from '../src/places/suelo'
 import { describe, expect, it } from 'vitest'
+import { ABAJO, ARRIBA, corriente, enMuro, TARIMA, ZONA } from '../src/places/azud'
 import { WorldMap } from '../src/world/map'
 
 const read = (n: string): ArrayBuffer => {
@@ -201,5 +202,57 @@ describe('mapa', () => {
       x = (p.r[0] + p.r[4]) / 2,
       z = (p.r[1] + p.r[5]) / 2
     expect(m.water(x, z)! - m.ground(x, z, 1e4)).toBeGreaterThan(1.5)
+  })
+})
+
+describe('azud del Borràs', () => {
+  const f = m.fino!
+  it('separa el remanso del cauce y deja los dos con agua', () => {
+    expect(m.water(205, 195)).toBe(ARRIBA)
+    expect(m.water(240, 210)).toBe(ABAJO)
+    // aguas abajo, el río sigue al mismo nivel y sin escalón
+    expect(Math.abs(m.water(318, 241)! - m.water(323, 242)!)).toBeLessThan(0.05)
+  })
+  it('se cruza el río andando por el muro, sin escalones', () => {
+    let antes = NaN
+    for (let s = 3; s < 120; s += 0.5) {
+      const q = enMuro(s),
+        y = m.ground(q.x, q.z, 131.5)
+      expect(y).toBeGreaterThan(130.1)
+      expect(m.blocked(q.x, q.z, 0.3, y)).toBeFalsy()
+      if (antes === antes) expect(Math.abs(y - antes)).toBeLessThan(0.35)
+      antes = y
+    }
+  })
+  it('enlaza con el terreno de 4 m sin grietas y respeta la pista', () => {
+    for (let k = 0; k <= 132; k += 3)
+      for (const [x, z, a, b] of [
+        [184, 160 + k, -1, 0],
+        [320, 160 + k, 1, 0],
+        [184 + k, 160, 0, -1],
+        [184 + k, 292, 0, 1],
+      ])
+        expect(Math.abs(m.terrain(x + a * 0.05, z + b * 0.05) - m.terrain(x - a * 0.05, z - b * 0.05))).toBeLessThan(0.25)
+    for (let x = ZONA[0]; x < ZONA[2]; x += 4)
+      for (let z = ZONA[1]; z < ZONA[3]; z += 4)
+        if (m.classAt(x, z) === 8) expect(Math.abs(m.terrain(x, z) - f.base(x, z))).toBeLessThan(0.3)
+  })
+  it('la tarima se pisa, la barandilla no se atraviesa y el suelo no asoma', () => {
+    const t = TARIMA
+    for (let x = t.x - t.hx + 0.2; x < t.x + t.hx; x += 0.5)
+      for (let z = t.z - t.hz + 0.3; z < t.z + t.hz; z += 0.5) {
+        expect(m.ground(x, z, t.y + 0.5)).toBeCloseTo(t.y, 2)
+        expect(f.y(x, z)).toBeLessThan(t.y - 0.05)
+      }
+    expect(m.blocked(t.x, t.z - t.hz, 0.3, t.y)).toBeTruthy()
+    expect(m.blocked(t.x, t.z, 0.3, t.y)).toBeFalsy()
+  })
+  it('la corriente va hacia el salto y se aleja de él', () => {
+    const [ux, uz] = corriente(f, 222, 225),
+      q = enMuro(63),
+      [vx, vz, e] = corriente(f, q.x + q.nx * 3, q.z + q.nz * 3)
+    expect(ux * q.nx + uz * q.nz).toBeGreaterThan(0)
+    expect(vx * q.nx + vz * q.nz).toBeGreaterThan(0.5)
+    expect(e).toBeGreaterThan(0.5)
   })
 })

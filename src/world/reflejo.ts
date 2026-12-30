@@ -1,4 +1,4 @@
-/** Reflejo del agua, solo en calidad alta: la escena vista desde debajo de la superficie, a media resolución y sin personas ni coches. */
+/** Reflejo del agua, en calidad alta y, en media, solo junto al azud: la escena vista desde debajo de la superficie, a media resolución y sin personas ni coches. */
 import * as THREE from 'three'
 import { WorldMap } from './map'
 import { flora } from './detail'
@@ -15,6 +15,10 @@ const u = {
 }
 // Sustituye al cielo del entorno como luz reflejada: la mezcla por Fresnel es la del propio material.
 const MEZCLA = `#include <lights_fragment_maps>
+#ifdef LADERA
+// donde no llega la imagen reflejada, las laderas del valle tapan el horizonte claro
+if(vWp.y>uRefH+.3||uRefK<.01){float ry=abs(reflect(normalize(vWp-cameraPosition),inverseTransformDirection(normal,viewMatrix)).y);radiance*=mix(vec3(.26,.31,.24),vec3(1.),smoothstep(.10,.42,ry));}
+#endif
 if(uRefK>0.){
   float k=uRefK*(1.-smoothstep(.3,1.6,abs(vWp.y-uRefH)));
   if(k>0.){
@@ -43,11 +47,16 @@ export class Reflejo {
   constructor(
     private scene: THREE.Scene,
     private map: WorldMap,
-    private agua: THREE.Mesh,
+    private aguas: THREE.Mesh[],
     /** Lo que se refleja, además del cielo y las luces. */
     private quietos: THREE.Object3D[],
     private bosque: THREE.Group,
+    /** En calidad media, cuándo se dibuja y qué refleja. */
+    private media?: { on: () => boolean; ve: THREE.Object3D[] },
   ) {
+    for (const a of aguas) this.moja(a)
+  }
+  private moja(agua: THREE.Mesh) {
     const m = agua.material as THREE.Material,
       compila = m.onBeforeCompile,
       clave = m.customProgramCacheKey
@@ -63,6 +72,8 @@ export class Reflejo {
     agua.onBeforeRender = (_r, _s, c) => (u.uRefK.value = c === this.vista ? this.fuerza : 0)
   }
   private vista: THREE.Camera | null = null
+  private poco = false
+  private turno = false
   /** Distancia, cota y si es río, del agua más cercana que entra en la imagen y no tapa el terreno. */
   private cerca(cam: THREE.PerspectiveCamera): [number, number, boolean] | null {
     const { line, lev } = this.map.raw.water,
@@ -106,7 +117,8 @@ export class Reflejo {
       dt = Math.min((ahora - this.t) / 1000, 0.1)
     this.t = ahora
     this.vista = cam
-    if (quality < 2) {
+    this.poco = quality < 2
+    if (quality < 2 && !this.media?.on()) {
       this.fuerza = 0
       this.rt?.dispose()
       this.rt = null
@@ -127,12 +139,18 @@ export class Reflejo {
     } else if (ahora - this.visto < 600) meta = this.fuerza
     // entra, sale y cambia de plano poco a poco
     this.fuerza += THREE.MathUtils.clamp(meta - this.fuerza, -dt * 2.5, dt * 2.5)
-    if (this.fuerza > 0 && cam.position.y > u.uRefH.value) this.dibuja(r, cam, u.uRefH.value)
-    else this.fuerza = 0
+    if (this.fuerza > 0 && cam.position.y > u.uRefH.value) {
+      // en media, uno de cada dos fotogramas: la imagen se proyecta con la cámara que la dibujó y no se desplaza
+      if (!this.poco || !this.rt || (this.turno = !this.turno)) this.dibuja(r, cam, u.uRefH.value)
+    } else this.fuerza = 0
+  }
+  private remoto(o: THREE.Mesh, cam: THREE.Camera) {
+    const b = (o as THREE.InstancedMesh).boundingSphere ?? o.geometry?.boundingSphere
+    return !!b && Math.hypot(b.center.x - cam.position.x, b.center.z - cam.position.z) - b.radius > 60
   }
   private dibuja(r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera, h: number) {
     const s = r.getDrawingBufferSize(this.size),
-      w = Math.min(s.x >> 1, 1024),
+      w = this.poco ? Math.min(s.x >> 1, 420) : Math.min(s.x >> 1, 1024),
       c = this.cam
     if (!this.rt) this.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })
     this.rt.setSize(w, Math.round((w * s.y) / s.x))
@@ -167,13 +185,19 @@ export class Reflejo {
     for (const o of hijos)
       if (!(o as THREE.Light).isLight && !this.quietos.includes(o) && o !== this.bosque && o.renderOrder > -10) o.visible = false
     for (const o of arboles) o.geometry = flora.far
-    this.agua.visible = false
+    const calles = this.poco ? this.quietos.flatMap(o => o.children).filter(o => o.visible && !this.media!.ve.includes(o)) : [],
+      // en media solo se refleja lo cercano: lo demás apenas ocupa unos píxeles del agua
+      lejos = this.poco
+        ? [...arboles, ...this.media!.ve.flatMap(o => o.children)].filter(o => o.visible && this.remoto(o as THREE.Mesh, cam))
+        : [],
+      aguas = this.aguas.filter(o => o.visible)
+    for (const o of [...calles, ...lejos, ...aguas]) o.visible = false
     r.shadowMap.autoUpdate = false
     r.setRenderTarget(this.rt)
     r.render(this.scene, c)
     r.setRenderTarget(antes)
     r.shadowMap.autoUpdate = sombras
-    this.agua.visible = true
+    for (const o of [...calles, ...lejos, ...aguas]) o.visible = true
     arboles.forEach((o, j) => (o.geometry = copas[j]))
     hijos.forEach((o, j) => (o.visible = guarda[j]))
     const d = r.info.autoReset ? { calls: 0, triangles: 0 } : i

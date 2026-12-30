@@ -2,6 +2,7 @@
 import type { Paso } from '../systems/trafico'
 import placesInfo from '../places/places.json'
 import { ajustar } from '../places/ajustes'
+import { azud, type Relieve } from '../places/azud'
 
 export type RoadKind = string
 export interface Road {
@@ -125,6 +126,8 @@ export class WorldMap implements Level {
   private solids = new Map<number, Solid[]>()
   private decks = new Map<number, Deck[]>()
 
+  /** Relieve a medio metro de la zona del azud. */ fino?: Relieve
+  /** Láminas de agua planas que sustituyen a las celdas del río. */ planos: { r: number[]; h: number }[] = []
   serra: any
   /** Una medida por edificio, o 0 si el LiDAR no la da: tools/bake-map/alturas.py. */
   alturas: (0 | number[])[] = []
@@ -187,6 +190,7 @@ export class WorldMap implements Level {
       return { ...i, x: p.x, z: p.z, nx, nz, g: p.g, len: p.len ?? 0, off: p.off ?? 0, y: this.terrain(p.x + nx * 1.5, p.z + nz * 1.5) }
     })
     ajustar(this)
+    azud(this)
   }
 
   place(id: string) {
@@ -235,6 +239,7 @@ export class WorldMap implements Level {
 
   /** Altura del terreno, interpolada sobre los mismos triángulos que se dibujan. */
   terrain(x: number, z: number) {
+    if (this.fino?.en(x, z)) return this.fino.y(x, z)
     const W = this.nx + 1
     const fx = Math.min(Math.max((x - this.x0) / this.s, 0), this.nx - 1e-3),
       fz = Math.min(Math.max((z - this.z0) / this.s, 0), this.nz - 1e-3)
@@ -285,6 +290,7 @@ export class WorldMap implements Level {
     return d > t - 0.6 && d <= y + 1.3 ? Math.max(d, t) : t
   }
   private waterLevel(x: number, z: number) {
+    if (this.fino?.en(x, z)) return this.fino.nivel(x, z)
     const { line, lev } = this.raw.water
     let b = 1e9,
       l = 0
@@ -301,6 +307,10 @@ export class WorldMap implements Level {
   water(x: number, z: number) {
     const pool = this.poolAt(x, z)
     if (pool) return pool.h + 0.1
+    if (this.fino?.en(x, z)) {
+      const l = this.fino.nivel(x, z)
+      return this.fino.y(x, z) < l - 0.04 ? l : null
+    }
     if (this.classAt(x, z) !== 4) return null
     return this.waterLevel(x, z)
   }

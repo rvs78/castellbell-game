@@ -37,6 +37,7 @@ import { Grass, Balconies } from './world/detail'
 import { Cerca } from './world/cerca'
 import { SombraLejana } from './world/lejos'
 import { Reflejo } from './world/reflejo'
+import { Azud } from './world/azud'
 import { surf, loadSurfaces, cotaSuelo, luzRebotada, vitrina } from './world/surface'
 import { abierto } from './systems/horario'
 import { Portada } from './world/portada'
@@ -200,11 +201,15 @@ export class Game {
     this.fire = new Fireworks(this.scene)
     this.chispa = new Fireworks(this.scene, 0.11)
     this.particulas = new Particulas(this.scene)
-    this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group)
+    this.azud = new Azud(m, m.fino!)
+    this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group, this.azud.group)
     this.mapGroup.add(this.volumen.aleros)
     this.scene.add(this.volumen.bordes, this.grass.mesh, this.balconies.group, this.mapGroup, this.forest.group, this.life.group)
     this.lejana = new SombraLejana(this.scene, this.sky.sun, [this.mapGroup, this.forest.group])
-    this.reflejo = new Reflejo(this.scene, m, water, [this.mapGroup], this.forest.group)
+    this.reflejo = new Reflejo(this.scene, m, [water, this.azud.agua], [this.mapGroup], this.forest.group, {
+      on: () => this.azud.aqui,
+      ve: [this.terrain.group, this.azud.group],
+    })
     this.setQuality(this.quality)
     this.ui.bake(m)
     this.me = new Hero(heroLook(0))
@@ -229,6 +234,7 @@ export class Game {
   }
   private lejana?: SombraLejana
   private reflejo?: Reflejo
+  azud!: Azud
   setQuality(q: number) {
     this.quality = q
     this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q]))
@@ -565,6 +571,7 @@ export class Game {
       this.fire.update(dt)
       this.chispa.update(dt)
       this.particulas.update(paused ? 0 : dt)
+      this.azud.update(this, paused ? 0 : dt)
       for (const a of this.dancers) a.update(dt)
     }
     if (!paused && this.mode === 'sit') {
@@ -1597,7 +1604,7 @@ export class Game {
         }
       if (wd < 60) break
     }
-    this.audio.level('river', this.room ? 0 : 0.11 * Math.max(0, 1 - wd / 60))
+    this.audio.level('river', this.room ? 0 : Math.max(0.11 * Math.max(0, 1 - wd / 60), 0.3 * this.azud.ruido))
     this.audio.level('wind', this.room ? 0 : 0.012 + Math.min(0.05, Math.max(0, this.y - 220) / 1500))
     const s = this.life.sitters.filter(q => Math.hypot(q.s.x - this.x, q.s.z - this.z) < 14).length
     this.audio.level(

@@ -53,12 +53,12 @@ export class SombraLejana {
     s.bias = -0.0009
     s.normalBias = 0.16
     s.autoUpdate = false
+    penumbra(sol)
   }
   /** Se activa y se apaga con la calidad: cambia el número de luces, y con él los sombreadores. */
   ajusta(on: boolean) {
     if (on === this.luz.castShadow) return
     this.luz.castShadow = on
-    penumbra(on ? this.sol : null)
     // la penumbra ya cuenta con la inclinación del suelo: con menos margen, la sombra arranca más cerca del pie
     this.sol.shadow.bias = on ? -0.00036 : -0.0006
     this.centro.setX(1e6)

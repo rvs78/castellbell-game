@@ -18,6 +18,7 @@ Actualizado el 30/12/2026. Es la memoria compartida entre modelos: **léela al e
 | A pie | 2,4 m/s andando y 7,2 corriendo, solo con el botón |
 | Portada | Cinco planos en `src/world/portada.ts`; el último, el sol por la Foradada. La música suena tras el primer toque |
 | Imagen, todas las calidades | Desgaste y humedad en muros y suelo, barniz en coches, tonos AgX, halos de noche |
+| Zona del azud | Once efectos en calidad media ([`zona-natural.md`](flujos/zona-natural.md)); el resto del río sigue como antes |
 | Imagen, solo en alta | Reflejos en el agua, niebla del río, desenfoque al conducir, penumbra (`penumbra.ts`) y volumen cercano (`cerca.ts`) |
 | Misiones, policía, minijuegos y final | Completos según [`REVISION.md`](REVISION.md) |
 | Chat | Programado, sin servidor publicado (`CHAT-01`) |
@@ -100,3 +101,4 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 | 29/12/2026 | IMG-05, 08 y 09 | Superficies, barniz y reflejos, niebla, desenfoque, halos y tonos |
 | Antes | — | En la `nota` de cada tarea hecha y en `git log` |
 | 30/12/2026 | MAP-07 y JUE-18 | Joan Valls asfaltado, Institut Bages Sud, explosivos, objetos con física, caídas, muerte sin energía y lista de armas |
+| 30/12/2026 | IMG-10 | Zona de prueba en el azud del Borràs con los once efectos, viaje desde el menú y `?azud`. Falta que el autor elija qué se extiende (`IMG-11`) |

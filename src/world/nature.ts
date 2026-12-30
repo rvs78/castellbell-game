@@ -50,7 +50,7 @@ export class Forest {
         const n = ci * 131 + cj * 977 + i * 17.3 + j * 5.7,
           x = ci * S + (i + rnd(n)) * step,
           z = cj * S + (j + rnd(n + 1)) * step
-        if (!this.map.enMapa(x, z, 10)) continue
+        if (!this.map.enMapa(x, z, 10) || this.map.fino?.en(x, z)) continue
         const c = this.map.classAt(x, z)
         if (!(c === 0 && rnd(n + 2) < 0.72) && !(c === 1 && rnd(n + 2) < 0.1)) continue
         let near = false
