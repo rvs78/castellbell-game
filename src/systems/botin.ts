@@ -6,12 +6,13 @@ import datos from '../places/datos/botin.json'
 import { Geo, flat } from '../world/geo'
 import { ARMAS, recarga } from './armas'
 import { modeloArma } from './arsenal'
+import { ITEM_NAME } from '../places/content'
 
 export interface Punto {
   id: string
   x: number
   z: number
-  tipo: 'dinero' | 'arma'
+  tipo: 'dinero' | 'arma' | 'explosivo'
   euros?: number
   arma?: string
 }
@@ -20,6 +21,16 @@ const FIJOS: Punto[] = (datos.fijos as number[][]).map(([x, z, e], i) => ({ id: 
 const ARSENAL: Punto[] = Object.entries(datos.armas as Record<string, number[][]>).flatMap(([a, L]) =>
   L.map(([x, z], i) => ({ id: `${a}${i}`, x, z, tipo: 'arma', arma: a })),
 )
+/** Lo que trae cada hallazgo de explosivos. */
+export const LOTE: Record<string, number> = { petard: 6, dinamita: 2 }
+const POLVORA: Punto[] = Object.entries((datos as unknown as { explosivos: Record<string, number[][]> }).explosivos).flatMap(([a, L]) =>
+  L.map(([x, z], i) => ({ id: `${a}${i}`, x, z, tipo: 'explosivo', arma: a })),
+)
+/** Escondite más cercano de un arma o explosivo que ahora mismo tenga algo. */
+export const cercano = (d: Quien, id: string, x: number, z: number): Punto | undefined =>
+  quedan(d)
+    .filter(p => p.arma === id)
+    .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0]
 export const POR_DIA = 10
 /** Escondites que hay ese día: reparto fijo según la fecha, igual al recargar. */
 export function delDia(dia: number): Punto[] {
@@ -32,14 +43,14 @@ export function delDia(dia: number): Punto[] {
 }
 /** Un arma encontrada vuelve a tener munición a los dos días. */
 export const quedan = (d: Quien): Punto[] =>
-  [...FIJOS, ...ARSENAL, ...delDia(d.day)].filter(p => {
+  [...FIJOS, ...ARSENAL, ...POLVORA, ...delDia(d.day)].filter(p => {
     const c = d.botin?.[p.id]
-    return c === undefined || (p.tipo === 'arma' && d.day - c >= 2)
+    return c === undefined || (p.tipo !== 'dinero' && d.day - c >= 2)
   })
 /** Marca un hallazgo y olvida los de otros días. */
 export function apunta(d: Quien, p: Punto) {
   const b = (d.botin ??= {})
-  for (const k of Object.keys(b)) if (k[0] === 'd' && !k.startsWith(`d${d.day}_`)) delete b[k]
+  for (const k of Object.keys(b)) if (/^d\d/.test(k) && !k.startsWith(`d${d.day}_`)) delete b[k]
   b[p.id] = d.day
 }
 export const fijosHallados = (d: Quien) => FIJOS.filter(p => d.botin?.[p.id] !== undefined).length
@@ -58,7 +69,7 @@ const brillo = new THREE.SpriteMaterial({
 })
 function objeto(p: Punto) {
   const G = new THREE.Group()
-  if (p.tipo === 'arma') {
+  if (p.tipo !== 'dinero') {
     const m = modeloArma(p.arma!)
     m.rotation.set(0, 1, Math.PI / 2)
     m.position.y = 0.05
@@ -79,8 +90,8 @@ function objeto(p: Punto) {
     G.add(m)
   }
   const s = new THREE.Sprite(brillo)
-  s.scale.setScalar(0.16)
-  s.position.y = 0.22
+  s.scale.setScalar(p.tipo === 'dinero' ? 0.16 : 0.42)
+  s.position.y = p.tipo === 'dinero' ? 0.22 : 0.4
   G.add(s)
   return G
 }
@@ -97,6 +108,12 @@ async function coge(g: Game, p: Punto) {
     g.audio.play('coin')
     const n = fijosHallados(s.d)
     g.ui.toast(p.id[0] === 'f' ? `Has encontrado ${p.euros} €. Escondites: ${n} de ${FIJOS.length}` : `Has encontrado ${p.euros} €`, 'good')
+  } else if (p.tipo === 'explosivo') {
+    const n = LOTE[p.arma!]
+    s.add(p.arma!, n)
+    s.d.mano = p.arma!
+    g.audio.play('ratchet')
+    g.ui.toast(`${ITEM_NAME[p.arma!]}: ${n}. Mantén pulsado para apuntar y suelta para lanzar`, 'good', 4200)
   } else {
     const a = ARMAS[p.arma!],
       L = (s.d.armas ??= {}),
@@ -114,12 +131,13 @@ async function coge(g: Game, p: Punto) {
   }
   g.save()
 }
+export const nombre = (id: string) => (ARMAS[id]?.nombre ?? ITEM_NAME[id]).toLowerCase()
 export const botin: Modulo = {
   calle(g, pon) {
     for (const p of lista) {
       const d = Math.hypot(p.x - g.x, p.z - g.z)
       if (d < 1.7 && Math.abs(g.map.ground(p.x, p.z, g.y + 1) - g.y) < 1.6)
-        pon(p.tipo === 'arma' ? `Coger ${ARMAS[p.arma!].nombre.toLowerCase()}` : 'Coger el dinero', 8 - d, () => coge(g, p))
+        pon(p.tipo === 'dinero' ? 'Coger el dinero' : `Coger ${nombre(p.arma!)}`, 8 - d, () => coge(g, p))
     }
   },
   update(g) {

@@ -42,6 +42,8 @@ import { abierto } from './systems/horario'
 import { Portada } from './world/portada'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
 import { Fireworks, Polvo } from './world/fireworks'
+import { Particulas } from './world/particulas'
+import { aterriza } from './systems/heridas'
 
 type Mode = 'home' | 'walk' | 'sit' | 'drive' | 'busy'
 const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)),
@@ -64,6 +66,7 @@ export class Game {
   me!: Hero
   fire!: Fireworks
   /** Chispas y polvo de cerca. */ chispa!: Fireworks
+  /** Humo, fuego, chispas y agua de las explosiones y del río. */ particulas!: Particulas
   /** Encargo en curso: adónde ir. */ encargo: { x: number; z: number; name: string } | null = null
   /** Estado que los módulos enseñan a las pruebas de juego. */ expuesto: Record<string, unknown> = {}
   mode: Mode = 'home'
@@ -79,6 +82,22 @@ export class Game {
   mine: Vehicle | null = null
   /** Moto, bici o patinete propio. */ dos: Vehicle | null = null
   private caida = 0
+  /** Tirado en el suelo. */
+  get enSuelo() {
+    return this.caida > 0
+  }
+  tumbado(on: boolean) {
+    this.caida = on ? 2 : 0
+  }
+  /** Sacudida de la cámara, de 0 a 1. */ private temblor = 0
+  sacude(k: number) {
+    this.temblor = Math.max(this.temblor, k)
+  }
+  /** Resplandor de una explosión sobre lo que hay alrededor: lo da una de las dos farolas, para no recompilar materiales. */
+  private fogata = { x: 0, y: 0, z: 0, k: 0 }
+  fogonazo(x: number, y: number, z: number, f: number) {
+    this.fogata = { x, y, z, k: f }
+  }
   private vuelo = [0, 0]
   private tic = 0
   extras: Vehicle[] = []
@@ -180,6 +199,7 @@ export class Game {
     }
     this.fire = new Fireworks(this.scene)
     this.chispa = new Fireworks(this.scene, 0.11)
+    this.particulas = new Particulas(this.scene)
     this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group)
     this.mapGroup.add(this.volumen.aleros)
     this.scene.add(this.volumen.bordes, this.grass.mesh, this.balconies.group, this.mapGroup, this.forest.group, this.life.group)
@@ -544,6 +564,7 @@ export class Game {
       this.life.update(paused ? 0 : dt, this.x, this.z, this.y, this.extras, this.quality, this.state.d.hour, this.mode === 'busy')
       this.fire.update(dt)
       this.chispa.update(dt)
+      this.particulas.update(paused ? 0 : dt)
       for (const a of this.dancers) a.update(dt)
     }
     if (!paused && this.mode === 'sit') {
@@ -690,8 +711,10 @@ export class Game {
         } else if (this.y <= g) {
           this.y = g
           this.air = false
-          if (this.vy < -3) this.audio.play('step', 2)
+          const v = -this.vy
           this.vy = 0
+          if (v > 3) this.audio.play('step', 2)
+          if (!this.room && aterriza(this, v)) return
         }
       } else {
         this.y += (g - this.y) * Math.min(1, dt * 16)
@@ -944,13 +967,13 @@ export class Game {
     this.ui.toast(v.m.tipo === 'moto' ? 'Al suelo. Menos mal del casco' : 'Al suelo. Solo ha sido el susto', 'bad', 3200)
   }
   /** Tira al suelo al jugador si va a pie. */
-  derriba(vx: number, vz: number) {
+  derriba(vx: number, vz: number, t = 2) {
     if (this.inmune || this.mode !== 'walk' || this.room) return
     const l = Math.hypot(vx, vz),
       k = l > 6 ? 6 / l : 1
     this.vuelo = [vx * k, vz * k]
     this.mode = 'busy'
-    this.caida = 2
+    this.caida = t
     this.me.pose = 'caido'
     this.audio.play('crash', 0.5)
     navigator.vibrate?.(120)
@@ -1415,6 +1438,14 @@ export class Game {
       this.cam.up.x += Math.sin(f) * 0.006 * this.brida
     }
     this.cam.lookAt(tx, ty, tz)
+    if (this.temblor > 0.01) {
+      const k = this.temblor * (this.state.d.suave ? 0.12 : 1),
+        t = this.time
+      this.cam.position.x += Math.sin(t * 71) * 0.16 * k
+      this.cam.position.y += Math.sin(t * 83 + 1) * 0.13 * k
+      this.cam.rotateZ(Math.sin(t * 57 + 2) * 0.03 * k)
+      this.temblor *= Math.exp(-dt * 4.2)
+    }
   }
   private render(real: number) {
     const E = this.escenario
@@ -1491,6 +1522,16 @@ export class Game {
       for (const l of this.lamps) l.intensity = n * 26
       if (this.dancers.length) this.lamps[0].intensity = 110 * n
       this.lamps[0].distance = this.dancers.length ? 30 : 17
+      const f = this.fogata,
+        l1 = this.lamps[1]
+      l1.distance = 17
+      if (f.k > 0.02) {
+        l1.position.set(f.x, f.y, f.z)
+        l1.intensity = 900 * f.k
+        l1.distance = 42
+        f.k *= Math.exp(-real * 7)
+      }
+      if (!home) this.particulas.luz(this.sky.sun, this.cam, n)
       if (!home)
         for (const v of this.life.all()) {
           const p = this.cam.position,

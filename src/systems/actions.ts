@@ -4,7 +4,7 @@ import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos } from './
 import { MODULOS } from './modulos'
 import { progreso } from './escala'
 import { copa } from './bares'
-import { mochila } from './necesidades'
+import { arsenalMenu, mochila } from './necesidades'
 import { COMIDA, descansa } from './vital'
 import { dibujo } from '../ui/dibujos'
 import type { Game } from '../game'
@@ -1395,6 +1395,7 @@ export class Actions {
           { t: 'Sobre el juego' },
           { t: 'Ruta del Borràs', sub: 'Reto opcional y escondites' },
           { t: 'Tu escala', sub: 'Qué puedes comprar y cuánto te falta' },
+          { t: 'Armas y objetos', sub: 'Qué tienes, qué falta y dónde encontrarlo' },
         ],
         { close: 'Seguir jugando' },
       )
@@ -1404,6 +1405,7 @@ export class Actions {
     if (i === 2) return mochila(this.g)
     if (i === 7) return this.reto()
     if (i === 8) return progreso(this.g)
+    if (i === 9) return arsenalMenu(this.g)
     if (i === 3) this.unstick(broken)
     if (i === 4) {
       if (this.job) {

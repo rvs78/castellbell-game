@@ -7,16 +7,20 @@ import { ITEM_NAME, SHOP } from '../places/content'
 import { COMIDA, nivel } from './vital'
 import { ARMAS } from './armas'
 import { cambia } from './arsenal'
-import { LANZABLES } from './balistica'
+import { EXPLOSIVOS, LANZABLES, TIROS } from './balistica'
+import { cercano } from './botin'
 import { ruta, secretos, usar } from './ruta'
 
 const espera = (ms: number) => new Promise(r => setTimeout(r, ms))
 const AVISO = {
   hambre: ['', 'Tienes hambre. Come algo o irás más despacio', 'Estás muerto de hambre. Apenas puedes con las piernas'],
-  energia: ['', 'Te queda poca energía. Come o pasa por el centro médico', 'Estás agotado. Ve al centro médico, junto a la parroquia'],
+  energia: [
+    '',
+    'Te queda poca energía. Come o pasa por el centro médico',
+    'Estás a punto de morir. Come o ve al centro médico, junto a la parroquia',
+  ],
 }
 const antes = { hambre: 0, energia: 0 }
-let mareo = false
 
 /** Come, bebe o fuma algo de la mochila. */
 export function toma(g: Game, id: string) {
@@ -55,13 +59,15 @@ export async function mochila(g: Game): Promise<void> {
           sub:
             s.d.mano === id
               ? 'En la mano. Toca para guardarla'
-              : id === 'pedra' || id === 'llauna'
-                ? 'Toca para llevarla en la mano y lanzarla'
-                : c
-                  ? [c[0] > 0 ? `Sacia ${c[0]}` : '', `energía ${c[1] > 0 ? '+' : ''}${c[1]}`].filter(Boolean).join(', ')
-                  : e
-                    ? `Para la Ruta del Borràs: salud ${r.salud}, vidas ${r.vidas}`
-                    : '',
+              : EXPLOSIVOS.includes(id)
+                ? `Toca para llevarlo en la mano. Mecha de ${TIROS[id].mecha!.toLocaleString('es-ES')} s: lánzalo y aléjate`
+                : id === 'pedra' || id === 'llauna'
+                  ? 'Toca para llevarla en la mano y lanzarla'
+                  : c
+                    ? [c[0] > 0 ? `Sacia ${c[0]}` : '', `energía ${c[1] > 0 ? '+' : ''}${c[1]}`].filter(Boolean).join(', ')
+                    : e
+                      ? `Para la Ruta del Borràs: salud ${r.salud}, vidas ${r.vidas}`
+                      : '',
         }
       }),
       ...armas.map(([id, n]) => ({
@@ -102,6 +108,42 @@ export async function mochila(g: Game): Promise<void> {
   if (COMIDA[id]) toma(g, id)
   else g.ui.toast(usar(s, id) ? `Salud ${r.salud}, vidas ${r.vidas}` : 'No puedes usarlo ahora')
   g.save()
+}
+/** Lista de armas y explosivos: los que se tienen y, de los que no, dónde está el escondite más cercano. */
+export async function arsenalMenu(g: Game): Promise<void> {
+  const d = g.state.d,
+    ids = [...Object.keys(ARMAS), ...EXPLOSIVOS],
+    L = ids.map(id => {
+      const tiene = ARMAS[id] ? d.armas?.[id] !== undefined : (d.bag[id] ?? 0) > 0,
+        n = ARMAS[id] ? (d.armas?.[id] ?? 0) : (d.bag[id] ?? 0),
+        p = cercano(d, id, g.x, g.z),
+        m = p && Math.round(Math.hypot(p.x - g.x, p.z - g.z) / 10) * 10,
+        calle = p && g.map.nearestRoad(p.x, p.z).n
+      return {
+        id,
+        p,
+        tiene,
+        t: ARMAS[id]?.nombre ?? ITEM_NAME[id],
+        icono: dibujo(id),
+        sub: [
+          tiene ? (n ? `Tienes ${n}` : 'Lo tienes') : 'Sin encontrar',
+          p ? `${tiene ? 'más' : 'el más cercano'} a ${m} m${calle ? `, cerca de ${calle}` : ''}` : 'no quedan hoy',
+        ].join(', '),
+        off: !p && !tiene,
+      }
+    }),
+    i = await g.ui.card(
+      'Armas y objetos',
+      'Ningún comercio las vende: están escondidas por el pueblo. Toca una para sacarla o para marcar en el mapa dónde hay.\nLos bidones rojos y las bombonas naranjas estallan con un disparo, un golpe fuerte o el coche.',
+      L,
+    )
+  if (i < 0) return
+  const q = L[i]
+  if (q.tiene && (!q.p || (await g.ui.card(q.t, '', [{ t: 'Llevar en la mano', main: true }, { t: 'Marcar dónde hay más' }])) === 0))
+    return cambia(g, q.id)
+  if (!q.p) return
+  g.target = { x: q.p.x, z: q.p.z, name: q.t }
+  g.ui.toast(`Destino: ${q.t}. Sigue la ruta del mapa`, 'good')
 }
 /** Compra en un mostrador atendido: se paga y va a la mochila. */
 async function mostrador(g: Game, k: string, titulo: string): Promise<void> {
@@ -170,35 +212,6 @@ async function consulta(g: Game) {
   g.ui.toast('Energía al 100 %', 'good')
   g.save()
 }
-/** Sin energía: la ambulancia te lleva al centro médico. */
-async function desmayo(g: Game) {
-  mareo = true
-  g.exitCar(true)
-  g.mode = 'busy'
-  g.me.pose = 'caido'
-  g.audio.play('fail')
-  g.ui.toast('Te has desmayado', 'bad', 3000)
-  await espera(1600)
-  await g.ui.fade(() => {
-    const p = g.map.place('cap'),
-      q = g.free(p.x + p.nx * 8, p.z + p.nz * 8),
-      d = g.state.d
-    g.x = q[0]
-    g.z = q[1]
-    g.y = g.map.ground(q[0], q[1], 1e4)
-    g.yaw = g.camYaw = Math.atan2(p.nx, p.nz)
-    g.me.pose = 'idle'
-    g.mode = 'walk'
-    g.act.pass(3)
-    d.energia = 60
-    d.hambre = Math.max(35, d.hambre)
-  })
-  await g.ui.card('Centro médico', 'Te han traído en ambulancia. Un suero, algo de comer y a la calle. Cuídate un poco más.', [], {
-    close: 'Gracias',
-  })
-  mareo = false
-  g.save()
-}
 export const necesidades: Modulo = {
   lugar(g, p, k, pon) {
     if (p.kind === 'estanc') pon('Entrar en Riera', k, () => g.act.enter(p, p.kind))
@@ -221,6 +234,5 @@ export const necesidades: Modulo = {
       }
       antes[k] = n
     }
-    if (d.energia <= 0 && !mareo && !g.room && (g.mode === 'walk' || g.mode === 'drive') && !g.ui.open) void desmayo(g)
   },
 }

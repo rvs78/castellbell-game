@@ -42,6 +42,8 @@ No las cambies sin consultar al autor.
 | El garaje de la armadura es el edificio 60 del mapa | Lo confirmó el autor sobre un plano numerado. Se cambia en `GARAJE` |
 | En calidad baja y media, las piezas de menos de 20 cm no dan sombra ni se dibujan a más de 90 m | A esa distancia ocupan menos de un píxel. Ocultar la fachada entera borraba edificios sin muro liso debajo, como la parroquia |
 | Nadie resulta herido dentro de un vehículo destruido y los niños se apartan | Acción sin sangre ni muertes |
+| El jugador muere sin energía y empieza otra vez en el centro médico con 20 € | Decisión del autor. Conserva encargos hechos, vehículo, ropa y armas: borrarlos echaría por tierra horas de juego por una caída |
+| Los objetos con física usan un simulador propio (`src/systems/objetos.ts`), no una biblioteca | Una biblioteca de física pesa más que el resto del código y aquí bastan caer, rebotar, rodar y asentarse. Una sola llamada de dibujo |
 | Chat en Cloudflare gratuito; Supabase, descartado | El autor no quiere pagar ni usar Supabase |
 | Chat sin mensajes privados, imágenes ni historial, y sin ver a otros en el mapa | Puede haber menores |
 | Comercios de 9 a 20 h y domingo cerrado; bonÀrea, domingo de 9 a 15 h; bares hasta las 00 h | Decisión del autor. Se cambia en `datos/horarios.json`; no son los horarios reales de cada negocio |

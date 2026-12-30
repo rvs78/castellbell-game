@@ -6,6 +6,8 @@ import { Proyectil, rebota, Vuelo, vuela } from './balistica'
 import { personas, Persona } from './golpes'
 import { presas, Presa } from './caza'
 import { flat } from '../world/geo'
+import { CLASE, objetos, type Objeto } from './objetos'
+import { estalla } from './explosion'
 
 export interface Toque {
   /** Distancia recorrida. */ t: number
@@ -15,17 +17,20 @@ export interface Toque {
   p?: Persona
   presa?: Presa
   coche?: Vehicle
+  objeto?: Objeto
   /** Normal de la superficie. */ n: [number, number, number]
 }
 export interface Dianas {
   gente: Persona[]
   caza: Presa[]
   coches: Vehicle[]
+  cosas: Objeto[]
 }
 export const dianas = (g: Game): Dianas => ({
   gente: personas(g).filter(p => !p.nino),
   caza: presas(),
   coches: [...g.life.all(), ...g.extras],
+  cosas: objetos().filter(o => !o.fuera && Math.hypot(o.x - g.x, o.z - g.z) < 70),
 })
 /** Primer choque de un segmento con personas, animales, coches, paredes o suelo. `margen` ensancha a las personas. */
 export function rayo(g: Game, o: THREE.Vector3, d: THREE.Vector3, max: number, D: Dianas, margen = 0): Toque | null {
@@ -48,6 +53,10 @@ export function rayo(g: Game, o: THREE.Vector3, d: THREE.Vector3, max: number, D
     }
   for (const p of D.gente) bulto(p.x, p.y, p.z, 0.32 + margen, 1.85, { p })
   for (const q of D.caza) bulto(q.x, q.y, q.z, 0.5 + margen, 1.1, { presa: q })
+  for (const o of D.cosas) {
+    const { r, h } = CLASE[o.tipo]
+    bulto(o.x, o.y - h / 2, o.z, r + margen * 0.5, h, { objeto: o })
+  }
   for (const v of D.coches) {
     if (Math.hypot(v.x - o.x, v.z - o.z) > max + v.m.len) continue
     const [s, c] = v.dir,
@@ -172,7 +181,7 @@ let vuelan: Pieza[] = []
 const bola = new THREE.SphereGeometry(1, 10, 7),
   tintes = new Map<string, THREE.Material>()
 export const enVuelo = () => vuelan
-export function lanza(g: Game, tipo: Proyectil, v: Vuelo) {
+export function lanza(g: Game, tipo: Proyectil, v: Vuelo, propia?: THREE.Mesh) {
   let q = tintes.get(tipo.color)
   if (!q) {
     const m = flat.clone() as THREE.MeshStandardMaterial
@@ -180,8 +189,8 @@ export function lanza(g: Game, tipo: Proyectil, v: Vuelo) {
     m.color.set(tipo.color)
     tintes.set(tipo.color, (q = m))
   }
-  const m = new THREE.Mesh(bola, q)
-  m.scale.setScalar(tipo.radio)
+  const m = propia ?? new THREE.Mesh(bola, q)
+  if (!propia) m.scale.setScalar(tipo.radio)
   m.position.set(v.x, v.y, v.z)
   g.scene.add(m)
   vuelan.push({ ...v, tipo, m, t: 0, quieto: false })
@@ -193,6 +202,30 @@ export function vuelos(g: Game, dt: number, alcanza: (p: Proyectil, c: Toque, v:
   const D = vuelan.some(p => !p.quieto) ? dianas(g) : null
   vuelan = vuelan.filter(p => {
     p.t += dt
+    if (p.tipo.mecha) {
+      if (p.t >= p.tipo.mecha) {
+        p.m.removeFromParent()
+        estalla(g, p.x, p.y, p.z, p.tipo.f)
+        return false
+      }
+      // la mecha: chispas y un hilo de humo
+      for (let i = 0; i < 2; i++)
+        g.particulas.pon('chispa', {
+          x: p.x,
+          y: p.y + 0.12,
+          z: p.z,
+          vx: (Math.random() - 0.5) * 2,
+          vy: 1 + Math.random() * 1.5,
+          vz: (Math.random() - 0.5) * 2,
+          vida: 0.22,
+          r: [0.014, 0.006],
+          color: '#ffc864',
+          g: -6,
+        })
+      if (Math.random() < dt * 14)
+        g.particulas.pon('humo', { x: p.x, y: p.y + 0.15, z: p.z, vy: 0.5, vida: 0.9, r: [0.04, 0.22], color: '#a8a39b', alfa: 0.4 })
+      if (!p.quieto) p.m.rotation.x += dt * 9
+    }
     if (p.quieto || !D) return p.t < 14 || (p.m.removeFromParent(), false)
     O.set(p.x, p.y, p.z)
     vuela(p, dt)

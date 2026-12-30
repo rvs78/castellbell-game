@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { ARMAS, CAE, dano, deFuego, GRAVE, recarga } from '../src/systems/armas'
 import { CEBOS, contra, guarda, nueva, pelea, reparto, sortea, sorteaEn, talla, TOPE, valor, ZONAS } from '../src/systems/pescar'
-import { delDia, quedan, apunta, POR_DIA } from '../src/systems/botin'
+import { EXPLOSIVOS } from '../src/systems/balistica'
+import { cercano, delDia, quedan, apunta, POR_DIA } from '../src/systems/botin'
 
 describe('armas', () => {
   it('el daño depende del calibre y de la distancia', () => {
@@ -39,7 +40,7 @@ describe('escondites', () => {
       n = quedan(d).length,
       f = quedan(d).find(p => p.id === 'f0')!,
       w = quedan(d).find(p => p.tipo === 'arma')!
-    expect(n).toBe(40 + 12 + POR_DIA)
+    expect(n).toBe(40 + 30 + 10 + POR_DIA)
     apunta(d, f)
     apunta(d, w)
     expect(quedan(d)).toHaveLength(n - 2)
@@ -47,6 +48,27 @@ describe('escondites', () => {
     const q = quedan(d).map(p => p.id)
     expect(q).not.toContain('f0')
     expect(q).toContain(w.id)
+    // un hallazgo de dinamita no se confunde con los del día, que se olvidan
+    apunta(
+      d,
+      quedan(d).find(p => p.id === 'dinamita0')!,
+    )
+    apunta(
+      d,
+      quedan(d).find(p => p.id.startsWith('d3_'))!,
+    )
+    d.day = 4
+    apunta(
+      d,
+      quedan(d).find(p => p.id === 'f1')!,
+    )
+    expect(d.botin!.dinamita0).toBe(3)
+  })
+  it('cada arma tiene un escondite a menos de 200 m del inicio', () => {
+    for (const id of [...Object.keys(ARMAS), ...EXPLOSIVOS]) {
+      const p = cercano({ day: 1 }, id, -42, 9)!
+      expect(Math.hypot(p.x + 42, p.z - 9), id).toBeLessThan(200)
+    }
   })
 })
 describe('pesca', () => {

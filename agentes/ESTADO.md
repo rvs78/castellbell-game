@@ -1,6 +1,6 @@
 # Estado del juego y relevo
 
-Actualizado el 29/12/2026. Es la memoria compartida entre modelos: **léela al empezar y añade una línea al registro al terminar**. Los pendientes con sus criterios están solo en [`tareas.json`](tareas.json); el porqué de cada decisión, en [`decisiones.md`](decisiones.md).
+Actualizado el 30/12/2026. Es la memoria compartida entre modelos: **léela al empezar y añade una línea al registro al terminar**. Los pendientes con sus criterios están solo en [`tareas.json`](tareas.json); el porqué de cada decisión, en [`decisiones.md`](decisiones.md).
 
 ## Dónde está cada cosa
 
@@ -99,3 +99,4 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 | 29/12/2026 | JUE-17 | Pesca, carrera, coche robado, mochila y presentación |
 | 29/12/2026 | IMG-05, 08 y 09 | Superficies, barniz y reflejos, niebla, desenfoque, halos y tonos |
 | Antes | — | En la `nota` de cada tarea hecha y en `git log` |
+| 30/12/2026 | MAP-07 y JUE-18 | Joan Valls asfaltado, Institut Bages Sud, explosivos, objetos con física, caídas, muerte sin energía y lista de armas |

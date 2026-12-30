@@ -7,7 +7,8 @@ import { Geo, flat } from '../world/geo'
 import { ARMAS, Arma, CAE, dano, deFuego, GRAVE } from './armas'
 import { personas, tumba, salta, Persona } from './golpes'
 import { presas, hiere, Presa } from './caza'
-import { batazo, dispersion, elevacion, fuerza, impacto, LANZABLES, salida, TIROS, Vuelo } from './balistica'
+import { batazo, dispersion, elevacion, EXPLOSIVOS, fuerza, impacto, LANZABLES, salida, TIROS, Vuelo } from './balistica'
+import { CLASE, golpeaObjeto, objetos, type Objeto } from './objetos'
 import { arco, dianas, enVuelo, lanza, rayo, Toque, vuelos } from './punteria'
 
 const cache = new Map<string, THREE.BufferGeometry>(),
@@ -36,7 +37,17 @@ export function modeloArma(id: string): THREE.Mesh {
       for (const s of [-1, 1]) g.box(0.006, 0.006, 0.15, s * 0.04, 0, -0.07, '#a33b2c', s * 0.42)
       g.box(0.035, 0.022, 0.014, 0, 0, -0.145, '#3c2a1c')
     }
-    if (TIROS[id] && id !== 'tirachinas') {
+    if (id === 'petard') {
+      g.cyl(0.026, 0.026, 0.12, 0, 0.02, 0, '#c62f2b', 12)
+      g.cyl(0.0265, 0.0265, 0.03, 0, 0.02, 0, '#e8b93c', 12)
+      g.cyl(0.004, 0.004, 0.06, 0.006, 0.105, 0, '#d8d2c2', 5, 0, 0, -0.2)
+    }
+    if (id === 'dinamita') {
+      for (let i = 0; i < 3; i++) g.cyl(0.024, 0.024, 0.2, Math.sin(i * 2.094) * 0.028, 0.04, Math.cos(i * 2.094) * 0.028, '#b8372c', 12)
+      for (const y of [-0.01, 0.09]) g.cyl(0.056, 0.056, 0.018, 0, y, 0, '#2b2a28', 12)
+      g.cyl(0.005, 0.005, 0.09, 0.01, 0.18, 0, '#d8d2c2', 5, 0, 0, -0.25)
+    }
+    if (TIROS[id] && id !== 'tirachinas' && !EXPLOSIVOS.includes(id)) {
       const t = TIROS[id]
       if (id === 'llauna') g.cyl(0.033, 0.033, 0.12, 0, 0.02, 0.03, t.color, 12)
       else g.ball(t.radio, 0, 0.02, 0.03, t.color, 1, 0.85, 1.1, 1)
@@ -100,6 +111,7 @@ interface Blanco {
   p?: Persona
   presa?: Presa
   coche?: Game['mine']
+  objeto?: Objeto
 }
 const giro = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
@@ -130,6 +142,7 @@ function apunta(g: Game, a: Arma): Blanco | null {
   for (const p of personas(g)) if (!p.nino) mete(p.x, p.y, p.z, 0.45, { p })
   for (const q of presas()) mete(q.x, q.y - 0.5, q.z, 0.5, { presa: q })
   for (const v of [...g.life.all(), ...g.extras]) mete(v.x, v.y - 0.3, v.z, v.m.len * 0.4, { coche: v }, 1)
+  for (const o of objetos()) if (!o.fuera && CLASE[o.tipo].f) mete(o.x, o.y - 0.6, o.z, 0.35, { objeto: o }, 0.8)
   return L.sort((p, q) => p.peso - q.peso).find(b => limpia(g, b, b.d)) ?? null
 }
 /** Los que están cerca echan a correr. */
@@ -229,7 +242,7 @@ function gasta(g: Game, id: string) {
 function vacia(g: Game, id: string) {
   if (id === 'bate' || cuantos(g, id) > 0) return false
   g.audio.play('click')
-  g.ui.toast(`Sin ${id === 'tirachinas' ? 'canicas' : 'munición'}. Busca más por el mapa`, 'bad')
+  g.ui.toast(`Sin ${id === 'tirachinas' ? 'canicas' : 'munición'}. Busca más: menú, «Armas y objetos»`, 'bad')
   return true
 }
 /** Fogonazo, ruido, retroceso y vecinos que huyen. */
@@ -286,12 +299,13 @@ function usa(g: Game, id: string) {
   const fin = b ? new THREE.Vector3(b.x, b.y + 0.95, b.z) : centro(g, a.alcance).p
   if (!b) g.chispa.burst(fin.x, fin.y, fin.z, 8, 1.8, '#cfc3ae')
   fuego(g, id, fin)
-  if (b) da(g, dano(a, b.d), b)
+  if (b) da(g, dano(a, b.d), b, undefined, undefined, true)
 }
 function suelta(g: Game, id: string, v: Vuelo) {
   g.audio.play(id === 'tirachinas' ? 'goma' : 'jump', id === 'tirachinas' ? 1 : 0.6)
   navigator.vibrate?.(20)
-  lanza(g, TIROS[id], v)
+  lanza(g, TIROS[id], v, EXPLOSIVOS.includes(id) ? modeloArma(id) : undefined)
+  if (TIROS[id].f! > 0.6) g.ui.toast('¡Aléjate!', 'bad', 1600)
 }
 /** Suelta el botón tras apuntar `t` segundos. */
 function dispara(g: Game, id: string, t: number) {
@@ -313,12 +327,20 @@ function dispara(g: Game, id: string, t: number) {
   fuego(g, id, p)
   if (c) {
     if (!c.p && !c.presa) g.chispa.burst(p.x, p.y, p.z, 8, 1.8, '#cfc3ae')
-    da(g, dano(a, c.t), { ...c })
+    da(g, dano(a, c.t), { ...c }, undefined, undefined, true)
   }
 }
 /** Aplica `n` puntos de daño a lo alcanzado. */
-function da(g: Game, n: number, b: Pick<Blanco, 'x' | 'z' | 'p' | 'presa' | 'coche'>, dx = b.x - g.x, dz = b.z - g.z) {
+function da(
+  g: Game,
+  n: number,
+  b: Pick<Blanco, 'x' | 'z' | 'p' | 'presa' | 'coche' | 'objeto'>,
+  dx = b.x - g.x,
+  dz = b.z - g.z,
+  bala = false,
+) {
   if (n < 1) return
+  if (b.objeto) return golpeaObjeto(g, b.objeto, n, dx, dz, bala)
   if (b.p) lastima(g, b.p, n, dx, dz)
   else if (b.presa) hiere(g, b.presa, n)
   else if (b.coche) {
@@ -335,8 +357,8 @@ function da(g: Game, n: number, b: Pick<Blanco, 'x' | 'z' | 'p' | 'presa' | 'coc
 }
 const llega = (g: Game) => (T: (typeof TIROS)[string], c: Toque, v: number, dx: number, dz: number) => {
   if (c.p || c.presa) g.audio.play('golpe', 0.35 + Math.min(0.5, v / 60))
-  else if (!c.coche && v > 3) g.audio.play('boules', Math.min(0.3, v / 80))
-  if (c.p || c.presa || c.coche) da(g, impacto(T, v), c, dx, dz)
+  else if (!c.coche && !c.objeto && v > 3) g.audio.play('boules', Math.min(0.3, v / 80))
+  if (c.p || c.presa || c.coche || c.objeto) da(g, impacto(T, v), c, dx, dz)
 }
 /** Lee el botón: mantener apunta, soltar dispara y cancelar guarda el tiro. */
 function maneja(g: Game, id: string, dt: number) {

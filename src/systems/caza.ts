@@ -4,6 +4,7 @@ import type { Game } from '../game'
 import type { Modulo } from './registro'
 import { Geo, flat } from '../world/geo'
 import { deFuego } from './armas'
+import { lesiona } from './heridas'
 
 export interface Presa {
   x: number
@@ -233,7 +234,7 @@ export const caza: Modulo = {
           p.estado = 'huye'
           p.t = 6
           g.derriba(Math.sin(a) * 5, Math.cos(a) * 5)
-          g.state.d.energia = Math.max(1, g.state.d.energia - 14)
+          lesiona(g, 14)
           g.ui.toast('El jabalí te ha embestido', 'bad')
         }
       }

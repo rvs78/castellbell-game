@@ -5,6 +5,7 @@ import type { Modulo } from './registro'
 import type { Figure } from '../player/people'
 import type { Vehicle } from '../vehicles/vehicle'
 import { flat } from '../world/geo'
+import { lesiona } from './heridas'
 
 /** Persona en el suelo. `vuelve` la devuelve a su vida; `marcha` la retira en la ambulancia. */
 interface Caido {
@@ -285,7 +286,7 @@ function atropellado(g: Game) {
       r = dx * c - dz * s
     if (Math.abs(f) > v.m.len / 2 + 0.5 || Math.abs(r) > v.m.wid / 2 + 0.4) continue
     g.derriba((s * v.v + v.ex) * 0.5, (c * v.v + v.ez) * 0.5)
-    g.state.d.energia = Math.max(1, g.state.d.energia - w * 1.6)
+    lesiona(g, w * 1.6)
     g.ui.toast('¡Te han atropellado!', 'bad')
     return
   }

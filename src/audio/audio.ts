@@ -22,6 +22,7 @@ type Fx =
   | 'knock'
   | 'coin'
   | 'crash'
+  | 'explosion'
   | 'bell'
   | 'firework'
   | 'click'
@@ -330,6 +331,13 @@ export class Audio {
         H(900, 0, 0.4, 0.7 * v, 0.5, 'lowpass', 160)
         T(120, 0, 0.25, 'sawtooth', 0.25 * v, 40)
         H(4200, 0.03, 0.3, 0.14 * v)
+        break
+      case 'explosion':
+        H(2600, 0, 0.09, 1 * v, 0.3, 'lowpass', 400)
+        H(620, 0.01, 1.3, 1.1 * v, 0.5, 'lowpass', 55)
+        T(74, 0, 0.7, 'sine', 0.9 * v, 24)
+        H(240, 0.25, 2.2, 0.35 * v, 0.4, 'lowpass', 60)
+        for (let i = 0; i < 6; i++) H(3400, 0.35 + Math.random() * 0.9, 0.05, 0.07 * v, 2)
         break
       case 'bell':
         for (const [m, a] of [

@@ -2,20 +2,19 @@
 import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Modulo } from './registro'
-import type { Vehicle } from '../vehicles/vehicle'
 import { chapa } from '../vehicles/cars'
 import { HUESOS, brillo, pieza } from '../player/coraza'
 import { Geo, flat } from '../world/geo'
 import { GLASS, L, METAL, solid } from '../world/surface'
-import { espanta, trazo } from './arsenal'
-import { motorista, personas, salta, tumba } from './golpes'
+import { trazo } from './arsenal'
+import { salta } from './golpes'
+import { estalla, roto } from './explosion'
 import { pantallaFinal } from '../ui/final'
 import { el, $ } from '../ui/ui'
 
 /** Fachada del garaje: centro, normal hacia la calle y medidas. Posición confirmada por el autor. */
 export const GARAJE = { edificio: 60, x: -153.9, z: -68.95, nx: 0.15, nz: 0.989, ancho: 4.6, fondo: 5 }
 export const ALCANCE = 70,
-  RADIO = 4.6,
   TECHO = 45,
   GASTO = 1 / 7,
   CARGA = 1 / 4
@@ -30,13 +29,9 @@ let sitio: { y: number; persiana: THREE.Mesh; traje: THREE.Group; abre: number }
   dispara = false,
   espera = 0,
   carga = 1,
-  restos: { v: Vehicle; t: number }[] = [],
-  ondas: { m: THREE.Mesh; t: number }[] = [],
   llamas: THREE.Mesh | null = null,
   fin = 0,
   avisado = 0
-const quemado = new THREE.MeshStandardMaterial({ color: '#23211f', roughness: 0.95 }),
-  bola = new THREE.SphereGeometry(1, 16, 12)
 const P = (u: number, v: number): [number, number] => [GARAJE.x + GARAJE.nz * u + GARAJE.nx * v, GARAJE.z - GARAJE.nx * u + GARAJE.nz * v]
 function monta(g: Game) {
   const G = new Geo(),
@@ -202,71 +197,9 @@ export function viste(g: Game, on: boolean) {
   $('#hud').append(mandos)
   g.save()
 }
-/** Deja un vehículo inservible: chapa quemada, piezas por el suelo y nadie herido dentro. */
-function destroza(g: Game, v: Vehicle, dx: number, dz: number) {
-  const l = g.life
-  if (l.linea.includes(v) || restos.some(r => r.v === v)) return
-  if (v.jinete || l.cars.find(c => c.v === v)?.rider) motorista(g, v, { dir: [dx, dz], v: 6 })
-  l.release(v)
-  l.cops = l.cops.filter(c => c.v !== v)
-  if (!l.parked.includes(v)) {
-    g.extras = g.extras.filter(q => q !== v)
-    l.parked.push(v)
-  }
-  v.conduce(-1)
-  v.activate(false)
-  v.v = 0
-  v.health = 0
-  for (const [x, z] of [
-    [1, 1],
-    [-1, 1],
-    [1, -1],
-    [-1, -1],
-  ])
-    v.hunde(v.x + x, v.z + z * 2, 9)
-  v.ex = dx * 6
-  v.ez = dz * 6
-  v.giro = (Math.random() - 0.5) * 5
-  v.root.traverse(o => {
-    if (o instanceof THREE.Mesh) o.material = quemado
-  })
-  salta(g, v.x, v.y + 0.8, v.z, 14, v.color, 6)
-  restos.push({ v, t: 60 })
-  g.state.addWanted(1)
-}
+/** Rayo de la armadura: no toca lo propio y es lo único que rompe la valla del límite. */
 export function explota(g: Game, x: number, y: number, z: number) {
-  g.chispa.burst(x, y + 0.4, z, 70, 9, '#ffb347')
-  g.fire.burst(x, y + 0.6, z, 26, 6, '#ff7a2e')
-  g.audio.play('disparo', 1)
-  g.audio.play('crash', 0.8)
-  navigator.vibrate?.(50)
-  const m = new THREE.Mesh(
-    bola,
-    new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false }),
-  )
-  m.position.set(x, y + 0.5, z)
-  g.scene.add(m)
-  ondas.push({ m, t: 0 })
-  for (const v of [...g.life.all(), ...g.extras]) {
-    const dx = v.x - x,
-      dz = v.z - z,
-      d = Math.hypot(dx, dz) || 1
-    if (v !== g.car && v !== g.mine && v !== g.dos && d < RADIO + v.m.len * 0.25 && Math.abs(v.y - y) < 4) destroza(g, v, dx / d, dz / d)
-  }
-  for (const p of personas(g)) {
-    const dx = p.x - x,
-      dz = p.z - z,
-      d = Math.hypot(dx, dz) || 1
-    if (d < RADIO && Math.abs(p.y - y) < 4) {
-      tumba(g, p, (dx / d) * 6, (dz / d) * 6, d < 2)
-      g.state.addWanted(1)
-    }
-  }
-  for (const r of g.map.sueltos(x, z, 2.6, y)) {
-    g.ext.arrasa(r, y)
-    salta(g, x, y + 0.5, z, 6, '#8d9396', 5)
-  }
-  espanta(g, 40)
+  estalla(g, x, y, z, 1, false)
   if (g.limits.toca(x, z, 5)) rompe(g, x, z)
 }
 function rompe(g: Game, x: number, z: number) {
@@ -281,7 +214,7 @@ function rayo(g: Game) {
     c = Math.cos(g.camYaw),
     oy = g.y + 1.45,
     blanco = [...g.life.all(), ...g.extras]
-      .filter(v => v !== g.mine && v !== g.dos && !g.life.linea.includes(v) && !restos.some(r => r.v === v))
+      .filter(v => v !== g.mine && v !== g.dos && !g.life.linea.includes(v) && !roto(v))
       .map(v => {
         const dx = v.x - g.x,
           dz = v.z - g.z,
@@ -352,26 +285,6 @@ export const armadura: Modulo = {
     const q = sitio!,
       k = q.abre ? 0.1 : 0.52
     q.persiana.scale.y += (k - q.persiana.scale.y) * Math.min(1, dt * 2.2)
-    for (const o of ondas) {
-      o.t += dt
-      o.m.scale.setScalar(0.6 + o.t * 11)
-      ;(o.m.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.85 - o.t * 2.6)
-    }
-    for (const o of ondas.filter(o => o.t > 0.35)) {
-      o.m.removeFromParent()
-      ;(o.m.material as THREE.Material).dispose()
-    }
-    ondas = ondas.filter(o => o.t <= 0.35)
-    for (const r of restos) {
-      r.t -= dt
-      if (r.t < 57 && r.t > 0 && Math.random() < dt * 3 && Math.hypot(r.v.x - g.x, r.v.z - g.z) < 50)
-        g.chispa.burst(r.v.x, r.v.y + 1, r.v.z, 2, 1.2, '#ff8b3d')
-      if (r.t <= 0) {
-        g.life.parked = g.life.parked.filter(v => v !== r.v)
-        r.v.root.removeFromParent()
-      }
-    }
-    restos = restos.filter(r => r.t > 0)
     if (fin > 0 && (fin -= dt) <= 0) {
       fin = 0
       const s = g.state
@@ -438,7 +351,7 @@ export const armadura: Modulo = {
           v !== g.dos &&
           Math.abs(v.y - g.y) < 1.5 &&
           Math.hypot(v.x - g.x - s, v.z - g.z - c) < v.m.len * 0.5 &&
-          !restos.some(r => r.v === v) &&
+          !roto(v) &&
           !g.life.linea.includes(v)
         ) {
           explota(g, v.x, v.y, v.z)

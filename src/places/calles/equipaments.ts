@@ -191,9 +191,9 @@ export function equipaments(o: Obra) {
       g.fillRect(0, 0, W, H)
       g.fillStyle = '#24507a'
       g.font = `700 50px ${FONT}`
-      g.fillText('INSTITUT', W / 2, H * 0.34, W * 0.9)
-      g.font = `600 30px ${FONT}`
-      g.fillText('Castellbell i el Vilar', W / 2, H * 0.74, W * 0.9)
+      g.fillText('INSTITUT', W / 2, H * 0.32, W * 0.9)
+      g.font = `700 44px ${FONT}`
+      g.fillText('Bages Sud', W / 2, H * 0.74, W * 0.9)
     })
   }
 

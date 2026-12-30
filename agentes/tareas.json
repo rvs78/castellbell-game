@@ -1628,6 +1628,58 @@
    ],
    "flujo": "agentes/flujos/actualizar-mapa.md",
    "nota": "La puerta y los colores actuales pueden diferir de los de 2019."
+  },
+  {
+   "id": "MAP-07",
+   "titulo": "Carrer de Joan Valls asfaltado e Institut Bages Sud",
+   "estado": "hecha",
+   "zona": "mapa",
+   "prioridad": "media",
+   "que": "Asfaltar la calle, confirmado por el autor, y rotular el instituto con su nombre.",
+   "aceptacion": [
+    "La calle se ve asfaltada",
+    "El rótulo se lee desde la entrada"
+   ],
+   "archivos": [
+    "src/places/ajustes.ts",
+    "src/places/calles/equipaments.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "trafico"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/actualizar-mapa.md"
+  },
+  {
+   "id": "JUE-18",
+   "titulo": "Explosivos, objetos con física, caídas y muerte",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Petardos y cartuchos con mecha, bidones y bombonas que estallan en cadena, daños materiales, caída desde lo alto con el jugador herido y muerte sin energía. Lista de armas y dónde encontrarlas.",
+   "aceptacion": [
+    "Una explosión daña coches, mobiliario y objetos",
+    "Caer de más de 4 m hiere y deja en el suelo",
+    "Sin energía se empieza en el centro médico con 20 €",
+    "El menú dice dónde está cada arma"
+   ],
+   "archivos": [
+    "src/systems/explosion.ts",
+    "src/systems/objetos.ts",
+    "src/systems/heridas.ts",
+    "src/world/particulas.ts",
+    "src/systems/botin.ts"
+   ],
+   "pruebas": [
+    "explosivos",
+    "armas",
+    "punteria",
+    "hambre",
+    "rendimiento"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/arma.md"
   }
  ]
 }

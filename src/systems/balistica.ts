@@ -6,6 +6,8 @@ export interface Proyectil {
   radio: number
   color: string
   /** Segundos hasta la fuerza máxima. */ carga: number
+  /** Explosivos: segundos de mecha y fuerza del estallido. */ mecha?: number
+  f?: number
 }
 export const G = 9.8
 export const TIROS: Record<string, Proyectil> = {
@@ -14,7 +16,10 @@ export const TIROS: Record<string, Proyectil> = {
   llauna: { v: [5, 16], dano: 9, rebote: 0.45, radio: 0.045, color: '#c23b32', carga: 0.8 },
   pomes: { v: [5, 19], dano: 12, rebote: 0.25, radio: 0.05, color: '#7fae42', carga: 0.8 },
   tomaquet: { v: [5, 18], dano: 4, rebote: 0, radio: 0.05, color: '#c93a2c', carga: 0.8 },
+  petard: { v: [5, 17], dano: 0, rebote: 0.3, radio: 0.05, color: '#c62f2b', carga: 0.8, mecha: 1.9, f: 0.34 },
+  dinamita: { v: [5, 16], dano: 0, rebote: 0.2, radio: 0.06, color: '#b8372c', carga: 0.9, mecha: 3, f: 1.15 },
 }
+export const EXPLOSIVOS = Object.keys(TIROS).filter(k => TIROS[k].f)
 export const LANZABLES = Object.keys(TIROS).filter(k => k !== 'tirachinas')
 /** Fuerza de 0 a 1 según lo que se mantiene: la goma cede deprisa al principio y cuesta más al final. */
 export const fuerza = (t: number, carga: number) => {

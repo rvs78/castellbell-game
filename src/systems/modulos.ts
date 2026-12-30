@@ -4,6 +4,9 @@ import { arsenal } from './arsenal'
 import { botin } from './botin'
 import { caza } from './caza'
 import { golpes } from './golpes'
+import { cosas } from './objetos'
+import { explosion } from './explosion'
+import { heridas } from './heridas'
 import { necesidades } from './necesidades'
 
 import { bares } from './bares'
@@ -22,6 +25,9 @@ import { banistas } from '../places/banistas'
 export const MODULOS: Modulo[] = [
   necesidades,
   golpes,
+  cosas,
+  explosion,
+  heridas,
   arsenal,
   botin,
   caza,

@@ -155,7 +155,7 @@ export default async (p, shot) => {
   ok('el centro médico repone', true)
   await D(() => game.act.leave())
   await p.waitForFunction(() => !game.room && game.mode === 'walk')
-  // marcha lenta y desmayo
+  // marcha lenta y muerte
   const paso = h =>
       p.evaluate(h => {
         game.state.d.hambre = h
@@ -173,6 +173,9 @@ export default async (p, shot) => {
     game.state.d.energia = 0
   })
   await p.waitForFunction(() => game.ui.open, null, { timeout: 9000 })
-  ok('desmayo: despierta junto al centro médico', await D(() => game.near('cap') < 25 && Math.round(game.state.d.energia) === 60))
+  ok(
+    'sin energía, empieza otra vez junto al centro médico con 20 €',
+    await D(() => game.near('cap') < 25 && Math.round(game.state.d.energia) === 60 && game.state.d.money === 20),
+  )
   if (mal.length) throw new Error(mal.join(' | '))
 }

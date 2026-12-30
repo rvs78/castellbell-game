@@ -8,7 +8,7 @@ El Borràs ya se reconoce y se recorre, pero falta juego: motivos para ganar din
 ### Decisiones tomadas
 | Tema | Decisión |
 |---|---|
-| Tono | Acción sin sangre ni muertes: la persona cae, queda herida y llega la ambulancia. A los niños no se les puede herir. Sustituye a la regla «Sin violencia» de `specs/constitution.md` |
+| Tono | Acción sin sangre ni muertes: la persona cae, queda herida y llega la ambulancia. A los niños no se les puede herir. Desde el 30/12/2026, el jugador sí muere si su energía llega a cero. Sustituye a la regla «Sin violencia» de `specs/constitution.md` |
 | Chat | Texto libre moderado en **Cloudflare gratuito** (Workers + Durable Objects). Supabase, descartado |
 | Armadura | Garaje de la persiana a medio abrir de tu foto (Joan Grau). Es una finca real: se modela la persiana, sin número, matrícula ni señal que la identifique |
 | Estanco y pádel | Provisionales (Joaquim Borràs; zona deportiva, junto al tenis) hasta que envíes fotos |

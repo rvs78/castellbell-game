@@ -25,6 +25,7 @@
   "hambre": { "que": "Hambre, energía, mochila, bonÀrea, estanco y centro médico", "esperado": "todo true; diez capturas" },
   "atropello": { "que": "Choques, abolladuras, atropello, ambulancia y estrellas", "esperado": "todo true" },
   "armas": { "que": "Dinero escondido, armas, puntería y heridos", "esperado": "todo true" },
+  "explosivos": { "que": "Petardos, lista de armas, bidones y bombonas, daños, caída desde lo alto y muerte sin energía", "esperado": "todo true; nueve capturas" },
   "caza": { "que": "Jabalíes en el bosque del río", "esperado": "todo true" },
   "pesca": { "que": "Lance, picada, tensión, cesta y caña buena", "esperado": "todo true", "vertical": true },
   "bares": { "que": "Tercera cerveza, tragaperras y recreativas", "esperado": "todo true" },
