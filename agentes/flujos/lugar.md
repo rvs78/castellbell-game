@@ -12,6 +12,6 @@ Después, `npm test` (comprueba que se llega andando a cada puerta) y `npm run p
 
 ## Un interior o una mecánica nuevos
 
-1. Interior: añade una entrada en `SALAS` (`src/places/salas.ts`) con sus medidas y sus puntos (`r.spots`).
+1. Interior: añade una entrada en `SALAS` (`src/places/salas.ts`) con sus medidas y sus puntos (`r.spots`). Si hay una planta dibujada, va en `PLANTAS` (`src/places/plantas.ts`): `Obra` trae muros, barras, estantes y neveras, y la prueba `interiors` comprueba que se llega a todo.
 2. Mecánica: crea un archivo en `src/systems/` que exporte un `Modulo` y apúntalo en `modulos.ts`. `necesidades.ts` sirve de ejemplo.
 3. Comida: su valor va en `datos/comida.json` (`[saciedad, energía]`) y su dibujo en `src/ui/dibujos.ts`.

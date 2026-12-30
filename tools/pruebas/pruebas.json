@@ -50,5 +50,6 @@
   "azud": { "que": "Zona de prueba del azud: viaje, tarima, muro, dos niveles de agua, efectos en marcha y mallas sin errores", "esperado": "todo true" },
   "partida": { "que": "Guardado continuo y al cerrar, puerta del local, guardar y salir, continuar, finalizar y código entre dispositivos", "esperado": "todo true", "vertical": true },
   "voces": { "que": "Vecinos con voz de su sexo, música más baja al hablar, silencio al cerrar y volumen propio", "esperado": "todo true" },
-  "memoria": { "que": "La memoria gráfica no crece con el reparto y las sombras no tiemblan al andar", "esperado": "todo true" }
+  "memoria": { "que": "La memoria gráfica no crece con el reparto y las sombras no tiemblan al andar", "esperado": "todo true" },
+  "interiors": { "que": "La Cova, Jackpot, bonÀrea y Cal Misto según los croquis: se llega a todo, la cámara respeta los tabiques y la sala se libera al salir", "esperado": "todo true; diez capturas" }
 }

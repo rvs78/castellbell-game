@@ -9,9 +9,11 @@ THREE.ShaderLib.depth.fragmentShader = THREE.ShaderLib.depth.fragmentShader.repl
 )
 
 let sol: THREE.DirectionalLight | null = null
-/** Pone la penumbra a esta luz, o la quita con nulo. */
+/** Pone la penumbra a esta luz, o la quita con nulo. Devuelve la que la tenía. */
 export function penumbra(l: THREE.DirectionalLight | null) {
+  const antes = sol
   sol = l
+  return antes
 }
 /** Lo comparten todos los materiales: three copia los uniformes que son texturas o matrices de JavaScript, pero no este objeto. */
 const uHondo = {

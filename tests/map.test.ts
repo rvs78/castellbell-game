@@ -159,6 +159,16 @@ describe('mapa', () => {
     expect(Math.hypot(f.x - p.x, f.z - p.z)).toBeLessThan(10)
     expect(m.calzada(f.x, f.z, false)).toBeGreaterThan(-0.9)
   })
+  it('el estanco de la Bauma abre a su calle, con la acera libre', () => {
+    const p = m.place('calmisto')
+    expect(p.kind).toBe('estanc')
+    expect(m.nearestRoad(p.x + p.nx * 4, p.z + p.nz * 4).n).toBe('Carrer de la Bauma')
+    for (const d of [0.7, 1.2, 1.8]) {
+      const x = p.x + p.nx * d,
+        z = p.z + p.nz * d
+      expect(m.blocked(x, z, 0.35, m.terrain(x, z))).toBe(false)
+    }
+  })
   it('la terraza de El Refugi y la pista cubierta están fuera de la calzada', () => {
     for (const x of [-520, -516, -512]) for (const z of [-210.6, -207.4]) expect(m.calzada(x, z, false)).toBeGreaterThan(0)
   })

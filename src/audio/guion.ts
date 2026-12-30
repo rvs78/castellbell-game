@@ -1,5 +1,5 @@
 /** Todo lo que se graba: quién dice cada frase, en qué lengua y con qué carácter. Lo leen tools/voces.mjs y las pruebas; el juego no lo carga. */
-import { CHAT, DICE as D, DOOR, OFFICE, SHOP, XERRADA } from '../places/content'
+import { CHAT, DICE as D, DOOR, FAVORES, OFFICE, XERRADA } from '../places/content'
 import encargos from '../places/datos/encargos.json'
 import { CALLE, rolEncargo } from './voces'
 
@@ -73,7 +73,7 @@ export function guion(): Linea[] {
     D.tabaco,
   ])
   CALLE.forEach((rol, i) => {
-    for (const q of Object.values(SHOP).flatMap(s => s.items)) pon(rol, DOOR.favor[i % 2].replace('{i}', q.name.toLowerCase()))
+    for (const q of FAVORES) pon(rol, DOOR.favor[i % 2].replace('{i}', q.name.toLowerCase()))
   })
   pon([...CALLE, 'agente'], golpes)
   pon([...CALLE, 'agente'], cops, 'ca')

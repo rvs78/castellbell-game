@@ -574,10 +574,13 @@ export type Figure = Avatar | Person
 /** Persona del reparto que presta la figura; la gente dibujada no tiene. */
 export const quien = (a?: Figure | null) => (a instanceof Person ? a.id : undefined)
 /** Crea un vecino del tipo pedido, eligiendo entre quienes menos se repiten en ese momento. Si la persona realista aún no ha llegado, usa otra ya cargada. */
-export function human(kind: Kind, r: () => number, look: Partial<Look> = {}): Figure {
+/** Con `sexo`, elige una figura que concuerde, si la hay. */
+export function human(kind: Kind, r: () => number, look: Partial<Look> = {}, sexo?: 'Female' | 'Male'): Figure {
   if (sets.size === 2) {
     const L = CAST[kind].filter(i => pool.has(i)),
-      A = L.length ? L : kind === 'kid' ? [] : CAST.adult.filter(i => pool.has(i))
+      T = L.length ? L : kind === 'kid' ? [] : CAST.adult.filter(i => pool.has(i)),
+      S = sexo ? T.filter(i => i.includes(`_${sexo}_`) || i.startsWith(`${sexo}_`)) : T,
+      A = S.length ? S : T
     if (A.length) {
       const m = Math.min(...A.map(i => use.get(i) ?? 0)),
         B = A.filter(i => (use.get(i) ?? 0) === m),

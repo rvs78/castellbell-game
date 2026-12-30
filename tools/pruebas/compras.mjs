@@ -18,16 +18,16 @@ export default async (p, shot) => {
   await p.click('#act')
   await p.waitForTimeout(1700)
   await go(p, () => {
-    game.x = -2
-    game.z = -1
+    game.x = 0.75
+    game.z = -6.4
   })
   await p.click('#act')
   await p.waitForTimeout(400)
   await card(p, 0)
   await card(p, 3)
   await go(p, () => {
-    game.x = 4.4
-    game.z = 5
+    game.x = -0.2
+    game.z = 4.8
   })
   await shot('bonarea')
   await p.click('#act')
@@ -39,7 +39,7 @@ export default async (p, shot) => {
   await p.waitForTimeout(500)
   await go(p, () => {
     game.z = game.room.d / 2 - 0.8
-    game.x = 0
+    game.x = game.room.start.x
   })
   await p.click('#act')
   await p.waitForFunction(() => !game.room && game.mode === 'walk')

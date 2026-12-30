@@ -37,6 +37,62 @@ export function cartel(
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }))
   m.position.set(x, y, z)
   m.rotation.y = giro
+  m.userData.propio = true
+  r.scene.add(m)
+}
+/** Texto, x, y, z, ancho, alto, fondo, tinta y giro. */
+export type Cartel = [string, number, number, number, number, number, string, string, number]
+/** Todos los carteles de una sala en una lámina y una malla. */
+export function carteles(r: Room, L: Cartel[]) {
+  if (!L.length) return
+  const c = document.createElement('canvas'),
+    F = Math.ceil(L.length / 2),
+    pos: number[] = [],
+    nor: number[] = [],
+    uv: number[] = [],
+    idx: number[] = []
+  c.width = 1024
+  c.height = 100 * F
+  const g = c.getContext('2d')!
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  L.forEach(([t, x, y, z, w, h, fondo, tinta, a], i) => {
+    const k = Math.min(504 / w, 92 / h),
+      W = w * k,
+      A = h * k,
+      X = (i % 2) * 512 + 4,
+      Y = Math.floor(i / 2) * 100 + 4
+    g.fillStyle = fondo
+    g.fillRect(X - 3, Y - 3, W + 6, A + 6)
+    g.fillStyle = tinta
+    let s = A * 0.66
+    do g.font = `400 ${s--}px "Bowlby One",sans-serif`
+    while (g.measureText(t).width > W * 0.9 && s > 8)
+    g.fillText(t, X + W / 2, Y + A * 0.54)
+    const C = Math.cos(a) * w * 0.5,
+      S = Math.sin(a) * w * 0.5,
+      n = pos.length / 3
+    for (const [u, v] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ]) {
+      pos.push(x + u * C, y + (v * h) / 2, z - u * S)
+      nor.push(Math.sin(a), 0, Math.cos(a))
+      uv.push((X + (u > 0 ? W : 0)) / 1024, 1 - (Y + (v > 0 ? 0 : A)) / c.height)
+    }
+    idx.push(n, n + 1, n + 2, n, n + 2, n + 3)
+  })
+  const q = new THREE.BufferGeometry()
+  q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  q.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
+  q.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  q.setIndex(idx)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  const m = new THREE.Mesh(q, new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }))
+  m.userData.propio = true
   r.scene.add(m)
 }
 export const SALAS: Record<string, { w: number; d: number; monta: (r: Room, g: Geo) => void }> = {

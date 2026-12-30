@@ -169,19 +169,20 @@ async function mostrador(g: Game, k: string, titulo: string): Promise<void> {
   s.emit({ type: 'buy', id: L[i].id })
   g.ui.toast(`${L[i].name}, a la mochila`)
 }
-async function estanco(g: Game): Promise<void> {
+async function estanco(g: Game, maquina = false): Promise<void> {
   const s = g.state,
     L = [
       { id: 'cigarret', n: 10, t: 'Cajetilla de tabaco', sub: 'Diez cigarrillos. Fumar resta energía', p: 5.5 },
       { id: 'caramels', n: 1, t: 'Caramelos de menta', sub: '', p: 1.2 },
     ]
+  if (maquina) L.pop()
   const i = await g.ui.card(
-    'Tabaco',
-    DICE.tabaco,
+    maquina ? 'Máquina de tabaco' : 'Tabaco',
+    maquina ? 'Prohibida la venta a menores de 18 años.' : DICE.tabaco,
     L.map(q => ({ t: q.t, sub: q.sub, price: eur(q.p), off: s.d.money < q.p, icono: dibujo(q.id) })),
     {
       close: 'Nada, gracias',
-      voz: [atiende(g)],
+      ...(maquina ? {} : { voz: [atiende(g)] }),
       html: '<p style="font-size:14px">El tabaco perjudica gravemente la salud. Teléfono de ayuda para dejarlo: 061 CatSalut Respon.</p>',
     },
   )
@@ -192,6 +193,15 @@ async function estanco(g: Game): Promise<void> {
   s.emit({ type: 'buy', id: 'estanc' })
   g.ui.toast(`${L[i].t}, a la mochila`)
 }
+/** Portadas inventadas de la prensa local del juego. */
+const REVISTAS = [
+  'Pesca de río: «El barbo del Llobregat vuelve al Pont Vell»',
+  'Motor: «Diez coches de segunda mano que aún suben al castillo»',
+  'Huerto: «Tomates de colgar que aguantan hasta marzo»',
+  'Excursiones: «Montserrat a pie, saliendo desde la Bauma»',
+  'Cocina: «Tres guisos de butifarra para un domingo de lluvia»',
+  'Deportes: «La petanca local busca relevo»',
+]
 async function consulta(g: Game) {
   const s = g.state,
     d = s.d,
@@ -222,13 +232,15 @@ async function consulta(g: Game) {
 }
 export const necesidades: Modulo = {
   lugar(g, p, k, pon) {
-    if (p.kind === 'estanc') pon('Entrar en Riera', k, () => g.act.enter(p, p.kind))
+    if (p.kind === 'estanc') pon(p.id === 'estanc' ? 'Entrar en Riera' : 'Entrar en el estanco', k, () => g.act.enter(p, p.kind))
     if (p.kind === 'queviures') pon('Entrar en la tienda', k, () => g.act.enter(p, p.kind))
     if (p.kind === 'peix') pon('Entrar en Peixos 92', k, () => g.act.enter(p, p.kind))
     if (p.kind === 'cap') pon('Entrar en el centro médico', k, () => g.act.enter(p, p.kind))
   },
   sala(g, id) {
     if (id.startsWith('mostrador:')) return mostrador(g, id.slice(10), id.endsWith('peix') ? 'Peixos 92' : SHOP[id.slice(10)].title)
+    if (id === 'tabac') return estanco(g, true)
+    if (id === 'revistes') return void g.ui.toast(REVISTAS[Math.floor(Math.random() * REVISTAS.length)], 'good', 4200)
     return id === 'estanc' ? estanco(g) : id === 'cap' ? consulta(g) : undefined
   },
   update(g) {

@@ -71,3 +71,6 @@ No las cambies sin consultar al autor.
 | Seis figuras sin uso se quedan en la memoria gráfica; las demás se liberan | El reparto entero ocupa unos 170 MB. Lo liberado vuelve a subir solo si se dibuja |
 | Los sombreadores se compilan en segundo plano solo si el navegador lo admite | Sin la extensión, pedirlos antes no evita el tirón y alarga la carga |
 | No se añade Rapier ni otro motor de física | El integrador propio ya usa pasos acotados y colisiones explícitas, como piden las guías |
+| Los interiores con croquis del autor van en `src/places/plantas.ts`; los demás siguen con la sala genérica | Una planta real no cabe en un rectángulo con parámetros |
+| Muros exteriores y techo de una sola cara; tabiques, macizos | La cámara puede salir de la sala sin perder de vista al jugador, y no atraviesa lo que está dentro |
+| Un solo foco con sombra en cada interior | Cada foco se calcula en todos los puntos de la pantalla, y cambiar su número obliga a recompilar los materiales |

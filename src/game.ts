@@ -1439,6 +1439,12 @@ export class Game {
       const a = room.w / 2 - 0.25,
         b = room.d / 2 + 2
       for (; d > 0.8; d -= 0.15) if (Math.abs(tx + dx * d) < a && tz + dz * d > -room.d / 2 + 0.3 && tz + dz * d < b) break
+      // los tabiques y los muebles altos frenan la cámara; lo que queda por debajo de ella, no
+      for (let s = 0.35; s < d; s += 0.12)
+        if (room.tapa(tx + dx * s, ty + dy * s, tz + dz * s)) {
+          d = Math.max(0.55, s - 0.15)
+          break
+        }
     } else {
       // si hay una pared detrás, la cámara sube en lugar de pegarse a la nuca
       let best = -1,
@@ -1471,6 +1477,7 @@ export class Game {
       this.eye.lerp(e, k)
     }
     this.cam.position.copy(this.eye)
+    if (room?.frente) room.frente.visible = this.eye.z < room.d / 2 + 0.1
     const w = this.state.d.drunk > 0.3 ? Math.sin(this.time * 1.3) * this.state.d.drunk * (this.state.d.suave ? 0.01 : 0.07) : 0
     this.cam.up.set(w, 1, 0)
     if (this.brida && !this.state.d.suave) {
@@ -1506,7 +1513,7 @@ export class Game {
       if (!this.room.scene.environment) {
         this.roomEnv ??= new THREE.PMREMGenerator(this.r).fromScene(new RoomEnvironment(), 0.04).texture
         this.room.scene.environment = this.roomEnv
-        this.room.scene.environmentIntensity = 0.55
+        this.room.scene.environmentIntensity = this.room.ambiente
       }
       this.post.render(this.room.scene, this.cam, this.quality, 0, 0.3)
     } else {

@@ -123,6 +123,18 @@ const D: Record<string, string> = {
     c(20, 20, 3, '#c33d25') +
     c(29, 21, 3, '#c33d25') +
     c(24, 30, 3, '#c33d25'),
+  pizzafreda:
+    p('M5 9h38v30H5z', '#e9ecec') +
+    c(24, 24, 12, '#e6b04c') +
+    c(24, 24, 9.5, '#c9552f') +
+    c(20, 21, 2.5, '#f4ead0') +
+    c(28, 26, 2.5, '#f4ead0'),
+  iogurts:
+    p('M6 18h16l-2 22H8z', '#f4f1ea') +
+    p('M26 18h16l-2 22H28z', '#f4f1ea') +
+    p('M5 14h18v5H5zM25 14h18v5H25z', '#7ab8cf') +
+    c(14, 29, 3.5, '#c9405a') +
+    c(34, 29, 3.5, '#c9405a'),
   menu: plato + c(18, 28, 6, '#d9974f', 4) + p('M25 26h11v5H25z', '#6f9a4c') + l('M4 16v22M44 16v22', '#8d9aa3', 2.5),
   oli: p('M20 5h8v8l5 7v23H15V20l5-7z', '#5f7a35') + p('M15 26h18v10H15z', '#f1e9c8'),
   cigarret:

@@ -29,26 +29,23 @@ export default async (p, shot) => {
   await p.waitForFunction(() => game.room && game.mode === 'walk')
   await p.waitForTimeout(500)
   await D(() => {
-    game.x = 4.2
-    game.z = -4.3
-    game.yaw = game.camYaw = Math.PI
-    game.camPitch = 0.55
+    game.x = 4.4
+    game.z = -1.2
+    game.yaw = game.camYaw = Math.PI / 2
+    game.camPitch = 0.4
   })
   await p.waitForTimeout(900)
-  await D(() => {
-    game.camPitch = 0.75
-  })
-  await p.waitForTimeout(500)
-  await shot('pescado')
-  await boton('pescado')
+  await shot('neveras')
+  await boton('Neveras')
   await p.waitForTimeout(300)
   await shot('mostrador')
-  await elige('Merluza')
-  await elige('Gambas')
+  await elige('Pizza')
+  await elige('Yogures')
   await elige('Seguir mirando')
   await D(() => {
-    game.x = -4.2
-    game.z = -4.3
+    game.x = -0.95
+    game.z = 0.7
+    game.yaw = game.camYaw = Math.PI / 2
   })
   await p.waitForTimeout(900)
   await shot('carne')
@@ -56,8 +53,8 @@ export default async (p, shot) => {
   await elige('Butifarra')
   await elige('Seguir mirando')
   await D(() => {
-    game.x = 4.4
-    game.z = 5
+    game.x = -0.2
+    game.z = 4.9
     game.yaw = game.camYaw = Math.PI
   })
   await p.waitForTimeout(700)
@@ -73,7 +70,7 @@ export default async (p, shot) => {
   await shot('mochila')
   await elige('Butifarra')
   ok('comer sacia', (await D(() => game.state.d.hambre)) > h0 + 30)
-  ok('se gasta', await D(() => !game.state.d.bag.botifarra && !!game.state.d.bag.lluc))
+  ok('se gasta', await D(() => !game.state.d.bag.botifarra && !!game.state.d.bag.pizzafreda))
   await D(() => game.act.leave())
   await p.waitForFunction(() => !game.room && game.mode === 'walk')
   // estanco

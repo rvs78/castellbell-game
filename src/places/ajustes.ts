@@ -258,6 +258,7 @@ export function ajustar(m: WorldMap) {
     ['forn', 0, 0, -0.35, 0.94, 27],
     ['estanc', 0, 0, 0.33, -0.944, 7],
     ['peixos', 0, 0, 0.33, -0.944, 6],
+    ['calmisto', 0, 0, 0.816, 0.577, 749],
     ['queviures', 0, 0, -0.18, 0.98, 364],
     ['cap', -14.35, -119.75, 0.3, 0.954, 75],
     ['padel', PADEL.x - 7.4 * Math.sin(PADEL.a), PADEL.z - 7.4 * Math.cos(PADEL.a), -Math.sin(PADEL.a), -Math.cos(PADEL.a), 0],
@@ -382,6 +383,8 @@ export function ajustar(m: WorldMap) {
   // Riera, en el 45-47; Peixos 92, a dos puertas, en el 49
   put('estanc', 29, 0.55)
   put('peixos', 27, 1.58)
+  // Bauma, 33 según un directorio de recogida de paquetes; la puerta, donde el croquis del autor
+  put('calmisto', 1775, 0.9)
   // la tienda del final: esquina de la calle siguiente al callejón
   // la fachada de la Bauma da a la plaza, con el río del lado de la torre
   put('bauma', 1786, 0, [0.693, -0.721])

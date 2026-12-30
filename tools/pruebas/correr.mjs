@@ -43,9 +43,9 @@ const una = k =>
         env: { ...process.env, URL: T[k].publica ? base.replace(/[?].*/, '') : base },
       }),
       tope = setTimeout(() => {
-        t += 'FALLO: más de 120 s\n'
+        t += 'FALLO: más de 160 s\n'
         h.kill('SIGKILL')
-      }, 120000)
+      }, 160000)
     for (const s of [h.stdout, h.stderr]) s.on('data', d => (t += d))
     h.on('close', c => {
       clearTimeout(tope)

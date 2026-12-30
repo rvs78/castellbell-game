@@ -123,14 +123,14 @@ export default async (p, foto) => {
   console.log(JSON.stringify(e))
   ok('si te vieron, un agente entra a los 20 s', e.t > 15 && Math.abs(e.s - e.t) < 1)
   await D(() => {
-    // de cara a la puerta
-    game.z = -game.room.d / 2 + 2.6
+    // en el comedor del fondo, de cara a la puerta: el agente tiene que rodear mesas, columna y tabiques
+    game.z = -game.room.d / 2 + 1.95
     game.x = 0
     game.yaw = game.camYaw = 0
     pasos(0.7)
   })
   await shot('agente')
-  await D(() => pasos(12, () => presos))
+  await D(() => pasos(14, () => presos))
   ok('te detiene dentro', (await D(() => presos)) === 1)
   if (mal.length) throw new Error(mal.join(' | '))
 }

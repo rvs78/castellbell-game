@@ -21,6 +21,7 @@ import { repairCost, fuelCost, isFesta, poolOpen, jobPay } from './state'
 import {
   MENUS,
   SHOP,
+  FAVORES,
   ITEM_NAME,
   CHAT,
   XERRADA,
@@ -757,7 +758,7 @@ export class Actions {
       this.ui.toast(`+${m} €`, 'good')
     } else if (queda(g.map.place('bonarea'), this.s.d.day, this.s.d.hour) < 3) this.ui.say(n, pick(DOOR.chat), rol)
     else {
-      const it = pick(Object.values(SHOP).flatMap(s => s.items)),
+      const it = pick(FAVORES.filter(i => !i.peix)),
         pay = Math.ceil(it.price * 1.6 + 9),
         i = await this.ui.card(
           n,

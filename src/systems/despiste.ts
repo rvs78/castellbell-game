@@ -9,7 +9,7 @@ import { agente } from '../world/refuerzos'
 const ESPERA = 20
 /** Segundos desde que alguien te vio, medidos en la calle. */
 let ojos = 99
-let dentro: { sala: Room; t: number; a: Figure | null; x: number; z: number } | null = null
+let dentro: { sala: Room; t: number; a: Figure | null; x: number; z: number; ruta: number; pasos: [number, number][] } | null = null
 function fuera() {
   dentro?.a?.dispose()
   dentro = null
@@ -17,7 +17,7 @@ function fuera() {
 function entra(g: Game) {
   const r = g.room!,
     visto = ojos < 4
-  dentro = { sala: r, t: visto ? ESPERA : -1, a: null, x: r.start.x, z: r.d / 2 - 0.8 }
+  dentro = { sala: r, t: visto ? ESPERA : -1, a: null, x: r.start.x, z: r.d / 2 - 0.8, ruta: 0, pasos: [] }
   // bajo techo y sin testigos ya no hay nada que esperar
   if (!visto) g.state.sin = Math.max(0, g.state.sin)
   g.ui.toast(
@@ -53,11 +53,16 @@ export const despiste: Modulo = {
       g.audio.play('door')
       g.ui.toast('Ha entrado un agente', 'bad')
     }
-    const a = Math.atan2(g.x - D.x, g.z - D.z),
+    // rodea muebles y tabiques; cerca, va directo
+    if ((D.ruta -= dt) <= 0) {
+      D.ruta = 0.4
+      D.pasos = r.camino(D.x, D.z, g.x, g.z)
+    }
+    while (D.pasos.length > 1 && Math.hypot(D.pasos[0][0] - D.x, D.pasos[0][1] - D.z) < 0.2) D.pasos.shift()
+    const [X, Z] = D.pasos[0] ?? [g.x, g.z],
+      a = Math.atan2(X - D.x, Z - D.z),
       s = 3.1,
-      q = r.collide(D.x + Math.sin(a) * s * dt, D.z + Math.cos(a) * s * dt, 0.28, 0.4)
-    // si un mueble corta el paso, lo rodea
-    const libre = q.hit ? r.collide(D.x + Math.cos(a) * s * dt, D.z - Math.sin(a) * s * dt, 0.28, 0.4) : q
+      libre = r.collide(D.x + Math.sin(a) * s * dt, D.z + Math.cos(a) * s * dt, 0.2, 0.4)
     D.x = libre.x
     D.z = libre.z
     D.a.pose = 'walk'

@@ -57,7 +57,15 @@ export const SHOP: Record<string, { title: string; items: Item[] }> = {
     title: 'Fruta y bebidas',
     items: [I('tomaquet', 'Tomates de colgar', 2.6), I('pomes', 'Manzanas', 2.2), I('aigua6', 'Pack de agua', 2.1)],
   },
+  nevera: {
+    title: 'Neveras',
+    items: [I('iogurts', 'Yogures', 1.8), I('pizzafreda', 'Pizza refrigerada', 3.6)],
+  },
 }
+/** Lo que piden los vecinos: tiene grabada su frase (src/audio/guion.ts). */
+export const FAVORES = Object.entries(SHOP)
+  .filter(([k]) => k !== 'nevera')
+  .flatMap(([k, s]) => s.items.map(i => ({ ...i, peix: k === 'peix' })))
 export const ITEM_NAME: Record<string, string> = Object.fromEntries(
   [
     { senglar: 'Estofado de jabalí', peixriu: 'Pescado del río', id: 'cigarret', name: 'Cigarrillos' },

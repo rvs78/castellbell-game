@@ -1,10 +1,12 @@
 import * as THREE from 'three'
-import { Geo } from '../world/geo'
+import { Geo, nivel } from '../world/geo'
 import { solid, L, GLASS, METAL, SMOOTH } from '../world/surface'
 import { Level, Place, Solid, boxRing, pushOut, rnd } from '../world/map'
 import type { Pose } from '../player/avatar'
 import { human, Figure, Kind } from '../player/people'
-import { SALAS, cartel } from './salas'
+import { penumbra } from '../world/penumbra'
+import { SALAS } from './salas'
+import { PLANTAS, levanta } from './plantas'
 
 export interface RoomSpot {
   x: number
@@ -19,6 +21,8 @@ export interface Guest {
 }
 /** Interior pequeño con su propia escena y colisiones. */
 const ROLE: Record<string, Kind> = { bar: 'waiter', pharmacy: 'pharm', garage: 'worker', police: 'police', bakery: 'waiter', cap: 'pharm' }
+/** Hombres con nombre propio en los locales; las demás son mujeres. */
+const ELLOS = ['Tomàs', 'Marc', 'Andreu', 'Hassan', 'Pere', 'Josep', 'Manel', 'Kike', 'Toni', 'Quim', 'Nadal', 'Benet', 'Ferran']
 export class Room implements Level {
   scene = new THREE.Scene()
   solids: Solid[] = []
@@ -33,15 +37,27 @@ export class Room implements Level {
     public kind: string,
   ) {
     this.scene.background = new THREE.Color('#1a1512')
-    this.scene.add(new THREE.HemisphereLight('#fff3dd', '#6b5540', 0.8))
-    const l = new THREE.DirectionalLight('#ffe2b5', 1.6)
+    const planta = PLANTAS[place.id],
+      l = new THREE.DirectionalLight('#ffe2b5', 1.6)
+    // con sombras hace falta menos luz de relleno: si no, se borran
+    if (planta && nivel.q) {
+      this.scene.add(new THREE.HemisphereLight('#fff3dd', '#c9b69c', 0.75))
+      l.intensity = 2.6
+      l.color.set('#ffecd0')
+      this.ambiente = 0.3
+    } else this.scene.add(new THREE.HemisphereLight('#fff3dd', planta ? '#c9b69c' : '#6b5540', planta ? 1 : 0.8))
     l.position.set(3, 8, 5)
     this.scene.add(l)
     const g = new Geo()
-    if (kind === 'shop') {
-      this.w = 14
-      this.d = 13
-      this.start.z = 5.4
+    if (planta) {
+      this.w = planta.w
+      this.d = planta.d
+      this.start.x = planta.x
+      this.start.z = planta.d / 2 - 1
+      this.spots.push({ x: planta.x, z: planta.d / 2 - 0.7, r: 1.2, label: 'Salir a la calle', id: 'exit' })
+      if (nivel.q) this.sombra(l)
+      levanta(this, g)
+      return
     }
     if (kind === 'bakery') {
       this.w = 8
@@ -59,56 +75,94 @@ export class Room implements Level {
       this.d = sala.d
       this.start.z = sala.d / 2 - 1
     }
-    const cova = place.id === 'lacova',
-      bar = kind === 'bar',
-      wall = bar
-        ? new THREE.Color(place.color).lerp(new THREE.Color('#f2e6d0'), 0.72)
-        : kind === 'shop'
-          ? '#c3cbc8'
-          : kind === 'bakery'
-            ? '#efe4cf'
-            : '#d8cdb6',
+    const bar = kind === 'bar',
+      wall = bar ? new THREE.Color(place.color).lerp(new THREE.Color('#f2e6d0'), 0.72) : kind === 'bakery' ? '#efe4cf' : '#d8cdb6',
       { w, d } = this
     g.layer = kind === 'bakery' || bar ? L.losa + 1 : L.concrete + 1
-    g.box(w, 0.1, d, 0, -0.05, 0, cova ? '#9a7f6c' : bar ? '#b08d6b' : kind === 'bakery' ? '#c9b8a0' : '#aaa69c')
+    g.box(w, 0.1, d, 0, -0.05, 0, bar ? '#b08d6b' : kind === 'bakery' ? '#c9b8a0' : '#aaa69c')
     g.layer = 0
-    if (cova) {
-      g.layer = L.rubble + 1
-      g.box(w, 3.2, 0.2, 0, 1.6, -d / 2 - 0.1, '#a08d74')
-      g.layer = L.losa + 1
-      g.box(0.6, 3.2, 0.6, -w / 2 + 1, 1.6, 0.2, '#8a7a6a')
-      g.layer = 0
-      for (const [q, y, c] of [
-        [-0.12, 1.95, '#6d7f86'],
-        [0.14, 1.6, '#a8895f'],
-        [-0.1, 1.3, '#7f8f6a'],
-      ] as const) {
-        g.box(0.24, 0.3, 0.03, -w / 2 + 1 + q, y, 0.51, '#2a1c14')
-        g.box(0.18, 0.24, 0.03, -w / 2 + 1 + q, y, 0.52, c)
-      }
-      this.solid(-w / 2 + 1, 0.2, 0.32, 0.32, 3)
-    }
     g.layer = L.canvas + 1
-    if (!cova) g.box(w, 3.2, 0.2, 0, 1.6, -d / 2 - 0.1, wall)
+    g.box(w, 3.2, 0.2, 0, 1.6, -d / 2 - 0.1, wall)
     for (const s of [-1, 1]) g.box(0.2, 3.2, d, s * (w / 2 + 0.1), 1.6, 0, wall)
     for (const s of [-1, 1]) g.box(w / 2 - 0.8, 1, 0.2, s * (w / 4 + 0.4), 0.5, d / 2 + 0.1, wall)
     g.layer = 0
-    if (!cova) g.box(w, 0.9, 0.04, 0, 0.45, -d / 2 + 0.02, bar ? place.color : '#c9bba4')
+    g.box(w, 0.9, 0.04, 0, 0.45, -d / 2 + 0.02, bar ? place.color : '#c9bba4')
     this.spots.push({ x: 0, z: d / 2 - 0.7, r: 1.2, label: 'Salir a la calle', id: 'exit' })
     if (bar) this.bar(g)
     else if (kind === 'bakery') this.bakery(g)
-    else if (kind === 'shop') this.shop(g)
     else if (sala) sala.monta(this, g)
     else this.hall(g)
     const m = new THREE.Mesh(g.build(), solid)
     this.scene.add(m)
+  }
+  /** Luz cenital con sombra, ajustada a la planta. */
+  private sombra(l: THREE.DirectionalLight) {
+    const s = l.shadow,
+      R = Math.hypot(this.w, this.d) / 2
+    l.position.set(2.5, 10, 3.5)
+    l.castShadow = true
+    s.mapSize.set(1024, 1024)
+    s.camera.left = s.camera.bottom = -R
+    s.camera.right = s.camera.top = R
+    // la penumbra cuenta con 259 m entre los dos planos (src/world/penumbra.ts)
+    s.camera.near = 1
+    s.camera.far = 260
+    s.camera.updateProjectionMatrix()
+    s.normalBias = 0.02
+    s.bias = -0.0004
+    s.radius = 3
+    this.luz = l
+    this.sol = penumbra(l)
+  }
+  /** Intensidad de los reflejos de ambiente. */
+  ambiente = 0.55
+  /** Muebles de espaldas a la calle. */
+  frente: THREE.Mesh | null = null
+  private sol: THREE.DirectionalLight | null = null
+  private luz: THREE.DirectionalLight | null = null
+  /** Camino andable entre dos puntos sobre una cuadrícula de 25 cm; vacío si no lo hay. */
+  camino(x: number, z: number, X: number, Z: number): [number, number][] {
+    const P = 0.25,
+      n = Math.ceil(this.w / P),
+      m = Math.ceil(this.d / P),
+      i = (q: number) => Math.max(0, Math.min(n - 1, Math.floor((q + this.w / 2) / P))),
+      j = (q: number) => Math.max(0, Math.min(m - 1, Math.floor((q + this.d / 2) / P))),
+      c = (k: number): [number, number] => [((k % n) + 0.5) * P - this.w / 2, (Math.floor(k / n) + 0.5) * P - this.d / 2],
+      A = j(z) * n + i(x),
+      B = j(Z) * n + i(X),
+      de = new Int32Array(n * m).fill(-1),
+      cola = [B]
+    // se busca desde el destino: al llegar al origen, la cadena ya está en orden
+    de[B] = B
+    for (let q = 0; q < cola.length; q++) {
+      const k = cola[q]
+      if (k === A) {
+        const L: [number, number][] = []
+        for (let v = A; v !== B; v = de[v]) L.push(c(de[v]))
+        return L
+      }
+      const a = k % n
+      for (const v of [a ? k - 1 : -1, a < n - 1 ? k + 1 : -1, k - n, k + n]) {
+        if (v < 0 || v >= n * m || de[v] >= 0) continue
+        const [p, r] = c(v)
+        if (v !== A && this.collide(p, r, 0.24, 0.4).hit) continue
+        de[v] = k
+        cola.push(v)
+      }
+    }
+    return []
   }
   solid(x: number, z: number, hx: number, hz: number, top = 1.2) {
     this.solids.push({ r: boxRing(x, z, hx, hz), bottom: -1, top })
   }
   npc(name: string, x: number, z: number, yaw: number, pose: Pose, seed: number) {
     let n = seed
-    const a = human(this.guests.length ? 'adult' : (ROLE[this.place.kind] ?? 'adult'), () => rnd((n += 1.7)))
+    const a = human(
+      this.guests.length ? 'adult' : (ROLE[this.place.kind] ?? 'adult'),
+      () => rnd((n += 1.7)),
+      {},
+      ELLOS.includes(name) ? 'Male' : 'Female',
+    )
     a.root.position.set(x, 0, z)
     a.root.rotation.y = yaw
     a.pose = pose
@@ -121,12 +175,10 @@ export class Room implements Level {
       w = this.w,
       d = this.d,
       big = !!p.star
-    const cova = p.id === 'lacova'
     g.layer = L.wood + 1
-    g.box(6.6, 1.05, 0.8, -1.6, 0.52, -2.6, cova ? '#4a2a1a' : '#6b4630')
-    g.box(6.8, 0.08, 1, -1.6, 1.08, -2.6, cova ? '#7a4a2a' : '#3a2a20')
+    g.box(6.6, 1.05, 0.8, -1.6, 0.52, -2.6, '#6b4630')
+    g.box(6.8, 0.08, 1, -1.6, 1.08, -2.6, '#3a2a20')
     g.layer = 0
-    if (cova) for (let i = 0; i < 8; i++) g.box(0.62, 0.7, 0.04, -4.5 + i * 0.83, 0.55, -2.19, '#3a2014')
     this.solid(-1.6, -2.6, 3.4, 0.5)
     this.solid(-1.6, -d / 2 + 0.3, 3.4, 0.3, 3)
     for (const y of [1.35, 1.85, 2.35]) {
@@ -150,21 +202,14 @@ export class Room implements Level {
     g.box(0.55, 0.5, 0.45, -3.6, 1.36, -2.65, '#b8bcc0')
     g.layer = 0
     g.box(0.18, 0.5, 0.18, -1.2, 1.36, -2.5, '#d9a441')
-    if (cova) {
-      g.layer = GLASS
-      g.box(2.1, 0.34, 0.5, 0.4, 1.32, -2.6, '#7fa3ab')
-      g.layer = METAL
-      g.box(2.14, 0.04, 0.54, 0.4, 1.51, -2.6, '#c9ccce')
-      g.box(2.14, 0.05, 0.54, 0.4, 1.14, -2.6, '#c9ccce')
-      g.layer = 0
-    } else g.box(1, 0.32, 0.4, 0.4, 1.28, -2.6, '#a9cfd6')
+    g.box(1, 0.32, 0.4, 0.4, 1.28, -2.6, '#a9cfd6')
     for (let i = 0; i < 4; i++) {
       g.cyl(0.2, 0.2, 0.06, -3.9 + i * 1.5, 0.76, -1.75, '#8c2f39', 8)
       g.cyl(0.03, 0.16, 0.74, -3.9 + i * 1.5, 0.37, -1.75, '#7f868c', 6)
     }
     this.spots.push({ x: -1.6, z: -1.6, r: 2.3, label: 'Pedir en la barra', id: 'order' })
-    this.npc(['Tomàs', 'Rosa', 'Lourdes', 'Hassan', 'Pere'][p.g % 5], -1.6, -3.4, 0, 'talk', p.g * 3.3 + 5)
-    const seat = cova ? '#6a2320' : p.id === 'hostalnou' ? '#2f211a' : '#6b4630',
+    this.npc(['Tomàs', 'Marc', 'Andreu', 'Hassan', 'Pere'][p.g % 5], -1.6, -3.4, 0, 'talk', p.g * 3.3 + 5)
+    const seat = p.id === 'hostalnou' ? '#2f211a' : '#6b4630',
       T = big
         ? [
             [-3.6, 1.2],
@@ -185,10 +230,7 @@ export class Room implements Level {
         }
       } else {
         g.layer = SMOOTH
-        g.box(cova ? 0.8 : 0.9, 0.05, cova ? 1.15 : 0.9, x, 0.75, z, cova ? '#e3ddd2' : '#8a5a2f')
-        if (cova)
-          for (let q = 0; q < 5; q++)
-            g.box(0.5 - q * 0.06, 0.004, 0.012, x - 0.1 + q * 0.05, 0.777, z - 0.45 + q * 0.21, '#a49c90', q * 0.5)
+        g.box(0.9, 0.05, 0.9, x, 0.75, z, '#8a5a2f')
         g.layer = 0
       }
       g.layer = METAL
@@ -196,29 +238,19 @@ export class Room implements Level {
       g.box(0.5, 0.03, 0.5, x, 0.02, z, '#33302d')
       g.layer = 0
       this.solid(x, z, 0.45, 0.45)
-      for (const s of [-1, 1])
-        for (const o of cova ? [-0.3, 0.3] : [0]) this.chair(g, x + s * 0.85, z + o, s, seat, cova ? '#6b3320' : '#4b3322')
+      for (const s of [-1, 1]) this.chair(g, x + s * 0.85, z, s, seat, '#4b3322')
       g.cyl(0.05, 0.04, 0.16, x + 0.15, 0.87, z, '#d9a441', 6)
       this.npc(['Josep', 'Carme', 'Manel', 'Dolors', 'Kike', 'Núria'][(i + p.g) % 6], x - 0.85, z, Math.PI / 2, 'sit', i * 11 + p.g)
       if (i === 0) this.spots.push({ x: x + 0.85, z, r: 0.9, label: 'Sentarse', id: 'sit:' + (x + 0.85) + ':' + z + ':' + -Math.PI / 2 })
     })
-    const lado = p.id === 'lacova' || p.id === 'hostalnou'
+    const lado = p.id === 'hostalnou'
     if (lado) {
       this.tragaperras(g, w / 2 - 0.36, 3.1, -Math.PI / 2, '#b3262e')
       this.spots.push({ x: w / 2 - 1.4, z: 3.1, r: 1, label: 'Jugar a la tragaperras', id: 'slot' })
     } else {
-      for (const [i, x] of (p.id === 'jackpot' ? [2.7, 3.6, 4.5] : [3.9]).entries())
-        this.tragaperras(g, x, -d / 2 + 0.38, 0, ['#b3262e', '#1d3f8f', '#2f7054'][i])
-      this.spots.push({ x: p.id === 'jackpot' ? 3.6 : 3.9, z: -d / 2 + 1.5, r: 1.3, label: 'Jugar a la tragaperras', id: 'slot' })
+      this.tragaperras(g, 3.9, -d / 2 + 0.38, 0, '#b3262e')
+      this.spots.push({ x: 3.9, z: -d / 2 + 1.5, r: 1.3, label: 'Jugar a la tragaperras', id: 'slot' })
     }
-    if (p.id === 'jackpot')
-      for (const [z, c, id, n] of [
-        [2, '#2a3f9c', 'naves', "Pluja d'estels"],
-        [3.3, '#c9742c', 'saltos', 'Pujada al castell'],
-      ] as const) {
-        this.recreativa(g, w / 2 - 0.42, z, c, id)
-        this.spots.push({ x: w / 2 - 1.5, z, r: 0.85, label: `Jugar a ${n}`, id })
-      }
     if (p.id === 'hostalnou') {
       g.box(2.2, 1.6, 1, 4, 0.8, -d / 2 + 0.6, '#a9573a')
       g.box(0.9, 0.5, 0.1, 4, 1.05, -d / 2 + 1.1, '#ffb04a')
@@ -226,31 +258,16 @@ export class Room implements Level {
       this.solid(4, -d / 2 + 0.6, 1.2, 0.6, 3)
       this.spots.push({ x: 4, z: -d / 2 + 1.9, r: 1.2, label: 'Repartir pizzas', id: 'job:hostalnou' })
     }
-    if (p.id === 'lacova') {
-      for (let i = 0; i < 3; i++)
-        g.add(
-          new THREE.CylinderGeometry(0.48, 0.48, 0.9, 12),
-          '#8a5a2f',
-          new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(2.9 + i * 1.05, 0.55, -d / 2 + 0.6),
-        )
-      g.box(3.4, 0.1, 0.9, 3.9, 0.08, -d / 2 + 0.6, '#4b3322')
-      this.solid(3.9, -d / 2 + 0.6, 1.7, 0.55)
-      this.spots.push({ x: 3.9, z: -d / 2 + 1.8, r: 1.3, label: 'Pedir un encargo', id: 'job:lacova' })
-      g.box(1.6, 0.9, 0.05, 3.9, 2.1, -d / 2 + 0.05, '#23272e')
-      g.box(1.4, 0.06, 0.06, 3.9, 2.3, -d / 2 + 0.08, '#f2efe6')
-      g.box(1, 0.05, 0.06, 3.8, 2.1, -d / 2 + 0.08, '#f2efe6')
-    }
-    void w
   }
   /** Pieza girada alrededor del mueble. */
-  private pieza(g: Geo, x: number, z: number, a: number) {
+  pieza(g: Geo, x: number, z: number, a: number) {
     const s = Math.sin(a),
       c = Math.cos(a)
     return (w: number, h: number, d: number, u: number, y: number, v: number, q: string, rx = 0) =>
       g.box(w, h, d, x + u * c + v * s, y, z - u * s + v * c, q, a, 0, rx)
   }
   /** Tragaperras: mueble, pantalla con tres sietes, bandeja, botones y luces. */
-  private tragaperras(g: Geo, x: number, z: number, a: number, c: string) {
+  tragaperras(g: Geo, x: number, z: number, a: number, c: string) {
     const b = this.pieza(g, x, z, a)
     g.layer = SMOOTH
     b(0.7, 0.82, 0.56, 0, 0.41, 0, '#22262c')
@@ -270,11 +287,14 @@ export class Room implements Level {
     }
     for (let i = 0; i < 5; i++) b(0.07, 0.03, 0.05, -0.2 + i * 0.1, 0.895, 0.33, ['#c22f2b', '#f4f6f6', '#f2b632', '#f4f6f6', '#2f7054'][i])
     b(0.4, 0.1, 0.06, 0, 0.3, 0.29, '#8d9296')
-    this.solid(x, z, a ? 0.3 : 0.38, a ? 0.38 : 0.3, 2)
+    {
+      const l = Math.abs(Math.sin(a)) > 0.5
+      this.solid(x, z, l ? 0.3 : 0.38, l ? 0.38 : 0.3, 2)
+    }
   }
   /** Mueble de recreativa con pantalla inclinada, palanca y botones. */
-  private recreativa(g: Geo, x: number, z: number, c: string, id: string) {
-    const b = this.pieza(g, x, z, -Math.PI / 2)
+  recreativa(g: Geo, x: number, z: number, c: string, id: string, a = -Math.PI / 2) {
+    const b = this.pieza(g, x, z, a)
     g.layer = SMOOTH
     b(0.68, 0.95, 0.7, 0, 0.475, 0, '#1b1e26')
     for (const s of [-1, 1]) {
@@ -304,7 +324,7 @@ export class Room implements Level {
     this.solid(x, z, 0.36, 0.38, 2)
   }
   /** Silla de madera con respaldo de travesaños; s = lado de la mesa. */
-  private chair(g: Geo, x: number, z: number, s: number, seat: string, wood: string) {
+  chair(g: Geo, x: number, z: number, s: number, seat: string, wood: string) {
     const w = L.wood + 1
     g.layer = SMOOTH
     g.box(0.42, 0.05, 0.42, x, 0.46, z, seat)
@@ -359,62 +379,8 @@ export class Room implements Level {
     this.npc('Antònia', 1.4, 0.6, Math.PI, 'idle', 51)
     this.spots.push({ x: -0.6, z: -0.2, r: 2, label: 'Comprar pan', id: 'order' })
   }
-  /** Carne, quesos y pescado sobre hielo, cada uno con su cartel. */
-  private mostrador(g: Geo) {
-    const y = 1.14,
-      z = -5.85
-    g.layer = SMOOTH
-    for (const x of [-4.1, 0, 4.1]) g.box(3.6, 0.05, 0.75, x, 1.11, z, x > 1 ? '#e6f1f4' : '#f7f8f7')
-    for (let i = 0; i < 6; i++) {
-      const x = -5.7 + i * 0.28
-      g.add(
-        new THREE.TorusGeometry(0.13, 0.035, 6, 12),
-        '#b9614e',
-        new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, y + 0.04, z + (i % 2) * 0.22 - 0.1),
-      )
-    }
-    for (let i = 0; i < 4; i++) {
-      const x = -3.8 + i * 0.34
-      g.ball(0.15, x, y + 0.1, z - 0.12, '#e3b48c', 1.1, 0.8, 1.2, 1)
-      g.ball(0.055, x - 0.06, y + 0.08, z + 0.08, '#d9a47a', 1, 1, 2, 0)
-    }
-    for (let i = 0; i < 10; i++) g.cyl(0.09, 0.09, 0.035, -3.8 + (i % 5) * 0.22, y + 0.02, z + 0.18 + (i > 4 ? 0.15 : 0), '#8b2f28', 12)
-    for (let i = 0; i < 4; i++) {
-      g.cyl(0.18, 0.18, 0.13, -1.5 + i * 0.42, y + 0.07, z - 0.1, ['#e9c96a', '#f0dfae', '#d9a441', '#f4ead0'][i], 18)
-      g.box(0.12, 0.01, 0.12, -1.5 + i * 0.42, y + 0.14, z - 0.1, '#fff')
-    }
-    for (let i = 0; i < 8; i++)
-      g.add(
-        new THREE.CapsuleGeometry(0.028, 0.34, 3, 7),
-        i % 3 ? '#7f3a33' : '#c9b3a4',
-        new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0.35 + i * 0.09, y + 0.03, z),
-      )
-    for (let i = 0; i < 5; i++)
-      g.box(0.2, 0.02, 0.28, 1.15 + (i % 3) * 0.24, y + 0.02 + (i > 2 ? 0.02 : 0), z + (i % 2) * 0.06, '#b8433f', i * 0.2)
-    for (let i = 0; i < 60; i++) g.box(0.07, 0.05, 0.07, 2.4 + rnd(i) * 3.4, y + 0.01, z - 0.33 + rnd(i + 70) * 0.66, '#f2fafc', rnd(i) * 3)
-    const pez = (x: number, k: number, l: number, c: string) => {
-      g.ball(0.5, x, y + 0.06, k, c, 0.16, 0.1, l, 1)
-      g.box(0.16, 0.02, 0.1, x, y + 0.06, k - l * 0.52, c)
-      g.ball(0.016, x - 0.05, y + 0.1, k + l * 0.38, '#16203a', 1, 1, 1, 0)
-    }
-    for (let i = 0; i < 4; i++) pez(2.6 + i * 0.24, z, 0.56, i % 2 ? '#a9b8bf' : '#8fa1aa')
-    for (let i = 0; i < 10; i++) pez(3.7 + (i % 5) * 0.13, z + (i > 4 ? 0.19 : -0.17), 0.26, '#5f86a5')
-    for (let i = 0; i < 12; i++)
-      g.add(
-        new THREE.TorusGeometry(0.055, 0.018, 5, 9, 4.4),
-        '#e58a66',
-        new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(4.55 + (i % 4) * 0.13, y + 0.05, z - 0.2 + Math.floor(i / 4) * 0.17),
-      )
-    for (let i = 0; i < 16; i++)
-      g.ball(0.05, 5.2 + (i % 4) * 0.12, y + 0.05, z - 0.22 + Math.floor(i / 4) * 0.14, '#2b3550', 1, 0.5, 1.5, 0, 0)
-    g.layer = 0
-    for (const [t, x, c] of [
-      ['Carnisseria', -4.1, '#8c2f28'],
-      ['Formatges', 0, '#b07d1f'],
-      ['Peixateria', 4.1, '#1f6f8f'],
-    ] as const)
-      cartel(this, t, x, 2.55, -this.d / 2 + 0.03, 2.6, 0.46, c)
-    // cesto junto a la caja: se va llenando
+  /** Cesto junto a la caja: se va llenando. */
+  cesto(x: number, y: number, z: number) {
     const b = new Geo()
     b.layer = METAL
     for (const s of [-1, 1]) {
@@ -427,7 +393,7 @@ export class Room implements Level {
     b.box(0.42, 0.025, 0.03, 0, 0.4, 0, '#23272e')
     const c = (this.items.cesto = new THREE.Group())
     c.add(new THREE.Mesh(b.build(), solid))
-    c.position.set(4.9, 0.95, 4.05)
+    c.position.set(x, y, z)
     this.scene.add(c)
   }
   /** Añade un producto al cesto que se ve en la caja. */
@@ -448,6 +414,8 @@ export class Room implements Level {
         galetes: ['#cf9a55', 0.11, 0.2],
         tomaquet: ['#c93a2c', 0.1, 0.1],
         pomes: ['#7fae42', 0.1, 0.1],
+        iogurts: ['#f4f1ea', 0.13, 0.09],
+        pizzafreda: ['#d9772f', 0.17, 0.04],
         aigua6: ['#9fcbe0', 0.13, 0.26],
         lluc: ['#9fb0b8', 0.08, 0.3],
         sardines: ['#5f86a5', 0.07, 0.22],
@@ -501,42 +469,6 @@ export class Room implements Level {
     this.solid(5.2, -2.4, 0.85, 0.45)
     this.spots.push({ x: 5.2, z: -1.4, r: 1.3, label: 'Mesa de candidaturas', id: 'alcaldia' })
   }
-  private shop(g: Geo) {
-    const C = ['#c1443a', '#f2efe6', '#e0a24a', '#6f9a4c', '#7ab8cf', '#d9772f']
-    for (const [i, x] of [-4, 0, 4].entries()) {
-      g.box(1.1, 1.5, 5.5, x, 0.75, -0.6, '#a9b0ae')
-      this.solid(x, -0.6, 0.6, 2.8, 1.7)
-      for (const y of [0.35, 0.8, 1.25])
-        for (const s of [-1, 1])
-          for (let k = 0; k < 13; k++)
-            g.box(0.24, 0.3, 0.3, x + s * 0.5, y, -3.1 + k * 0.41, C[Math.floor(rnd(k + y * 9 + i * 31 + s) * 6)])
-    }
-    g.box(12, 1.1, 0.9, 0, 0.55, -5.9, '#eef3f1')
-    g.layer = METAL
-    g.box(12, 0.03, 0.03, 0, 1.2, -5.46, '#c9ccce')
-    g.layer = 0
-    this.mostrador(g)
-    this.solid(0, -5.9, 6.2, 0.5, 2)
-    this.npc('Marisa', -2, -6.05, 0, 'idle', 21)
-    g.box(1.9, 0.95, 0.8, 4.4, 0.47, 4, '#2c7a4b')
-    this.solid(4.4, 4, 1, 0.45)
-    this.npc('Toni', 4.4, 3.1, 0, 'idle', 55)
-    for (const s of [-1, 1]) g.box(0.03, 0.6, 0.03, 4.4 + s * 0.7, 2.9, 4, '#8d9498')
-    cartel(this, 'Caixa', 4.4, 2.4, 4.02, 1.8, 0.5, '#f4b730', '#10204a')
-    cartel(this, 'Caixa', 4.4, 2.4, 3.98, 1.8, 0.5, '#f4b730', '#10204a', Math.PI)
-    this.npc('Clienta', -2, 0.4, 0.5, 'talk', 91)
-    this.spots.push(
-      { x: -4.2, z: -4.7, r: 1.6, label: 'Mostrador de carne', id: 'shop:carn' },
-      { x: 0, z: -4.7, r: 1.6, label: 'Quesos y fiambre', id: 'shop:formatge' },
-      { x: 4.2, z: -4.7, r: 1.6, label: 'Mostrador de pescado', id: 'shop:peix' },
-      { x: -2, z: -1, r: 1.2, label: 'Pan y despensa', id: 'shop:rebost' },
-      { x: 2, z: -1, r: 1.2, label: 'Fruta y bebidas', id: 'shop:fruita' },
-      { x: 4.4, z: 4.1, r: 2.4, label: 'Pagar en caja', id: 'checkout' },
-      { x: -5.8, z: 4.4, r: 1.3, label: 'Repartir pedidos', id: 'job:bonarea' },
-    )
-    g.box(1.2, 0.9, 0.8, -6, 0.45, 4.4, '#c9a66b')
-    this.solid(-6, 4.4, 0.6, 0.4)
-  }
   ground() {
     return 0
   }
@@ -559,13 +491,26 @@ export class Room implements Level {
       Z = Math.max(-b, Math.min(b, z))
     return { x: X, z: Z, hit: hit || X !== x || Z !== z }
   }
+  /** Un tabique o un mueble alto ocupa ese punto. */
+  tapa(x: number, y: number, z: number) {
+    return this.solids.some(s => s.top > 1.5 && y < s.top + 0.3 && !!pushOut(s.r, x, z, 0.12))
+  }
   update(dt: number) {
     for (const g of this.guests) g.a.update(dt)
   }
   dispose() {
     for (const g of this.guests) g.a.dispose()
     this.scene.traverse(o => {
-      if (o instanceof THREE.Mesh) o.geometry.dispose()
+      if (!(o instanceof THREE.Mesh)) return
+      o.geometry.dispose()
+      if (o.userData.propio) {
+        o.material.map?.dispose()
+        o.material.dispose()
+      }
     })
+    if (this.luz) {
+      penumbra(this.sol)
+      this.luz.shadow.dispose()
+    }
   }
 }

@@ -41,6 +41,7 @@
 | `src/juegos/partido.ts` | Partido automático de 22: reglas puras y cuotas de la porra |
 | `src/places/futbol.ts`, `src/systems/futbol.ts` | Campo, gradas, pantalla gigante; asiento, porra y segunda pantalla |
 | `src/places/banistas.ts` | Bañistas de la piscina, solo en horario de apertura |
+| `src/places/plantas.ts` | Interiores hechos con los croquis del autor: La Cova, Jackpot, bonÀrea y Cal Misto |
 | `src/places/datos/`, `src/places/salas.ts` | Valores editables e interiores añadidos |
 | `src/audio/`, `src/ui/` | Sonido generado por código y radio; interfaz |
 

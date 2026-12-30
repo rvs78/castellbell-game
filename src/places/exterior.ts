@@ -12,6 +12,7 @@ import { buildPiscina } from './piscina'
 
 /** Locales con fachada propia, modelada según las fotografías. */
 const PROPIOS = new Set([
+  'calmisto',
   'lacova',
   'jackpot',
   'refugi',

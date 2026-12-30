@@ -1874,6 +1874,39 @@
    "dependeDe": [],
    "flujo": "agentes/flujos/rendimiento.md",
    "nota": "Ya cumplían: física con pasos acotados, selección con mallas explícitas, modelos comprimidos con meshopt y texturas WebP, mallas unidas y matrices fijas en lo inmóvil. Pendiente de valorar: texturas KTX2."
+  },
+  {
+   "id": "IMG-13",
+   "titulo": "Interiores de La Cova, Jackpot, bonÀrea y Cal Misto según los croquis",
+   "estado": "hecha",
+   "zona": "contenido",
+   "prioridad": "alta",
+   "que": "Reconstruir los cuatro interiores con las plantas dibujadas por el autor y añadir el Estanc Cal Misto en el Carrer de la Bauma. Techo, tabiques que frenan la cámara, sombras interiores en calidad media y alta, y una llamada de dibujo por material.",
+   "aceptacion": [
+    "Se llega andando a cada punto de uso",
+    "La cámara no entra en los tabiques",
+    "Menos de 60 llamadas y 110.000 triángulos por sala",
+    "Al salir se liberan mallas, sombra y carteles"
+   ],
+   "archivos": [
+    "src/places/plantas.ts",
+    "src/places/interior.ts",
+    "src/places/salas.ts",
+    "src/places/calles/bauma-estanc.ts",
+    "src/systems/despiste.ts"
+   ],
+   "pruebas": [
+    "interiors",
+    "compras",
+    "despiste",
+    "horarios",
+    "bares",
+    "tragaperras",
+    "hambre"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/arquitectura.md",
+   "nota": "Por confirmar con el autor: el nombre exacto (Cal Misto o Cal Mixto), la puerta del estanco (Bauma, 33, según un directorio público) y su fachada, el cuadrado sin rótulo del croquis del Jackpot (se ha leído como mesa) y el recinto de cristal tras el mostrador del estanco. bonÀrea ya no vende pescado porque el croquis no tiene ese mostrador."
   }
  ]
 }

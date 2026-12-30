@@ -70,8 +70,8 @@ export default async (p, foto) => {
   ok('el cesto está a la vista', await p.isVisible('#bCesta'))
   await D(() => {
     game.state.d.wanted = game.state.d.heat = 0
-    game.x = -2
-    game.z = -1
+    game.x = -0.3
+    game.z = -2.9
   })
   await boton('Pan y despensa')
   await w(300)
@@ -97,22 +97,22 @@ export default async (p, foto) => {
   )
   // la caja responde también desde el lado de los pasillos
   await D(() => {
-    game.x = 2.7
-    game.z = 3.4
+    game.x = -0.2
+    game.z = 3.3
   })
   await w(500)
   ok('caja desde los pasillos', (await D(() => label())) === 'Pagar en caja')
   // salir sin pagar
   await D(() => {
-    game.x = 2
-    game.z = -1
+    game.x = -2.7
+    game.z = -0.2
   })
   await boton('Fruta y bebidas')
   await w(300)
   await opcion('Manzanas')
   await opcion('Seguir mirando')
   await D(() => {
-    game.x = 0
+    game.x = game.room.start.x
     game.z = game.room.d / 2 - 0.8
   })
   await boton('Salir a la calle')
