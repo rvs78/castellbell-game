@@ -179,6 +179,16 @@ export class Limits {
   private at: THREE.Matrix4[] = []
   private pts: number[] = []
   private fence: THREE.InstancedMesh
+  private lotes: { m: THREE.InstancedMesh; posiciones: THREE.Matrix4[] }[] = []
+  /** Solo se envían a la GPU las instancias cercanas, igual que los paneles de la valla. */
+  private lote(g: THREE.BufferGeometry, material: THREE.Material, posiciones: THREE.Matrix4[]) {
+    if (!posiciones.length) return
+    const m = new THREE.InstancedMesh(g, material, posiciones.length)
+    m.frustumCulled = false
+    m.count = 0
+    this.lotes.push({ m, posiciones })
+    this.group.add(m)
+  }
   private x = 1e9
   private z = 1e9
   constructor(private map: WorldMap) {
@@ -233,10 +243,7 @@ export class Limits {
       const g = new Geo()
       g.ball(0.3, 0, 0, 0, '#e8632b')
       g.cyl(0.05, 0.05, 0.16, 0, 0.32, 0, '#f3efe6', 8)
-      const m = new THREE.InstancedMesh(g.build(), solid, boyas.length)
-      boyas.forEach((q, i) => m.setMatrixAt(i, q))
-      m.computeBoundingSphere()
-      this.group.add(m)
+      this.lote(g.build(), solid, boyas)
     }
     const c = document.createElement('canvas')
     c.width = 256
@@ -277,7 +284,7 @@ export class Limits {
     this.fence.count = 0
     this.group.add(this.fence)
     // cortes de calle
-    const b = new Geo(),
+    const luces: THREE.Matrix4[] = [],
       done: number[][] = [],
       sg: THREE.Matrix4[] = []
     const s = document.createElement('canvas')
@@ -326,7 +333,7 @@ export class Limits {
           g.layer = 0
           g.box(1.48, 0.3, 0.5, X, Y + 0.15, Z, cl, a)
           g.box(1.48, 0.55, 0.24, X, Y + 0.55, Z, cl, a)
-          if (j % 2) b.ball(0.09, X, Y + 0.95, Z, '#ffffff', 1, 1, 1, 0, 0)
+          if (j % 2) luces.push(new THREE.Matrix4().makeTranslation(X, Y + 0.95, Z))
         }
         map.addSolid({ r: boxRing(x, z, hw, 0.4, a), bottom: y - 4, top: y + 1.6 })
         const X = x - dx * 0.7,
@@ -343,10 +350,8 @@ export class Limits {
         this.group.add(m)
       }
     }
-    if (b.n) this.group.add(new THREE.Mesh(b.build(), this.lamp))
-    const carteles = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.7, 0.85), sm, sg.length)
-    sg.forEach((m, i) => carteles.setMatrixAt(i, m))
-    this.group.add(carteles)
+    this.lote(new THREE.IcosahedronGeometry(0.09, 0), this.lamp, luces)
+    this.lote(new THREE.PlaneGeometry(1.7, 0.85), sm, sg)
   }
   private cortes: number[][] = []
   private obras: THREE.Mesh[] = []
@@ -368,6 +373,15 @@ export class Limits {
     this.x = x
     this.z = z
     this.obras.forEach((m, i) => (m.visible = Math.hypot(this.cortes[i][0] - x, this.cortes[i][1] - z) < 300))
+    for (const { m, posiciones } of this.lotes) {
+      m.count = 0
+      for (const p of posiciones) {
+        const e = p.elements
+        if ((e[12] - x) ** 2 + (e[14] - z) ** 2 < 300 ** 2) m.setMatrixAt(m.count++, p)
+      }
+      m.visible = m.count > 0
+      if (m.visible) m.instanceMatrix.needsUpdate = true
+    }
     let n = 0
     const near: number[][] = []
     for (let i = 0; i < this.at.length; i++) {

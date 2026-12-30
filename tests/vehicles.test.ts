@@ -31,6 +31,38 @@ const cien = (id: string) => {
 }
 
 describe('vehículos', () => {
+  it('las ruedas recorren la distancia real aunque la física subdivida el fotograma', () => {
+    const v = new Vehicle(modelo('cupra'), '#fff')
+    v.activate(true)
+    v.v = 50
+    v.step(0.05, { gas: 0, steer: 0, brake: false }, llano, [])
+    v.place(llano, 1)
+    for (const rueda of v.wheels) expect(rueda.rotation.x * v.m.wheel).toBeCloseTo(v.z, 6)
+  })
+  it('solo desliza la zaga al frenar en curva y recupera el agarre al soltar', () => {
+    const v = new Vehicle(modelo('ibiza'), '#fff')
+    v.v = 24
+    const curva = { gas: 0, steer: 1, brake: false }
+    v.step(0.25, curva, llano, [])
+    expect(v.deriva).toBe(0)
+    v.step(0.25, { ...curva, brake: true }, llano, [])
+    expect(v.deriva).toBeGreaterThan(0.06)
+    expect(v.deriva).toBeLessThanOrEqual(0.15)
+    v.step(0.8, curva, llano, [])
+    expect(v.deriva).toBeCloseTo(0, 3)
+    v.set(0, 0, 0, llano)
+    expect(v.deriva).toBe(0)
+  })
+  it('no inicia un derrape en marcha atrás, en una moto ni con las ruedas en el aire', () => {
+    for (const [id, velocidad, altura] of [['ibiza', -12, 0], ['vespa', 18, 0], ['ibiza', 20, 2]] as const) {
+      const v = new Vehicle(modelo(id), '#fff')
+      v.v = velocidad
+      v.y = altura
+      v.vy = -altura
+      v.step(0.1, { gas: 0, steer: 1, brake: true }, llano, [])
+      expect(v.deriva).toBe(0)
+    }
+  })
   it('mantiene la aceleración con fotogramas de 50 ms y sujeta el coche en pendiente', () => {
     const v = new Vehicle(modelo('kadett'), '#fff')
     for (let i = 0; i < 40; i++) v.step(0.05, { gas: 1, steer: 0, brake: false }, llano, [])

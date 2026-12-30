@@ -63,6 +63,8 @@ export default async (p, foto) => {
         game.x = q.x
         game.z = q.z
         game.y = y
+        // Al saltar de barrio hay que actualizar lo visible antes de congelar la simulación.
+        game.half()
         game.step = () => {}
         const a = t === 'cable' ? [T[2] / e, T[3] / e] : [dx / l, dz / l]
         game.camera = () => {

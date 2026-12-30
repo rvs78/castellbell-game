@@ -360,6 +360,8 @@ export class Vehicle {
   vy = 0
   steer = 0
   slip = 0
+  /** Ángulo entre la trayectoria y el morro al frenar en curva, en radianes. */
+  deriva = 0
   health = 100
   fuel = 60
   lastHit = 0
@@ -412,6 +414,7 @@ export class Vehicle {
   /** Separa las ruedas para animarlas solo cuando alguien conduce. */
   activate(on: boolean) {
     this.driven = on
+    this.deriva = this.slip = 0
     if (this.m.two) {
       this.articula(on)
       this.refresca()
@@ -688,6 +691,7 @@ export class Vehicle {
     this.yaw = yaw
     this.y = map.ground(x, z, y)
     this.v = 0
+    this.deriva = this.slip = 0
     this.place(map, 1)
   }
   get dir() {
@@ -731,6 +735,10 @@ export class Vehicle {
       Math.min(2.1 / (1 + sp * 0.045), (m.agarre * 1.12) / Math.max(1, sp)) *
       dt
     this.slip = sp > 9 ? Math.abs(this.steer) * (c.brake ? 1 : 0.35) : 0
+    // Al frenar, el morro gira más que la trayectoria. Conservamos la velocidad y recuperamos el agarre de forma progresiva.
+    const objetivo = !two && !off && this.frena && this.v > 9 && !this.vy ? 0.15 * this.steer * THREE.MathUtils.smoothstep(sp, 9, 17) : 0
+    this.deriva += (objetivo - this.deriva) * Math.min(1, dt * 9)
+    if (sp < 3 || Math.abs(this.deriva) < 0.0001) this.deriva = 0
     if (c.gas && m.energia !== 'piernas')
       this.fuel = Math.max(0, this.fuel - dt * (m.energia === 'bateria' ? 0.07 : two ? 0.035 : 0.06) * Math.abs(c.gas))
     if (two) {
@@ -739,8 +747,9 @@ export class Vehicle {
       this.roll = this.lado - (sp < 0.35 ? 0.07 : 0)
     }
     this.yaw += this.giro * dt
-    let nx = this.x + (Math.sin(this.yaw) * this.v + this.ex) * dt,
-      nz = this.z + (Math.cos(this.yaw) * this.v + this.ez) * dt,
+    const rumbo = this.yaw + this.deriva
+    let nx = this.x + (Math.sin(rumbo) * this.v + this.ex) * dt,
+      nz = this.z + (Math.cos(rumbo) * this.v + this.ez) * dt,
       hit = 0
     if (this.ex || this.ez || this.giro) {
       frena(this, dt)
@@ -755,7 +764,7 @@ export class Vehicle {
         const ax = q.x - px,
           az = q.z - pz,
           l = Math.hypot(ax, az) || 1,
-          im = Math.abs((Math.sin(this.yaw) * ax + Math.cos(this.yaw) * az) / l) * sp
+          im = Math.abs((Math.sin(rumbo) * ax + Math.cos(rumbo) * az) / l) * sp
         nx += ax
         nz += az
         if (im > hit) {
@@ -849,7 +858,7 @@ export class Vehicle {
     }
     if (this.driven)
       this.wheels.forEach((w, i) => {
-        w.rotation.x += (this.v * 0.016) / this.m.wheel
+        w.rotation.x += (this.v * dt) / this.m.wheel
         w.rotation.y = i < 2 ? -this.steer * 0.5 : 0
       })
   }

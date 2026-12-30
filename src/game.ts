@@ -49,6 +49,7 @@ import { almacen } from './systems/partida'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
 import { Fireworks, Polvo } from './world/fireworks'
 import { Particulas } from './world/particulas'
+import { Derrape } from './world/derrape'
 import { aterriza } from './systems/heridas'
 
 type Mode = 'home' | 'walk' | 'sit' | 'drive' | 'busy'
@@ -134,6 +135,7 @@ export class Game {
   mapGroup = new THREE.Group()
   private town!: THREE.Object3D
   private roads!: THREE.Object3D
+  private derrape!: Derrape
   private dancers: Figure[] = []
   limits!: Limits
   tapados!: Tapados
@@ -207,6 +209,7 @@ export class Game {
     this.fire = new Fireworks(this.scene)
     this.chispa = new Fireworks(this.scene, 0.11)
     this.particulas = new Particulas(this.scene)
+    this.derrape = new Derrape(this.scene, roads)
     this.azud = new Azud(m, m.fino!)
     this.mapGroup.add(this.terrain.group, town, roads, agua.rio, agua.piscinas, this.ext.group, this.azud.group)
     this.mapGroup.add(this.volumen.aleros)
@@ -258,6 +261,7 @@ export class Game {
     return 1
   }
   setQuality(q: number) {
+    if (q !== 0 && q !== 1 && q !== 2) q = 1
     if (q !== this.quality) this.compila = 2
     this.quality = q
     this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q]))
@@ -623,6 +627,7 @@ export class Game {
       this.life.update(paused ? 0 : dt, this.x, this.z, this.y, this.extras, this.quality, this.state.d.hour, this.mode === 'busy')
       this.fire.update(dt)
       this.chispa.update(dt)
+      this.derrape.update(paused ? 0 : dt, this.mode === 'drive' ? this.car : null, this.quality, this.particulas)
       this.particulas.update(paused ? 0 : dt)
       this.azud.update(this, paused ? 0 : dt)
       for (const a of this.dancers) a.update(dt)
