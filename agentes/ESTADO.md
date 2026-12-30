@@ -65,6 +65,7 @@ El mapa (`public/map/*`) solo lo cambia una persona a la vez, y obliga a repetir
 ## Preguntas sin respuesta
 
 - Foto de la fachada del estanco Cal Misto (`IMG-13`).
+- El Caliu (`FAC-12`): por qué puerta se entra y cómo es, y cómo ha quedado la fachada después de 2018. Sirve una foto propia.
 - Bauma (`FAC-11`): horario de la iglesia, cómo es el presbiterio y de qué local son las mesas de la plaza.
 - Si el instituto se rotula «Institut Bages Sud», su nombre oficial.
 - Fluidez en su móvil en calidad media y alta, y si la carrera le parece suficiente.
@@ -87,6 +88,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 30/12/2026 | FAC-12 | El Caliu y su explanada: tres cuerpos con cota y cubiertas medidas, puerta al noroeste, porche, terraza y cuatro coches. Falta que el autor confirme la puerta real y el aspecto posterior a 2018 |
 | 30/12/2026 | JUE-22 | Botón para golpear, vecinos que responden o huyen, agente a pie, insultos suaves grabados y policía al invadir el campo durante el partido |
 | 30/12/2026 | JUE-21 | Árboles, barandas y muros bajos sólidos; coche con barra de estado, humo, fuego y explosión; atropellos con caída más real y cifras nuevas de la policía. Sigue el resto de la petición: `JUE-22`, `IMG-14`, `JUE-23` y `JUE-24` |
 | 30/12/2026 | FAC-11 | Plaza de la Bauma e interior de la iglesia |

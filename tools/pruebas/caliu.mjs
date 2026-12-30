@@ -39,6 +39,48 @@ export default async (p, foto) => {
   )
   ok('la puerta da a la explanada y está a ras de suelo', b.norte && b.puerta && Math.abs(b.cota) < 0.25, b.cota)
 
+  // ninguna pieza suelta: todo queda sobre la planta con sus aleros o, por debajo de 3,4 m, sobre la explanada
+  const fuera = await D(() => {
+    const m = game.map,
+      casas = [1574, 1575, 1576].map(i => m.buildings[i].r),
+      Y = m.buildings[1576].y,
+      F = [
+        222, 878, 223.3, 877.2, 228.9, 873.6, 243, 869.2, 253, 865.8, 256.5, 867.5, 261, 874, 268.5, 878.5, 278, 883.5, 276, 887, 270.8,
+        891.8, 264.9, 895.7, 256.4, 900.2, 252, 897.5, 249, 896.5, 243, 895, 238, 891.5, 233, 889.5, 228, 886.5, 222, 882,
+      ],
+      // metros hasta el polígono; 0 si está dentro
+      lejos = (r, x, z) => {
+        let dentro = false,
+          b = 1e9
+        for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+          const [a, c, d, e] = [r[j], r[j + 1], r[i], r[i + 1]],
+            k = Math.min(1, Math.max(0, ((x - a) * (d - a) + (z - c) * (e - c)) / ((d - a) ** 2 + (e - c) ** 2)))
+          b = Math.min(b, Math.hypot(x - a - (d - a) * k, z - c - (e - c) * k))
+          if (c > z !== e > z && x < ((a - d) * (z - e)) / (c - e) + d) dentro = !dentro
+        }
+        return dentro ? 0 : b
+      },
+      ALERO = 0.4
+    let n = 0,
+      peor = 0
+    game.ext.borras.group.updateMatrixWorld(true)
+    game.ext.borras.group.traverse(o => {
+      if (o.name !== 'borras') return
+      const p = o.geometry.attributes.position
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i),
+          z = p.getZ(i),
+          y = p.getY(i)
+        if (Math.hypot(x - 268, z - 898) > 45) continue
+        n++
+        const casa = Math.min(...casas.map(r => lejos(r, x, z))) - ALERO
+        peor = Math.max(peor, y > Y + 3.4 ? casa : Math.min(casa, lejos(F, x, z)))
+      }
+    })
+    return { n, peor }
+  })
+  ok('ninguna pieza sale más de 1 m de la planta', fuera.n > 5000 && fuera.peor < 1, JSON.stringify(fuera))
+
   // de la carretera a la puerta por el suelo real: se busca paso libre con el cuerpo de una persona
   const r = await D(() => {
     const m = game.map,
@@ -135,6 +177,10 @@ export default async (p, foto) => {
   ok('menos de 220 llamadas y 500 mil triángulos', v.t[0] <= 220 && v.t[1] <= 500, v.t.join())
   await foto('caliu-explanada')
 
+  // por detrás, donde se ve entera la cubierta del nordeste
+  await D(() => tp(297, 902, Math.atan2(283 - 297, 900 - 902)))
+  await p.waitForTimeout(2200)
+  await foto('caliu-detras')
   await D(() => {
     game.state.d.hour = 22
     mira(3, 15)

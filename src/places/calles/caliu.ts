@@ -87,11 +87,22 @@ function faldon(g: Geo, a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d:
       .clone()
       .sub(a)
       .addScaledVector(e, -pico * w)
-  for (let i = 0; i <= n; i++) {
-    const t = i / n,
+  // la cima puede caer fuera del alero: entonces hay hiladas que nacen en un costado y no en el borde
+  const t0 = tri ? Math.min(0, pico) : 0,
+    t1 = tri ? Math.max(1, pico) : 1,
+    m = Math.round((t1 - t0) * n),
+    // altura, de 0 a 1, del costado que va del extremo `x` del alero a la cima
+    costado = (t: number, x: number) => (t - x) / (pico - x)
+  for (let i = 0; i <= m; i++) {
+    const t = t0 + ((t1 - t0) * i) / m,
       p = a.clone().lerp(b, t),
-      q = tri ? p.clone().addScaledVector(alto, Math.min(t / pico, (1 - t) / (1 - pico))) : d.clone().lerp(c, t),
-      s = q.clone().sub(p),
+      q = tri ? p.clone() : d.clone().lerp(c, t)
+    if (tri) {
+      q.addScaledVector(alto, t < pico ? costado(t, 0) : t > pico ? costado(t, 1) : 1)
+      if (t > 1) p.addScaledVector(alto, costado(t, 1))
+      if (t < 0) p.addScaledVector(alto, costado(t, 0))
+    }
+    const s = q.clone().sub(p),
       l = s.length()
     if (l < 0.3) continue
     s.normalize()
@@ -105,9 +116,17 @@ function faldon(g: Geo, a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d:
   }
 }
 /** Pavimento ceñido a los triángulos del relieve: cada pieza queda siempre a la misma altura sobre el suelo. */
-function manto(map: WorldMap, g: Geo, punto: ReturnType<typeof utiles>['punto'], R: number[], up: number, color: string, lay: number) {
+function manto(
+  map: WorldMap,
+  g: Geo,
+  punto: ReturnType<typeof utiles>['punto'],
+  R: number[],
+  up: number,
+  color: string | ((x: number, z: number) => THREE.Color),
+  lay: number,
+) {
   const P = Array.from({ length: R.length / 2 }, (_, i) => new THREE.Vector2(R[i * 2], R[i * 2 + 1])),
-    c = new THREE.Color(color),
+    liso = new THREE.Color(typeof color === 'string' ? color : 0),
     S = map.s,
     lado = (a: THREE.Vector2, b: THREE.Vector2, p: THREE.Vector2) => (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
   for (const t of THREE.ShapeUtils.triangulateShape(P, [])) {
@@ -137,7 +156,7 @@ function manto(map: WorldMap, g: Geo, punto: ReturnType<typeof utiles>['punto'],
             Q = s
           }
           if (Q.length < 3) continue
-          const v = Q.map(p => punto(g, p.x, map.terrain(p.x, p.y) + up, p.y, c, lay)),
+          const v = Q.map(p => punto(g, p.x, map.terrain(p.x, p.y) + up, p.y, typeof color === 'string' ? liso : color(p.x, p.y), lay)),
             derecho = THREE.ShapeUtils.area(Q) < 0
           for (let k = 2; k < v.length; k++) g.idx.push(v[0], v[derecho ? k - 1 : k], v[derecho ? k : k - 1])
         }
@@ -332,7 +351,13 @@ export function caliu(o: Obra) {
 
   // ---- cuerpo del suroeste y hastial ----
   f4.win(-f4.w / 2 + 1.05, 0.95, 0.7, 1.1, { c: '#4b443c' })
-  for (const u of [-5.7, -1.8, 0.8]) hastial.win(u, 2, 0.6, 0.55, { c: '#4b443c' })
+  // la tercera, más alta: ahí el talud ya llega a la segunda
+  for (const [u, y] of [
+    [-5.7, 2],
+    [-1.8, 2],
+    [0.8, 2.35],
+  ])
+    hastial.win(u, y, 0.6, 0.55, { c: '#4b443c' })
   /** Tubo metálico con caperuza; `y0` e `y1`, sobre la planta baja. */
   const salida = (x: number, z: number, r: number, y0: number, y1: number) => {
     tubo(g, p3(x, z, y0), p3(x, z, y1), r, '#a9b0b4', METAL, 12)
@@ -454,7 +479,21 @@ export function caliu(o: Obra) {
   }
 
   // ---- suelo: explanada clara sin plazas pintadas, paño oscuro y terraza blanca ----
-  manto(map, g, punto, CALIU.suelo, 0.05, '#c9c0ae', L.gravel + 1)
+  // hacia el talud del sur se funde con la tierra, sin borde recto
+  const sur = CALIU.suelo.slice(24),
+    claro = new THREE.Color('#c9c0ae'),
+    tierra = new THREE.Color('#a08c70'),
+    alSur = (x: number, z: number) => {
+      let b = 1e9
+      for (let i = 0; i + 3 < sur.length; i += 2) {
+        const dx = sur[i + 2] - sur[i],
+          dz = sur[i + 3] - sur[i + 1],
+          k = Math.min(1, Math.max(0, ((x - sur[i]) * dx + (z - sur[i + 1]) * dz) / (dx * dx + dz * dz)))
+        b = Math.min(b, Math.hypot(x - sur[i] - dx * k, z - sur[i + 1] - dz * k))
+      }
+      return b
+    }
+  manto(map, g, punto, CALIU.suelo, 0.05, (x, z) => tierra.clone().lerp(claro, Math.min(1, alSur(x, z) / 3.5)), L.gravel + 1)
   manto(map, g, punto, [262.4, 877.3, 268.2, 879.4, 267.4, 885.9, 261.6, 883.4], 0.09, '#a39c90', L.asphalt + 1)
   manto(map, g, punto, [268.6, 879, 277.6, 883.6, 275.8, 886.9, 267.8, 886.4], 0.09, '#ece8de', L.losa + 1)
 
