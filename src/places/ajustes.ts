@@ -383,6 +383,8 @@ export function ajustar(m: WorldMap) {
   put('estanc', 29, 0.55)
   put('peixos', 27, 1.58)
   // la tienda del final: esquina de la calle siguiente al callejón
+  // la fachada de la Bauma da a la plaza, con el río del lado de la torre
+  put('bauma', 1786, 0, [0.693, -0.721])
   put('queviures', 774, -frente(m, 774, [-0.18, 0.98]).w * 0.2, [-0.18, 0.98])
   const s = m.places.find(o => o.id === 'cap')!
   s.y = m.terrain(s.x + s.nx * 1.5, s.z + s.nz * 1.5)

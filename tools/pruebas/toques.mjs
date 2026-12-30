@@ -18,8 +18,9 @@ export default async (p, shot) => {
       await T('touchEnd', [])
     }
   // coche ajeno: un toque para bajar no puede volver a robarlo
+  await D(() => at('lacova', 6))
+  await w(900) // los coches de la fila aparecen al acercarse
   await D(() => {
-    at('lacova', 6)
     const lejos = v => Math.hypot(v.x - game.x, v.z - game.z),
       v = game.life.parked.filter(v => !v.owned && !v.m.two).sort((a, b) => lejos(a) - lejos(b))[0],
       [s, c] = v.dir

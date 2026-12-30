@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 // @ts-expect-error ídem
 import { gunzipSync } from 'node:zlib'
+import { plazas } from '../src/places/aparcamiento'
 import { FIJOS } from '../src/places/suelo'
 import { describe, expect, it } from 'vitest'
 import { WorldMap } from '../src/world/map'
@@ -47,7 +48,7 @@ describe('mapa', () => {
     m.terme = []
   })
   // En la realidad la piscina queda dentro de su recinto y el castillo en lo alto del cerro, lejos de las vías cartografiadas.
-  const FAR: Record<string, number> = { padel: 40, futbol: 40, casa: 25, helipuerto: 65, piscina: 60, castell: 30 }
+  const FAR: Record<string, number> = { bauma: 25, padel: 40, futbol: 40, casa: 25, helipuerto: 65, piscina: 60, castell: 30 }
   it('todos los lugares están a menos de 15 m de una calle, salvo los que no lo están en la realidad', () =>
     expect(m.places.filter(p => street(door(p).x, door(p).z) >= (FAR[p.id] ?? 15)).map(p => p.id)).toEqual([]))
   it('se llega andando desde La Cova hasta la puerta de cada lugar', () => {
@@ -164,6 +165,25 @@ describe('mapa', () => {
     expect(Math.hypot(p.x + 51, p.z + 313.7)).toBeLessThan(9)
     expect(m.terrain(-51, -313.7)).toBeCloseTo(m.terrain(-67.5, -319.7), 1)
     expect(m.blocked(p.x + p.nx, p.z + p.nz, 0.35, m.terrain(p.x + p.nx, p.z + p.nz))).toBe(false)
+  })
+  it('hay coches aparcados en sus calles, sin tapar puertas ni invadir el carril', () => {
+    const P = plazas(m, []),
+      n: Record<string, number> = {}
+    for (const q of P) {
+      const r = m.nearestRoad(q.x, q.z)
+      n[r.n!] = (n[r.n!] ?? 0) + 1
+      // el flanco del coche deja libres los 1,7 m por donde circula el tráfico, más medio coche
+      expect(r.d).toBeGreaterThan(1.7 + 0.9)
+      for (const p of m.places) if (!p.open) expect(Math.hypot(q.x - p.x - p.nx * 1.5, q.z - p.z - p.nz * 1.5)).toBeGreaterThan(2)
+    }
+    expect(n['Carrer de Joaquim Borràs']).toBeGreaterThan(80)
+    expect(n['Avinguda de Catalunya']).toBeGreaterThan(20)
+  })
+  it('la fachada de la iglesia de la Bauma mira a la plaza y se llega a pie', () => {
+    const p = m.place('bauma'),
+      d = door(p)
+    expect(p.nx * 0.693 + p.nz * -0.721).toBeGreaterThan(0.95)
+    expect(m.blocked(d.x, d.z, 0.35, m.terrain(d.x, d.z))).toBe(false)
   })
   it('el río siempre desciende', () => {
     const l = m.raw.water.lev

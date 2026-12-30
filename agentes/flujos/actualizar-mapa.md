@@ -72,7 +72,7 @@ Contraste de la entrega MAP-05 con fuentes libres: ortofoto y LiDAR del ICGC, Ca
 | Pista cubierta | −18, −314 | LiDAR (8 m), ortofoto | Faltaba |
 | Dos pistas de pádel y tenis | −51, −314 | Ortofoto | El pádel estaba 70 m al sur |
 | Módulos escolares y patio | −520, −310 | LiDAR (3 m), ortofoto | Faltaban |
-| Laterales de la Bauma | 388, 725 | Commons (CC BY-SA 4.0) tiene ocho fotos | Sin contrastar: identificado con la dirección del repositorio, Wikimedia responde 429 (demasiadas peticiones). No insistas; hacen falta fotos del autor |
+| Laterales de la Bauma | 388, 725 | Fotos del autor, 30/12/2026 | Resuelto en FAC-09 |
 
 Los edificios ausentes se buscan restando las huellas del mapa al modelo de alturas de `alturas.py`; los puentes y el arbolado denso dan falsos positivos.
 
@@ -126,3 +126,23 @@ Manda lo que ha dicho el autor; las medidas salen de fuentes libres.
 | Instituto | −498, −281 | Autor («IES Castellbell») | La web del centro lo llama «Institut Bages Sud». El rótulo dice «Institut · Castellbell i el Vilar» hasta que el autor elija |
 
 La posición de las fotos de Mapillary se desvía entre 10 y 25 m en este tramo: empareja por forma y anchura, no por coordenada.
+
+## VEH-01 · 30/12/2026
+
+| Elemento | Fuente | Estado |
+|---|---|---|
+| Fila de la acera sur de Joaquim Borràs | Fotos libres de 2019 (Mapillary) | Aplicado; huecos y modelos, inventados |
+| Avinguda de Catalunya, acera sur y tramo de Grau | Las mismas | Aplicado en línea; en la realidad parte es en batería |
+| Camí del Puig, lado oeste | Las mismas | Aplicado |
+| Paseo de Borràs (x de -560 a -110) | Las mismas | No hay coches aparcados: se deja vacío |
+
+## FAC-09 · 30/12/2026
+
+| Elemento | Fuente | Estado |
+|---|---|---|
+| Planta y altura (16 m) | Huella del mapa y LiDAR | Aplicado |
+| Fachada hacia la plaza, torre al río, contrafuertes a la calle | Fotos del autor | Aplicado; antes la fachada estaba en la cabecera |
+| Torre, rosetón, espadaña, portada, gabletes y pináculos | Fotos del autor | Aplicado |
+| Cabecera y parte trasera | Sin foto | Aproximado |
+
+Una de las seis fotos parece una captura de Street View. No se ha usado: lo aplicado se ve en las demás.

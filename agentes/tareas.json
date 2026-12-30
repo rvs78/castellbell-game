@@ -1549,6 +1549,59 @@
    ],
    "flujo": "agentes/flujos/actualizar-mapa.md",
    "nota": "Falta que el autor confirme el edificio de la tienda del final y el nombre del instituto."
+  },
+  {
+   "id": "VEH-01",
+   "titulo": "Coches aparcados en fila en sus calles",
+   "estado": "hecha",
+   "zona": "trafico",
+   "prioridad": "alta",
+   "que": "Filas de coches donde las fotos libres de 2019 las muestran: acera sur de Joaquim Borràs, Avinguda de Catalunya y Camí del Puig. De lejos son formas sencillas; de cerca, vehículos de verdad.",
+   "aceptacion": [
+    "Ninguno tapa la puerta de un comercio, un paso ni una terraza",
+    "El carril queda libre: rutinas sin atascos",
+    "Calidad media por debajo de 220 llamadas y 500.000 triángulos"
+   ],
+   "archivos": [
+    "src/places/aparcamiento.ts",
+    "src/vehicles/lejanos.ts",
+    "src/world/life.ts"
+   ],
+   "pruebas": [
+    "rutinas",
+    "trafico",
+    "atropello",
+    "toques",
+    "rendimiento"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/actualizar-mapa.md",
+   "nota": "En la Avinguda el aparcamiento real es en batería en parte de la acera sur; aquí va en línea. En la Bauma se ven coches junto a la iglesia en las fotos del autor y aún no tienen fila. De paso, la ambulancia ya no pasa de largo cuando la ruta acaba lejos del herido."
+  },
+  {
+   "id": "FAC-09",
+   "titulo": "Iglesia de la Bauma según las fotos del autor",
+   "estado": "hecha",
+   "zona": "fachadas",
+   "prioridad": "alta",
+   "que": "Rehacer la iglesia: torre redonda con aguja, gabletes y contrafuertes laterales, rosetón, espadaña escalonada y portada. La fachada pasa al lado de la plaza.",
+   "aceptacion": [
+    "Se llega andando a la puerta",
+    "La torre queda del lado del río y los contrafuertes, hacia la calle"
+   ],
+   "archivos": [
+    "src/places/bauma.ts",
+    "src/places/ajustes.ts"
+   ],
+   "pruebas": [
+    "limites",
+    "misiones",
+    "autobus",
+    "rendimiento"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/fachada.md",
+   "nota": "Aproximado: cabecera, parte trasera y alturas. Faltan el interior (hay una foto del autor), el pavimento rojizo de la plaza, los jardines y la marquesina."
   }
  ]
 }

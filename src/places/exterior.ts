@@ -1,4 +1,5 @@
 /** Edificios emblemáticos, rótulos, terrazas, farolas y mobiliario del pueblo. */
+import { iglesiaBauma } from './bauma'
 import { Mobiliario } from '../world/mobiliario'
 import { MUROS } from './calles/comun'
 import * as THREE from 'three'
@@ -304,7 +305,7 @@ export class Exterior {
       f.box(g, 12, 0.15, 2.8, 0, 3.3, 1.5, '#5a4a7a')
       for (const u of [-5.5, -2, 2, 5.5]) f.box(g, 0.15, 3.2, 0.15, u, 1.6, 2.6, '#4a4f55')
       for (const u of [-3, 3]) f.box(g, 1.8, 0.12, 0.5, u, 0.75, 0.8, '#8a5a2f')
-    } else if (p.id === 'bauma') this.church(g, p)
+    } else if (p.id === 'bauma') iglesiaBauma(g, new Frame(p), this.map)
     else if (p.id === 'castell') this.castle(g, p)
     else if (p.id === 'vilar') this.hermitage(g, p)
     else if (p.id === 'casino') {
@@ -412,57 +413,6 @@ export class Exterior {
       g.layer = 0
       map.addSolid({ r: boxRing(x, z, 0.36, 0.36), bottom: y - 1, top: y + 0.95 })
     })
-  }
-  private church(g: Geo, p: Place) {
-    // Sagrada Família de la Bauma: nave de ladrillo y campanario modernista
-    const f = new Frame(p),
-      e = this.extent(p),
-      w = Math.min(e.w, 13),
-      d = Math.min(e.d, 26),
-      v = -d / 2,
-      br = '#b4674a',
-      st = '#e2cfae'
-    g.layer = L.stone + 1
-    f.box(g, w, 7.5, d, 0, 3.75, v, st)
-    g.layer = L.roof + 1
-    f.geo(g, prism(w + 0.8, 4.2, d + 0.8), 0, 7.4, v, '#a9573a')
-    g.layer = L.stone + 1
-    f.geo(g, prism(w + 0.3, 4.3, 0.5), 0, 7.5, -0.1, st)
-    f.box(g, w + 0.3, 0.35, 0.5, 0, 7.4, 0, br)
-    // Tres ventanales entre contrafuertes, con el central más alto.
-    for (const s of [-1, 1]) {
-      const paso = d / 4,
-        x = s * (w / 2 + 0.07)
-      for (let i = 0; i < 4; i++) {
-        const z = -(i + 0.5) * paso
-        f.box(g, 0.92, 8.35, 0.75, x, 4.17, z + paso / 2, '#a98b69')
-        f.box(g, 1.05, 0.24, 0.93, x, 8.36, z + paso / 2, st)
-        f.box(g, 0.4, 0.22, paso, x, 3.22, z, st)
-        f.box(g, 0.14, 1.46, 0.36, x, 1.8, z, '#674b39')
-        for (const j of [-1, 0, 1]) {
-          const h = j ? 2.5 : 3.08,
-            u = z + j * paso * 0.17
-          f.box(g, 0.15, h + 0.22, 0.76, x, 3.76 + h / 2, u, '#c49368')
-          f.box(g, 0.21, h, 0.48, x, 3.76 + h / 2, u, '#494144')
-          f.geo(g, new THREE.CylinderGeometry(0.24, 0.24, 0.21, 10).rotateZ(Math.PI / 2), x, 3.76 + h, u, '#494144')
-        }
-      }
-    }
-    f.box(g, 2.4, 3.6, 0.3, 0, 1.8, 0.05, br)
-    f.box(g, 1.7, 3, 0.36, 0, 1.5, 0.08, '#4b2f1d')
-    f.geo(g, new THREE.CylinderGeometry(1.25, 1.25, 0.35, 14).rotateX(Math.PI / 2), 0, 6.5, 0.12, br)
-    f.geo(g, new THREE.CylinderGeometry(0.9, 0.9, 0.4, 14).rotateX(Math.PI / 2), 0, 6.5, 0.14, '#35506b')
-    const u = w / 2 - 1.6
-    f.box(g, 3.4, 15, 3.4, u, 7.5, -1.8, st)
-    for (const s of [-1, 1]) for (const t of [-1, 1]) f.box(g, 0.5, 15.4, 0.5, u + s * 1.6, 7.7, -1.8 + t * 1.6, br)
-    f.box(g, 3.9, 0.4, 3.9, u, 11, -1.8, br)
-    f.box(g, 3.9, 0.4, 3.9, u, 15.1, -1.8, br)
-    f.box(g, 1.1, 2.4, 3.5, u, 13, -1.8, '#2a2320')
-    f.box(g, 3.5, 2.4, 1.1, u, 13, -1.8, '#2a2320')
-    f.geo(g, new THREE.ConeGeometry(2.7, 5.5, 4).rotateY(Math.PI / 4), u, 18, -1.8, '#3f7f6d')
-    f.box(g, 0.12, 1.6, 0.12, u, 21.3, -1.8, '#23272e')
-    f.box(g, 0.8, 0.12, 0.12, u, 21.5, -1.8, '#23272e')
-    f.box(g, w * 0.7, 0.06, 0.05, 0, 2.35, 0.03, '#35608a') // marca de la riada de 1971
   }
   private castle(g: Geo, p: Place) {
     const e = this.extent(p),

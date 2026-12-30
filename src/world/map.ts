@@ -120,6 +120,8 @@ export class WorldMap implements Level {
   doors: Door[] = []
   places: Place[] = []
   /** Pasos de peatones pintados: los añade cada calle al construirse. */ pasos: Paso[] = []
+  /** Plazas en fila junto a la acera: las calcula borras.ts con las calles ya hechas. */ filas: { x: number; z: number; yaw: number }[] =
+    []
   private solids = new Map<number, Solid[]>()
   private decks = new Map<number, Deck[]>()
 

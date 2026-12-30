@@ -1,5 +1,6 @@
 /** Monta las calles modeladas a mano (`calles/`) en un solo grupo. Añadir una calle no obliga a tocar este archivo. */
 import * as THREE from 'three'
+import { pintaPlazas, plazas } from './aparcamiento'
 import { WorldMap, alero } from '../world/map'
 import { Geo } from '../world/geo'
 import { solid } from '../world/surface'
@@ -83,6 +84,10 @@ export function buildBorras(map: WorldMap, seats: Seat[]) {
     obra.zona()
     calle(obra)
   }
+
+  // con todas las calles hechas ya se sabe dónde hay sitio para aparcar
+  map.filas = plazas(map, seats)
+  pintaPlazas(map, paint, () => obra.g, t, map.filas)
 
   for (const q of zonas) {
     const m = new THREE.Mesh(q.build(), solid)

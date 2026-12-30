@@ -4,6 +4,7 @@ import type { Bulto } from './tapados'
 import * as THREE from 'three'
 import { WorldMap, Road, rnd } from './map'
 import { human, Figure, preparaUniformes } from '../player/people'
+import { Lejanos, type Lejano } from '../vehicles/lejanos'
 import { Vehicle, CAR_COLORS, corriente, modelo, rodado } from '../vehicles/vehicle'
 import { Geo, flat } from './geo'
 import { chapa, CROMO } from '../vehicles/cars'
@@ -137,9 +138,11 @@ interface Driver {
   /** Relevada: segundos que lleva marchándose para dejar sitio a la siguiente. */ marcha?: number
   /** Segundos cediendo el paso, y si es en un cruce o en un paso de peatones. */ cede?: number
   cedio?: number
-  /** Destino de una ambulancia. */ aviso?: { x: number; z: number; t: number; llega: () => void }
+  /** Destino de una ambulancia. */ aviso?: { x: number; z: number; t: number; llega: () => void; fin?: boolean }
 }
 type Fijo = (typeof FIJOS)[number]
+/** Parte de las plazas en fila que están ocupadas. */
+const LLENO = 0.82
 export class Life {
   group = new THREE.Group()
   peds: Ped[] = []
@@ -174,7 +177,19 @@ export class Life {
   /** Segundos desde que alguien te vio de verdad. */ ojos = 99
   sitters: { a: Figure; s: Seat; name: string }[] = []
   private walk: Road[]
-  private slots: { x: number; z: number; yaw: number; id: number; used: Vehicle | null; gone: boolean; dos?: string; fijo?: Fijo }[] = []
+  private slots: {
+    x: number
+    z: number
+    yaw: number
+    id: number
+    used: Vehicle | null
+    gone: boolean
+    dos?: string
+    fijo?: Fijo
+    fila?: boolean
+  }[] = []
+  /** Los de las filas que quedan lejos: formas sencillas, todas en una o dos llamadas. */ private lejanos = new Lejanos()
+  /** Dónde estabas en la última cuenta, para adelantarse si vas deprisa. */ private antes: [number, number] = [0, 0]
   private tick = 0
   train: Train
   scenes: Scenes
@@ -193,7 +208,9 @@ export class Life {
     this.train = new Train(map)
     this.group.add(this.train.group)
     this.aparcabicis()
+    for (const q of map.filas) this.slots.push({ ...q, id: 7000 + this.slots.length, used: null, gone: false, fila: true })
     this.makeSlots()
+    this.group.add(this.lejanos.group)
   }
   /** Aparcabicis y motos junto a los sitios más frecuentados. */
   private aparcabicis() {
@@ -384,6 +401,27 @@ export class Life {
     this.train.update(dt, x, z)
     void y
   }
+  /** Cómo se ve de lejos el coche de una plaza: el mismo modelo y color que tendrá de cerca. */
+  private lejano(s: { x: number; z: number; yaw: number; id: number }): Lejano {
+    const m = corriente(rnd(s.id * 9.1)),
+      f = m.f!,
+      dx = Math.sin(s.yaw) * 1.2,
+      dz = Math.cos(s.yaw) * 1.2,
+      a = this.map.ground(s.x + dx, s.z + dz, 1e4),
+      b = this.map.ground(s.x - dx, s.z - dz, 1e4)
+    return {
+      x: s.x,
+      y: (a + b) / 2,
+      z: s.z,
+      yaw: s.yaw,
+      cabeceo: Math.atan2(a - b, 2.4),
+      van: !!m.van,
+      L: f.L,
+      W: f.W,
+      H: f.H,
+      color: CAR_COLORS[Math.floor(rnd(s.id * 5.3) * CAR_COLORS.length)],
+    }
+  }
   private population(x: number, z: number, quality: number, hour: number) {
     const dist = (c: Driver) => Math.hypot(c.v.x - x, c.v.z - z),
       night = hour < 6 || hour > 23,
@@ -413,15 +451,32 @@ export class Life {
         }
       } else this.addPed(r, i)
     }
+    // el coche de verdad solo hace falta cerca; más si te acercas deprisa
+    const cerca = (quality > 1 ? 24 : 13) + Math.min(40, Math.hypot(x - this.antes[0], z - this.antes[1]) * 2.5),
+      hasta = quality > 1 ? 210 : quality ? 110 : 90,
+      lejos: Lejano[] = []
+    this.antes = [x, z]
     for (const s of this.slots) {
       const d = Math.hypot(s.x - x, s.z - z)
-      if (d < 105 && !s.used && !s.gone && (s.dos || s.fijo || rnd(s.id * 3.7) < 0.62)) {
+      if (s.fila) {
+        const v = s.used
+        // si nadie lo ha tocado, vuelve a la forma sencilla
+        if (v && d > cerca + 5 && (d > 135 || (!v.bollos.length && Math.hypot(v.x - s.x, v.z - s.z) < 0.3))) {
+          v.root.removeFromParent()
+          this.parked = this.parked.filter(q => q !== v)
+          s.used = null
+        }
+        if (d > 300) s.gone = false
+        if (!s.used && !s.gone && d >= cerca && d < hasta && rnd(s.id * 3.7) < LLENO) lejos.push(this.lejano(s))
+        if (d >= cerca) continue
+      }
+      if (d < 105 && !s.used && !s.gone && (s.dos || s.fijo || rnd(s.id * 3.7) < (s.fila ? LLENO : 0.62))) {
         const F = s.fijo,
           m = F
             ? modelo(F.modelo)
             : s.dos
               ? modelo(s.dos)
-              : rnd(s.id * 2.9) < 0.13
+              : !s.fila && rnd(s.id * 2.9) < 0.13
                 ? rodado(rnd(s.id * 9.1) * 0.5)
                 : corriente(rnd(s.id * 9.1)),
           v = new Vehicle(m, F?.color ?? CAR_COLORS[Math.floor(rnd(s.id * 5.3) * CAR_COLORS.length)], F?.texto)
@@ -441,6 +496,7 @@ export class Life {
         if (d > 300) s.gone = false
       }
     }
+    this.lejanos.pon(lejos)
     this.cars = this.cars.filter(c => {
       if (Math.hypot(c.v.x - x, c.v.z - z) < (this.nivel > 3 ? 55 : 260) && c.stuck < 12) return true
       c.rider?.dispose()
@@ -678,12 +734,22 @@ export class Life {
     const N = this.map.raw.nodes,
       fin = this.graph.nearest(x, z, false),
       L = N.map((p, i) => ({ i, d: Math.hypot(p[0] - x, p[1] - z) }))
-        .filter(q => q.d > 60 && q.d < 130 && this.graph.adj[q.i].length)
+        .filter(
+          q =>
+            q.d > 60 &&
+            q.d < 130 &&
+            this.graph.adj[q.i].length &&
+            this.cars.every(c => Math.hypot(c.v.x - N[q.i][0], c.v.z - N[q.i][1]) > 9),
+        )
         .sort(() => Math.random() - 0.5)
-    for (const q of L.slice(0, 8)) {
-      const r = this.graph.path(q.i, fin)
-      if (r.length < 2 || r[r.length - 1] !== fin) continue
-      const c = this.spawn(q.i, false, 0, 'ambulancia')
+    // de unas cuantas salidas, la de menos camino: en un rodeo largo se perdería de vista
+    const rutas = L.slice(0, 12)
+      .map(q => this.graph.path(q.i, fin))
+      .filter(r => r.length > 1 && r[r.length - 1] === fin)
+      .map(r => ({ r, m: r.reduce((t, n, i) => (i ? t + Math.hypot(N[n][0] - N[r[i - 1]][0], N[n][1] - N[r[i - 1]][1]) : 0), 0) }))
+      .sort((a, b) => a.m - b.m)
+    for (const { r } of rutas) {
+      const c = this.spawn(r[0], false, 0, 'ambulancia')
       if (!c) continue
       c.to = r[1]
       c.route = r.slice(2)
@@ -755,6 +821,8 @@ export class Life {
         c.stuck = 99
         return
       }
+      // acabada la ruta, ahí es donde más se puede acercar: no sigue de largo
+      if (c.aviso && !c.route.length) c.aviso.fin = true
       const ruta = c.route.shift(),
         e = g.adj[c.to].find(e => e.to === ruta) ?? o[Math.floor(Math.random() * o.length)]
       c.from = c.to
@@ -785,7 +853,12 @@ export class Life {
       }
     for (const p of this.peds) f = Math.min(f, ahead(p.x, p.z, 1.2))
     for (const p of this.scenes.actors) if (p.a.root.visible) f = Math.min(f, ahead(p.x, p.z, 1.1))
-    if (c.aviso && Math.hypot(c.aviso.x - v.x, c.aviso.z - v.z) < 9 + c.hw) {
+    if (c.aviso) {
+      // atrapada en un atasco cerca del herido, atiende a pie desde donde está
+      const falta = Math.hypot(c.aviso.x - v.x, c.aviso.z - v.z)
+      if (falta < 9 + c.hw || (c.stuck > 5 && falta < 45)) c.aviso.fin = true
+    }
+    if (c.aviso?.fin) {
       max = 0
       c.stuck = 0
       if (v.v < 0.5 && (c.aviso.t -= dt) < 0) {
