@@ -1,9 +1,11 @@
 /** Avisos de hambre y cansancio, mochila, estanco y centro médico. */
+import { rolDe } from '../audio/voces'
+import { quien } from '../player/people'
 import type { Game } from '../game'
 import type { Modulo } from './registro'
 import { eur } from '../ui/ui'
 import { dibujo } from '../ui/dibujos'
-import { ITEM_NAME, SHOP } from '../places/content'
+import { ITEM_NAME, SHOP, DICE } from '../places/content'
 import { COMIDA, nivel } from './vital'
 import { ARMAS } from './armas'
 import { cambia } from './arsenal'
@@ -145,15 +147,20 @@ export async function arsenalMenu(g: Game): Promise<void> {
   g.target = { x: q.p.x, z: q.p.z, name: q.t }
   g.ui.toast(`Destino: ${q.t}. Sigue la ruta del mapa`, 'good')
 }
+/** Voz de quien está detrás del mostrador. */
+const atiende = (g: Game) => {
+  const q = g.room?.guests[0]
+  return q ? rolDe(quien(q.a), q.name) : 'barra'
+}
 /** Compra en un mostrador atendido: se paga y va a la mochila. */
 async function mostrador(g: Game, k: string, titulo: string): Promise<void> {
   const s = g.state,
     L = SHOP[k].items,
     i = await g.ui.card(
       titulo,
-      '¿Qué te pongo?',
+      DICE.pongo,
       L.map(q => ({ t: q.name, price: eur(q.price), off: s.d.money < q.price, icono: dibujo(q.id) })),
-      { close: 'Nada, gracias' },
+      { close: 'Nada, gracias', voz: [atiende(g)] },
     )
   if (i < 0) return
   s.pay(L[i].price)
@@ -170,10 +177,11 @@ async function estanco(g: Game): Promise<void> {
     ]
   const i = await g.ui.card(
     'Tabaco',
-    '¿Qué va a ser?',
+    DICE.tabaco,
     L.map(q => ({ t: q.t, sub: q.sub, price: eur(q.p), off: s.d.money < q.p, icono: dibujo(q.id) })),
     {
       close: 'Nada, gracias',
+      voz: [atiende(g)],
       html: '<p style="font-size:14px">El tabaco perjudica gravemente la salud. Teléfono de ayuda para dejarlo: 061 CatSalut Respon.</p>',
     },
   )

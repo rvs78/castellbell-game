@@ -1,8 +1,10 @@
 /** Atropellos, empujones, chispas, piezas sueltas y ambulancia. */
+import { rolDe } from '../audio/voces'
+import { DICE } from '../places/content'
 import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Modulo } from './registro'
-import type { Figure } from '../player/people'
+import { type Figure, quien } from '../player/people'
 import type { Vehicle } from '../vehicles/vehicle'
 import { flat } from '../world/geo'
 import { lesiona } from './heridas'
@@ -259,12 +261,7 @@ function atropellos(g: Game, dt: number) {
     if (!tumba(g, p, s * v.v * 0.8 + c * lado * w * 0.25, c * v.v * 0.8 - s * lado * w * 0.25, w > 7)) continue
     n++
     v.v *= v.m.two ? 0.55 : 0.85
-    g.ui.say(
-      p.nombre,
-      w > 7
-        ? '¡Una ambulancia, por favor!'
-        : ['¡Pero mira por dónde vas!', 'Ai! Que no em veus?', '¡Animal! ¡Que esto es un paso!'][Math.floor(Math.random() * 3)],
-    )
+    g.ui.say(p.nombre, w > 7 ? DICE.ambulancia : DICE.atropello[Math.floor(Math.random() * 3)], rolDe(quien(p.a), p.nombre))
   }
   if (n) {
     navigator.vibrate?.(120)

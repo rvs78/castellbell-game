@@ -1,8 +1,10 @@
 /** Lo que se lleva en la mano: mantener pulsado apunta y carga, soltar dispara, y un toque corto usa la ayuda de puntería. Sin sangre ni muertes: quien recibe un impacto cae y lo atiende una ambulancia. */
+import { rolDe } from '../audio/voces'
+import { DICE } from '../places/content'
 import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Modulo } from './registro'
-import type { Figure } from '../player/people'
+import { type Figure, quien } from '../player/people'
 import { Geo, flat } from '../world/geo'
 import { ARMAS, Arma, CAE, dano, deFuego, GRAVE } from './armas'
 import { personas, tumba, salta, Persona } from './golpes'
@@ -167,7 +169,7 @@ export function lastima(g: Game, p: Persona, n: number, dx: number, dz: number) 
     tumba(g, p, (dx / l) * f, (dz / l) * f, t >= GRAVE)
   } else {
     heridas.set(p.a, t)
-    g.ui.say(p.nombre, ['¡Ay! ¿Pero qué haces?', 'Ai! Que et passa?'][Math.floor(Math.random() * 2)])
+    g.ui.say(p.nombre, DICE.dolor[Math.floor(Math.random() * 2)], rolDe(quien(p.a), p.nombre))
   }
   const antes = g.state.d.wanted
   g.state.addWanted(antes ? 0.7 : n < 8 ? 0.5 : 1.6)

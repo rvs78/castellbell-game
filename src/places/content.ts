@@ -101,6 +101,49 @@ export const XERRADA = [
   'El Pont Vell fa segles que és aquí i ni una esquerda. La meva terrassa, en canvi, tres anys.',
   'Avui fa bo. Demà ja ho veurem.',
 ]
+/** Nombres de la gente de la calle, para que concuerden con la figura y con su voz. */
+export const NOMBRE = {
+  f: [
+    'Maria',
+    'Montserrat',
+    'Núria',
+    'Fatima',
+    'Carme',
+    'Laia',
+    'Conxita',
+    'Isabel',
+    'Lourdes',
+    'Rosa',
+    'Aina',
+    'Teresa',
+    'Assumpta',
+    'Sílvia',
+    'Ona',
+    'Yasmina',
+    'Berta',
+    'Pilar',
+  ],
+  m: [
+    'Josep',
+    'Jordi',
+    'Andrés',
+    'Marc',
+    'Mohamed',
+    'Xavi',
+    'Gerard',
+    'Eloi',
+    'Pep',
+    'Ramon',
+    'Joan',
+    'Hassan',
+    'Miquel',
+    'Nil',
+    'Lluís',
+    'Enric',
+    'Biel',
+    'Oriol',
+  ],
+}
 /** Cada persona habla siempre la misma lengua: depende solo de su nombre. */
 export const enCatalan = (n: string) => {
   let h = 7
@@ -131,6 +174,50 @@ export const DOOR = {
     '¿Me harías un favor? Necesito {i} del bonÀrea y tengo la pierna fatal.',
     'Estoy con la comida a medias y me falta {i}. ¿Me lo traes del bonÀrea?',
   ],
+}
+/** Frases sueltas de quien atiende o se cruza contigo. Están aquí, y no en cada sistema, porque también tienen grabación (src/audio/guion.ts). */
+export const DICE = {
+  pongo: '¿Qué te pongo?',
+  tabaco: '¿Qué va a ser?',
+  cestoVacio: 'Aún no llevas nada en el cesto. Elige en los mostradores y vuelve.',
+  bolsa: '¿Bolsa? Gracias, ¡que vaya bien!',
+  ventanilla: 'Buenos días. ¿En qué puedo ayudarle?',
+  ventanillaMulta: 'Buenos días. Aquí consta una multa pendiente.',
+  enRegla: 'Todo en regla. Que tenga un buen día.',
+  hora: '¿Tú has visto qué hora es?',
+  cambio: '¡Qué rapidez! Quédate el cambio.',
+  pizza: '¡Por fin! Huele de maravilla.',
+  vermut: '¡Salud! Dale las gracias a La Cova.',
+  bolsas: 'Déjalo ahí, gracias. ¿Llevas los huevos?',
+  notificacion: '¿Del Ajuntament? A ver qué quieren ahora.',
+  piscinaNoche: '¡Hay alguien en la piscina! ¡Llamo a la Guàrdia!',
+  piscinaDia: '¡Oye! ¡La entrada se paga!',
+  ambulancia: '¡Una ambulancia, por favor!',
+  atropello: ['¡Pero mira por dónde vas!', 'Ai! Que no em veus?', '¡Animal! ¡Que esto es un paso!'],
+  dolor: ['¡Ay! ¿Pero qué haces?', 'Ai! Que et passa?'],
+  robo: '¡Eh, eso no es tuyo!',
+  tallerDentro: 'Déjalo ahí mismo, que le echo un ojo.',
+  taller: '¿Qué le ha pasado esta vez?',
+  farmacia: '¿Qué necesita?',
+  guardiaMulta: 'Tienes multas pendientes. Se pueden pagar aquí o en el Ajuntament.',
+  guardia: 'Todo tranquilo por aquí. Que siga así.',
+  alto: [
+    'Documentación, por favor.',
+    'Bájese un momento, si es tan amable.',
+    'Un momento, si es tan amable.',
+    'Ya van dos avisos este mes.',
+  ],
+  altoMossos: 'Todas las salidas están cortadas. Acompáñenos.',
+  altoEjercito: 'Está rodeado. Se acabó la carrera: queda en manos de la policía.',
+  autobus: '¿Adónde vas?',
+  muralista: 'El mural del año pasado lo hice yo. Tú ya vas camino de quitarme el puesto.',
+  esprais: 'Vendo espráis para murales. Lo que hagas luego con ellos es cosa tuya: pintar sin permiso es vandalismo y la Guàrdia lo sabe.',
+  gol: '¡Gol!',
+  paradon: '¡Paradón!',
+  descanso: 'Descanso y cambio de campo',
+  final: 'Final del partido',
+  ocupadoEs: 'Veo que ya andas con otro recado. Termínalo y hablamos.',
+  ocupadoCa: 'Sembla que ja tens feina. Acaba-la i en parlem.',
 }
 export const OFFICE = [
   {
@@ -258,4 +345,4 @@ export const STEP_PLACE: Record<string, string> = {
   'drive:': '@car',
 }
 export const CREDITS =
-  'Juego sin ánimo de lucro ambientado en Castellbell i el Vilar. No es una obra oficial ni está vinculada al Ajuntament ni a los negocios que aparecen. Todos los personajes son ficticios.\nCalles, río y puntos de interés: © colaboradores de OpenStreetMap (ODbL). Tejados y árboles: Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0). Edificios: Dirección General del Catastro. Relieve: Terrain Tiles, AWS Open Data (Mapzen). Texturas: Poly Haven (CC0). Personas y animaciones: Microsoft Rocketbox (MIT).'
+  'Juego sin ánimo de lucro ambientado en Castellbell i el Vilar. No es una obra oficial ni está vinculada al Ajuntament ni a los negocios que aparecen. Todos los personajes son ficticios.\nCalles, río y puntos de interés: © colaboradores de OpenStreetMap (ODbL). Tejados y árboles: Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0). Edificios: Dirección General del Catastro. Relieve: Terrain Tiles, AWS Open Data (Mapzen). Texturas: Poly Haven (CC0). Personas y animaciones: Microsoft Rocketbox (MIT). Voces de los vecinos: sintéticas, generadas con Gemini; no imitan a nadie.'

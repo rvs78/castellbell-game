@@ -14,6 +14,7 @@ import type { Look, Pose } from './player/avatar'
 import { Hero, Figure, human, heroLook, loadPeople, eye as peopleEye } from './player/people'
 import { Input } from './player/input'
 import { Vehicle, modelo } from './vehicles/vehicle'
+import { clave, duracion, grabada } from './audio/voces'
 import { barniza, luz, puesto } from './vehicles/cars'
 import { ojos } from './vehicles/bikes'
 import { Cuadro } from './vehicles/cuadro'
@@ -341,6 +342,11 @@ export class Game {
       if (!o) this.act?.calla(0.45)
     }
     u.onClick = () => this.audio.play('click')
+    u.onVoz = (rol, t = '') => {
+      if (rol && grabada(clave(rol, t))) void this.audio.di(clave(rol, t))
+      else this.audio.calla()
+      return rol ? duracion(rol, t) : 0
+    }
     this.audio.onTrack = () => this.dial()
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.save()

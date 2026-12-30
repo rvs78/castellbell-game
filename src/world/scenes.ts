@@ -1,10 +1,11 @@
 /** Escenas cotidianas: cada vecino repite una rutina (comprar, tirar la basura, charlar, jugar) en su horario. */
+import { nombra } from '../audio/voces'
 import * as THREE from 'three'
 import { WorldMap, rnd, boxRing } from './map'
 import { Geo, flat } from './geo'
 import { solid, METAL } from './surface'
 import type { Pose } from '../player/avatar'
-import { human, Figure } from '../player/people'
+import { human, Figure, quien } from '../player/people'
 import { SQUARES, PISTAS, enPista, petancaY, Seat } from '../places/exterior'
 import type { Place } from './map'
 
@@ -47,24 +48,6 @@ export interface Actor {
   prop: THREE.Mesh | null
   /** Está en el suelo: lo mueve golpes.ts. */ caido?: boolean
 }
-const NAMES = [
-  'Ramon',
-  'Teresa',
-  'Joan',
-  'Hassan',
-  'Assumpta',
-  'Miquel',
-  'Sílvia',
-  'Nil',
-  'Ona',
-  'Lluís',
-  'Yasmina',
-  'Enric',
-  'Berta',
-  'Biel',
-  'Pilar',
-  'Oriol',
-]
 export const open = (h: number, a: number, b: number) => (a <= b ? h >= a && h < b : h >= a || h < b)
 const props = new Map<Prop, THREE.BufferGeometry>()
 function prop(k: Prop) {
@@ -479,7 +462,7 @@ export class Scenes {
     const o: Actor = {
       a,
       s,
-      name: NAMES[Math.floor(rnd(s.seed + 5) * NAMES.length)],
+      name: nombra(quien(a), rnd(s.seed + 5)),
       i,
       wait: 0,
       stop: 0,

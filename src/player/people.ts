@@ -202,7 +202,7 @@ export class Person {
   private base = Q()
   private trash: { dispose(): void }[] = []
   constructor(
-    private id: string,
+    readonly id: string,
     public seed = Math.random(),
     scale = 1,
     private hero = false,
@@ -530,6 +530,8 @@ export class Person {
   }
 }
 export type Figure = Avatar | Person
+/** Persona del reparto que presta la figura; la gente dibujada no tiene. */
+export const quien = (a?: Figure | null) => (a instanceof Person ? a.id : undefined)
 /** Crea un vecino del tipo pedido, eligiendo entre quienes menos se repiten en ese momento. Si la persona realista aún no ha llegado, usa otra ya cargada. */
 export function human(kind: Kind, r: () => number, look: Partial<Look> = {}): Figure {
   if (sets.size === 2) {

@@ -37,6 +37,7 @@ export interface Option {
   main?: boolean
 }
 export interface CardOpts {
+  /** Quién lo dice y, si no es el texto de la ficha, qué dice. */ voz?: [string | null, string?]
   img?: string
   face?: string
   html?: string
@@ -54,6 +55,8 @@ export class UI {
   base!: HTMLCanvasElement
   onOpen: (o: boolean) => void = () => {}
   onClick: () => void = () => {}
+  /** Alguien habla (o calla, sin papel). Devuelve cuántos segundos dura. */
+  onVoz: (rol: string | null, texto?: string) => number = () => 0
   constructor() {
     for (const [id, k] of [
       ['#menu', 'menu'],
@@ -84,14 +87,15 @@ export class UI {
     b.append(e)
     setTimeout(() => e.remove(), ms)
   }
-  say(who: string, t: string, ms = 0) {
+  say(who: string, t: string, rol: string | null = null) {
+    const dura = this.onVoz(rol, t)
     $('#speech').innerHTML = `<b>${esc(who)}</b>${esc(t)}`
     clearTimeout(this.sp)
     this.sp = window.setTimeout(
       () => {
         $('#speech').innerHTML = ''
       },
-      ms || 1600 + t.length * 45,
+      Math.max(1600 + t.length * 45, dura * 1000 + 600),
     )
   }
   action(label: string | null) {
@@ -138,6 +142,7 @@ export class UI {
       this.onOpen(true)
       this.sheet.hidden = false
       this.sheet.innerHTML = ''
+      this.onVoz(o.voz?.[0] ?? null, o.voz?.[1] ?? text)
       const c = el('div', 'card'),
         all = [...options, { t: o.close ?? 'Cerrar' }]
       // el dedo que abrió la ficha no puede elegir en ella: solo vale el que baja con la ficha ya puesta
@@ -200,6 +205,7 @@ export class UI {
         done = (i: number) => {
           this.sheet.hidden = true
           this.open = false
+          this.onVoz(null)
           this.onOpen(false)
           removeEventListener('keydown', esc_)
           prev?.focus?.({ preventScroll: true })

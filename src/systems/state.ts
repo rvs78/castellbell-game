@@ -74,7 +74,7 @@ export interface Save {
   quality: number
   /** De 0 a 100; 100 es saciado y descansado. */ hambre: number
   energia: number
-  volume: { music: number; fx: number }
+  volume: { music: number; fx: number; voz?: number }
   /** Emisora (-1, apagada), vista desde la cabina y hallazgo del coche escondido. */
   ruta?: { etapa: number; segundos: number; salud: number; vidas: number; secretos: string[]; activa: boolean }
   /** Robos y choques recientes, en segundos de juego. */

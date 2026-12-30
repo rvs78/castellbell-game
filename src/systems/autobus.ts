@@ -1,4 +1,5 @@
 /** Autobús municipal Bauma – Borràs – Vilar. Recorrido, paradas y librea ficticios: no consta una línea urbana vigente. */
+import { DICE } from '../places/content'
 import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Modulo } from './registro'
@@ -342,9 +343,9 @@ async function viaja(g: Game, L: Linea, aqui: Parada, enParada: boolean) {
     min = Math.max(1, Math.round(L.falta(aqui) / 8 / 60))
   const i = await g.ui.card(
     enParada ? 'Autobús municipal' : `Parada: ${PARADAS[aqui.n].nombre}`,
-    enParada ? '¿Adónde vas?' : `El próximo pasa en ${min} min. ¿Adónde vas?`,
+    enParada ? DICE.autobus : `El próximo pasa en ${min} min. ¿Adónde vas?`,
     otras.map(q => ({ t: q.nombre, price: eur(PRECIO), off: d.money < PRECIO })),
-    { close: 'Ahora no' },
+    { close: 'Ahora no', voz: [enParada ? 'conductor' : null] },
   )
   if (i < 0 || !g.state.pay(PRECIO)) return
   const meta = otras[i].n

@@ -47,7 +47,8 @@ export default async (p, foto) => {
     act()
   })
   await p.locator('.opt').nth(1).click()
-  await w(300)
+  // el botón de acción descansa 0,45 s al cerrar una ficha
+  await w(700)
   await D(() => {
     act()
   })

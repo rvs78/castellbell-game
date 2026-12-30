@@ -1,4 +1,5 @@
 /** Todo lo que se puede hacer: lugares, interiores, puertas, trabajos, menú y misiones. */
+import { CALLE, nombra, rolDe } from '../audio/voces'
 import { TARIMA } from '../places/azud'
 import { salir } from './partida'
 import { cuerpo } from './busqueda'
@@ -12,13 +13,26 @@ import { dibujo } from '../ui/dibujos'
 import type { Game } from '../game'
 import { Room } from '../places/interior'
 import { SQUARES, Seat, pistaCerca } from '../places/exterior'
-import { human } from '../player/people'
+import { human, quien, type Figure } from '../player/people'
 import { maker } from '../player/creator'
 import { BIKES, CAR_COLORS, Vehicle, conArticulo, modelo, MODELS } from '../vehicles/vehicle'
 import { Place, Door } from '../world/map'
-import { NAMES } from '../world/life'
 import { repairCost, fuelCost, isFesta, poolOpen, jobPay } from './state'
-import { MENUS, SHOP, ITEM_NAME, CHAT, XERRADA, enCatalan, DOOR, OFFICE, HERITAGE, TRIPS, STEP_PLACE, CREDITS } from '../places/content'
+import {
+  MENUS,
+  SHOP,
+  ITEM_NAME,
+  CHAT,
+  XERRADA,
+  enCatalan,
+  DOOR,
+  OFFICE,
+  HERITAGE,
+  TRIPS,
+  STEP_PLACE,
+  CREDITS,
+  DICE,
+} from '../places/content'
 import { abierto, falta, queda, reloj, rotulo } from './horario'
 import { eur, esc, $, Option } from '../ui/ui'
 
@@ -277,18 +291,18 @@ export class Actions {
       if (d < 2)
         add(`Hablar con ${p.name}`, 5 - d * 0.5, () => {
           p.stop = 5
-          this.talk(p.name)
+          this.talk(p.name, p.a)
         })
     }
     for (const p of g.life.scenes.actors)
       if (p.a.root.visible && Math.hypot(p.x - x, p.z - z) < 1.8)
         add(`Hablar con ${p.name}`, 4 - Math.hypot(p.x - x, p.z - z) * 0.5, () => {
           p.stop = 5
-          this.talk(p.name)
+          this.talk(p.name, p.a)
         })
     for (const q of g.life.sitters) {
       const d = Math.hypot(q.s.x - x, q.s.z - z)
-      if (d < 1.4) add(`Hablar con ${q.name}`, 4 - d * 0.5, () => this.talk(q.name))
+      if (d < 1.4) add(`Hablar con ${q.name}`, 4 - d * 0.5, () => this.talk(q.name, q.a))
     }
     for (const s of g.ext.seats)
       if (!s.taken) {
@@ -460,9 +474,9 @@ export class Actions {
     const g = this.g,
       i = await this.ui.card(
         title,
-        '¿Qué te pongo?',
+        DICE.pongo,
         menu.map(m => ({ t: m.name, sub: m.sub, price: eur(m.price), icono: dibujo(m.id), off: this.s.d.money < m.price })),
-        { img: `${id}.webp`, close: 'Nada, gracias' },
+        { img: `${id}.webp`, close: 'Nada, gracias', voz: ['barra'] },
       )
     if (i < 0) return
     const m = menu[i]
@@ -546,7 +560,7 @@ export class Actions {
   private async cesta(caja: boolean): Promise<void> {
     const L = Object.keys(this.cart)
     if (!L.length) {
-      if (caja) this.ui.say('Toni', 'Aún no llevas nada en el cesto. Elige en los mostradores y vuelve.')
+      if (caja) this.ui.say('Toni', DICE.cestoVacio, 'toni')
       else
         await this.ui.card(
           'Cesto vacío',
@@ -596,33 +610,33 @@ export class Actions {
     this.g.audio.play('coin')
     this.s.emit({ type: 'buy', id: 'bonarea' })
     this.ui.toast(`Pagado: ${eur(T.total)}. La compra está en la mochila`, 'good', 3600)
-    this.ui.say('Toni', '¿Bolsa? Gracias, ¡que vaya bien!')
+    this.ui.say('Toni', DICE.bolsa, 'toni')
     if (this.job?.stops[this.job.i].need) this.advance()
   }
   private async desk() {
     const f = this.s.d.fines,
       i = await this.ui.card(
         'Ventanilla 1',
-        f ? `Buenos días. Aquí consta una multa pendiente de ${eur(f)}.` : 'Buenos días. ¿En qué puedo ayudarle?',
+        f ? `Buenos días. Aquí consta una multa pendiente de ${eur(f)}.` : DICE.ventanilla,
         [...(f ? [{ t: 'Pagar la multa', price: eur(f), main: true, off: this.s.d.money < f }] : []), ...OFFICE.map(o => ({ t: o.q }))],
-        { close: 'Nada más' },
+        { close: 'Nada más', voz: ['berta', f ? DICE.ventanillaMulta : DICE.ventanilla] },
       )
     if (i < 0) return
     if (f && i === 0) {
       if (this.s.payFines()) {
         this.g.audio.play('coin')
-        this.ui.say('Berta', 'Todo en regla. Que tenga un buen día.')
+        this.ui.say('Berta', DICE.enRegla, 'berta')
       }
       return
     }
     this.s.emit({ type: 'talk', id: 'ajuntament' })
-    this.ui.say('Berta', OFFICE[i - (f ? 1 : 0)].a)
+    this.ui.say('Berta', OFFICE[i - (f ? 1 : 0)].a, 'berta')
   }
 
   // ---- calle ----
-  private talk(n: string) {
+  private talk(n: string, a: Figure) {
     this.s.emit({ type: 'talk' })
-    this.ui.say(n, pick(enCatalan(n) ? XERRADA : CHAT))
+    this.ui.say(n, pick(enCatalan(n) ? XERRADA : CHAT), rolDe(quien(a), n))
   }
   private sit(s: Seat) {
     const g = this.g
@@ -720,7 +734,8 @@ export class Actions {
     }
     g.audio.play('door')
     const a = human('adult', Math.random),
-      n = pick(NAMES)
+      n = nombra(quien(a), Math.random()),
+      rol = rolDe(quien(a), n)
     a.root.position.set(d.x + d.nx * 0.12, d.y, d.z + d.nz * 0.12)
     a.root.rotation.y = Math.atan2(d.nx, d.nz)
     a.pose = 'talk'
@@ -732,24 +747,23 @@ export class Actions {
     }
     tick()
     g.mode = 'walk'
-    if (again || late || r < 0.5)
-      this.ui.say(n, late ? '¿Tú has visto qué hora es?' : again ? pick(DOOR.angry.slice(2, 3)) : pick(DOOR.angry))
-    else if (r < 0.72 || this.job) this.ui.say(n, pick(DOOR.chat))
+    if (again || late || r < 0.5) this.ui.say(n, late ? DICE.hora : again ? pick(DOOR.angry.slice(2, 3)) : pick(DOOR.angry), rol)
+    else if (r < 0.72 || this.job) this.ui.say(n, pick(DOOR.chat), rol)
     else if (r < 0.82) {
       const m = 2 + Math.floor(Math.random() * 5)
       this.s.earn(m)
       g.audio.play('coin')
-      this.ui.say(n, pick(DOOR.gift))
+      this.ui.say(n, pick(DOOR.gift), rol)
       this.ui.toast(`+${m} €`, 'good')
-    } else if (queda(g.map.place('bonarea'), this.s.d.day, this.s.d.hour) < 3) this.ui.say(n, pick(DOOR.chat))
+    } else if (queda(g.map.place('bonarea'), this.s.d.day, this.s.d.hour) < 3) this.ui.say(n, pick(DOOR.chat), rol)
     else {
       const it = pick(Object.values(SHOP).flatMap(s => s.items)),
         pay = Math.ceil(it.price * 1.6 + 9),
         i = await this.ui.card(
           n,
-          pick(DOOR.favor).replace('{i}', it.name.toLowerCase()),
+          DOOR.favor[Math.max(0, CALLE.indexOf(rol ?? '')) % 2].replace('{i}', it.name.toLowerCase()),
           [{ t: 'Voy para allá', price: `+${pay} €`, main: true }],
-          { close: 'Ahora no puedo' },
+          { close: 'Ahora no puedo', voz: [rol] },
         )
       if (i === 0) {
         const b = g.map.place('bonarea')
@@ -765,7 +779,7 @@ export class Actions {
           total: 0,
           dist: 0,
           pay,
-          done: '¡Qué rapidez! Quédate el cambio.',
+          done: DICE.cambio,
         }
         if (this.s.d.bag[it.id]) this.advance()
       }
@@ -790,6 +804,7 @@ export class Actions {
           seen ? 'bad' : '',
           3600,
         )
+      if (seen && !r.salta) this.ui.onVoz(pick(CALLE), DICE.robo)
     }
     if (v === g.mine) this.lost = false
     g.enterCar(v)
@@ -874,10 +889,7 @@ export class Actions {
       if (Math.random() < (night ? 0.3 : 0.7)) {
         this.s.multa(20)
         this.ui.toast('Multa de 20 € por colarte. Se paga en el Ajuntament', 'bad', 3600)
-        this.ui.say(
-          night ? 'Vecina' : 'Socorrista',
-          night ? '¡Hay alguien en la piscina! ¡Llamo a la Guàrdia!' : '¡Oye! ¡La entrada se paga!',
-        )
+        this.ui.say(night ? 'Vecina' : 'Socorrista', night ? DICE.piscinaNoche : DICE.piscinaDia, night ? 'vecina2' : 'socorrista')
       } else this.ui.toast('Estás dentro. Nadie se ha enterado', 'good')
     }
   }
@@ -994,7 +1006,8 @@ export class Actions {
         },
       )
     }
-    const i = await this.ui.card(p.name, v ? 'Déjalo ahí mismo, que le echo un ojo.' : '¿Qué le ha pasado esta vez?', o, {
+    const i = await this.ui.card(p.name, v ? DICE.tallerDentro : DICE.taller, o, {
+      voz: ['taller'],
       close: 'Nada por ahora',
     })
     if (i >= 0) await o[i].f()
@@ -1070,12 +1083,12 @@ export class Actions {
   private async pharmacy() {
     const i = await this.ui.card(
       'Farmàcia',
-      '¿Qué necesita?',
+      DICE.farmacia,
       [
         { t: 'Suero de rehidratación', sub: 'Hidrata, pero el alcohol solo se va con el tiempo', price: '4 €', off: this.s.d.money < 4 },
         { t: 'Crema solar', price: '9 €', off: this.s.d.money < 9 },
       ],
-      { close: 'Nada, gracias' },
+      { close: 'Nada, gracias', voz: ['farmacia'] },
     )
     if (i < 0) return
     this.s.pay(i ? 9 : 4)
@@ -1087,9 +1100,9 @@ export class Actions {
     const f = this.s.d.fines,
       i = await this.ui.card(
         'Guàrdia Municipal',
-        f ? `Tienes ${eur(f)} en multas pendientes. Se pueden pagar aquí o en el Ajuntament.` : 'Todo tranquilo por aquí. Que siga así.',
+        f ? `Tienes ${eur(f)} en multas pendientes. Se pueden pagar aquí o en el Ajuntament.` : DICE.guardia,
         f ? [{ t: 'Pagar', price: eur(f), main: true, off: this.s.d.money < f }] : [],
-        { close: f ? 'Más tarde' : 'Adiós' },
+        { close: f ? 'Más tarde' : 'Adiós', voz: ['agente', f ? DICE.guardiaMulta : DICE.guardia] },
       )
     if (i === 0 && this.s.payFines()) {
       this.g.audio.play('coin')
@@ -1155,31 +1168,17 @@ export class Actions {
       return
     }
     const K: Record<string, [string, string, number, number, number, string]> = {
-      hostalnou: ['Reparto de pizzas', 'Tres pizzas, tres casas. Que lleguen calientes.', 3, 120, 520, '¡Por fin! Huele de maravilla.'],
+      hostalnou: ['Reparto de pizzas', 'Tres pizzas, tres casas. Que lleguen calientes.', 3, 120, 520, DICE.pizza],
       lacova: [
         'Vermut a domicilio',
         'Un vecino celebra algo y no puede bajar. Súbele la botella entera, sin golpes.',
         1,
         200,
         700,
-        '¡Salud! Dale las gracias a La Cova.',
+        DICE.vermut,
       ],
-      bonarea: [
-        'Pedidos de la semana',
-        'Cuatro bolsas para cuatro casas. Con furgoneta se va mejor.',
-        4,
-        150,
-        800,
-        'Déjalo ahí, gracias. ¿Llevas los huevos?',
-      ],
-      ajuntament: [
-        'Avisos del Ajuntament',
-        'Hay que entregar dos notificaciones en mano.',
-        2,
-        180,
-        900,
-        '¿Del Ajuntament? A ver qué quieren ahora.',
-      ],
+      bonarea: ['Pedidos de la semana', 'Cuatro bolsas para cuatro casas. Con furgoneta se va mejor.', 4, 150, 800, DICE.bolsas],
+      ajuntament: ['Avisos del Ajuntament', 'Hay que entregar dos notificaciones en mano.', 2, 180, 900, DICE.notificacion],
     }
     const [title, text, n, a, b, done] = K[id],
       ds = this.doors(n, a, b),
@@ -1223,7 +1222,8 @@ export class Actions {
       await wait(800)
       g.audio.play('door')
       g.mode = 'walk'
-      this.ui.say(pick(NAMES), j.done)
+      const n = nombra(undefined, Math.random())
+      this.ui.say(n, j.done, rolDe(undefined, n))
     }
     const need = j.stops[0].need
     if (need && this.s.d.bag[need]) this.s.add(need, -1)
@@ -1264,11 +1264,17 @@ export class Actions {
     this.robado = {}
     g.life.chase(0, 0, 0, 0, 0, false, 0, 0)
     g.me.pose = 'idle'
+    const alto =
+      quien === 'ejercito'
+        ? DICE.altoEjercito
+        : quien === 'mossos'
+          ? DICE.altoMossos
+          : pick([DICE.alto[0], DICE.alto[c ? 1 : 2], DICE.alto[3]])
     await this.ui.card(
       { police: 'Alto, Guàrdia Municipal', mossos: "Alto, Mossos d'Esquadra", ejercito: 'Alto, Ejército de Tierra' }[quien],
-      `${quien === 'ejercito' ? 'Está rodeado. Se acabó la carrera: queda en manos de la policía.' : quien === 'mossos' ? 'Todas las salidas están cortadas. Acompáñenos.' : pick(['Documentación, por favor.', c ? 'Bájese un momento, si es tan amable.' : 'Un momento, si es tan amable.', 'Ya van dos avisos este mes.'])}\n${r.paid ? `Pagas una multa de ${eur(r.fine)}.` : `Multa de ${eur(r.fine)}. No llevas bastante: queda pendiente en el Ajuntament.`}${c && !c.owned ? '\nEl coche vuelve con su dueño.' : ''}${devuelve ? '\nLo que te llevaste del bonÀrea vuelve a la tienda.' : ''}`,
+      `${alto}\n${r.paid ? `Pagas una multa de ${eur(r.fine)}.` : `Multa de ${eur(r.fine)}. No llevas bastante: queda pendiente en el Ajuntament.`}${c && !c.owned ? '\nEl coche vuelve con su dueño.' : ''}${devuelve ? '\nLo que te llevaste del bonÀrea vuelve a la tienda.' : ''}`,
       [],
-      { close: 'Entendido' },
+      { close: 'Entendido', voz: [{ police: 'agente', mossos: 'mossos', ejercito: 'ejercito' }[quien], alto] },
     )
     if (c) {
       g.exitCar(true)
@@ -1502,17 +1508,22 @@ export class Actions {
           },
         ],
         {
-          html: `<label class="field"><span>Música</span><input type="range" id="vm" min="0" max="1" step=".05" value="${d.volume.music}"></label><label class="field"><span>Efectos</span><input type="range" id="vf" min="0" max="1" step=".05" value="${d.volume.fx}"></label>`,
+          html: `<label class="field"><span>Música</span><input type="range" id="vm" min="0" max="1" step=".05" value="${d.volume.music}"></label><label class="field"><span>Efectos</span><input type="range" id="vf" min="0" max="1" step=".05" value="${d.volume.fx}"></label><label class="field"><span>Voces</span><input type="range" id="vv" min="0" max="1" step=".05" value="${d.volume.voz ?? 1}"></label>`,
           close: 'Listo',
         },
       ),
       a = $<HTMLInputElement>('#vm'),
-      b = $<HTMLInputElement>('#vf')
-    a.oninput = b.oninput = () => {
-      d.volume = { music: +a.value, fx: +b.value }
-      g.audio.setVolume(d.volume)
-    }
+      b = $<HTMLInputElement>('#vf'),
+      c = $<HTMLInputElement>('#vv')
+    a.oninput =
+      b.oninput =
+      c.oninput =
+        () => {
+          d.volume = { music: +a.value, fx: +b.value, voz: +c.value }
+          g.audio.setVolume(d.volume)
+        }
     b.onchange = () => g.audio.play('coin')
+    c.onchange = () => this.ui.onVoz('barra', DICE.pongo)
     const r = await p
     if (r === 1) {
       d.suave = !d.suave

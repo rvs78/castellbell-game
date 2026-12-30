@@ -1,4 +1,5 @@
 /** Pintadas con espray en diez tapias señaladas. La primera llama a la policía; cinco sin detención tienen premio. */
+import { DICE } from '../places/content'
 import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Modulo } from './registro'
@@ -147,9 +148,7 @@ async function compra(g: Game) {
     L = [1, 3],
     i = await g.ui.card(
       'Dani, material de mural',
-      d.muralista
-        ? 'El mural del año pasado lo hice yo. Tú ya vas camino de quitarme el puesto.'
-        : 'Vendo espráis para murales. Lo que hagas luego con ellos es cosa tuya: pintar sin permiso es vandalismo y la Guàrdia lo sabe.',
+      d.muralista ? DICE.muralista : DICE.esprais,
       L.map(n => ({
         t: n > 1 ? `${n} juegos de espráis` : 'Juego de espráis',
         sub: n > 1 ? 'Para tres paredes' : 'Siete colores. Da para una pared',
@@ -157,7 +156,7 @@ async function compra(g: Game) {
         off: d.money < n * PRECIO - (n > 1 ? 4 : 0),
         icono: dibujo('esprai'),
       })),
-      { close: 'Ahora no' },
+      { close: 'Ahora no', voz: ['dani'] },
     )
   if (i < 0) return
   const n = L[i]

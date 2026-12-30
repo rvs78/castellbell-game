@@ -28,6 +28,8 @@ No las cambies sin consultar al autor.
 | Alcohol: solo baja con el tiempo; conducir bebido se multa | Rigor sanitario |
 | Tragaperras con dinero ficticio y ventaja de la casa | No presentar el juego como rentable |
 | Radio con canciones de Suno del autor | Las emisoras sin canciones suenan con música generada por código |
+| Voces grabadas de antemano con Gemini, elegido por el autor tras comparar con ElevenLabs | Se pagan una vez y no exponen ninguna clave. En directo costarían dinero en cada partida |
+| Los niños del juego no tienen voz | No se sintetizan voces infantiles |
 | El tema de la portada va sin su tercera estrofa | Alude a personas reales reconocibles; solo el autor decide si se restituye |
 | El juego acaba al completar 10 misiones; final secreto con la armadura | Decisión del autor |
 | Casa, helipuerto y alcaldía ficticios | No señalar una vivienda ni a un cargo reales; la casa está en un prado sin edificar |

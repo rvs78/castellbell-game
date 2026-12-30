@@ -1,4 +1,6 @@
 /** Encargos de vecinos: diálogo por opciones, búsqueda, entrega y recompensa. Con diez completos termina el juego. */
+import { rolEncargo } from '../audio/voces'
+import { DICE } from '../places/content'
 import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Modulo } from './registro'
@@ -206,11 +208,13 @@ async function conversa(g: Game, v: Vecino) {
   g.fija = [ojo, a]
   g.me.root.visible = false
   v.marca.visible = false
-  const no = e.idioma === 'ca' ? 'Fins ara' : 'Hasta luego'
+  const no = e.idioma === 'ca' ? 'Fins ara' : 'Hasta luego',
+    // el dueño del Jackpot no comparte voz con los camareros
+    rol = rolEncargo(e.id)
   try {
     if (l.activo?.id === e.id) {
       if (!listo(d)) {
-        await g.ui.card(e.quien, e.espera, [], { close: no })
+        await g.ui.card(e.quien, e.espera, [], { close: no, voz: [rol] })
         return
       }
       const i = Math.max(
@@ -219,7 +223,7 @@ async function conversa(g: Game, v: Vecino) {
             e.quien,
             e.vuelta.t,
             e.vuelta.r.map(r => ({ t: r[0] })),
-            { close: no },
+            { close: no, voz: [rol] },
           ),
         ),
         r = e.vuelta.r[i],
@@ -236,6 +240,7 @@ async function conversa(g: Game, v: Vecino) {
       await g.ui.card(e.quien, r[2], [], {
         html: `<p><b>${e.titulo}: completado.</b> Cobras ${eur(total)}${item ? ' y te llevas un plato del río' : ''}. Encargos: ${f.n} de ${Math.max(META, f.n)}.</p>`,
         close: no,
+        voz: [rol],
       })
       if (f.final) {
         g.me.root.visible = true
@@ -246,12 +251,10 @@ async function conversa(g: Game, v: Vecino) {
     }
     if (l.activo) {
       await g.ui
-        .card(
-          e.quien,
-          e.idioma === 'ca' ? 'Sembla que ja tens feina. Acaba-la i en parlem.' : 'Veo que ya andas con otro recado. Termínalo y hablamos.',
-          [{ t: 'Dejar el otro encargo', sub: encargo(d)!.titulo }],
-          { close: no },
-        )
+        .card(e.quien, e.idioma === 'ca' ? DICE.ocupadoCa : DICE.ocupadoEs, [{ t: 'Dejar el otro encargo', sub: encargo(d)!.titulo }], {
+          close: no,
+          voz: [rol],
+        })
         .then(i => {
           if (!i) {
             l.activo = null
@@ -268,7 +271,7 @@ async function conversa(g: Game, v: Vecino) {
           e.quien,
           n.t,
           n.r.map(r => ({ t: r[0] })),
-          { close: no },
+          { close: no, voz: [rol] },
         )
       if (i < 0) return
       const r = n.r[i]

@@ -73,6 +73,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - Tejados y arbolado urbano: ortofoto de l'Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0), con `tools/bake-map/tejados.py`.
 - Montserrat: Terrain Tiles, con `tools/bake-map/serra.py`; las agujas se añaden sobre las cumbres reales.
 - Personas y animaciones: Microsoft Rocketbox (MIT), reducidas con `tools/people/strip.mjs`, sin marcas (`sin-marcas.mjs`) y con máscaras de color (`mascaras.mjs`); licencia en `public/people/`.
+- Voces de los vecinos: sintéticas, generadas con Gemini 3.8 Flash TTS (`tools/voces.mjs`) a partir de los diálogos del juego. Usan voces de catálogo y no imitan a ninguna persona.
 - Referencia visual de fachadas y mobiliario: fotografías de colaboradores de [Mapillary](https://www.mapillary.com) (CC BY-SA 4.0), consultadas con `tools/referencias/mapillary.py`; no se incluyen en el juego.
 - Texturas: [Poly Haven](https://polyhaven.com), dominio público (CC0). Se empaquetan con `tools/textures/bake.py`. Panot, losa, persiana, mampostería, revoco, tarima, lona y granito son propias, generadas con Blender (`tools/blender/texturas.py`).
 - Ruido de suciedad y desgaste: generado con [FastNoise Lite](https://github.com/Auburn/FastNoiseLite) (MIT), con `tools/textures/ruido.mjs`. El juego no carga la biblioteca.

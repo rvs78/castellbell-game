@@ -1,4 +1,5 @@
 /** Partido en el campo del Castellbell: grada, porra previa y segunda pantalla. */
+import { DICE } from '../places/content'
 import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Modulo } from './registro'
@@ -108,27 +109,28 @@ async function mira(g: Game) {
       a.set(mx, CAMPO.y + (cerca ? 0.8 : 1.4), mz)
       g.me.root.visible = false
       for (const s of p.sucesos.splice(0)) {
-        const di = (q: string, n = 2.4) => {
+        const di = (q: string, n = 2.4, frase = q) => {
+          g.ui.onVoz('locutor', frase)
           voz.textContent = q
           dice = n
         }
         if (s === 'gol') {
-          di(`Gol. ${EQUIPOS[0].corto} ${p.goles[0]}, ${EQUIPOS[1].corto} ${p.goles[1]}`, 3.4)
+          di(`Gol. ${EQUIPOS[0].corto} ${p.goles[0]}, ${EQUIPOS[1].corto} ${p.goles[1]}`, 3.4, DICE.gol)
           g.audio.play('win')
           g.audio.level('crowd', 0.5)
           const [gx, gz] = enCampo(p.b.u, p.b.v)
           g.fire.burst(gx, CAMPO.y + 5, gz, 60, 9)
         }
         if (s === 'parada') {
-          di('¡Paradón!')
+          di(DICE.paradon)
           g.audio.level('crowd', 0.3)
         }
         if (s === 'descanso') {
-          di('Descanso y cambio de campo')
+          di(DICE.descanso)
           g.audio.play('whistle')
         }
         if (s === 'final') {
-          di('Final del partido', 9)
+          di(DICE.final, 9)
           g.audio.play('whistle')
         }
       }

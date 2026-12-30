@@ -1,9 +1,10 @@
 /** Vecinos, tráfico, coches aparcados, policía y tren. Todo vive solo cerca del jugador. */
+import { nombra } from '../audio/voces'
 import type { FIJOS } from '../places/suelo'
 import type { Bulto } from './tapados'
 import * as THREE from 'three'
 import { WorldMap, Road, rnd } from './map'
-import { human, Figure, preparaUniformes } from '../player/people'
+import { human, Figure, preparaUniformes, quien } from '../player/people'
 import { Lejanos, type Lejano } from '../vehicles/lejanos'
 import { Vehicle, CAR_COLORS, corriente, modelo, rodado } from '../vehicles/vehicle'
 import { Geo, flat } from './geo'
@@ -16,28 +17,6 @@ import { enCurva, mutuo, cede, enPaso, frenada, ocupa, type Paso } from '../syst
 import { agente, Control, Dron, PINTA, vista } from './refuerzos'
 
 export const POSTURA = { moto: 'moto', bici: 'cycle', patin: 'patin' } as const
-export const NAMES = [
-  'Josep',
-  'Maria',
-  'Jordi',
-  'Montserrat',
-  'Andrés',
-  'Núria',
-  'Fatima',
-  'Marc',
-  'Carme',
-  'Mohamed',
-  'Laia',
-  'Conxita',
-  'Xavi',
-  'Isabel',
-  'Gerard',
-  'Lourdes',
-  'Eloi',
-  'Rosa',
-  'Pep',
-  'Aina',
-]
 export interface Ped {
   a: Figure
   name: string
@@ -555,7 +534,7 @@ export class Life {
           a.root.rotation.y = s.yaw
           this.group.add(a.root)
           s.taken = true
-          this.sitters.push({ a, s, name: NAMES[i % NAMES.length] })
+          this.sitters.push({ a, s, name: nombra(quien(a), rnd(i * 3.3)) })
         }
   }
   private addPed(road: Road, i: number) {
@@ -563,7 +542,7 @@ export class Life {
       side = road.w > 3 ? (Math.random() < 0.5 ? 1 : -1) * (road.w / 2 + 0.5) : 0
     const p: Ped = {
       a,
-      name: NAMES[Math.floor(Math.random() * NAMES.length)],
+      name: nombra(quien(a), Math.random()),
       road,
       i,
       dir: Math.random() < 0.5 ? 1 : -1,

@@ -22,6 +22,7 @@ Actualizado el 30/12/2026. Es la memoria compartida entre modelos: **léela al e
 | Imagen, solo en alta | Reflejos en el agua, niebla del río, desenfoque al conducir, penumbra (`penumbra.ts`) y volumen cercano (`cerca.ts`) |
 | Misiones, policía, minijuegos y final | Completos según [`REVISION.md`](REVISION.md) |
 | Partida | Una por dispositivo, en `localStorage` (`src/systems/partida.ts`). Se guarda cada 20 s y al ocultar la página. No hay cuentas: borrar los datos del navegador la borra. Pasa a otro dispositivo con un código (`src/systems/traspaso.ts`), sin los dibujos de las pintadas ni la calidad gráfica |
+| Voces | 413 grabaciones en `public/voces`, castellano y catalán. Cuatro voces para la calle y una propia para cada vecino con encargo. Se descargan al sonar. Volumen propio en Ajustes |
 | Chat | Programado, sin servidor publicado (`CHAT-01`) |
 
 ## Para que otro modelo refine
@@ -105,4 +106,5 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 | 30/12/2026 | IMG-10 | Zona de prueba en el azud del Borràs con los once efectos, viaje desde el menú y `?azud`. |
 | 30/12/2026 | JUE-19 | Guardado continuo, «Guardar y salir», finalizar la partida y portada con el resumen de lo guardado |
 | 30/12/2026 | JUE-20 | Código para copiar y pegar que lleva la partida a otro dispositivo |
+| 30/12/2026 | SON-01 | Voces de los vecinos con Gemini; nombre, figura y voz concuerdan |
 | 30/12/2026 | IMG-11 | Agua con corriente en todo el río y en la pesca, y árboles con hojas recortadas, dos especies y ramillas en los nueve más próximos |

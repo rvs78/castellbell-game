@@ -1796,6 +1796,33 @@
    "flujo": "agentes/arquitectura.md"
   },
   {
+   "id": "SON-01",
+   "titulo": "Voces de los vecinos",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Todas las frases de los vecinos suenan con una grabación hecha con Gemini: calle, puertas, comercios, policía, encargos y fútbol.",
+   "aceptacion": [
+    "Cada frase del guion tiene grabación y se ha contrastado con su texto",
+    "El nombre y la voz concuerdan con la figura",
+    "La música baja mientras alguien habla y la voz calla al cerrar la ficha",
+    "Volumen propio en Ajustes; a cero no se descarga nada"
+   ],
+   "archivos": [
+    "src/audio/guion.ts",
+    "src/audio/voces.ts",
+    "src/audio/audio.ts",
+    "tools/voces.mjs",
+    "public/voces"
+   ],
+   "pruebas": [
+    "voces",
+    "partida"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/arquitectura.md"
+  },
+  {
    "id": "IMG-12",
    "titulo": "Roca con grietas en los taludes y sombra suave en las calles",
    "estado": "pendiente",

@@ -182,7 +182,8 @@ export class Audio {
   ctx: AudioContext | null = null
   fx!: GainNode
   music!: GainNode
-  volume = { music: 0.6, fx: 0.8 }
+  voz!: GainNode
+  volume: { music: number; fx: number; voz?: number } = { music: 0.6, fx: 0.8 }
   stations: Station[] = [{ id: 'rumba', name: 'Rumba en viu', tracks: [], fm: '88.4' }]
   station = -1
   now: Track | null = null
@@ -216,6 +217,8 @@ export class Audio {
     comp.connect(c.destination)
     this.fx = c.createGain()
     this.music = c.createGain()
+    this.voz = c.createGain()
+    this.voz.connect(comp)
     this.fx.connect(comp)
     this.music.connect(comp)
     this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate)
@@ -236,12 +239,60 @@ export class Audio {
       }
     })
   }
-  setVolume(v: { music: number; fx: number }) {
+  setVolume(v: { music: number; fx: number; voz?: number }) {
     this.volume = v
     if (!this.ctx) return
     this.fx.gain.value = v.fx
-    this.music.gain.value = v.music
-    if (this.el) this.el.volume = v.music
+    this.voz.gain.value = v.voz ?? 1
+    this.musica()
+  }
+  /** Mientras alguien habla, la música baja. */
+  private musica() {
+    const m = this.volume.music * (this.habla ? 0.3 : 1)
+    this.music.gain.value = m
+    if (this.el) this.el.volume = m
+  }
+  private habla: AudioBufferSourceNode | null = null
+  private turno = 0
+  private frases = new Map<string, Promise<AudioBuffer>>()
+  /** Reproduce una grabación de public/voces. Quien habla después calla a quien hablaba. */
+  async di(k: string) {
+    this.calla()
+    const c = this.ctx,
+      n = this.turno
+    if (!c || this.volume.voz === 0) return
+    let q = this.frases.get(k)
+    if (!q) {
+      q = fetch(`${import.meta.env.BASE_URL}voces/${k}.mp3`).then(async r => {
+        if (!r.ok) throw new Error(`${r.status}`)
+        return c.decodeAudioData(await r.arrayBuffer())
+      })
+      this.frases.set(k, q)
+      if (this.frases.size > 20) this.frases.delete(this.frases.keys().next().value!)
+    }
+    try {
+      const b = await q
+      if (n !== this.turno) return
+      const s = (this.habla = c.createBufferSource())
+      s.buffer = b
+      s.connect(this.voz)
+      s.onended = () => {
+        if (this.habla === s) this.calla()
+      }
+      s.start()
+      this.musica()
+    } catch {
+      // sin conexión se lee igual
+      this.frases.delete(k)
+    }
+  }
+  calla() {
+    this.turno++
+    const s = this.habla
+    this.habla = null
+    if (!s) return
+    s.stop()
+    this.musica()
   }
   private loop(id: string, freq: number, q: number, vol: number) {
     const c = this.ctx!,
@@ -550,7 +601,7 @@ export class Audio {
     this.now = t
     this.el?.pause()
     const e = (this.el = new globalThis.Audio(`${import.meta.env.BASE_URL}music/${encodeURIComponent(t.file)}`))
-    e.volume = this.volume.music
+    e.volume = this.volume.music * (this.habla ? 0.3 : 1)
     e.onended = () => this.next()
     void e.play().catch(() => this.onTrack(s.name, 'No se pudo reproducir'))
     this.onTrack(s.name, t.artist ? `${t.title}, ${t.artist}` : t.title)
