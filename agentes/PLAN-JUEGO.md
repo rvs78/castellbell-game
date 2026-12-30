@@ -108,7 +108,7 @@ Orden: 1 → 8. Tras la entrega 8 se retoman BASE-01 y BASE-02. Agradeceré, sin
 | 2 | Dinero oculto en rincones y en el campo | JUE-03 |
 | 3 | Ropa con diseños y texturas | JUE-05 |
 | 4 | Correr, coger objetos y usar armas | JUE-03 |
-| 5 | Estrellas solo tras 2 robos seguidos, 4 choques o un atropello | JUE-02 |
+| 5 | Estrellas solo tras 4 robos seguidos, 10 choques o 3 atropellos (antes 2, 4 y 1) | JUE-02 y JUE-21 |
 | 6 | Partida con 100 € | JUE-01 |
 | 7 | Contador de hambre con aviso y marcha lenta | JUE-01 |
 | 8 | Tercera cerveza: aviso, visión borrosa y vibración durante 2 minutos | JUE-04 |

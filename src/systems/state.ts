@@ -77,7 +77,7 @@ export interface Save {
   volume: { music: number; fx: number; voz?: number }
   /** Emisora (-1, apagada), vista desde la cabina y hallazgo del coche escondido. */
   ruta?: { etapa: number; segundos: number; salud: number; vidas: number; secretos: string[]; activa: boolean }
-  /** Robos y choques recientes, en segundos de juego. */
+  /** Robos, choques y atropellos recientes, en segundos de juego. */
   faltas?: Faltas
   /** Munición de cada arma encontrada, objeto en la mano, hallazgos (día) y pesca. */
   armas?: Record<string, number>

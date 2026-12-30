@@ -1,5 +1,5 @@
 /** Correcciones del mapa según las fotografías del autor: carriles y aparcamiento de Joaquim Borràs, y puertas reales de algunos locales. */
-import { inPoly, type Place, type WorldMap } from '../world/map'
+import { boxRing, inPoly, type Place, type WorldMap } from '../world/map'
 import info from './places.json'
 
 /** Marco de la calle: origen en la puerta de La Cova, u hacia el este y v hacia la acera de enfrente. */
@@ -464,4 +464,37 @@ export function frente(m: WorldMap, b: number, dir: [number, number]) {
     }
   }
   return best
+}
+/** Muros bajos, verjas y surtidores que se dibujan sin colisión propia: x, z, mitades, giro y alto. */
+const MACIZOS: [number, number, number, number, number, number][] = [
+  [397.3, 711.9, 0.51, 6.61, -0.79, 1.25],
+  [380.2, 707.7, 0.55, 4.09, -0.79, 1.25],
+  [366.7, 116, 2.63, 0.92, -0.74, 1.15],
+  [69.6, -43.4, 3.58, 0.19, -0.31, 1.25],
+  [-320.7, -1490.8, 2.17, 0.8, -1.09, 1.15],
+  [166.7, -61.3, 0.88, 1.25, -0.48, 1.25],
+  [222.7, -23.9, 1.75, 0.8, -0, 1.05],
+  [225.1, -21, 0.62, 1.43, -0.31, 1.15],
+  [-395.9, -335.1, 1.41, 0.3, -0.52, 1.05],
+  [-305, -1505.3, 1.59, 0.34, -0.65, 1.05],
+  [-392.9, -333.3, 1.41, 0.29, -0.52, 1.05],
+  [222.5, -18.7, 0.18, 1.52, -1.13, 1.15],
+  [-465.6, -165.4, 0.24, 1.33, -0.26, 1.05],
+  [-961.3, -837.6, 0.23, 1.21, -0.44, 1.25],
+  [219.5, -22.9, 1.04, 0.3, -0.39, 0.95],
+  [126.7, -9.7, 0.19, 0.79, -0.35, 1.15],
+  [-963.7, -832.3, 0.22, 1.27, -0.44, 1.05],
+  [-398.2, -336.5, 0.66, 0.29, -0.57, 1.05],
+  [219.7, -17, 0.12, 1.36, -0.96, 1.25],
+  [203.2, 1.7, 0.26, 0.28, -1.4, 1.25],
+  [-127.1, -518.1, 1.23, 0.12, -0.13, 1.25],
+  [128.9, -9, 0.16, 0.74, -0.39, 1.15],
+  [143.2, 22, 0.23, 0.84, -0.09, 1.05],
+  [413.3, 697.5, 0.4, 0.21, -0.79, 1.05],
+]
+export function macizos(m: WorldMap) {
+  for (const [x, z, hx, hz, a, h] of MACIZOS) {
+    const y = m.terrain(x, z)
+    m.addSolid({ r: boxRing(x, z, hx, hz, a), bottom: y - 2, top: y + h + 0.25 })
+  }
 }

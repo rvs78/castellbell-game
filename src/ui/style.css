@@ -482,7 +482,7 @@ button {
     400 34px/1 'Bowlby One',
     sans-serif;
 }
-#dash span {
+#dash > span {
   margin-left: 4px;
 }
 #gear {
@@ -495,12 +495,37 @@ button {
 #gear.r {
   color: #ff8a75;
 }
+.nivel {
+  display: grid;
+  grid-template-columns: 54px 104px 40px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.nivel small {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.nivel small:first-child {
+  text-align: right;
+}
+.nivel.medio .bar i {
+  background: #f0b429;
+}
+.nivel.mal .bar i {
+  background: #e0563f;
+}
+.nivel.mal #hpn {
+  color: #ffb3a4;
+}
 .bar {
-  width: 120px;
+  width: 104px;
   height: 9px;
   border-radius: 5px;
   background: rgba(12, 23, 51, 0.6);
-  margin-top: 5px;
   overflow: hidden;
 }
 .bar i {
@@ -508,7 +533,7 @@ button {
   height: 100%;
   background: #7fd08e;
 }
-.bar.fuel i {
+.nivel.fuel .bar i {
   background: var(--yolk);
 }
 #hud.dos #radio,
@@ -2603,4 +2628,46 @@ input[type='text'] {
 #muerte.on strong,
 #muerte.on span {
   opacity: 1;
+}
+
+/* Coche en llamas: cuenta atrás para salir */
+#averia {
+  position: absolute;
+  left: 50%;
+  top: calc(96px + var(--st));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: #a8281b;
+  color: #fff;
+  pointer-events: none;
+}
+#averia strong {
+  font-size: 22px;
+  line-height: 1.1;
+}
+#averia span {
+  font-size: 14px;
+  grid-row: 2;
+}
+#averia b {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  min-width: 1ch;
+  font:
+    400 44px/1 'Bowlby One',
+    sans-serif;
+  text-align: center;
+}
+#hud.arde #bExit {
+  background: #a8281b;
+  color: #fff;
+  outline: 3px solid #fff;
+}
+#hud.arde #toasts {
+  visibility: hidden;
 }

@@ -10,6 +10,7 @@ const llano = {
   collide: (x: number, z: number) => ({ x, z, hit: false }),
   inside: () => true,
   water: () => null,
+  enMata: () => false,
 } as unknown as WorldMap
 const corre = (id: string, gas: number, s: number, cada: (v: Vehicle, t: number) => boolean | void = () => {}) => {
   const v = new Vehicle(modelo(id), '#fff')

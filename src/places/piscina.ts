@@ -243,6 +243,11 @@ export function buildPiscina(map: WorldMap, g: Geo, p: Place) {
     }
     const [x, z] = at(um, vm)
     map.addSolid({ r: boxRing(x, z, t ? 0.12 : l / 2, t ? l / 2 : 0.12, R.a), bottom: Y - 6, top: Y + 2 })
+    if (hedge) {
+      // el seto, por dentro de la malla
+      const [a, b] = at(t ? um - Math.sign(um) * 0.75 : um, t ? vm : vm - Math.sign(vm) * 0.75)
+      map.addSolid({ r: boxRing(a, b, t ? 0.6 : l / 2, t ? l / 2 : 0.6, R.a), bottom: Y - 3, top: Y + 1.7 })
+    }
   }
   const { hx, hz } = R,
     gv = -hz + 3.4

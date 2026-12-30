@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { WorldMap, rnd } from './map'
+import { WorldMap } from './map'
+import { SECTOR, siembra, TRONCO } from './siembra'
 import { flora } from './arboles'
 import { night } from './town'
 
@@ -12,7 +13,7 @@ export class Forest {
   private cells = new Map<string, THREE.InstancedMesh | null>()
   private geo = flora.near
   private low = flora.far
-  private S = 128
+  private S = SECTOR
   private sector = ''
   /** Los más próximos se cambian por la malla con ramillas. */
   private finos = new THREE.InstancedMesh(flora.fino, flora.mat, FINOS)
@@ -94,68 +95,17 @@ export class Forest {
     if (!made) this.sector = sector
   }
   private make(ci: number, cj: number) {
-    const m4: THREE.Matrix4[] = [],
-      // especie, tono y sequedad de cada ejemplar
-      tinte: THREE.Color[] = [],
-      S = this.S,
-      step = 9
-    for (let i = 0; i < S / step; i++)
-      for (let j = 0; j < S / step; j++) {
-        const n = ci * 131 + cj * 977 + i * 17.3 + j * 5.7,
-          x = ci * S + (i + rnd(n)) * step,
-          z = cj * S + (j + rnd(n + 1)) * step
-        if (!this.map.enMapa(x, z, 10) || this.map.fino?.en(x, z)) continue
-        const c = this.map.classAt(x, z)
-        if (!(c === 0 && rnd(n + 2) < 0.72) && !(c === 1 && rnd(n + 2) < 0.1)) continue
-        let near = false
-        for (const [a, b] of [
-          [4, 0],
-          [-4, 0],
-          [0, 4],
-          [0, -4],
-        ]) {
-          const q = this.map.classAt(x + a, z + b)
-          if (q === 7 || q === 8 || q === 2 || q === 4) near = true
-        }
-        if (near || this.map.slope(x, z) > 1.1 || this.map.deckAt(x, z) > 0) continue
-        const s = 0.75 + rnd(n + 3) * 0.85
-        tinte.push(new THREE.Color(+(c === 0 && rnd(n + 6) < 0.7), 0.78 + rnd(n + 7) * 0.4, rnd(n + 8) ** 3))
-        m4.push(
-          new THREE.Matrix4().compose(
-            new THREE.Vector3(x, this.map.terrain(x, z) - 0.2, z),
-            new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd(n + 4) * 6.3),
-            new THREE.Vector3(s, s * (0.85 + rnd(n + 5) * 0.4), s),
-          ),
-        )
-      }
-    const T = this.map.orto.trees // árboles del casco urbano, en su sitio
-    for (let i = 0; i < T.length; i += 3) {
-      const x = T[i],
-        z = T[i + 1]
-      if (Math.floor(x / S) !== ci || Math.floor(z / S) !== cj) continue
-      const k = this.map.classAt(x, z)
-      if (
-        k === 0 ||
-        k === 4 ||
-        this.map.slope(x, z) > 0.8 ||
-        (!this.map.orto.fijos?.has(x) && this.map.blocked(x, z, 0.6, this.map.terrain(x, z) + 0.5))
-      )
-        continue
-      const s = (T[i + 2] / 40) * (0.75 + rnd(i) * 0.3)
-      tinte.push(new THREE.Color(+(rnd(i + 6) < 0.15), 0.85 + rnd(i + 7) * 0.3, rnd(i + 8) ** 3 * 0.7))
-      m4.push(
-        new THREE.Matrix4().compose(
-          new THREE.Vector3(x, this.map.terrain(x, z) - 0.1, z),
-          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd(i + 4) * 6.3),
-          new THREE.Vector3(s, s, s),
-        ),
-      )
-    }
-    if (!m4.length) return null
-    const m = new THREE.InstancedMesh(this.low, flora.mat, m4.length)
-    m4.forEach((q, i) => {
-      m.setMatrixAt(i, q)
-      m.setColorAt(i, tinte[i])
+    const L = siembra(this.map, ci, cj)
+    if (!L.length) return null
+    const m = new THREE.InstancedMesh(this.low, flora.mat, L.length),
+      M = new THREE.Matrix4(),
+      Q = new THREE.Quaternion(),
+      Y = new THREE.Vector3(0, 1, 0),
+      C = new THREE.Color()
+    L.forEach((a, i) => {
+      m.setMatrixAt(i, M.compose(new THREE.Vector3(a.x, a.y, a.z), Q.setFromAxisAngle(Y, a.giro), new THREE.Vector3(a.s, a.alto, a.s)))
+      m.setColorAt(i, C.setRGB(...a.tinte, THREE.LinearSRGBColorSpace))
+      this.map.tronco(a.x, a.z, TRONCO * a.s, a.y + 2.4 * a.alto)
     })
     m.computeBoundingSphere()
     this.group.add(m)

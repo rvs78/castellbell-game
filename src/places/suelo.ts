@@ -119,6 +119,7 @@ export function utiles(map: WorldMap, g: () => Geo, t: Rotulos, paint: Geo) {
   /** Arbusto bajo de follaje denso. */
   const arbusto = (x: number, z: number, r: number, i: number, c = ['#3f5a30', '#567038', '#48622f']) => {
     const f = M(x, z, 0, 1)
+    map.matas.push([x, z, r])
     for (let k = 0; k < 2; k++)
       f.add(
         new THREE.IcosahedronGeometry(r * (0.78 + ((i * 7 + k * 5) % 4) * 0.1), 1),

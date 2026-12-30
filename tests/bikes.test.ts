@@ -11,6 +11,7 @@ const mapa = (cuesta = 0, clase = 7) =>
     collide: (x: number, z: number) => ({ x, z, hit: false }),
     inside: () => true,
     water: () => null,
+    enMata: () => false,
   }) as unknown as WorldMap
 const corre = (id: string, gas: number, s: number, m = mapa(), steer = 0, fuel = 60) => {
   const v = new Vehicle(modelo(id), '#fff')

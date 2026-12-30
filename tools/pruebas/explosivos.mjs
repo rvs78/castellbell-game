@@ -79,6 +79,8 @@ export default async (p, foto) => {
   ok('el coche de al lado queda dañado', d.salud < 80, d.salud)
   ok('el segundo bidón estalla en cadena', d.fuera >= 2, d.fuera)
   ok('los neumáticos salen despedidos', d.mueve >= 1, d.mueve)
+  // sin fuego en el coche alcanzado, que tiene su propia prueba (averia)
+  await D(() => (game.mine.health = 60))
   await w(5200)
   ok('las partículas se apagan solas', await D(() => game.particulas.vivas === 0))
   // cartucho a los pies: hiere y tumba al jugador

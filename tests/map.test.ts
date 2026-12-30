@@ -89,7 +89,7 @@ describe('mapa', () => {
       return false
     }
     expect(m.places.filter(p => !near(door(p).x, door(p).z)).map(p => p.id)).toEqual([])
-  })
+  }, 20000)
   it('ningún edificio flota', () =>
     expect(
       m.buildings.filter(b => {

@@ -100,7 +100,7 @@
    "aceptacion": [
     "Los coches golpeados se desplazan y giran",
     "Una persona atropellada cae y se recupera; a los niños no se les hiere",
-    "Estrellas solo por 2 robos seguidos, 4 choques, atropello, agresión o pintada"
+    "Estrellas solo por robos seguidos, choques, atropellos, agresión o pintada (cifras actuales, en JUE-21)"
    ],
    "archivos": [
     "src/systems/actions.ts",
@@ -1939,6 +1939,139 @@
    ],
    "flujo": "agentes/flujos/fachada.md",
    "nota": "De la foto salen un tramo de la nave, las ventanas y los asientos. Son aproximados el presbiterio, la bóveda, la pared de los pies y el horario. Las mesas con sombrilla salen en una foto del autor, sin saber de qué local son: no se sirve nada en ellas."
+  },
+  {
+   "id": "JUE-21",
+   "titulo": "Coche con daños y obstáculos en el campo",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Los árboles, barandas, setos y muros bajos detienen al coche. Por debajo del 10 % de estado humea; a cero arde cinco segundos y explota. Cuatro robos, diez choques o tres atropellos traen una estrella.",
+   "aceptacion": [
+    "A 30 y a 90 km/h ningún coche atraviesa un tronco",
+    "El estado del coche se lee en el panel, con número",
+    "Quien sigue dentro cuando explota muere; quien sale a tiempo, no",
+    "El coche propio se recupera en el taller",
+    "Los atropellados suben al capó, voltean, resbalan y se levantan, sin sangre"
+   ],
+   "archivos": [
+    "src/world/siembra.ts",
+    "src/world/map.ts",
+    "src/places/ajustes.ts",
+    "src/systems/averia.ts",
+    "src/systems/golpes.ts",
+    "src/systems/ley.ts"
+   ],
+   "pruebas": [
+    "arboles",
+    "averia",
+    "atropello",
+    "toques",
+    "trafico",
+    "explosivos",
+    "persecuciones"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/arquitectura.md",
+   "nota": "Los obstáculos que faltaban salieron de un rastreo automático de todo lo dibujado contra las colisiones. Bicis, motos y patinetes se rompen pero no explotan."
+  },
+  {
+   "id": "JUE-22",
+   "titulo": "Golpear a las personas y policía en el campo de fútbol",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Botón para golpear sin arma; la persona grita, huye o devuelve el golpe, y al segundo llega un agente andando. Entrar en el césped durante el partido trae a la policía.",
+   "aceptacion": [
+    "Niños, Juan y bañistas no reciben golpes",
+    "Los insultos son suaves",
+    "Con el partido terminado se puede pisar el campo"
+   ],
+   "archivos": [
+    "src/systems/futbol.ts",
+    "src/places/content.ts",
+    "src/audio/guion.ts"
+   ],
+   "pruebas": [
+    "futbol",
+    "voces"
+   ],
+   "dependeDe": [
+    "JUE-21"
+   ],
+   "flujo": "agentes/arquitectura.md"
+  },
+  {
+   "id": "JUE-23",
+   "titulo": "Ambiente del Jackpot y La Cova, y tienda de ropa",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "media",
+   "que": "Gente en la puerta del Jackpot el viernes por la tarde y el fin de semana desde las 12, La Cova llena las mañanas del fin de semana, e interior de la tienda de ropa con más prendas.",
+   "aceptacion": [
+    "Unas ocho personas en la puerta; cuatro en calidad baja",
+    "Los recados no cuentan para los diez encargos del final",
+    "La prenda se ve puesta antes de pagar",
+    "Menos de 220 llamadas y 500.000 triángulos en calidad media"
+   ],
+   "archivos": [
+    "src/world/scenes.ts",
+    "src/systems/escala.ts",
+    "src/places/salas.ts",
+    "src/places/datos/ropa.json"
+   ],
+   "pruebas": [
+    "compras",
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "JUE-21"
+   ],
+   "flujo": "agentes/arquitectura.md"
+  },
+  {
+   "id": "JUE-24",
+   "titulo": "Bingo en El Refugi",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "media",
+   "que": "Bingo de noventa bolas contra cinco rivales, con cartón que se tacha tocando y botones de línea y bingo.",
+   "aceptacion": [
+    "Si un rival completa antes, lo canta y cobra",
+    "Cantar en falso avisa y no paga",
+    "El cartón se maneja con el pulgar en vertical"
+   ],
+   "archivos": [],
+   "pruebas": [],
+   "dependeDe": [
+    "JUE-22"
+   ],
+   "flujo": "agentes/flujos/minijuego.md"
+  },
+  {
+   "id": "IMG-14",
+   "titulo": "Personal con nombre y creador con peinados y barba",
+   "estado": "pendiente",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Diez personas fijas en sus locales y, en el creador, calvo, tipo de pelo, peinado, barba, caras de aspecto español primero y complementos con más detalle.",
+   "aceptacion": [
+    "Las partidas guardadas no cambian de cara",
+    "No se ofrecen peinados que dejen huecos",
+    "Cada complemento, por debajo de 2.500 triángulos"
+   ],
+   "archivos": [
+    "src/player/creator.ts",
+    "src/player/wardrobe.ts"
+   ],
+   "pruebas": [
+    "interiors",
+    "botigues"
+   ],
+   "dependeDe": [
+    "JUE-21"
+   ],
+   "flujo": "agentes/arquitectura.md"
   }
  ]
 }

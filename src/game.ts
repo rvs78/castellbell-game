@@ -19,7 +19,7 @@ import { barniza, luz, puesto } from './vehicles/cars'
 import { ojos } from './vehicles/bikes'
 import { Cuadro } from './vehicles/cuadro'
 import { impacto } from './systems/golpes'
-import { vigentes } from './systems/ley'
+import { TOPE, vigentes } from './systems/ley'
 import { ritmo } from './systems/vital'
 import { State, Save, newSave, isFesta, poolOpen, WEEK } from './systems/state'
 import { Audio, type Estilo, giro } from './audio/audio'
@@ -446,7 +446,8 @@ export class Game {
       this.extras = this.extras.filter(v => v !== old)
     }
     const v = new Vehicle(modelo(c.id), c.color)
-    v.health = c.health
+    // una partida guardada con el coche en llamas no debe empezar con una explosión
+    v.health = Math.max(12, c.health)
     v.fuel = c.fuel
     v.owned = true
     const best = this.plaza(near ?? this)
@@ -512,6 +513,23 @@ export class Game {
       this.life.parked.push(v)
       this.life.group.add(v.root)
     }
+  }
+  /** El vehículo propio se queda sin poder usarse hasta que el taller lo recupera. */
+  pierde(v: Vehicle) {
+    const c = { id: v.m.id, color: v.color, health: 20, fuel: 10 }
+    if (v === this.mine) {
+      this.state.d.car = c
+      this.mine = null
+      this.act.lost = true
+    } else if (v === this.dos) {
+      this.state.d.dos = c
+      this.dos = null
+    } else return false
+    return true
+  }
+  /** Un vehículo destrozado deja de ser el del escondite: allí aparecerá otro. */
+  olvida(v: Vehicle) {
+    if (v === this.tesoro) this.tesoro = null
   }
   traeTesoro(near: { x: number; z: number }) {
     let v = this.tesoro
@@ -833,7 +851,8 @@ export class Game {
   exitCar(force = false) {
     const v = this.car
     if (!v) return
-    if (Math.abs(v.v) > 4 && !force) {
+    const salta = Math.abs(v.v) > 4 && !force && v.health <= 0 ? v.v : 0
+    if (Math.abs(v.v) > 4 && !force && !salta) {
       this.ui.toast('Frena antes de bajar')
       return
     }
@@ -885,6 +904,12 @@ export class Game {
     this.audio.level('skid', 0)
     this.audio.stopRadio()
     this.input.release()
+    // quien salta de un coche en marcha rueda por el suelo y el coche sigue
+    if (salta) {
+      v.ex = s * salta
+      v.ez = c * salta
+      this.derriba(s * salta * 0.4, c * salta * 0.4, 1.4)
+    }
   }
   private drive(dt: number) {
     const v = this.car!,
@@ -939,17 +964,12 @@ export class Game {
       this.extras = this.extras.filter(q => q !== v)
       v.root.removeFromParent()
       if (v === this.mine) {
-        d.car = { id: v.m.id, color: v.color, health: 20, fuel: 10 }
-        this.mine = null
-        this.act.lost = true
+        this.pierde(v)
       }
-      if (v === this.dos) {
-        d.dos = { id: v.m.id, color: v.color, health: 20, fuel: 10 }
-        this.dos = null
-      }
+      if (v === this.dos) this.pierde(v)
       return
     }
-    if (v.health <= 0 && this.tick <= 0) this.ui.toast('El motor no responde. Llama a la grúa desde el menú', 'bad')
+    if (v.health <= 0 && v.m.two && this.tick <= 0) this.ui.toast('Está rota. Llama a la grúa desde el menú', 'bad')
     if (v.fuel <= 0 && v.m.energia !== 'piernas' && kmh < 1 && this.tick <= 0)
       this.ui.toast(
         v.m.energia === 'bateria'
@@ -1632,7 +1652,11 @@ export class Game {
     this.ext.openGate(this.paid && poolOpen(d.hour))
     if (this.paid && !poolOpen(d.hour)) this.paid = false
     this.ui.status(d.money, `${WEEK[(d.day - 1) % 7]}, ${h}:${String(mm).padStart(2, '0')}`, d.wanted, this.state.escondido)
-    this.ui.faltas(vigentes(d, 'choques'), vigentes(d, 'robos'))
+    this.ui.faltas([
+      ['Choques', vigentes(d, 'choques'), TOPE.choques],
+      ['Atropellos', vigentes(d, 'atropellos'), TOPE.atropellos],
+      ['Robos', vigentes(d, 'robos'), TOPE.robos],
+    ])
     const R = [450, 800, 1700][this.quality]
     // a ras de suelo, una calzada a más de 600 m no llega a un píxel de alto
     const RC = this.quality < 2 && this.y - m.terrain(this.x, this.z) < 12 ? Math.min(R, 600) : R

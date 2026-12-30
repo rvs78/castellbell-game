@@ -563,6 +563,7 @@ export class Azud {
     ] as [number, number, keyof typeof ESPECIES, number][]) {
       if (!seco(x, z)) continue
       A(x, z, e, k)
+      this.map.tronco(x, z, ESPECIES[e].radio * k * 1.15, f.y(x, z) + ESPECIES[e].tronco * k)
       yield
     }
     const up = new V(0, 1, 0),

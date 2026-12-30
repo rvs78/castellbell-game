@@ -91,7 +91,7 @@ async function muere(g: Game) {
   })
   await g.ui.card(
     'Centro médico',
-    `Empiezas otra vez desde aquí, con ${eur(SALDO_MINIMO)}.${tenia > SALDO_MINIMO ? ` Has perdido ${eur(tenia - SALDO_MINIMO)}.` : ''}\nConservas los encargos hechos, tu vehículo, la ropa y las armas.`,
+    `Empiezas otra vez desde aquí, con ${eur(SALDO_MINIMO)}.${tenia > SALDO_MINIMO ? ` Has perdido ${eur(tenia - SALDO_MINIMO)}.` : ''}\nConservas los encargos hechos, ${g.act.lost ? 'la ropa y las armas. El taller puede recuperar tu coche' : 'tu vehículo, la ropa y las armas'}.`,
     [],
     { close: 'Empezar' },
   )

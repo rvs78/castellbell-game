@@ -301,8 +301,10 @@ export class UI {
     if (b.hidden === on) b.hidden = !on
   }
   /** Faltas recientes que aún no han traído a la policía. */
-  faltas(c: number, r: number) {
-    const t = [c ? `Choques ${c} de 4` : '', r ? `Robos ${r} de 2` : ''].filter(Boolean).join(', '),
+  faltas(L: [string, number, number][]) {
+    const t = L.filter(q => q[1])
+        .map(([n, v, tope]) => `${n} ${v} de ${tope}`)
+        .join(', '),
       e = $('#faltas')
     if (e.textContent !== t) e.textContent = t
   }
@@ -354,7 +356,7 @@ export class UI {
     $('#bGas').setAttribute('aria-label', t === 'bici' ? 'Pedalear' : 'Acelerar')
     $('#bHorn').setAttribute('aria-label', t === 'bici' || t === 'patin' ? 'Timbre' : 'Claxon')
     $('#bCam').setAttribute('aria-label', t === 'coche' ? 'Ver el interior del coche' : 'Ver en primera persona')
-    $('#dash .fuel').setAttribute('title', energia === 'bateria' ? 'Batería' : 'Gasolina')
+    $('#fuelt').textContent = energia === 'bateria' ? 'Batería' : 'Gasolina'
   }
   marcha(m: string) {
     const g = $('#gear')
@@ -364,11 +366,21 @@ export class UI {
       $('#bGear').classList.toggle('r', m === 'R')
     }
   }
+  private niveles = -1
   dash(kmh: number, hp: number, fuel: number) {
     $('#speed').textContent = String(Math.round(kmh))
-    $('#hp').style.width = hp + '%'
-    $('#hp').style.background = hp < 35 ? '#e0563f' : '#7fd08e'
-    $('#fuel').style.width = fuel / 0.6 + '%'
+    const n = Math.ceil(hp),
+      f = Math.ceil(fuel / 0.6)
+    if (this.niveles === n * 1000 + f) return
+    this.niveles = n * 1000 + f
+    const e = $('#nEstado')
+    $('#hp').style.width = n + '%'
+    $('#hpn').textContent = n + ' %'
+    e.setAttribute('aria-valuenow', String(n))
+    e.classList.toggle('medio', n < 50 && n >= 25)
+    e.classList.toggle('mal', n < 25)
+    $('#fuel').style.width = f + '%'
+    $('#fueln').textContent = f + ' %'
   }
 
   // ---- mapa ----

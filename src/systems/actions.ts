@@ -34,6 +34,7 @@ import {
   CREDITS,
   DICE,
 } from '../places/content'
+import { TOPE } from './ley'
 import { abierto, falta, queda, reloj, rotulo } from './horario'
 import { eur, esc, $, Option } from '../ui/ui'
 
@@ -413,7 +414,7 @@ export class Actions {
         [
           { t: 'Ir a pagar', price: eur(total), main: true },
           { t: 'Devolverlo todo y salir' },
-          { t: 'Salir sin pagar', sub: 'Saltará la alarma y te buscará la policía' },
+          { t: 'Salir sin pagar', sub: 'Saltará la alarma y contará como un robo' },
         ],
         { close: 'Seguir comprando' },
       )
@@ -425,8 +426,12 @@ export class Actions {
         this.robado[k] = (this.robado[k] ?? 0) + q
       }
       this.g.audio.play('alarma')
-      this.s.addWanted(1)
-      this.ui.toast('Ha saltado la alarma. Te busca la policía', 'bad', 4200)
+      const f = this.s.falta('robos')
+      this.ui.toast(
+        f.salta ? `Ha saltado la alarma. ${f.n} robos seguidos: te busca la policía` : `Ha saltado la alarma. Robo ${f.n} de ${TOPE.robos}`,
+        'bad',
+        4200,
+      )
     }
     return this.leave()
   }
@@ -822,10 +827,10 @@ export class Actions {
       const seen = g.life.peds.some(p => Math.hypot(p.x - v.x, p.z - v.z) < 26) || g.life.cars.some(c => c.v === v)
       g.life.release(v)
       const r = this.s.falta('robos')
-      if (r.salta) this.ui.toast('Segundo robo seguido: te busca la policía', 'bad', 3600)
+      if (r.salta) this.ui.toast(`${r.n} robos seguidos: te busca la policía`, 'bad', 3600)
       else
         this.ui.toast(
-          `${seen ? '¡Eh, eso no es tuyo!' : 'Nadie te ha visto.'} Si robas otro ahora, te buscará la policía`,
+          `${seen ? '¡Eh, eso no es tuyo!' : 'Nadie te ha visto.'} Robo ${r.n} de ${TOPE.robos}: al llegar a ${TOPE.robos} te buscará la policía`,
           seen ? 'bad' : '',
           3600,
         )
@@ -983,7 +988,7 @@ export class Actions {
         const c = this.lost ? 30 : 15
         o.push({
           t: 'Traer tu coche aquí',
-          sub: this.lost ? 'Lo sacamos del río' : 'Vamos con la grúa',
+          sub: this.lost ? 'Lo recogemos y lo dejamos rodando' : 'Vamos con la grúa',
           price: eur(c),
           off: s.d.money < c,
           f: () => {
@@ -1410,7 +1415,8 @@ export class Actions {
     const g = this.g,
       s = this.s,
       c = g.car ?? g.mine,
-      broken = !!g.car && (g.car.fuel <= 0 || g.car.health <= 0),
+      // un coche en llamas ya no lo salva la grúa
+      broken = !!g.car && (g.car.health <= 0 ? !!g.car.m.two : g.car.fuel <= 0),
       i = await this.ui.card(
         'Pausa',
         `Día ${s.d.day}. Llevas ${eur(s.d.money)}${s.d.fines ? ` y debes ${eur(s.d.fines)} en multas` : ''}.`,

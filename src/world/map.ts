@@ -1,7 +1,7 @@
 /** Datos del mapa real y consultas físicas (alturas, puentes, agua y colisiones). */
 import type { Paso } from '../systems/trafico'
 import placesInfo from '../places/places.json'
-import { ajustar } from '../places/ajustes'
+import { ajustar, macizos } from '../places/ajustes'
 import { azud, type Relieve } from '../places/azud'
 
 export type RoadKind = string
@@ -191,6 +191,8 @@ export class WorldMap implements Level {
     })
     ajustar(this)
     azud(this)
+    macizos(this)
+    this.barandas()
   }
 
   place(id: string) {
@@ -400,7 +402,66 @@ export class WorldMap implements Level {
         }
     }
   }
+  /** Arbustos: no detienen a nadie, pero frenan a los vehículos. [x, z, radio]. */ matas: [number, number, number][] = []
+  enMata(x: number, z: number) {
+    return this.matas.some(([a, b, r]) => r > 0.4 && Math.abs(a - x) < 2 && Math.abs(b - z) < 2 && Math.hypot(a - x, b - z) < r + 0.7)
+  }
+  /** Barandillas y pretiles de los puentes, salvo donde los cruza o se les une otra vía. */
+  private barandas() {
+    for (const r of this.roads) {
+      if (!r.b || r.k === 'rail') continue
+      const p = r.p,
+        hw = r.w / 2 + 0.4
+      for (let i = 0; i + 5 < p.length; i += 3) {
+        const dx = p[i + 3] - p[i],
+          dy = p[i + 4] - p[i + 1],
+          dz = p[i + 5] - p[i + 2],
+          l = Math.hypot(dx, dz),
+          n = Math.max(1, Math.round(l / 2.5)),
+          h = l / n / 2
+        if (l < 0.05) continue
+        for (let k = 0; k < n; k++)
+          for (const e of [-1, 1]) {
+            const t = (k + 0.5) / n,
+              x = p[i] + dx * t + (dz / l) * e * hw,
+              y = p[i + 1] + dy * t,
+              z = p[i + 2] + dz * t - (dx / l) * e * hw
+            if (this.roads.some(q => q !== r && q.k !== 'rail' && cruza(q, x, z, y))) continue
+            this.addSolid({ r: boxRing(x, z, 0.12, h, Math.atan2(dx, dz)), bottom: y - 0.8, top: y + 1.1 })
+          }
+      }
+    }
+  }
+  /** Troncos por celda, aparte de los sólidos: [x, z, radio, altura]. */
+  private troncos = new Map<number, number[][]>()
+  tronco(x: number, z: number, r: number, top: number) {
+    for (let i = Math.floor((x - 2) / CELL); i <= Math.floor((x + 2) / CELL); i++)
+      for (let j = Math.floor((z - 2) / CELL); j <= Math.floor((z + 2) / CELL); j++) {
+        const k = key(i + 512, j + 512),
+          l = this.troncos.get(k)
+        l ? l.push([x, z, r, top]) : this.troncos.set(k, [[x, z, r, top]])
+      }
+  }
+  /** Paredes, muros y mobiliario, y también los troncos de los árboles. */
   collide(x: number, z: number, r: number, y: number) {
+    const q = this.contra(x, z, r, y)
+    for (const [a, b, R, top] of this.troncos.get(key(Math.floor(x / CELL) + 512, Math.floor(z / CELL) + 512)) ?? []) {
+      const dx = q.x - a,
+        dz = q.z - b,
+        d = Math.hypot(dx, dz)
+      if (d >= R + r || y > top || y < top - 9) continue
+      const k = d > 1e-4 ? (R + r) / d : 0
+      q.x = k ? a + dx * k : a + R + r
+      q.z = b + dz * k
+      q.hit = true
+    }
+    return q
+  }
+  /** Igual que `blocked`, sin contar los árboles. */
+  tapia(x: number, z: number, r: number, y: number) {
+    return this.contra(x, z, r, y).hit
+  }
+  private contra(x: number, z: number, r: number, y: number) {
     let hit = false
     for (let pass = 0; pass < 2; pass++)
       for (const s of this.solids.get(key(Math.floor(x / CELL) + 512, Math.floor(z / CELL) + 512)) ?? []) {
@@ -481,6 +542,18 @@ export const DRIVE = new Set([
   'tertiary_link',
 ])
 
+/** Si la vía pasa a menos de media calzada de un tramo de baranda y a su misma altura. */
+function cruza(q: Road, x: number, z: number, y0: number) {
+  const p = q.p
+  for (let i = 0; i + 5 < p.length; i += 3) {
+    const dx = p[i + 3] - p[i],
+      dz = p[i + 5] - p[i + 2],
+      t = Math.min(1, Math.max(0, ((x - p[i]) * dx + (z - p[i + 2]) * dz) / (dx * dx + dz * dz || 1))),
+      y = p[i + 1] + (p[i + 4] - p[i + 1]) * t
+    if (Math.abs(y - y0) < 2 && Math.hypot(x - p[i] - dx * t, z - p[i + 2] - dz * t) < q.w / 2 + 0.7) return true
+  }
+  return false
+}
 /** Distancia de un punto al lado que empieza en el índice `q` de un polígono cerrado. */
 function aTramo(T: number[], q: number, x: number, z: number) {
   const n = T.length,

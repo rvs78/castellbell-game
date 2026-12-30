@@ -21,7 +21,7 @@ const quemado = new THREE.MeshStandardMaterial({ color: '#23211f', roughness: 0.
 export const roto = (v: Vehicle) => restos.some(r => r.v === v)
 
 /** Deja un vehículo inservible: chapa quemada, piezas por el suelo y nadie herido dentro. */
-export function destroza(g: Game, v: Vehicle, dx: number, dz: number, f = 1) {
+export function destroza(g: Game, v: Vehicle, dx: number, dz: number, f = 1, busca = true) {
   const l = g.life
   if (l.linea.includes(v) || roto(v)) return
   if (v.jinete || l.cars.find(c => c.v === v)?.rider) motorista(g, v, { dir: [dx, dz], v: 6 })
@@ -50,7 +50,8 @@ export function destroza(g: Game, v: Vehicle, dx: number, dz: number, f = 1) {
   })
   salta(g, v.x, v.y + 0.8, v.z, 14, v.color, 6)
   restos.push({ v, t: 60 })
-  g.state.addWanted(1)
+  g.olvida(v)
+  if (busca) g.state.addWanted(1)
 }
 /** Mancha de hollín en el suelo o en una pared. */
 function marca(g: Game, p: THREE.Vector3, n: THREE.Vector3, r: number) {

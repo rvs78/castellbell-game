@@ -716,6 +716,7 @@ export class Vehicle {
     this.marchaAtras = (!c.brake && c.gas < 0 && this.v < 0.5) || this.v < -0.4
     this.v -=
       this.v * (off ? (m.campo ? 0.16 : 0.5) : c.gas ? 0 : two ? (m.tipo === 'moto' ? 0.2 : 0.05 + Math.abs(this.v) * 0.006) : 0.22) * dt
+    if (Math.abs(this.v) > 1.5 && map.enMata(this.x, this.z)) this.v -= this.v * 2.6 * dt
     if (Math.abs(this.v) < 0.12 && !c.gas) this.v = 0
     const d = this.dir,
       gr = (map.ground(this.x + d[0] * 1.5, this.z + d[1] * 1.5, this.y) - map.ground(this.x - d[0] * 1.5, this.z - d[1] * 1.5, this.y)) / 3

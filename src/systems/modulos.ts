@@ -3,6 +3,7 @@ import type { Modulo } from './registro'
 import { arsenal } from './arsenal'
 import { botin } from './botin'
 import { caza } from './caza'
+import { averia } from './averia'
 import { golpes } from './golpes'
 import { cosas } from './objetos'
 import { explosion } from './explosion'
@@ -27,6 +28,7 @@ export const MODULOS: Modulo[] = [
   golpes,
   cosas,
   explosion,
+  averia,
   heridas,
   arsenal,
   botin,

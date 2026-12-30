@@ -99,14 +99,19 @@ export default async (p, shot) => {
     (await D(() => {
       corre(8)
       return document.querySelector('#faltas').textContent
-    })) === 'Choques 1 de 4',
+    })) === 'Choques 1 de 10',
   )
-  for (let i = 0; i < 3; i++) {
+  // los siete siguientes, anotados sin conducir
+  await D(() => {
+    for (let i = 0; i < 7; i++) game.state.falta('choques')
+  })
+  for (let i = 0; i < 2; i++) {
     await p.waitForTimeout(500)
     r = await golpe(15)
     console.log(JSON.stringify(r))
+    if (!i) ok('nueve choques, sin estrellas', r.estrellas === 0 && r.choques === 9)
   }
-  ok('al cuarto, una estrella', r.estrellas === 1)
+  ok('al décimo, una estrella', r.estrellas === 1)
   await D(() => {
     game.state.d.heat = game.state.d.wanted = 0
     game.extras = game.extras.filter(q => q !== otro)
@@ -118,30 +123,52 @@ export default async (p, shot) => {
     D(v => {
       pon(v)
       const q = game.life.peds.find(q => !q.usado) ?? game.life.peds[0]
-      q.x = T.x + T.ux * 8
-      q.z = T.z + T.uz * 8
+      const d = v < 8 ? 4.5 : 8
+      q.x = T.x + T.ux * d
+      q.z = T.z + T.uz * d
       q.y = game.map.ground(q.x, q.z, 1e4)
       q.stop = 9
       const n = game.life.peds.length
-      let min = n
+      let min = n,
+        alto = 0,
+        vuelta = 0
       for (let i = 0; i < 24; i++) {
         if (q.stop) q.stop = 9
         game.step(0.033, false)
+        const o = q.a.root
+        alto = Math.max(alto, o.position.y - game.map.ground(o.position.x, o.position.z, o.position.y))
+        vuelta = Math.max(vuelta, o.rotation.x)
         min = Math.min(min, game.life.peds.includes(q) ? n : n - 1)
       }
       window.V = q
       return {
         cae: min < n,
+        alto,
+        vuelta,
+        salud: game.car.health,
+        cuenta: game.state.d.faltas?.atropellos?.length ?? 0,
         pose: q.a.pose,
         lejos: Math.hypot(q.a.root.position.x - T.x, q.a.root.position.z - T.z),
         estrellas: game.state.d.wanted,
         amb: game.life.cars.some(c => c.aviso),
       }
     }, v)
+  await D(() => {
+    game.state.d.faltas = {}
+    game.car.health = 100
+  })
+  r = await atropella(5)
+  console.log(JSON.stringify(r))
+  ok('despacio lo empuja, sin volar', r.cae && r.alto < 0.6 && r.vuelta < 0.1)
+  ok('un atropello no trae estrellas', r.estrellas === 0 && r.cuenta === 1)
+  r = await atropella(14)
+  console.log(JSON.stringify(r))
+  ok('deprisa sube al capó y da vueltas', r.cae && r.pose === 'caido' && r.lejos > 9 && r.alto > 0.9 && r.vuelta > 1.5)
+  ok('el coche también se resiente', r.salud < 97)
+  ok('dos atropellos, sin estrellas', r.estrellas === 0 && r.cuenta === 2)
   r = await atropella(12)
   console.log(JSON.stringify(r))
-  ok('la persona cae y se desplaza', r.cae && r.pose === 'caido' && r.lejos > 9)
-  ok('atropellar trae estrellas', r.estrellas >= 1)
+  ok('al tercero, una estrella y vuelta a contar', r.estrellas === 1 && r.cuenta === 0)
   await D(() => {
     game.car.v = 0
     game.exitCar?.(true)
@@ -192,7 +219,13 @@ export default async (p, shot) => {
   ok('primer robo, sin estrellas', await D(() => game.state.d.wanted === 0 && game.state.d.faltas.robos.length === 1))
   await D(() => game.exitCar(true))
   await roba()
-  ok('segundo robo, una estrella', await D(() => game.state.d.wanted === 1))
+  ok('segundo robo, sin estrellas', await D(() => game.state.d.wanted === 0 && game.state.d.faltas.robos.length === 2))
+  await D(() => {
+    game.exitCar(true)
+    game.state.falta('robos')
+  })
+  await roba()
+  ok('cuarto robo, una estrella', await D(() => game.state.d.wanted === 1))
   await shot('robo')
   if (mal.length) throw new Error(mal.join(' | '))
 }

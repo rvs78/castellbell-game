@@ -8,6 +8,7 @@ import { type Figure, quien } from '../player/people'
 import type { Vehicle } from '../vehicles/vehicle'
 import { flat } from '../world/geo'
 import { lesiona } from './heridas'
+import { TOPE } from './ley'
 
 /** Persona en el suelo. `vuelve` la devuelve a su vida; `marcha` la retira en la ambulancia. */
 interface Caido {
@@ -20,6 +21,10 @@ interface Caido {
   vy: number
   vz: number
   giro: number
+  /** Voltereta: ángulo y velocidad. */ vuelta: number
+  gira: number
+  botes: number
+  /** Sigue en el aire o encima del coche que lo ha golpeado. */ rueda: boolean
   t: number
   grave: boolean
   pide: boolean
@@ -151,7 +156,7 @@ export function personas(g: Game): Persona[] {
   return o
 }
 /** Tira al suelo a una persona. Los niños nunca caen. Devuelve si la ha alcanzado. */
-export function tumba(g: Game, p: Persona, vx: number, vz: number, grave: boolean) {
+export function tumba(g: Game, p: Persona, vx: number, vz: number, grave: boolean, capo = 0) {
   if (p.nino) {
     if (g.time - golpeNino > 4) {
       golpeNino = g.time
@@ -160,18 +165,25 @@ export function tumba(g: Game, p: Persona, vx: number, vz: number, grave: boolea
     return false
   }
   const l = Math.hypot(vx, vz),
-    k = l > 9 ? 9 / l : 1
+    k = l > 13 ? 13 / l : 1
   p.a.root.visible = true
+  // sale de cara al empujón, para que la voltereta siga su dirección
+  if (capo) p.a.root.rotation.y = Math.atan2(vx, vz)
+  p.a.root.rotation.order = 'YXZ'
   suelo.push({
     a: p.a,
     nombre: p.nombre,
     x: p.x,
-    y: p.y,
+    y: p.y + capo * 0.7,
     z: p.z,
     vx: vx * k,
-    vy: Math.min(4.5, 1 + l * 0.28),
+    vy: Math.min(4.5, 1 + l * 0.28) + capo * 2.4,
     vz: vz * k,
-    giro: (Math.random() - 0.5) * l * 0.5,
+    giro: (Math.random() - 0.5) * l * (capo ? 0.12 : 0.5),
+    vuelta: 0,
+    gira: capo * (5 + Math.random() * 3),
+    botes: 0,
+    rueda: capo > 0,
     t: grave ? 30 : 3.5 + Math.random() * 2,
     grave,
     pide: false,
@@ -215,10 +227,12 @@ export function impacto(g: Game, v: Vehicle, f: number) {
     v.hunde(q.x, q.z, f)
     q.con?.hunde(q.x, q.z, f)
   }
+  if (q.con) q.con.health = Math.max(0, q.con.health - (f - 2.5) * 1.5)
   if (q.con?.jinete && q.con !== v && f > 4) motorista(g, q.con, v)
   const r = g.state.falta('choques')
-  if (r.salta) g.ui.toast('Cuatro choques seguidos: te busca la policía', 'bad', 3600)
-  else g.ui.toast(`Choque ${r.n} de 4. Al cuarto te buscará la policía`, 'bad')
+  if (r.salta) g.ui.toast(`${r.n} choques seguidos: te busca la policía`, 'bad', 3600)
+  // el contador del panel ya los lleva: solo se avisa del primero y de los últimos
+  else if (r.n === 1 || r.n > TOPE.choques - 3) g.ui.toast(`Choque ${r.n} de ${TOPE.choques}. Al décimo te busca la policía`, 'bad')
 }
 /** Quien iba en moto, bici o patinete sale despedido. */
 export function motorista(g: Game, v: Vehicle, por: Pick<Vehicle, 'dir' | 'v'>) {
@@ -240,7 +254,23 @@ export function motorista(g: Game, v: Vehicle, por: Pick<Vehicle, 'dir' | 'v'>) 
     k * por.v,
     true,
   )
-  g.state.addWanted(1.6)
+  cuenta(g, 1)
+}
+/** Suma personas atropelladas: cada tres, una estrella. */
+function cuenta(g: Game, n: number) {
+  let r = { n: 0, salta: false },
+    salta = false
+  for (let i = 0; i < n; i++) {
+    r = g.state.falta('atropellos')
+    salta ||= r.salta
+  }
+  g.ui.toast(
+    salta
+      ? `${TOPE.atropellos} personas atropelladas: te busca la policía`
+      : `Atropello ${r.n} de ${TOPE.atropellos}. Al tercero te busca la policía`,
+    'bad',
+    3600,
+  )
 }
 function atropellos(g: Game, dt: number) {
   const v = g.car
@@ -258,15 +288,23 @@ function atropellos(g: Game, dt: number) {
     if (Math.abs(f) > hl || Math.abs(r) > hw) continue
     const w = Math.abs(v.v),
       lado = Math.sign(r) || 1
-    if (!tumba(g, p, s * v.v * 0.8 + c * lado * w * 0.25, c * v.v * 0.8 - s * lado * w * 0.25, w > 7)) continue
+    // a poca velocidad lo empuja; de lleno y deprisa, sube al capó y cae por detrás
+    const capo = !v.m.two && w > 8 && Math.abs(r) < v.m.wid * 0.45 ? Math.min(1, (w - 5) / 9) : 0,
+      k = capo ? 0.55 : 0.8,
+      l = capo ? 0.08 : 0.25
+    if (!tumba(g, p, s * v.v * k + c * lado * w * l, c * v.v * k - s * lado * w * l, w > 7, capo)) continue
     n++
+    if (w > 5 && !v.m.two) {
+      const e = Math.sign(v.v) * v.m.len * 0.45
+      v.hunde(v.x + s * e + c * r, v.z + c * e - s * r, w * 0.55)
+      v.health = Math.max(0, v.health - w * 0.4)
+    }
     v.v *= v.m.two ? 0.55 : 0.85
     g.ui.say(p.nombre, w > 7 ? DICE.ambulancia : DICE.atropello[Math.floor(Math.random() * 3)], rolDe(quien(p.a), p.nombre))
   }
   if (n) {
     navigator.vibrate?.(120)
-    g.state.addWanted(1.6)
-    g.ui.toast('Has atropellado a alguien. Te busca la policía', 'bad', 3600)
+    cuenta(g, n)
   }
   void dt
 }
@@ -288,6 +326,16 @@ function atropellado(g: Game) {
     return
   }
 }
+/** Altura de la carrocería bajo un punto: capó, techo y maletero; 0 si queda fuera. */
+function sobre(v: Vehicle | null, x: number, z: number) {
+  if (!v || v.m.two) return 0
+  const [s, c] = v.dir,
+    dx = x - v.x,
+    dz = z - v.z,
+    f = (dx * s + dz * c) / (v.m.len / 2)
+  if (Math.abs(f) > 1 || Math.abs(dx * c - dz * s) > v.m.wid / 2) return 0
+  return v.y + (f > 0.45 ? 0.95 : f > 0.1 ? 0.95 + ((0.45 - f) / 0.35) * 0.5 : f > -0.6 ? 1.45 : 1.1)
+}
 function caidos(g: Game, dt: number) {
   for (const p of [...suelo]) {
     const lejos = Math.hypot(p.x - g.x, p.z - g.z) > 150
@@ -296,18 +344,43 @@ function caidos(g: Game, dt: number) {
     p.x = q.x
     p.z = q.z
     p.y += p.vy * dt
-    const h = g.map.ground(p.x, p.z, p.y + 0.4)
-    if (p.y <= h) {
+    const h = g.map.ground(p.x, p.z, p.y + 0.4),
+      techo = p.rueda ? sobre(g.car, p.x, p.z) : 0
+    if (techo > p.y) {
+      // rueda por el capó y el parabrisas mientras el coche pasa por debajo
+      p.y += Math.min(techo - p.y, dt * 9)
+      p.vy = Math.max(p.vy, 0.6)
+      p.gira = Math.max(p.gira, 5)
+    } else if (p.y <= h) {
       p.y = h
-      p.vy = 0
-      const k = Math.exp(-dt * 4.5)
-      p.vx *= k
-      p.vz *= k
-      p.giro *= k
+      p.rueda = false
+      if (p.vy < -2.6 && p.botes < 2) {
+        // rebota y pierde impulso
+        p.botes++
+        p.vy *= -0.3
+        p.vx *= 0.72
+        p.vz *= 0.72
+        p.gira *= 0.55
+        g.audio.play('golpe', 0.3 / p.botes)
+      } else {
+        // resbala hasta que el roce lo para
+        p.vy = 0
+        const v = Math.hypot(p.vx, p.vz),
+          k = Math.max(0, 1 - (7 * dt) / (v || 1))
+        p.vx *= k
+        p.vz *= k
+        p.giro *= Math.exp(-dt * 4.5)
+        // acaba la vuelta que llevaba y queda tendido
+        const fin = Math.ceil(p.vuelta / 6.2832 - 0.12) * 6.2832
+        p.vuelta += (fin - p.vuelta) * Math.min(1, dt * 7)
+        p.gira = 0
+      }
     }
+    p.vuelta += p.gira * dt
     p.a.root.rotation.y += p.giro * dt
-    p.a.pose = 'caido'
-    p.a.root.position.set(p.x, p.y, p.z)
+    p.a.root.rotation.x = p.vuelta
+    p.a.pose = !p.grave && p.t < 0.8 ? 'coge' : 'caido'
+    p.a.root.position.set(p.x, p.y + 0.45 * Math.abs(Math.sin(p.vuelta / 2)), p.z)
     p.a.update(dt)
     p.t -= dt
     if (p.grave && !p.pide && Math.hypot(p.vx, p.vz) < 0.3) {
@@ -321,6 +394,7 @@ function caidos(g: Game, dt: number) {
     }
     if (p.t > 0 && !lejos) continue
     suelo = suelo.filter(q => q !== p)
+    p.a.root.rotation.x = 0
     if (lejos) p.marcha()
     else p.vuelve(p.x, p.y, p.z)
   }

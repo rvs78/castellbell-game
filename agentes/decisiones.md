@@ -74,3 +74,9 @@ No las cambies sin consultar al autor.
 | Los interiores con croquis del autor van en `src/places/plantas.ts`; los demás siguen con la sala genérica | Una planta real no cabe en un rectángulo con parámetros |
 | Muros exteriores y techo de una sola cara; tabiques, macizos | La cámara puede salir de la sala sin perder de vista al jugador, y no atraviesa lo que está dentro |
 | Un solo foco con sombra en cada interior | Cada foco se calcula en todos los puntos de la pantalla, y cambiar su número obliga a recompilar los materiales |
+| Cuatro robos, diez choques y tres atropellos por estrella; los tres cuentan igual sea cual sea la gravedad | Decisión del autor |
+| Al 0 % el coche arde cinco segundos antes de explotar | Decisión del autor: da tiempo a salir. Se cambia en `MECHA` (`averia.ts`) |
+| El coche propio destruido se recupera en el taller | Perderlo del todo dejaría sin avanzar a quien empieza |
+| Los arbustos frenan y los troncos detienen | Parar en seco contra un arbusto resulta injusto campo a través |
+| El personal de los locales es inventado: nombres y rasgos los ha escrito el autor | Confirmado por el autor el 30/12/2026 |
+| Insultos suaves, aptos para menores | Decisión del autor |

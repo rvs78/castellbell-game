@@ -87,6 +87,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 30/12/2026 | JUE-21 | Árboles, barandas y muros bajos sólidos; coche con barra de estado, humo, fuego y explosión; atropellos con caída más real y cifras nuevas de la policía. Sigue el resto de la petición: `JUE-22`, `IMG-14`, `JUE-23` y `JUE-24` |
 | 30/12/2026 | FAC-11 | Plaza de la Bauma e interior de la iglesia |
 | 30/12/2026 | IMG-13 | Cuatro interiores según los croquis del autor y el Estanc Cal Misto en la Bauma |
 | 30/12/2026 | REN-05 | Revisión con las guías de Three.js: descargas repetidas de figuras, memoria gráfica, sombras estables y sombreadores precompilados |

@@ -49,28 +49,43 @@ describe('choques', () => {
   })
 })
 describe('cuándo actúa la policía', () => {
-  it('al segundo robo seguido, no al primero', () => {
+  it('al cuarto robo seguido, no antes', () => {
     const s = partida()
-    expect(s.falta('robos').salta).toBe(false)
+    for (let i = 1; i < 4; i++) expect(s.falta('robos')).toEqual({ n: i, salta: false })
     expect(s.d.wanted).toBe(0)
     s.falta('robos')
     expect(s.d.wanted).toBe(1)
   })
-  it('dos robos separados no cuentan', () => {
+  it('los robos separados no cuentan', () => {
     const s = partida()
-    s.falta('robos')
-    s.tick(301)
-    s.falta('robos')
+    for (let i = 0; i < 6; i++) {
+      s.falta('robos')
+      s.tick(101)
+    }
     expect(s.d.wanted).toBe(0)
   })
-  it('al cuarto choque', () => {
+  it('al décimo choque', () => {
     const s = partida()
-    for (let i = 0; i < 3; i++) s.falta('choques')
+    for (let i = 0; i < 9; i++) s.falta('choques')
     expect(s.d.wanted).toBe(0)
-    expect(vigentes(s.d, 'choques')).toBe(3)
-    expect(s.falta('choques')).toEqual({ n: 4, salta: true })
+    expect(vigentes(s.d, 'choques')).toBe(9)
+    expect(s.falta('choques')).toEqual({ n: 10, salta: true })
     expect(s.d.wanted).toBe(1)
     expect(vigentes(s.d, 'choques')).toBe(0)
+  })
+  it('cada tres atropellos, una estrella más', () => {
+    const s = partida(),
+      v = []
+    for (let i = 0; i < 9; i++) {
+      s.falta('atropellos')
+      v.push(s.d.wanted)
+    }
+    expect(v).toEqual([0, 0, 1, 1, 1, 2, 2, 2, 3])
+  })
+  it('una partida de antes, sin cuenta de atropellos, sigue valiendo', () => {
+    const s = partida()
+    s.d.faltas = { robos: [], choques: [] }
+    expect(s.falta('atropellos').n).toBe(1)
   })
   it('una multa no trae estrellas y la detención borra las faltas', () => {
     const s = partida()
