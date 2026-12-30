@@ -6,6 +6,7 @@ import { plazas } from '../src/places/aparcamiento'
 import { FIJOS } from '../src/places/suelo'
 import { describe, expect, it } from 'vitest'
 import { ABAJO, ARRIBA, corriente, enMuro, TARIMA, ZONA } from '../src/places/azud'
+import { cauce, RAPIDEZ } from '../src/world/rio'
 import { WorldMap } from '../src/world/map'
 
 const read = (n: string): ArrayBuffer => {
@@ -254,5 +255,41 @@ describe('azud del Borràs', () => {
     expect(ux * q.nx + uz * q.nz).toBeGreaterThan(0)
     expect(vx * q.nx + vz * q.nz).toBeGreaterThan(0.5)
     expect(e).toBeGreaterThan(0.5)
+  })
+})
+
+describe('corriente del río', () => {
+  const c = cauce(m),
+    en = (x: number, z: number) => {
+      const o = (Math.round((z - c.z0) / 4) * c.W + Math.round((x - c.x0) / 4)) * 4
+      return { vx: ((c.d[o] - 128) / 127) * RAPIDEZ, vz: ((c.d[o + 1] - 128) / 127) * RAPIDEZ, espuma: c.d[o + 2] / 255, hondo: c.d[o + 3] }
+    }
+  it('va siempre aguas abajo', () => {
+    const { line, lev } = m.raw.water
+    let mal = 0,
+      n = 0
+    for (let i = 5; i < lev.length - 5; i++) {
+      const x = line[i * 2],
+        z = line[i * 2 + 1],
+        q = en(x, z)
+      if (!m.enMapa(x, z, 20) || m.fino?.en(x, z) || m.classAt(x, z) !== 4) continue
+      n++
+      if (q.vx * (line[i * 2 + 6] - line[i * 2 - 6]) + q.vz * (line[i * 2 + 7] - line[i * 2 - 5]) <= 0) mal++
+    }
+    expect(n).toBeGreaterThan(400)
+    expect(mal / n).toBeLessThan(0.02)
+  })
+  it('corre y hace espuma en los rápidos, y se remansa en lo llano', () => {
+    const rapido = en(-862, -222),
+      llano = en(-676, -1002)
+    expect(Math.hypot(rapido.vx, rapido.vz)).toBeGreaterThan(1)
+    expect(rapido.espuma).toBeGreaterThan(0.2)
+    expect(Math.hypot(llano.vx, llano.vz)).toBeLessThan(0.45)
+    expect(llano.espuma).toBe(0)
+  })
+  it('empalma con el azud sin saltos', () => {
+    const a = en(180, 236),
+      b = en(188, 236)
+    expect(Math.hypot(a.vx - b.vx, a.vz - b.vz)).toBeLessThan(0.25)
   })
 })

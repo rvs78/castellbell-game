@@ -9,7 +9,8 @@ import { arbol, ESPECIES, lamina, Malla } from './fractal'
 import { mat } from './geo'
 import { surfaceMaterial } from './surface'
 import { PAL, SUELO, WT } from './terrain'
-import { materialAgua, night, waterUniforms } from './town'
+import { cifra, materialCauce, materialRio, onda, textura } from './rio'
+import { night, waterUniforms } from './town'
 
 /** Metros a los que se monta y a los que se ve. Desde la plaza, a unos 250, no se dibuja. */
 const MONTA = 280,
@@ -22,7 +23,7 @@ const MONTA = 280,
     uCort: { value: null as THREE.Texture | null },
     uMad: { value: null as THREE.Texture | null },
     uMus: { value: null as THREE.Texture | null },
-    uOnda: { value: null as THREE.Texture | null },
+    uOnda: onda,
     uFlu: { value: null as THREE.Texture | null },
     uT: waterUniforms.uT,
   }
@@ -87,7 +88,6 @@ export class Azud {
           3,
         ),
       )
-      g.setAttribute('kind', new THREE.Float32BufferAttribute(new Float32Array(n), 1))
       g.setIndex(idx)
       g.computeBoundingSphere()
       const e = new THREE.Mesh(g, m)
@@ -95,7 +95,7 @@ export class Azud {
       e.receiveShadow = true
       return e
     }
-    this.lejos = plano(0, materialAgua())
+    this.lejos = plano(0, materialCauce(map))
     this.agua = plano(0, this.corriente())
     this.agua.visible = false
     this.group.add(this.lejos, this.agua)
@@ -106,21 +106,7 @@ export class Azud {
   private corriente() {
     const [x0, z0, x1, z1] = ZONA
     return BLANDA(
-      surfaceMaterial({
-        uniforms: T,
-        params: { vertexColors: false, transparent: true, defines: { LADERA: 1 } } as THREE.MeshStandardMaterialParameters,
-        head: `uniform sampler2D uOnda,uFlu;uniform float uT;`,
-        // la textura avanza con la corriente en dos copias desfasadas: cuando una se estira demasiado, manda la otra
-        body: `vec2 q=(vWp.xz-vec2(${x0}.,${z0}.))/vec2(${x1 - x0}.,${z1 - z0}.);vec4 F=texture(uFlu,q);vec2 v=(F.rg*2.-1.)*2.5;float rap=length(v),ds=length(cameraPosition-vWp);
-        float f=uT*.42+texture(uOnda,vWp.xz*.021).a*1.6,a=fract(f),b=fract(f+.5),w=abs(1.-2.*a);
-        vec2 p=vWp.xz/5.,p1=p-v*(a-.5)*.46,p2=p-v*(b-.5)*.46+.37;vec4 A=mix(texture(uOnda,p1),texture(uOnda,p2),w),B=mix(texture(uOnda,p1*2.7),texture(uOnda,p2*2.7),w);
-        vec2 n=((A.rg*2.-1.)*.62+(B.rg*2.-1.)*.38)*mix(.10,.55,smoothstep(.1,1.5,rap))/(1.+ds*.018);
-        float e=F.b,red=A.b*.6+B.b*.5+A.a*.25,esp=smoothstep(1.04-e*1.05,1.36-e*1.05,red)*step(.02,e);esp=max(esp,smoothstep(.72,1.,e)*.85);
-        float fo=F.a;vec3 V=normalize(cameraPosition-vWp);float fr=pow(1.-max(V.y,0.),4.);
-        gBump=vec3(n.x,0.,n.y);gRough=mix(.06,.8,esp);
-        diffuseColor.rgb=mix(mix(vec3(.12,.11,.055),vec3(.030,.052,.034),smoothstep(0.,.6,fo)),vec3(.74,.77,.75),esp);
-        diffuseColor.a=max(mix(mix(.30,.985,smoothstep(0.,.42,fo)),.97,fr)*smoothstep(0.,.035,fo),esp*.95);`,
-      }),
+      materialRio(`texture(uFlu,(vWp.xz-vec2(${x0}.,${z0}.))/vec2(${x1 - x0}.,${z1 - z0}.))`, { uFlu: T.uFlu }, 'uniform sampler2D uFlu;'),
     )
   }
   /** Avanza la construcción durante unos milisegundos; sin límite, la termina. */
@@ -202,7 +188,6 @@ export class Azud {
       ['uCort', 'corteza'],
       ['uMad', 'madera'],
       ['uMus', 'musgo'],
-      ['uOnda', 'onda'],
     ] as [keyof typeof T, Receta][])
       T[u].value = hornea(g.r, k) as never
     yield
@@ -338,20 +323,9 @@ export class Azud {
         const x = x0 + i + 0.5,
           z = z0 + j + 0.5,
           [vx, vz, e] = corriente(this.f, x, z)
-        d.set(
-          [
-            128 + (vx / 2.5) * 127,
-            128 + (vz / 2.5) * 127,
-            e * 255,
-            255 * Math.min(1, Math.max(0, (this.f.nivel(x, z) - this.f.y(x, z)) / 2.4)),
-          ].map(v => Math.max(0, Math.min(255, v))),
-          (j * W + i) * 4,
-        )
+        d.set(cifra(vx, vz, e, this.f.nivel(x, z) - this.f.y(x, z)), (j * W + i) * 4)
       }
-    const t = new THREE.DataTexture(d, W, H)
-    t.minFilter = t.magFilter = THREE.LinearFilter
-    t.needsUpdate = true
-    T.uFlu.value = t
+    T.uFlu.value = textura(d, W, H)
   }
   /** Peñas del cauce y bloques caídos al pie del muro y de la losa: esferas talladas con las mismas grietas que la losa. */
   private penas(sombra: boolean) {

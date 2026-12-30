@@ -1,7 +1,7 @@
 /** Reflejo del agua, en calidad alta y, en media, solo junto al azud: la escena vista desde debajo de la superficie, a media resolución y sin personas ni coches. */
 import * as THREE from 'three'
 import { WorldMap } from './map'
-import { flora } from './detail'
+import { flora } from './arboles'
 
 /** Metros desde la cámara a los que el reflejo empieza a perderse y desaparece. */
 const CERCA = 110,

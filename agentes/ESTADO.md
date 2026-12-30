@@ -102,5 +102,6 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 | 29/12/2026 | IMG-05, 08 y 09 | Superficies, barniz y reflejos, niebla, desenfoque, halos y tonos |
 | Antes | — | En la `nota` de cada tarea hecha y en `git log` |
 | 30/12/2026 | MAP-07 y JUE-18 | Joan Valls asfaltado, Institut Bages Sud, explosivos, objetos con física, caídas, muerte sin energía y lista de armas |
-| 30/12/2026 | IMG-10 | Zona de prueba en el azud del Borràs con los once efectos, viaje desde el menú y `?azud`. Falta que el autor elija qué se extiende (`IMG-11`) |
+| 30/12/2026 | IMG-10 | Zona de prueba en el azud del Borràs con los once efectos, viaje desde el menú y `?azud`. |
 | 30/12/2026 | JUE-19 | Guardado continuo, «Guardar y salir», finalizar la partida y portada con el resumen de lo guardado |
+| 30/12/2026 | IMG-11 | Agua con corriente en todo el río y en la pesca, y árboles con hojas recortadas, dos especies y ramillas en los nueve más próximos |

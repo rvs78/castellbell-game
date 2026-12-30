@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { WorldMap, rnd, Road } from './map'
 import { Geo } from './geo'
+import { materialCauce } from './rio'
 import { surfaceMaterial, solid, L, ALTO_V, ALTO_F } from './surface'
 import { MUROS } from '../places/calles/comun'
 
@@ -589,19 +590,18 @@ function arches(g: Geo, p: Float32Array, hw: number, map: WorldMap) {
 }
 
 export const waterUniforms = { uT: { value: 0 } }
-/** Agua del río y de las piscinas (`kind` 1). */
+/** Agua de las piscinas, con las teselas del fondo. */
 export const materialAgua = () =>
   surfaceMaterial({
-    attrs: 'attribute float kind;varying float vK;',
-    vars: 'vK=kind;',
     uniforms: { uT: waterUniforms.uT },
     params: { vertexColors: false, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, opacity: 0.9 },
-    head: `varying float vK;uniform float uT;
+    head: `uniform float uT;
     vec2 wv(vec2 p){vec2 n=vec2(0.);float a=.5,f=1.;for(int i=0;i<4;i++){vec2 d=vec2(cos(float(i)*2.4+.6),sin(float(i)*2.4+.6));n+=d*cos(dot(p*f,d)*1.3+uT*(1.1+float(i)*.35)+sin(dot(p*f,d.yx)*.8))*a;a*=.68;f*=1.93;}return n;}`,
-    body: `float ds=length(cameraPosition-vWp);vec2 n=wv(vWp.xz)*mix(.075,.035,vK)/(1.+ds*.02);gBump=vec3(n.x,0.,n.y);gRough=.07;vec3 V=normalize(cameraPosition-vWp);float fr=pow(1.-max(V.y,0.),4.);
+    body: `float ds=length(cameraPosition-vWp);vec2 n=wv(vWp.xz)*.035/(1.+ds*.02);gBump=vec3(n.x,0.,n.y);gRough=.07;vec3 V=normalize(cameraPosition-vWp);float fr=pow(1.-max(V.y,0.),4.);
       float ca=pow(.5+.5*sin(vWp.x*3.1+n.x*30.+uT)*sin(vWp.z*2.7+n.y*30.-uT*.8),6.);vec2 t=abs(fract(vWp.xz*4.)-.5);float jo=step(.46,max(t.x,t.y))*clamp(1.-ds*.05,0.,1.);
-      diffuseColor.rgb=mix(vec3(.055,.085,.05),mix(vec3(.05,.52,.66),vec3(.5,.85,.88),ca*.4)*(1.-.18*jo),vK);diffuseColor.a=mix(mix(.80,.97,fr),mix(.8,.84,fr),vK);`,
+      diffuseColor.rgb=mix(vec3(.05,.52,.66),vec3(.5,.85,.88),ca*.4)*(1.-.18*jo);diffuseColor.a=mix(.8,.84,fr);`,
   })
+/** Agua del río y, aparte, la de las piscinas. */
 export function buildWater(map: WorldMap) {
   const pos: number[] = [],
     idx: number[] = [],
@@ -644,6 +644,8 @@ export function buildWater(map: WorldMap) {
       idx.push(v(i, j), v(i, j + 1), v(e, j), v(e, j), v(i, j + 1), v(e, j + 1))
       i = e
     }
+  const rio = lamina(pos, idx, materialCauce(map))
+  pos.length = idx.length = 0
   for (const p of map.raw.pools) {
     const o = pos.length / 3,
       pts = []
@@ -653,11 +655,12 @@ export function buildWater(map: WorldMap) {
     }
     for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts, [])) idx.push(o + a, o + c, o + b, o + a, o + b, o + c)
   }
-  const poolStart = seen.size,
-    kind = new Float32Array(pos.length / 3).fill(1, poolStart)
+  return { rio, piscinas: lamina(pos, idx, materialAgua()) }
+}
+/** Superficie de agua, siempre mirando hacia arriba. */
+function lamina(pos: number[], idx: number[], m: THREE.Material) {
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  g.setAttribute('kind', new THREE.BufferAttribute(kind, 1))
   g.setAttribute(
     'normal',
     new THREE.Float32BufferAttribute(
@@ -665,8 +668,7 @@ export function buildWater(map: WorldMap) {
       3,
     ),
   )
-  g.setIndex(idx)
-  const m = materialAgua()
+  g.setIndex(idx.slice())
   const e = new THREE.Mesh(g, m)
   e.renderOrder = 2
   e.receiveShadow = true

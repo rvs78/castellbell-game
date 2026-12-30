@@ -1,11 +1,12 @@
 /** Pesca en un tramo de río propio: cebo, lance con fuerza, picada y pelea con la caña. */
 import * as THREE from 'three'
 import type { Game } from '../game'
-import { flora } from '../world/detail'
+import { flora } from '../world/arboles'
 import { flat, Geo } from '../world/geo'
 import { rnd } from '../world/map'
 import { L, solid } from '../world/surface'
-import { materialAgua, waterUniforms } from '../world/town'
+import { waterUniforms } from '../world/town'
+import { materialRio } from '../world/rio'
 import { el, eur } from '../ui/ui'
 import { buscado, Escenario, propia } from './escenario'
 import { vaiven } from './marco'
@@ -39,6 +40,9 @@ function suelo(x: number, z: number) {
     Math.min(1.4, f * 0.35) + Math.max(0, f - 6) * (0.2 + 0.1 * Math.sin(x * 0.045)) + Math.sin(x * 0.2 + z * 0.17) * Math.min(1, f * 0.06)
   )
 }
+/** El mismo perfil para el agua: hondura, corriente en el centro y algo de espuma en torno a las rocas. */
+const CAUCE = `vec4 cauce(vec2 P){float o=sin(P.x*.31)*.5+sin(P.x*.13+2.)*.7,h=min(1.6,min(P.y+${-LEJOS}.-o*1.6,${CERCA.toFixed(1)}+o*.4-P.y)*.35),v=mix(.7,.12,max(1.-smoothstep(.6,1.4,length((P-vec2(8.5,-9.))/vec2(6.,5.))),1.-smoothstep(0.,.9,h)));
+  return vec4(.502+v*.2,.502,.34*(1.-smoothstep(.5,1.2,length((P-vec2(-8.,-11.))/vec2(5.5,5.)))),max(h,0.)/2.4);}`
 /** Rocas a la izquierda, remanso con carrizo a la derecha y corriente en medio. */
 export const zonaEn = (x: number, z: number) =>
   Math.hypot((x + 8) / 5.5, (z + 11) / 5) < 1 ? 2 : Math.hypot((x - 8.5) / 6, (z + 9) / 5) < 1 ? 1 : 0
@@ -120,8 +124,7 @@ function rio(E: Escenario) {
   E.grupo.add(propia(g.build(), solid))
   // agua
   const w = new THREE.PlaneGeometry(190, 40, 1, 1).rotateX(-Math.PI / 2).translate(0, 0, -17)
-  w.setAttribute('kind', new THREE.BufferAttribute(new Float32Array(4), 1))
-  const agua = propia(w, materialAgua(), false)
+  const agua = propia(w, materialRio('cauce(vWp.xz)', {}, CAUCE), false)
   agua.renderOrder = 2
   E.grupo.add(agua)
   // arboleda y monte

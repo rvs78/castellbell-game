@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import type { Game } from '../game'
 import { human, type Figure } from '../player/people'
-import { flora } from '../world/detail'
+import { flora } from '../world/arboles'
 import { Geo, smooth } from '../world/geo'
 import { rnd } from '../world/map'
 import { L, METAL, solid } from '../world/surface'

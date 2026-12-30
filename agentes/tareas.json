@@ -1713,25 +1713,29 @@
   },
   {
    "id": "IMG-11",
-   "titulo": "Llevar los efectos del azud al resto del juego",
-   "estado": "pendiente",
+   "titulo": "Agua con corriente en todo el río y hojas recortadas en los árboles",
+   "estado": "hecha",
    "zona": "imagen",
    "prioridad": "media",
-   "que": "Cuando el autor dé el visto bueno a la zona de prueba: agua con corriente en todo el río, hojas recortadas en los árboles cercanos, roca con grietas en los taludes y sombra suave en calidad media en las calles.",
+   "que": "Un mapa guarda la corriente de cada punto del río: dirección, rapidez según la pendiente, espuma en los rápidos y hondura. Los árboles comparten esqueleto en tres mallas, y los nueve más próximos llevan ramillas.",
    "aceptacion": [
     "El autor ha elegido qué efectos se extienden",
-    "La plaza sigue por debajo de 220 llamadas y 500.000 triángulos en calidad media"
+    "La plaza sigue por debajo de 220 llamadas y 500.000 triángulos en calidad media",
+    "El agua va siempre aguas abajo"
    ],
    "archivos": [
+    "src/world/rio.ts",
+    "src/world/arboles.ts",
+    "src/world/nature.ts",
+    "src/world/town.ts",
     "src/world/azud.ts",
-    "src/world/horno.ts",
-    "src/world/detail.ts",
-    "src/world/terrain.ts",
-    "src/world/town.ts"
+    "src/juegos/pesca.ts"
    ],
    "pruebas": [
     "rendimiento",
-    "azud"
+    "azud",
+    "pesca",
+    "limites"
    ],
    "dependeDe": [
     "IMG-10"
@@ -1763,6 +1767,30 @@
    ],
    "dependeDe": [],
    "flujo": "agentes/arquitectura.md"
+  },
+  {
+   "id": "IMG-12",
+   "titulo": "Roca con grietas en los taludes y sombra suave en las calles",
+   "estado": "pendiente",
+   "zona": "imagen",
+   "prioridad": "baja",
+   "que": "Los dos efectos del azud que quedan por extender. Hay que pedir antes el visto bueno del autor: la sombra suave en calidad media cuesta tiempo de relleno en el móvil.",
+   "aceptacion": [
+    "El autor da el visto bueno",
+    "La plaza sigue por debajo de 220 llamadas y 500.000 triángulos en calidad media"
+   ],
+   "archivos": [
+    "src/world/terrain.ts",
+    "src/world/penumbra.ts",
+    "src/world/horno.ts"
+   ],
+   "pruebas": [
+    "rendimiento"
+   ],
+   "dependeDe": [
+    "IMG-11"
+   ],
+   "flujo": "agentes/flujos/zona-natural.md"
   }
  ]
 }

@@ -21,7 +21,7 @@ Es la zona de prueba de `IMG-10`. Se llega por el menú, «Zona de prueba: el az
 | Sombra suave | define `BLANDA` en el material; `penumbra.ts` toma menos muestras en media |
 | Oclusión | la general de `post.ts`, más la horneada en el atributo `ex` |
 | Reflejo | `Reflejo`: en media, solo a menos de 95 m, a 420 puntos de ancho y uno de cada dos fotogramas |
-| Corriente | `corriente()` se hornea en `uFlu`: dirección, espuma y fondo |
+| Corriente | `corriente()` se hornea en `uFlu`: dirección, espuma y fondo. El sombreador es el de `src/world/rio.ts`, común a todo el río: aquí el mapa tiene un punto por metro y fuera, uno cada cuatro |
 | Bruma, haces y faroles | `Azud.update()`, `luz()` y `tablas()` |
 
 ## Al tocarla

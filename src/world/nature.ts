@@ -1,8 +1,11 @@
 import * as THREE from 'three'
 import { WorldMap, rnd } from './map'
-import { flora } from './detail'
+import { flora } from './arboles'
 import { night } from './town'
 
+/** Árboles con ramillas a la vez, y matriz que esconde al que sustituyen. */
+const FINOS = 9,
+  NADA = new THREE.Matrix4().makeScale(0, 0, 0)
 /** Pinar mediterráneo: solo se instancian los sectores próximos. */
 export class Forest {
   group = new THREE.Group()
@@ -11,8 +14,56 @@ export class Forest {
   private low = flora.far
   private S = 128
   private sector = ''
-  constructor(private map: WorldMap) {}
+  /** Los más próximos se cambian por la malla con ramillas. */
+  private finos = new THREE.InstancedMesh(flora.fino, flora.mat, FINOS)
+  private puestos: { m: THREE.InstancedMesh; i: number; q: THREE.Matrix4 }[] = []
+  private fx = 1e9
+  private fz = 1e9
+  constructor(private map: WorldMap) {
+    this.finos.count = 0
+    this.finos.setColorAt(0, new THREE.Color())
+    this.finos.castShadow = this.finos.receiveShadow = true
+    this.group.add(this.finos)
+  }
   update(x: number, z: number, quality: number) {
+    this.sectores(x, z, quality)
+    if (Math.hypot(x - this.fx, z - this.fz) > 2.5) this.acerca(x, z, quality)
+  }
+  /** Cambia los árboles cercanos por los de ramillas y devuelve a su malla los que quedan atrás. */
+  private acerca(x: number, z: number, quality: number) {
+    this.fx = x
+    this.fz = z
+    const L: { d: number; m: THREE.InstancedMesh; i: number; q: THREE.Matrix4 }[] = [],
+      tocadas = new Set<THREE.InstancedMesh>()
+    for (const p of this.puestos) {
+      p.m.setMatrixAt(p.i, p.q)
+      tocadas.add(p.m)
+    }
+    if (quality)
+      for (const m of this.cells.values()) {
+        if (!m?.visible) continue
+        const e = m.instanceMatrix.array
+        for (let i = 0; i < m.count; i++) {
+          const d = Math.hypot(e[i * 16 + 12] - x, e[i * 16 + 14] - z)
+          if (d < 30) L.push({ d, m, i, q: new THREE.Matrix4().fromArray(e, i * 16) })
+        }
+      }
+    this.puestos = L.sort((a, b) => a.d - b.d).slice(0, FINOS)
+    const c = new THREE.Color()
+    this.puestos.forEach((p, k) => {
+      this.finos.setMatrixAt(k, p.q)
+      p.m.getColorAt(p.i, c)
+      this.finos.setColorAt(k, c)
+      p.m.setMatrixAt(p.i, NADA)
+      tocadas.add(p.m)
+    })
+    for (const m of tocadas) m.instanceMatrix.needsUpdate = true
+    this.finos.count = this.puestos.length
+    this.finos.visible = !!this.finos.count
+    this.finos.instanceMatrix.needsUpdate = this.finos.instanceColor!.needsUpdate = true
+    this.finos.computeBoundingSphere()
+  }
+  private sectores(x: number, z: number, quality: number) {
     const R = quality > 1 ? 3 : quality > 0 ? 2 : 1,
       ci = Math.floor(x / this.S),
       cj = Math.floor(z / this.S)
@@ -20,6 +71,7 @@ export class Forest {
     // El nivel de detalle solo cambia al cruzar el límite de sector o ajustar calidad.
     const sector = ci + ':' + cj + ':' + quality
     if (this.sector === sector) return
+    this.fx = 1e9
     for (const [k, m] of this.cells) {
       const [i, j] = k.split(',').map(Number)
       if (!m) continue
@@ -43,6 +95,8 @@ export class Forest {
   }
   private make(ci: number, cj: number) {
     const m4: THREE.Matrix4[] = [],
+      // especie, tono y sequedad de cada ejemplar
+      tinte: THREE.Color[] = [],
       S = this.S,
       step = 9
     for (let i = 0; i < S / step; i++)
@@ -65,6 +119,7 @@ export class Forest {
         }
         if (near || this.map.slope(x, z) > 1.1 || this.map.deckAt(x, z) > 0) continue
         const s = 0.75 + rnd(n + 3) * 0.85
+        tinte.push(new THREE.Color(+(c === 0 && rnd(n + 6) < 0.7), 0.78 + rnd(n + 7) * 0.4, rnd(n + 8) ** 3))
         m4.push(
           new THREE.Matrix4().compose(
             new THREE.Vector3(x, this.map.terrain(x, z) - 0.2, z),
@@ -87,6 +142,7 @@ export class Forest {
       )
         continue
       const s = (T[i + 2] / 40) * (0.75 + rnd(i) * 0.3)
+      tinte.push(new THREE.Color(+(rnd(i + 6) < 0.15), 0.85 + rnd(i + 7) * 0.3, rnd(i + 8) ** 3 * 0.7))
       m4.push(
         new THREE.Matrix4().compose(
           new THREE.Vector3(x, this.map.terrain(x, z) - 0.1, z),
@@ -97,7 +153,10 @@ export class Forest {
     }
     if (!m4.length) return null
     const m = new THREE.InstancedMesh(this.low, flora.mat, m4.length)
-    m4.forEach((q, i) => m.setMatrixAt(i, q))
+    m4.forEach((q, i) => {
+      m.setMatrixAt(i, q)
+      m.setColorAt(i, tinte[i])
+    })
     m.computeBoundingSphere()
     this.group.add(m)
     return m

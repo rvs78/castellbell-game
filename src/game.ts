@@ -40,6 +40,8 @@ import { Reflejo } from './world/reflejo'
 import { Azud } from './world/azud'
 import { surf, loadSurfaces, cotaSuelo, luzRebotada, vitrina } from './world/surface'
 import { abierto } from './systems/horario'
+import { hornea } from './world/horno'
+import { onda } from './world/rio'
 import { Portada } from './world/portada'
 import { almacen } from './systems/partida'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
@@ -183,8 +185,9 @@ export class Game {
     this.grass = new Grass(m)
     progress(0.7, 'Asfaltando las calles…')
     await pause()
+    onda.value = hornea(this.r, 'onda')
     const roads = (this.roads = buildRoads(m)),
-      water = buildWater(m)
+      agua = buildWater(m)
     progress(0.82, 'Llamando a los vecinos…')
     await loadPeople()
     this.forest = new Forest(m)
@@ -203,11 +206,11 @@ export class Game {
     this.chispa = new Fireworks(this.scene, 0.11)
     this.particulas = new Particulas(this.scene)
     this.azud = new Azud(m, m.fino!)
-    this.mapGroup.add(this.terrain.group, town, roads, water, this.ext.group, this.azud.group)
+    this.mapGroup.add(this.terrain.group, town, roads, agua.rio, agua.piscinas, this.ext.group, this.azud.group)
     this.mapGroup.add(this.volumen.aleros)
     this.scene.add(this.volumen.bordes, this.grass.mesh, this.balconies.group, this.mapGroup, this.forest.group, this.life.group)
     this.lejana = new SombraLejana(this.scene, this.sky.sun, [this.mapGroup, this.forest.group])
-    this.reflejo = new Reflejo(this.scene, m, [water, this.azud.agua], [this.mapGroup], this.forest.group, {
+    this.reflejo = new Reflejo(this.scene, m, [agua.rio, agua.piscinas, this.azud.agua], [this.mapGroup], this.forest.group, {
       on: () => this.azud.aqui,
       ve: [this.terrain.group, this.azud.group],
     })

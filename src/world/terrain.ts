@@ -21,7 +21,7 @@ export const WT = [
 ]
 /** Color y relieve del suelo natural; lo comparte el relieve fino de `azud.ts`. */
 export const SUELO = `vec3 T=vec3(1.,0.,0.),B=vec3(0.,0.,-1.),N=normalize(vWn),c=vec3(0.),b=vec3(0.);vec2 p=vec2(vWp.x,-vWp.z);float ro=0.,mc=macro(p),ds=length(cameraPosition-vWp);
-  float n=texture(uCol,vec3(p*.13,8.)).g/.2832-1.; vec4 w=vC; w=max(w+(w*(1.-w))*n*3.,0.); float rk=max(1.-vC.x-vC.y-vC.z-vC.w,0.); rk=max(rk,smoothstep(.80,.66,N.y+n*.05)*(1.-vC.w)); w*=1.-rk; float sum=w.x+w.y+w.z+w.w+rk;
+  float n=texture(uCol,vec3(p*.13,8.)).g/.2832-1.; vec4 w=vC; w=max(w+(w*(1.-w))*n*3.,w*.12); float rk=max(1.-vC.x-vC.y-vC.z-vC.w,0.); rk=max(rk,smoothstep(.80,.66,N.y+n*.05)*(1.-vC.w)); w*=1.-rk; float sum=w.x+w.y+w.z+w.w+rk;
   vec3 tint=diffuseColor.rgb;
   if(w.x>.01){c+=w.x*lay(p,7,4.,1.,T,B)*vec3(.78,.98,.75);b+=w.x*gBump;ro+=w.x*gRough;}
   if(w.y>.01){vec3 g=lay(p,6,2.6,1.2,T,B);c+=w.y*mix(g*vec3(1.05,.92,.95),g*vec3(.72,.90,.70),smoothstep(.75,1.15,mc));b+=w.y*gBump;ro+=w.y*gRough;}
