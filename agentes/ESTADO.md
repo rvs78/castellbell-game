@@ -88,6 +88,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 30/12/2026 | IMG-14 | Creador con calvo, rapado, quince peinados, tipo de pelo, barba y complementos rehechos; diez personas con nombre, aspecto y voz en La Cova, el Jackpot, El Refugi, bonÀrea y Cal Misto (Paula espera a su tienda, `JUE-23`) |
 | 30/12/2026 | FAC-12 | El Caliu y su explanada: tres cuerpos con cota y cubiertas medidas, puerta al noroeste, porche, terraza y cuatro coches. Falta que el autor confirme la puerta real y el aspecto posterior a 2018 |
 | 30/12/2026 | JUE-22 | Botón para golpear, vecinos que responden o huyen, agente a pie, insultos suaves grabados y policía al invadir el campo durante el partido |
 | 30/12/2026 | JUE-21 | Árboles, barandas y muros bajos sólidos; coche con barra de estado, humo, fuego y explosión; atropellos con caída más real y cifras nuevas de la policía. Sigue el resto de la petición: `JUE-22`, `IMG-14`, `JUE-23` y `JUE-24` |

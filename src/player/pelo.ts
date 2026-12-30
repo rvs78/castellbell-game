@@ -244,7 +244,7 @@ const TAPADAS: Record<string, string[]> = {
   Female_Adult_03: ['Female_Adult_08'],
   Female_Adult_05: ['Female_Adult_08'],
   Female_Adult_14: ['Female_Adult_08'],
-  Female_Adult_15: ['Female_Adult_08'],
+  Female_Adult_15: [],
   Female_Adult_08: [],
   Female_Adult_12: [],
   Male_Adult_17: [],

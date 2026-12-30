@@ -2,6 +2,17 @@ import { start } from './lib.mjs'
 // simula 4 minutos de rutinas y mide atascos, paredes atravesadas y ciclos completos
 export default async p => {
   await start(p)
+  // quien sirve la terraza tiene figura propia: se descarga antes, porque la simulación va de un tirón
+  await p.waitForFunction(
+    () => {
+      const S = game.life.scenes,
+        s = S.list.find(q => q.id === 'camarero' && q.from <= 12 && q.to > 12)
+      S.update(1, s.x + 9, s.z + 9, 2, 12, false)
+      return S.actors.some(a => a.s.id === 'camarero')
+    },
+    null,
+    { timeout: 60000, polling: 500 },
+  )
   const r = JSON.parse(
     await p.evaluate(() => {
       const g = game,

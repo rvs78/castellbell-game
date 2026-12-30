@@ -5,7 +5,8 @@ import { WorldMap, rnd, boxRing } from './map'
 import { Geo, flat } from './geo'
 import { solid, METAL } from './surface'
 import type { Pose } from '../player/avatar'
-import { human, Figure, quien } from '../player/people'
+import { human, persona, Figure, quien } from '../player/people'
+import { terraza, type Fijo } from '../places/personal'
 import { SQUARES, PISTAS, enPista, petancaY, Seat } from '../places/exterior'
 import type { Place } from './map'
 
@@ -29,6 +30,7 @@ interface Scene {
   to: number
   steps: Step[]
   kid?: boolean
+  /** Quién hace la escena, si siempre es la misma persona. */ fijo?: Fijo
   swing?: number
   thrower?: boolean
   seed: number
@@ -80,9 +82,19 @@ function prop(k: Prop) {
             )
         }
     } else if (k === 'bandeja') {
-      g.cyl(0.17, 0.17, 0.02, 0, -0.32, 0.1, '#c9ced2', 12)
-      g.cyl(0.035, 0.03, 0.13, 0.06, -0.24, 0.12, '#e8b34a', 8)
-      g.cyl(0.035, 0.03, 0.13, -0.06, -0.24, 0.07, '#7b1f2b', 8)
+      // dos cafés y un bocadillo
+      g.cyl(0.19, 0.18, 0.016, 0, -0.32, 0.1, '#c9ced2', 20)
+      for (const [x, z] of [
+        [0.09, 0.17],
+        [-0.02, 0.2],
+      ]) {
+        g.cyl(0.05, 0.04, 0.01, x, -0.305, z, '#f4f1ea', 14)
+        g.cyl(0.032, 0.022, 0.05, x, -0.275, z, '#f4f1ea', 12)
+        g.cyl(0.028, 0.028, 0.004, x, -0.249, z, '#5a3520', 12)
+      }
+      g.cyl(0.085, 0.07, 0.012, -0.03, -0.305, 0.05, '#f4f1ea', 18)
+      g.ball(0.034, -0.03, -0.272, 0.05, '#d59a4c', 2.3, 0.75, 1)
+      g.box(0.13, 0.01, 0.075, -0.03, -0.276, 0.05, '#b8433f')
     } else {
       const c = k === 'bolsa' ? '#f1ede2' : '#22262a'
       g.box(0.3, 0.32, 0.16, 0, -0.52, 0, c)
@@ -196,7 +208,7 @@ export class Scenes {
           { ...o },
         )
       }
-      add({ id: 'camarero', x: lc.x, z: lc.z, from: 10, to: 23.5, steps })
+      for (const f of terraza(bar)) add({ id: 'camarero', x: lc.x, z: lc.z, ...f, steps })
     }
     // vecinos que barren su portal o riegan las macetas por la mañana, repartidos por todo el pueblo
     const hechos: { x: number; z: number }[] = []
@@ -452,17 +464,14 @@ export class Scenes {
   }
   private spawn(s: Scene) {
     let n = s.seed
-    const a = human(
-        s.kid ? 'kid' : s.id === 'camarero' ? 'waiter' : 'adult',
-        () => rnd((n += 1.7)),
-        s.id === 'camarero' ? { top: 1, topColor: '#23272e', bottom: 0, bottomColor: '#23272e', hat: 0, bag: 0 } : {},
-      ),
-      i = Math.floor(Math.random() * s.steps.length),
+    const a = s.fijo ? persona(s.fijo.look) : human(s.kid ? 'kid' : 'adult', () => rnd((n += 1.7)))
+    if (!a) return false
+    const i = Math.floor(Math.random() * s.steps.length),
       p = s.steps[(i + s.steps.length - 1) % s.steps.length]
     const o: Actor = {
       a,
       s,
-      name: nombra(quien(a), rnd(s.seed + 5)),
+      name: s.fijo?.nombre ?? nombra(quien(a), rnd(s.seed + 5)),
       i,
       wait: 0,
       stop: 0,
@@ -484,6 +493,7 @@ export class Scenes {
       a.root.position.set(0, -2.02, 0)
     } else this.group.add(a.root)
     this.actors.push(o)
+    return true
   }
   private hold(o: Actor, k: Prop | null) {
     o.prop = k ? prop(k) : null
@@ -508,7 +518,8 @@ export class Scenes {
         L = this.list
           .filter(s => !on.has(s) && open(hour, s.from, s.to) && Math.hypot(s.x - x, s.z - z) < 65)
           .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))
-      if (L.length && this.actors.length < max) this.spawn(L[0])
+      // si su figura aún se está descargando, pasa a la siguiente
+      if (this.actors.length < max) L.some(s => this.spawn(s))
       const m = new THREE.Matrix4()
       this.maceta.count = 0
       for (const [a, b, c] of this.tiestos)

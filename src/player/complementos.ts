@@ -70,7 +70,7 @@ const P = Math.PI,
       return [p.x + b.x * x + m.x * y, p.y + b.y * x + m.y * y, p.z + b.z * x + m.z * y]
     })
   },
-  caja = (w: number, h: number, d: number, r: number) => new RoundedBoxGeometry(w, h, d, 2, r)
+  caja = (w: number, h: number, d: number, r: number) => new RoundedBoxGeometry(w, h, d, Math.max(w, h, d) > 0.2 ? 2 : 1, r)
 
 /** Contorno de la lente en metros, con la nariz hacia x negativa. */
 const LENTE: ((a: number) => [number, number])[] = [
@@ -220,7 +220,7 @@ export function complementos(
     ry = 0.092 * k,
     TILT = T(0, y0, zb, -0.09),
     /** Copa: `t` de 0 en el borde a 1 arriba; `n` más alto la hace más cuadrada. */
-    copa = (h: number, n: number, ancho = 1, f: (a: number, t: number) => [number, number] = () => [0, 0], nu = 36, nv = 12, desde = 0) =>
+    copa = (h: number, n: number, ancho = 1, f: (a: number, t: number) => [number, number] = () => [0, 0], nu = 28, nv = 9, desde = 0) =>
       piel(nu, nv, (u, v) => {
         const t = desde + (1 - desde) * v,
           a = u * 2 * P,
@@ -230,7 +230,7 @@ export function complementos(
       }),
     /** Banda alrededor de la cabeza con perfil redondeado. */
     banda = (y: number, h: number, sale: number, gordo: number, f: (a: number) => number = () => 0) =>
-      piel(40, 8, (u, v) => {
+      piel(32, 6, (u, v) => {
         const a = u * 2 * P,
           q = v * 2 * P,
           e = sale + Math.max(0, Math.cos(q)) * gordo + f(a)
@@ -240,7 +240,7 @@ export function complementos(
       for (let i = 0; i < partes; i++)
         for (const s of [0.0012, -0.0012])
           g.add(
-            piel(40, partes > 1 ? 1 : 5, (u, w) => {
+            piel(30, partes > 1 ? 1 : 5, (u, w) => {
               const a = u * 2 * P,
                 v = (i + w) / partes,
                 R = ancho(a) * v
@@ -264,8 +264,8 @@ export function complementos(
             2.3,
             1.02,
             (a, t) => [-0.0012 * Math.abs(Math.cos(a * 3)) ** 14, 0.006 * Math.max(0, Math.cos(a)) * Math.sin(t * P)],
-            48,
-            12,
+            32,
+            8,
           ),
           gc,
           M,
@@ -283,8 +283,8 @@ export function complementos(
                 ]
               }),
               0.001,
-              12,
-              4,
+              8,
+              3,
             ),
             dark,
             M,
@@ -293,7 +293,7 @@ export function complementos(
             R = Math.max(0.0001, 1 - o ** 2.3) ** (1 / 2.1),
             b = (i * P) / 3
           g.add(
-            new THREE.TorusGeometry(0.0024, 0.0009, 5, 10),
+            new THREE.TorusGeometry(0.0024, 0.0009, 4, 6),
             dark,
             M.clone().multiply(
               T(
@@ -310,8 +310,8 @@ export function complementos(
         g.add(banda(0.006, 0.014, 0.0012, 0.0016), dark, M)
         const vis = (s2: number) =>
           piel(
-            24,
-            6,
+            18,
+            4,
             (u, v) => {
               const a = (u - 0.5) * 2.15,
                 R = 0.078 * v * Math.max(0, Math.cos(a * 1.44)) ** 0.55
@@ -331,7 +331,7 @@ export function complementos(
         const paja = '#dcc185'
         for (let i = 0; i < 9; i++)
           g.add(
-            piel(36, 1, (u, v) => {
+            piel(30, 1, (u, v) => {
               const a = u * 2 * P,
                 t = (i + v) / 9,
                 R = Math.max(0.0001, 1 - t ** 3.6) ** (1 / 2.1)
@@ -350,14 +350,14 @@ export function complementos(
         )
       }
       if (gr === 4) {
-        const canal = (a: number) => 0.0016 * Math.cos(a * 40)
+        const canal = (a: number) => 0.0016 * Math.cos(a * 24)
         g.add(
-          copa(ry * 1.16, 2.2, 1.03, (a, t) => [canal(a) * (1 - t), 0], 120, 9),
+          copa(ry * 1.16, 2.2, 1.03, (a, t) => [canal(a) * (1 - t), 0], 72, 7),
           gc,
           TILT,
         )
         g.add(
-          piel(120, 7, (u, v) => {
+          piel(72, 6, (u, v) => {
             const a = u * 2 * P,
               q = v * 2 * P,
               e = 0.004 + Math.max(0, Math.cos(q)) * 0.0045 + canal(a) * 1.3
@@ -366,7 +366,7 @@ export function complementos(
           tono(gc, 0.82),
           TILT,
         )
-        const pom = new THREE.IcosahedronGeometry(0.024, 3),
+        const pom = new THREE.IcosahedronGeometry(0.024, 2),
           p = pom.getAttribute('position')
         for (let i = 0; i < p.count; i++) {
           const e = 1 + 0.13 * Math.sin(p.getX(i) * 900) * Math.sin(p.getY(i) * 1100 + 1) * Math.sin(p.getZ(i) * 1000)
@@ -426,8 +426,8 @@ export function complementos(
                 -0.02 * arriba * arriba * Math.exp(-((Math.sin(a) / 0.45) ** 2)) * (0.5 + 0.5 * Math.cos(a) ** 2),
               ]
             },
-            48,
-            14,
+            32,
+            10,
           ),
           gc,
           TILT,
@@ -445,7 +445,7 @@ export function complementos(
       if (gr === 7) {
         g.layer = 1
         g.add(
-          copa(ry * 1.32, 2.2, 1.17, (a, t) => [0, -0.012 * (1 - t) * Math.max(0, -Math.cos(a))], 36, 12),
+          copa(ry * 1.32, 2.2, 1.17, (a, t) => [0, -0.012 * (1 - t) * Math.max(0, -Math.cos(a))], 28, 10),
           gc,
           TILT,
         )
@@ -738,7 +738,7 @@ export function complementos(
       )
       for (const s of [-1, 1]) {
         g.layer = 4
-        g.add(new THREE.TorusGeometry(0.027, 0.0115, 9, 24), '#26282c', T(s * (x0 - 0.002), ey - 0.012, 0.004, 0, P / 2, 0, [1, 1.18, 1]))
+        g.add(new THREE.TorusGeometry(0.027, 0.0115, 7, 18), '#26282c', T(s * (x0 - 0.002), ey - 0.012, 0.004, 0, P / 2, 0, [1, 1.18, 1]))
         g.layer = 1
         g.add(
           new THREE.CylinderGeometry(0.031, 0.036, 0.018, 28).rotateZ((-s * P) / 2),

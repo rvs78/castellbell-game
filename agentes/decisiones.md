@@ -82,3 +82,6 @@ No las cambies sin consultar al autor.
 | Insultos suaves, aptos para menores | Decisión del autor |
 | Al pisar el césped, el partido se detiene y hay tres segundos para salir | Cruzar una esquina por error no debe traer a la policía |
 | El agente que acude por una pelea llega andando y pone una multa; solo persigue si se huye o se sigue golpeando | Petición del autor |
+| El creador solo ofrece los peinados que encajan en cada cara | En otras quedan huecos en la frente o la nuca |
+| Las caras de aspecto local salen primero y el resto queda en «Más caras»; no se reordena `GENTE` | Lo pide el autor. El orden de `GENTE` es el de las láminas de miniaturas |
+| Juan es menor: no recibe golpes ni trabaja a partir de las 21 h | Es adolescente en la descripción del autor |

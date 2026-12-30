@@ -93,7 +93,7 @@ export function personas(g: Game): Persona[] {
         y: p.y,
         z: p.z,
         nombre: p.name,
-        nino: p.s.kid,
+        nino: p.s.kid || p.s.fijo?.menor,
         cae: () => {
           p.caido = true
           return {

@@ -2054,7 +2054,7 @@
   {
    "id": "IMG-14",
    "titulo": "Personal con nombre y creador con peinados y barba",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Diez personas fijas en sus locales y, en el creador, calvo, tipo de pelo, peinado, barba, caras de aspecto español primero y complementos con más detalle.",
@@ -2064,12 +2064,19 @@
     "Cada complemento, por debajo de 2.500 triángulos"
    ],
    "archivos": [
+    "src/player/pelo.ts",
+    "src/player/complementos.ts",
     "src/player/creator.ts",
-    "src/player/wardrobe.ts"
+    "src/places/personal.ts",
+    "src/places/datos/personal.json",
+    "src/places/interior.ts",
+    "src/world/scenes.ts"
    ],
    "pruebas": [
-    "interiors",
-    "botigues"
+    "creador",
+    "personal",
+    "voces",
+    "memoria"
    ],
    "dependeDe": [
     "JUE-21"

@@ -7,7 +7,7 @@ import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos } from './
 import { MODULOS } from './modulos'
 import { progreso } from './escala'
 import { copa } from './bares'
-import { arsenalMenu, mochila } from './necesidades'
+import { arsenalMenu, atiende, mochila } from './necesidades'
 import { COMIDA, descansa } from './vital'
 import { dibujo } from '../ui/dibujos'
 import type { Game } from '../game'
@@ -301,7 +301,8 @@ export class Actions {
       if (p.a.root.visible && Math.hypot(p.x - x, p.z - z) < 1.8)
         add(`Hablar con ${p.name}`, 4 - Math.hypot(p.x - x, p.z - z) * 0.5, () => {
           p.stop = 5
-          this.talk(p.name, p.a)
+          if (p.s.fijo) this.ui.say(p.name, p.s.fijo.saluda, p.s.fijo.id)
+          else this.talk(p.name, p.a)
         })
     for (const q of g.life.sitters) {
       const d = Math.hypot(q.s.x - x, q.s.z - z)
@@ -389,7 +390,7 @@ export class Actions {
     g.audio.play('door')
     this.back = { x: p.x + p.nx * 1.4, z: p.z + p.nz * 1.4, y: p.y, yaw: Math.atan2(p.nx, p.nz) }
     await this.ui.fade(() => {
-      const r = (g.room = new Room(p, kind))
+      const r = (g.room = new Room(p, kind, this.s.d.hour))
       r.scene.add(g.me.root)
       const h = this.s.d.hour
       for (const m of r.vidrieras) m.color.setScalar(h > 8 && h < 19 ? 1 : 0.14)
@@ -402,6 +403,8 @@ export class Actions {
       g.life.chase(0, 0, 0, 0, 0, false, 0, 0)
     })
     this.ui.street(p.name)
+    const f = g.room?.guests.find(q => q.fijo)?.fijo
+    if (f) this.ui.say(f.nombre, f.saluda, f.id)
     this.s.emit({ type: 'enter', id: p.id })
   }
   /** Salir del súper con el cesto lleno: avisan una vez y, si insiste, salta la alarma. */
@@ -485,11 +488,12 @@ export class Actions {
   }
   private async order(id: string, title: string, menu: { id: string; name: string; price: number; drunk?: number; sub?: string }[]) {
     const g = this.g,
+      dice = g.room?.atiende(g.x, g.z) ? atiende(g, DICE.pongo) : { t: DICE.pongo, voz: ['barra', DICE.pongo] as [string, string] },
       i = await this.ui.card(
         title,
-        DICE.pongo,
+        dice.t,
         menu.map(m => ({ t: m.name, sub: m.sub, price: eur(m.price), icono: dibujo(m.id), off: this.s.d.money < m.price })),
-        { img: `${id}.webp`, close: 'Nada, gracias', voz: ['barra'] },
+        { img: `${id}.webp`, close: 'Nada, gracias', voz: dice.voz },
       )
     if (i < 0) return
     const m = menu[i]
@@ -569,11 +573,17 @@ export class Actions {
       this.t = 0
     }
   }
+  /** En la caja del fondo está Toni; en la otra, Loli. */
+  private cobra(t: string) {
+    const q = this.g.room?.atiende(this.g.x, this.g.z)
+    if (q && this.g.x < -1.3) this.ui.say(q.name, t, q.fijo!.id)
+    else this.ui.say('Toni', t, 'toni')
+  }
   /** Lista del cesto con cantidades. En caja se paga; en los pasillos, lleva hasta ella. */
   private async cesta(caja: boolean): Promise<void> {
     const L = Object.keys(this.cart)
     if (!L.length) {
-      if (caja) this.ui.say('Toni', DICE.cestoVacio, 'toni')
+      if (caja) this.cobra(DICE.cestoVacio)
       else
         await this.ui.card(
           'Cesto vacío',
@@ -623,7 +633,7 @@ export class Actions {
     this.g.audio.play('coin')
     this.s.emit({ type: 'buy', id: 'bonarea' })
     this.ui.toast(`Pagado: ${eur(T.total)}. La compra está en la mochila`, 'good', 3600)
-    this.ui.say('Toni', DICE.bolsa, 'toni')
+    this.cobra(DICE.bolsa)
     if (this.job?.stops[this.job.i].need) this.advance()
   }
   private async desk() {

@@ -3,8 +3,9 @@ import { Geo, nivel } from '../world/geo'
 import { solid, L, GLASS, METAL, SMOOTH } from '../world/surface'
 import { Level, Place, Solid, boxRing, pushOut, rnd } from '../world/map'
 import type { Pose } from '../player/avatar'
-import { human, Figure, Kind } from '../player/people'
+import { human, persona, prepara, Figure, Kind } from '../player/people'
 import { penumbra } from '../world/penumbra'
+import { turno, type Fijo } from './personal'
 import { SALAS } from './salas'
 import { PLANTAS, levanta } from './plantas'
 import './iglesia'
@@ -19,6 +20,7 @@ export interface RoomSpot {
 export interface Guest {
   a: Figure
   name: string
+  /** Trabaja aquí: tiene aspecto, voz y frases propias. */ fijo?: Fijo
 }
 /** Interior pequeño con su propia escena y colisiones. */
 const ROLE: Record<string, Kind> = { bar: 'waiter', pharmacy: 'pharm', garage: 'worker', police: 'police', bakery: 'waiter', cap: 'pharm' }
@@ -36,6 +38,7 @@ export class Room implements Level {
   constructor(
     public place: Place,
     public kind: string,
+    readonly hora = 12,
   ) {
     this.scene.background = new THREE.Color('#1a1512')
     const planta = PLANTAS[place.id],
@@ -173,6 +176,39 @@ export class Room implements Level {
     this.guests.push({ a, name })
     return a
   }
+  /** Coloca a la persona `n` del turno. Si aún se está descargando, la sustituye otra hasta que llega. */
+  fijo(n: number, x: number, z: number, yaw: number, pose: Pose) {
+    const f = turno(this.place.id, this.hora)[n]
+    if (!f) return false
+    const q: Guest = { a: null as unknown as Figure, name: f.nombre, fijo: f },
+      pon = (a: Figure) => {
+        a.root.position.set(x, 0, z)
+        a.root.rotation.y = yaw
+        a.pose = pose
+        this.scene.add(a.root)
+        q.a = a
+      },
+      a = persona(f.look, 0.2 + n * 0.3)
+    pon(a ?? human('waiter', () => rnd(n * 7.7 + 3), {}, f.sexo === 'f' ? 'Female' : 'Male'))
+    this.guests.push(q)
+    if (!a)
+      prepara(f.look)
+        .then(() => {
+          const b = this.fuera ? null : persona(f.look, 0.2 + n * 0.3)
+          if (!b) return
+          q.a.root.removeFromParent()
+          q.a.dispose()
+          pon(b)
+        })
+        .catch(() => {})
+    return true
+  }
+  private fuera = false
+  /** Quien atiende más cerca de un punto. */
+  atiende(x: number, z: number) {
+    const d = (q: Guest) => Math.hypot(q.a.root.position.x - x, q.a.root.position.z - z)
+    return this.guests.filter(q => q.fijo).sort((a, b) => d(a) - d(b))[0]
+  }
   private bar(g: Geo) {
     const p = this.place,
       w = this.w,
@@ -211,7 +247,8 @@ export class Room implements Level {
       g.cyl(0.03, 0.16, 0.74, -3.9 + i * 1.5, 0.37, -1.75, '#7f868c', 6)
     }
     this.spots.push({ x: -1.6, z: -1.6, r: 2.3, label: 'Pedir en la barra', id: 'order' })
-    this.npc(['Tomàs', 'Marc', 'Andreu', 'Hassan', 'Pere'][p.g % 5], -1.6, -3.4, 0, 'talk', p.g * 3.3 + 5)
+    if (!this.fijo(0, -1.6, -3.4, 0, 'talk'))
+      this.npc(['Tomàs', 'Marc', 'Andreu', 'Hassan', 'Pere'][p.g % 5], -1.6, -3.4, 0, 'talk', p.g * 3.3 + 5)
     const seat = p.id === 'hostalnou' ? '#2f211a' : '#6b4630',
       T = big
         ? [
@@ -506,6 +543,7 @@ export class Room implements Level {
     for (const g of this.guests) g.a.update(dt)
   }
   dispose() {
+    this.fuera = true
     for (const g of this.guests) g.a.dispose()
     this.scene.traverse(o => {
       if (!(o instanceof THREE.Mesh)) return

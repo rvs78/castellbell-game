@@ -479,7 +479,8 @@ function lacova(o: Obra) {
     g.layer = 0
   }
   o.tope(-3.35, -2.7, -0.66, 0.05, 1.3)
-  r.npc('Tomàs', 2.72, 2.3, -PI / 2, 'talk', 9)
+  r.fijo(0, 2.72, 2.3, -PI / 2, 'talk')
+  r.fijo(1, 2.72, 4.5, -PI / 2, 'idle')
   r.npc('Josep', -2.69, 2.42, PI / 2, 'sit', 21)
   r.npc('Carme', -2.675, 5.3, PI / 2, 'sit', 44)
   r.npc('Manel', 1.4, 1.35, PI / 2, 'idle', 73)
@@ -625,7 +626,8 @@ function jackpot(o: Obra) {
   o.tira(3.9, -1.1, 1.1)
   o.tira(6.3, -2.2, 1.6, true)
   o.tira(4.2, 0.75, 1.2)
-  r.npc('Kike', -2.4, -0.75, 0, 'talk', 31)
+  r.fijo(0, -2.4, -0.75, 0, 'talk')
+  r.fijo(1, 0.2, -0.75, 0, 'idle')
   r.npc('Dolors', 0.1, 2.12, PI / 2, 'sit', 8)
   r.npc('Núria', -4.64, 2.2, PI / 2, 'sit', 57)
   r.npc('Pere', -6.87, 1.65, PI / 2, 'sit', 26)
@@ -765,7 +767,7 @@ function bonarea(o: Obra) {
   r.cesto(0.56, 0.88, 4.35)
   r.npc('Toni', 1.1, 5.0, -PI / 2, 'idle', 55)
   r.npc('Marisa', 5.68, 5.2, -PI / 2, 'idle', 21)
-  r.npc('Carme', -3.72, 4.95, PI / 2, 'idle', 37)
+  r.fijo(0, -3.72, 4.95, PI / 2, 'idle')
   r.npc('Clienta', -1.3, -4.4, -PI / 2, 'talk', 91)
   r.spots.push(
     { x: -0.2, z: 4.35, r: 1.35, label: 'Pagar en caja', id: 'checkout' },
@@ -880,7 +882,7 @@ function calmisto(o: Obra) {
   o.texto('TABACO · BOQUILLAS', [-2.62, 2.64], 2.35, PI / 2, 2.4, 0.28, '#5a2f1f', '#f4d58a')
   o.texto('REVISTAS', [2.62, 2.79], 2.25, -PI / 2, 1.6, 0.28, '#31506b', '#f5f8f9')
   for (const z of [-3.6, 0.2, 3]) o.tira(0, z, 1.5)
-  r.npc('Quim', -0.2, -2.45, 0, 'talk', 12)
+  r.fijo(0, -0.2, -2.45, 0, 'talk')
   r.npc('Assumpta', 1.55, 3.4, PI / 2, 'idle', 66)
   r.spots.push(
     { x: -0.3, z: -0.55, r: 1.5, label: 'Comprar tabaco', id: 'estanc' },

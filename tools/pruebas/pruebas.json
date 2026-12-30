@@ -60,5 +60,6 @@
   "pelea": { "que": "Golpear con las manos, respuesta, esquiva, agente a pie, multa y huida", "esperado": "todo true; cuatro capturas" },
   "invasion": { "que": "Pisar el campo durante el partido: aviso y policía", "esperado": "todo true; dos capturas" },
   "caliu": { "que": "El Caliu: puerta a la explanada, llegada a pie, coches, mesas, presupuesto de dibujo e interior del bar", "esperado": "todo true; cinco capturas" },
-  "creador": { "que": "Caras, peinados prestados, calvo, rapado, tipo de pelo, barba y complementos en la pantalla de elección", "esperado": "todo true; cuatro capturas", "vertical": true }
+  "creador": { "que": "Caras, peinados prestados, calvo, rapado, tipo de pelo, barba y complementos en la pantalla de elección", "esperado": "todo true; cuatro capturas", "vertical": true },
+  "personal": { "que": "Quién atiende en La Cova, el Jackpot, El Refugi, bonÀrea y Cal Misto, con su voz, y camareros de la terraza", "esperado": "todo true; seis capturas" }
 }

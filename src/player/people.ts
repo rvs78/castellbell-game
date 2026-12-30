@@ -641,6 +641,13 @@ export function fija(id: string): Figure | null {
   }
   return new Person(id, 0.4, 1)
 }
+/** Persona de aspecto fijo, como quien atiende un bar. Null mientras falte algo: queda pedido. */
+export function persona(l: Look, seed = 0.4): Person | null {
+  if (sets.size === 2 && pool.has(l.real!) && pool.has(l.ropa ?? l.real!) && tienePiezas(l))
+    return new Person(l.ropa ?? l.real!, seed, 0.9 + (l.tall ?? 0.5) * 0.2, false, l)
+  void prepara(l).catch(() => {})
+  return null
+}
 /** Protagonista: cambia entre la persona realista y el personaje a medida. */
 export class Hero {
   root = new THREE.Group()

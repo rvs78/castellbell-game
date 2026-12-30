@@ -1,0 +1,75 @@
+{
+  "personas": {
+    "yria": {
+      "nombre": "Yria", "sexo": "f",
+      "saluda": "¡Buenas! Siéntate donde quieras, que ahora mismo voy.",
+      "sirve": "Dime, ¿qué te pongo?",
+      "look": { "real": "Female_Adult_07", "peinado": "Female_Adult_08", "ropa": "Female_Adult_01", "tinte": { "hair": "#cfae6a", "top": "#23272e", "bottom": "#2a2d33" }, "wide": 1, "tall": 0.55 }
+    },
+    "ana": {
+      "nombre": "Ana", "sexo": "f",
+      "saluda": "¡Hola! Pasa, pasa, que hay sitio.",
+      "sirve": "¿Qué va a ser?",
+      "look": { "real": "Female_Adult_14", "ropa": "Female_Adult_17", "tinte": { "hair": "#2a1a14", "top": "#23272e", "bottom": "#2a2d33" }, "wide": 0.95, "tall": 0.45 }
+    },
+    "yebes": {
+      "nombre": "Yebes", "sexo": "f",
+      "saluda": "¡Hola! Los cafés y los bocadillos salen enseguida.",
+      "sirve": "¿Te traigo algo?",
+      "look": { "real": "Female_Adult_09", "peinado": "Female_Adult_08", "rizo": 1, "ropa": "Female_Adult_01", "tinte": { "hair": "#120f12", "top": "#23272e", "bottom": "#2a2d33" }, "wide": 0.4, "tall": 0.5 }
+    },
+    "juan": {
+      "nombre": "Juan", "sexo": "m", "menor": true,
+      "saluda": "Buenas. Si queréis algo, me lo decís.",
+      "sirve": "Hola, ¿qué va a ser?",
+      "look": { "real": "Male_Adult_01", "tinte": { "hair": "#2a1a14", "top": "#23272e", "bottom": "#2a2d33" }, "wide": 0.85, "tall": 1, "barba": 0 }
+    },
+    "mati": {
+      "nombre": "Mati", "sexo": "f",
+      "saluda": "¡Hombre, ya era hora de verte por aquí!",
+      "sirve": "A ver, ¿qué te sirvo?",
+      "look": { "real": "Female_Adult_17", "peinado": "Female_Adult_14", "tinte": { "hair": "#d3b069" }, "wide": 0.4, "tall": 0 }
+    },
+    "silvia": {
+      "nombre": "Silvia", "sexo": "f",
+      "saluda": "Hola, ¿qué tal? Hoy hay ambiente.",
+      "sirve": "¿Lo de siempre?",
+      "look": { "real": "Female_Adult_02", "peinado": "Female_Adult_05", "ropa": "Female_Adult_14", "gafas": 1, "tinte": { "hair": "#54361f" }, "wide": 0.45, "tall": 0.5 }
+    },
+    "elenin": {
+      "nombre": "Elenin", "sexo": "f",
+      "saluda": "¡Hola! Pasa, que estás en tu casa.",
+      "sirve": "Cuéntame, ¿qué te apetece?",
+      "look": { "real": "Female_Adult_08", "tinte": { "hair": "#120f12", "top": "#6d1f2a" }, "wide": 0, "tall": 0 }
+    },
+    "loli": {
+      "nombre": "Loli", "sexo": "f",
+      "saluda": "¡Hola! Hoy hay poca cola, aprovecha.",
+      "sirve": "Ve poniéndolo todo en la cinta.",
+      "look": { "real": "Female_Adult_09", "peinado": "Female_Adult_02", "ropa": "Female_Adult_02", "gafas": 1, "tinte": { "hair": "#8f6b45", "top": "#3f5a4a" }, "wide": 0.5, "tall": 0 }
+    },
+    "paula": {
+      "nombre": "Paula", "sexo": "f",
+      "saluda": "¡Hola! Mira con calma y, si quieres, te lo pruebas.",
+      "sirve": "¿Buscas algo en concreto?",
+      "look": { "real": "Female_Adult_07", "peinado": "Female_Adult_05", "ropa": "Female_Adult_14", "tinte": { "hair": "#5a2418", "top": "#d9d2c4" }, "wide": 0.35, "tall": 0.5 }
+    },
+    "luisantonio": {
+      "nombre": "Luis Antonio", "sexo": "m",
+      "saluda": "Buenas. Prensa, tabaco o conversación, usted dirá.",
+      "sirve": "Buenas, ¿tabaco o caramelos?",
+      "look": { "real": "Male_Adult_13", "peinado": "calvo", "barba": 0, "wide": 0, "tall": 0.5 }
+    }
+  },
+  "dentro": {
+    "lacova": [[6, 16, ["yria", "yebes"]], [16, 21, ["ana", "juan"]], [21, 6, ["ana", "yria"]]],
+    "jackpot": [[0, 24, ["mati", "silvia"]]],
+    "refugi": [[0, 24, ["elenin"]]],
+    "bonarea": [[0, 24, ["loli"]]],
+    "calmisto": [[0, 24, ["luisantonio"]]]
+  },
+  "terraza": {
+    "lacova": [[10, 16, "juan"], [16, 23.5, "yebes"]],
+    "refugi": [[10, 23.5, "elenin"]]
+  }
+}

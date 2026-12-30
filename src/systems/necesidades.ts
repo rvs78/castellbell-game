@@ -147,20 +147,23 @@ export async function arsenalMenu(g: Game): Promise<void> {
   g.target = { x: q.p.x, z: q.p.z, name: q.t }
   g.ui.toast(`Destino: ${q.t}. Sigue la ruta del mapa`, 'good')
 }
-/** Voz de quien está detrás del mostrador. */
-const atiende = (g: Game) => {
-  const q = g.room?.guests[0]
-  return q ? rolDe(quien(q.a), q.name) : 'barra'
+/** Voz y frase de quien está detrás del mostrador. */
+export const atiende = (g: Game, texto: string): { voz: [string, string]; t: string } => {
+  const f = g.room?.atiende(g.x, g.z)?.fijo,
+    q = g.room?.guests[0],
+    t = f?.sirve ?? texto
+  return { t, voz: [f?.id ?? (q ? rolDe(quien(q.a), q.name) : 'barra') ?? 'barra', t] }
 }
 /** Compra en un mostrador atendido: se paga y va a la mochila. */
 async function mostrador(g: Game, k: string, titulo: string): Promise<void> {
   const s = g.state,
     L = SHOP[k].items,
+    dice = atiende(g, DICE.pongo),
     i = await g.ui.card(
       titulo,
-      DICE.pongo,
+      dice.t,
       L.map(q => ({ t: q.name, price: eur(q.price), off: s.d.money < q.price, icono: dibujo(q.id) })),
-      { close: 'Nada, gracias', voz: [atiende(g)] },
+      { close: 'Nada, gracias', voz: dice.voz },
     )
   if (i < 0) return
   s.pay(L[i].price)
@@ -176,13 +179,14 @@ async function estanco(g: Game, maquina = false): Promise<void> {
       { id: 'caramels', n: 1, t: 'Caramelos de menta', sub: '', p: 1.2 },
     ]
   if (maquina) L.pop()
+  const dice = atiende(g, DICE.tabaco)
   const i = await g.ui.card(
     maquina ? 'Máquina de tabaco' : 'Tabaco',
-    maquina ? 'Prohibida la venta a menores de 18 años.' : DICE.tabaco,
+    maquina ? 'Prohibida la venta a menores de 18 años.' : dice.t,
     L.map(q => ({ t: q.t, sub: q.sub, price: eur(q.p), off: s.d.money < q.p, icono: dibujo(q.id) })),
     {
       close: 'Nada, gracias',
-      ...(maquina ? {} : { voz: [atiende(g)] }),
+      ...(maquina ? {} : { voz: dice.voz }),
       html: '<p style="font-size:14px">El tabaco perjudica gravemente la salud. Teléfono de ayuda para dejarlo: 061 CatSalut Respon.</p>',
     },
   )

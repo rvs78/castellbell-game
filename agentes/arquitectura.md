@@ -18,7 +18,9 @@
 | `src/world/scenes.ts` | Rutinas de los vecinos |
 | `src/places/` | Contenido editable y edificios modelados a mano |
 | `src/vehicles/cars.ts`, `bikes.ts` | Formas. `vehicle.ts` contiene modelos, física y partes móviles |
+| `src/places/personal.ts` | Quién atiende en cada local, su turno, su aspecto y sus frases; los datos, en `datos/personal.json` |
 | `src/player/` | Personas (`people.ts`), poses (`avatar.ts`), manos y pies sobre un vehículo (`ik.ts`), vestidor y mandos |
+| `src/player/pelo.ts`, `complementos.ts` | Peinados prestados de otra figura, calvo, rapado y barba; gafas, gorros, bolsos y demás. `admite()` dice qué peinado encaja en cada cara |
 | `src/systems/` | Acciones y menús, minijuegos y reglas puras (`state.ts`) |
 | `src/systems/modulos.ts` | Lista de mecánicas. Cada una es un `Modulo` (`registro.ts`) con sus acciones de calle, de lugar, de interior y su `update`: **lo nuevo va aquí**, no en `actions.ts` ni en `game.ts` |
 | `src/vehicles/choque.ts`, `src/systems/golpes.ts` | Impulso, inercia y abolladuras; atropellos, heridos, piezas y ambulancia. `personas(g)` lista a quien puede caer y `tumba()` la tira al suelo |

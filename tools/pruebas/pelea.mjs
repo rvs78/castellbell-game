@@ -21,6 +21,8 @@ export default async (p, shot) => {
     window.pon = () => {
       const g = game
       game.life.peds.forEach((q, i) => i && ((q.x += 400), (q.huye = 0)))
+      // también quien sirve la terraza o charla en la puerta: si queda más cerca, el golpe sería suyo
+      game.life.scenes.actors.forEach(q => q.s.kid || q === window.J || (q.x += 400))
       const q = game.life.peds[0],
         [x, z] = g.free(g.x + Math.sin(g.camYaw) * 1.1, g.z + Math.cos(g.camYaw) * 1.1)
       Object.assign(q, { x, z, y: g.map.ground(x, z, g.y + 1), stop: 3, encara: undefined, huye: 0 })
@@ -127,6 +129,30 @@ export default async (p, shot) => {
     tp(m.x + m.nx * 3, m.z + m.nz * 3)
   })
   await w(400)
+  // Juan sirve la terraza a esta hora y es menor: aunque esté delante, el golpe no cuenta
+  const juan = await D(() => {
+    const a = game.life.scenes.actors.find(q => q.s.fijo?.menor)
+    if (!a) return null
+    window.J = a
+    a.x = game.x + Math.sin(game.camYaw) * 0.9
+    a.z = game.z + Math.cos(game.camYaw) * 0.9
+    a.y = game.y
+    a.stop = 3
+    a.a.root.visible = true
+    pon()
+    corre(0.2)
+    const l = game.expuesto.pelea.golpes
+    game.input.pulsa = true
+    game.step(1 / 30, false)
+    return l
+  })
+  await w(350)
+  ok('Juan no recibe golpes', juan !== null && (await D(l => game.expuesto.pelea.golpes === l, juan)))
+  // y se aparta para que no se cruce en lo que sigue
+  await D(() => {
+    window.J = null
+    corre(0.7)
+  })
   for (let i = 0; i < 2; i++) {
     await D(() => {
       pon()
@@ -134,7 +160,10 @@ export default async (p, shot) => {
       game.input.pulsa = true
       game.step(1 / 30, false)
     })
-    await w(300)
+    // el golpe llega un instante después de pulsar: se espera a que cuente, no un tiempo fijo
+    await p
+      .waitForFunction(n => (n ? !!game.expuesto.pelea.guardia : game.expuesto.pelea.golpes === 1), i, { timeout: 8000 })
+      .catch(() => ok(`cuenta el golpe ${i + 1}`, false))
   }
   const huida = await D(() => {
     const o = game.expuesto.pelea.guardia

@@ -1,6 +1,7 @@
 /** Todo lo que se graba: quién dice cada frase, en qué lengua y con qué carácter. Lo leen tools/voces.mjs y las pruebas; el juego no lo carga. */
 import { CHAT, DICE as D, DOOR, FAVORES, OFFICE, XERRADA } from '../places/content'
 import encargos from '../places/datos/encargos.json'
+import { PERSONAL } from '../places/personal'
 import { CALLE, rolEncargo } from './voces'
 
 /** Frases en catalán dentro de una lista mezclada. */
@@ -42,6 +43,16 @@ export const PAPEL: Record<string, [string, string]> = {
   llibre: ['Erinome', 'Mujer lectora, culta y apresurada.'],
   padel: ['Sadaltager', 'Hombre joven, deportista y directo.'],
   cartera: ['Algenib', 'Abuelo preocupado, entrañable.'],
+  yria: ['Kore', 'Camarera de bar, alegre y con mucha energía.'],
+  ana: ['Sulafat', 'Camarera de bar, acogedora y tranquila.'],
+  yebes: ['Pulcherrima', 'Camarera joven, rápida y simpática.'],
+  juan: ['Puck', 'Chico joven que sirve mesas, educado y algo tímido.'],
+  mati: ['Laomedeia', 'Camarera veterana, bromista y directa.'],
+  silvia: ['Autonoe', 'Camarera tranquila y amable.'],
+  elenin: ['Despina', 'Mujer joven detrás de la barra, dulce y cercana.'],
+  loli: ['Vindemiatrix', 'Cajera de supermercado, madura, cariñosa y habladora.'],
+  paula: ['Aoede', 'Dependienta de tienda de ropa, moderna y atenta.'],
+  luisantonio: ['Charon', 'Estanquero, tranquilo, con humor seco.'],
 }
 
 interface Vecino {
@@ -83,6 +94,8 @@ export function guion(): Linea[] {
   pon([...CALLE, 'agente'], golpes)
   pon([...CALLE, 'agente'], cops, 'ca')
   pon('toni', [D.cestoVacio, D.bolsa])
+  for (const f of Object.values(PERSONAL)) pon(f.id, [f.saluda, f.sirve])
+  pon('loli', [D.cestoVacio, D.bolsa])
   pon('berta', [D.ventanilla, D.ventanillaMulta, D.enRegla, ...OFFICE.map(o => o.a)])
   pon('barra', D.pongo)
   pon('vecina2', D.piscinaNoche)
