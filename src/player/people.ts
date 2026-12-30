@@ -206,9 +206,33 @@ const phone = () => {
   return new THREE.Mesh(phoneG, flat)
 }
 
+const enManos = new Map<string, THREE.BufferGeometry>()
+/** Botellín sin marca o cigarrillo, para quien pasa la tarde en la puerta del bar. */
+const objeto = (k: 'botella' | 'cigarro') => {
+  let q = enManos.get(k)
+  if (!q) {
+    const g = new Geo()
+    if (k === 'botella') {
+      const V = '#5a3216'
+      g.cyl(0.03, 0.03, 0.12, 0, 0, 0, V, 14)
+      g.cyl(0.013, 0.03, 0.045, 0, 0.082, 0, V, 14)
+      g.cyl(0.012, 0.013, 0.055, 0, 0.13, 0, V, 12)
+      g.cyl(0.0145, 0.0145, 0.01, 0, 0.158, 0, '#3f2310', 12)
+      g.cyl(0.0305, 0.0305, 0.055, 0, 0.004, 0, '#e6dcc0', 14)
+    } else {
+      g.cyl(0.0042, 0.0042, 0.05, 0, 0.018, 0.028, '#f1eee6', 8, 0, Math.PI / 2)
+      g.cyl(0.0043, 0.0043, 0.02, 0, 0.018, -0.006, '#c98f4e', 8, 0, Math.PI / 2)
+      g.cyl(0.0044, 0.0036, 0.008, 0, 0.018, 0.057, '#e0562a', 8, 0, Math.PI / 2)
+    }
+    enManos.set(k, (q = g.build()))
+  }
+  return new THREE.Mesh(q, flat)
+}
 const CASCOS = new Map<string, THREE.BufferGeometry>()
 export class Person {
   root = new THREE.Group()
+  /** Lo que lleva en la mano derecha mientras charla o bebe. */ enMano?: 'botella' | 'cigarro'
+  /** Metros a los que pasa a la versión sencilla, si forma parte de un grupo grande. */ cerca: number | undefined = undefined
   pose: Pose = 'idle'
   tilt = 0
   apoyo: Apoyo | null = null
@@ -445,9 +469,9 @@ export class Person {
     this.off = null
     const act = this.an.play(c, { fade, inPlace: true, loop: true })
     if (!['walk', 'wave', 'knock_door'].includes(name)) act.time = this.rnd() * c.duration
-    const h = name === 'drink' ? cup() : name === 'phone_text' ? phone() : null
+    const h = this.enMano ? objeto(this.enMano) : name === 'drink' ? cup() : name === 'phone_text' ? phone() : null
     this.mano = h
-    if (h) this.off = attachToHand(this.a, h, 'right', name === 'drink' ? 'cup' : 'phone_screen')
+    if (h) this.off = attachToHand(this.a, h, 'right', name === 'phone_text' ? 'phone_screen' : 'cup')
   }
   private rnd() {
     return (this.seed * 7919 + this.t) % 1
@@ -456,16 +480,23 @@ export class Person {
     this.t += dt
     const e = this.root.matrixWorld.elements,
       d = Math.hypot(e[12] - eye.x, e[14] - eye.z)
-    const L = LEJOS[nivel.q]
+    const L = nivel.q > 1 ? LEJOS[2] : (this.cerca ?? LEJOS[nivel.q])
     this.lejos = !this.hero && d > (this.lejos ? L - 3 : L)
-    if (this.mano) this.mano.visible = d < 40
+    if (this.mano) this.mano.visible = d < (this.enMano === 'cigarro' ? 8 : 40)
     for (const m of this.bajoCasco) m.visible = d < 50
     this.skip += dt
     if (!this.hero && d > 28 && this.skip < (d > 80 ? 0.2 : d > 55 ? 0.09 : 0.045)) return
     dt = this.skip
     this.skip = 0
     const near = this.hero || d < 26
-    for (const m of this.a.skinnedMeshes) m.castShadow = near && (this.hero || nivel.q > 1 || entera(m.geometry) > 1800)
+    const M = this.a.skinnedMeshes,
+      // en un grupo grande solo da sombra el cuerpo: pelo y cabeza apenas cambian la mancha
+      minimo = this.cerca === undefined ? 1800 : Math.max(1800, ...M.map(m => entera(m.geometry) - 1))
+    for (const m of M) {
+      // las tiras transparentes de pelo y pestañas no se distinguen a esa distancia
+      if (this.cerca !== undefined && (m.material as THREE.Material).transparent) m.visible = !this.lejos || nivel.q > 1
+      m.castShadow = near && (this.hero || nivel.q > 1 || entera(m.geometry) > minimo)
+    }
     let p = this.pose
     if (p === 'walk' && speed > 2.6) p = 'run'
     if (!this.apoyo && this.montado) {

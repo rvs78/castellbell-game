@@ -1056,14 +1056,86 @@ button {
   border-radius: 9px;
   background: rgb(10 18 48 / 0.62);
 }
-#maker {
+#maker,
+#probador {
   padding: 0;
   flex-direction: row;
   justify-content: flex-end;
   pointer-events: none;
 }
-#maker > * {
+#maker > *,
+#probador > * {
   pointer-events: auto;
+}
+.en-probador #speech,
+.en-probador #act,
+.en-probador #goal {
+  display: none;
+}
+.perchas [aria-pressed='true'] svg {
+  stroke: #fff;
+}
+.caja {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.caja b {
+  font-size: 20px;
+}
+.perchas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  align-content: start;
+  gap: 8px;
+}
+.perchas button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 118px;
+  padding: 10px 6px 8px;
+  border-radius: 9px;
+  background: var(--mist);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: center;
+}
+.perchas svg {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+}
+.perchas small {
+  font-size: 13px;
+  font-weight: 500;
+}
+.perchas em {
+  margin-top: auto;
+  font-style: normal;
+  font-weight: 700;
+}
+.perchas [aria-pressed='true'] {
+  background: var(--blue);
+  color: #fff;
+}
+.perchas p {
+  grid-column: 1 / -1;
+}
+.pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pie .big {
+  justify-content: center;
+  text-align: center;
+}
+.pie .mas {
+  margin-top: 2px;
 }
 .panel {
   display: flex;
@@ -1396,11 +1468,13 @@ input[type='text'] {
   #hud.dos #goal {
     top: calc(196px + var(--st));
   }
-  #maker {
+  #maker,
+  #probador {
     flex-direction: column;
     align-items: stretch;
   }
-  #maker .panel {
+  #maker .panel,
+  #probador .panel {
     width: 100%;
     height: 58%;
     box-shadow: 0 -3px 0 var(--blue);

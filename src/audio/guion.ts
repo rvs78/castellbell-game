@@ -1,8 +1,9 @@
 /** Todo lo que se graba: quién dice cada frase, en qué lengua y con qué carácter. Lo leen tools/voces.mjs y las pruebas; el juego no lo carga. */
 import { CHAT, DICE as D, DOOR, FAVORES, OFFICE, XERRADA } from '../places/content'
 import encargos from '../places/datos/encargos.json'
+import recados from '../places/datos/recados.json'
 import { PERSONAL } from '../places/personal'
-import { CALLE, rolEncargo } from './voces'
+import { CALLE, rolDe, rolEncargo } from './voces'
 
 /** Frases en catalán dentro de una lista mezclada. */
 const CATALAN = /^(Tros|Poca|Auxili)/
@@ -96,6 +97,10 @@ export function guion(): Linea[] {
   pon('toni', [D.cestoVacio, D.bolsa])
   for (const f of Object.values(PERSONAL)) pon(f.id, [f.saluda, f.sirve])
   pon('loli', [D.cestoVacio, D.bolsa])
+  for (const r of recados) {
+    pon(rolDe(r.cara, r.quien)!, [r.pide, ...(r.vuelve ? [r.vuelve] : [])])
+    pon(CALLE, r.puerta)
+  }
   pon('berta', [D.ventanilla, D.ventanillaMulta, D.enRegla, ...OFFICE.map(o => o.a)])
   pon('barra', D.pongo)
   pon('vecina2', D.piscinaNoche)

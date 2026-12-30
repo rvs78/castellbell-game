@@ -44,6 +44,8 @@ export interface CardOpts {
   close?: string
 }
 
+/** Sitios con ilustración en public/img. */
+const CON_FOTO = new Set(['jackpot.webp', 'lacova.webp', 'piscina.webp', 'pontvell.webp'])
 export class UI {
   hud = $('#hud')
   sheet = $('#sheet')
@@ -158,7 +160,7 @@ export class UI {
         },
         true,
       )
-      if (o.img)
+      if (o.img && CON_FOTO.has(o.img))
         c.append(
           Object.assign(document.createElement('img'), {
             src: `${import.meta.env.BASE_URL}img/${o.img}`,

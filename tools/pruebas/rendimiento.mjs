@@ -2,21 +2,25 @@
 import { start } from './lib.mjs'
 const PRESUPUESTO = [220, 500],
   ALTA = [350, 1000]
-/** [nombre, x, z, hacia x, hacia z] */
+/** [nombre, x, z, hacia x, hacia z, día y hora si no es un viernes a mediodía] */
 const SITIOS = [
   ['lacova', null],
   ['plaza', 148.5, 2.5, 141, -16],
   ['avinguda', 104, -30, 60, -46],
 ]
 const coloca = (p, s) => p.evaluate(([, x, z, X, Z]) => (x == null ? at('lacova', 9) : tp(x, z, Math.atan2(X - x, Z - z), 0.1)), s)
-export default async (p, foto) => {
+export default (p, foto) => midePuntos(p, foto, SITIOS)
+export async function midePuntos(p, foto, puntos) {
   await start(p)
   const mal = []
-  for (const s of SITIOS) {
-    await p.evaluate(([, x, z, X, Z]) => {
-      game.state.d.hour = 12
+  for (const s of puntos) {
+    await p.evaluate(([, x, z, X, Z, dia = 1, hora = 12]) => {
+      game.state.d.day = dia
+      game.state.d.hour = hora
       x === null ? at('lacova', 9) : tp(x, z, Math.atan2(X - x, Z - z), 0.1)
     }, s)
+    // las figuras de la gente que llena la puerta o la terraza entran de una en una
+    if (s[5]) await p.waitForTimeout(14000)
     for (const q of s[0] === 'lacova' ? [0, 1, 2] : [1]) {
       await p.evaluate(q => {
         game.setQuality(q)

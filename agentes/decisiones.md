@@ -85,3 +85,8 @@ No las cambies sin consultar al autor.
 | El creador solo ofrece los peinados que encajan en cada cara | En otras quedan huecos en la frente o la nuca |
 | Las caras de aspecto local salen primero y el resto queda en «Más caras»; no se reordena `GENTE` | Lo pide el autor. El orden de `GENTE` es el de las láminas de miniaturas |
 | Juan es menor: no recibe golpes ni trabaja a partir de las 21 h | Es adolescente en la descripción del autor |
+| El Jackpot se llena sábado y domingo desde el mediodía | El autor escribió «12.00am» para el sábado y «12.00h» para el domingo |
+| Los recados de la puerta se cobran, se repiten y no cuentan para el final | Los diez encargos del final son decisión del autor |
+| Donde se junta gente hay menos peatones, coches y escenas, y las figuras pasan antes a la versión sencilla | Esa esquina ya superaba el presupuesto de dibujo sin nadie en la puerta |
+| En baja y media, las fachadas pequeñas hechas a mano dejan de dibujarse a 135 m, y las piezas de menos de medio metro, a 150 m | Detrás queda el volumen sencillo del edificio. A esa distancia ocupan un par de píxeles |
+| La ropa se vende por el corte que ya tienen las figuras; solo se ofrece lo que hay para cada una | Un corte sin figura que lo lleve no se puede poner |

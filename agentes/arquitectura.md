@@ -34,7 +34,9 @@
 | `src/juegos/` | Minijuegos con carga diferida: petanca, pesca, pádel, tragaperras, baile, recreativas y helicóptero |
 | `src/systems/bares.ts`, `copas.ts` | Efecto de la cerveza y máquinas de los bares |
 | `src/places/padel.ts` | Pista provisional; posición en `PADEL` de `ajustes.ts` |
-| `src/systems/escala.ts`, `aire.ts` | Escala de dinero, ropa de marca, alcaldía y helicóptero aparcado; precios en `datos/escala.json` y `datos/ropa.json` |
+| `src/systems/ambiente.ts`, `src/places/ambiente.ts` | Gente en la puerta del Jackpot y franjas en que se llenan los bares. Fija `life.corro`, `life.lleno` y `scenes.lleno`, con los que la calle descuenta peatones, tráfico y escenas. Los recados, en `datos/recados.json` |
+| `src/systems/probador.ts`, `src/places/tiendaRopa.ts` | Probador e interior de la tienda de ropa; el catálogo, en `datos/ropa.json` |
+| `src/systems/escala.ts`, `aire.ts` | Escala de dinero, ropa, alcaldía y helicóptero aparcado; precios en `datos/escala.json` y `datos/ropa.json` |
 | `src/places/casa.ts` | Casa en venta, su interior y el helipuerto; posición en `CASA` y `HELI` de `ajustes.ts` |
 | `src/juegos/helicoptero.ts` | Modelo y vuelo |
 | `src/systems/autobus.ts` | Línea Bauma–Borràs–Vilar (inventada): recorrido sobre la red viaria, paradas, viaje y billete |

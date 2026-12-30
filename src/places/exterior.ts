@@ -599,8 +599,11 @@ export class Exterior {
         const s = o.geometry.boundingSphere as THREE.Sphere | null
         if (!s) continue
         const d = Math.hypot(s.center.x - x, s.center.z - z) - s.radius
-        if (s.radius < 80) o.visible = d < 320
-        if (!(o instanceof THREE.InstancedMesh)) basta(o.geometry, nivel.q < 2 && d > 90)
+        // en baja y media, la fachada hecha a mano deja paso antes al volumen sencillo del edificio
+        if (s.radius < 80) o.visible = d < (nivel.q < 2 && s.radius < 36 ? 135 : 320)
+        // el mapa de sombras cubre unos 45 m alrededor del jugador
+        if (o.name === 'borras') o.castShadow = nivel.q > 1 || d < 100
+        if (!(o instanceof THREE.InstancedMesh)) basta(o.geometry, nivel.q > 1 ? 0 : d > 150 ? 2 : d > 90 ? 1 : 0)
       }
   }
   /** Hunde bajo el suelo las piezas que caben enteras en el contorno de un mueble roto. */

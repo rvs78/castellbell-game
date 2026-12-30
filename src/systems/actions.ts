@@ -1,6 +1,7 @@
 /** Todo lo que se puede hacer: lugares, interiores, puertas, trabajos, menú y misiones. */
 import { CALLE, nombra, rolDe } from '../audio/voces'
 import { TARIMA } from '../places/azud'
+import { gentio } from '../places/ambiente'
 import { salir } from './partida'
 import { cuerpo } from './busqueda'
 import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos } from './ruta'
@@ -50,6 +51,18 @@ interface Stop {
   door?: Door
   need?: string
 }
+/** Recado de la gente que espera en la puerta de un bar. */
+export interface Recado {
+  id: string
+  quien: string
+  cara: string
+  titulo: string
+  pide: string
+  puerta: string
+  vuelve?: string
+  paradas: number
+  distancia: number[]
+}
 interface Job {
   from: string
   title: string
@@ -60,6 +73,7 @@ interface Job {
   dist: number
   pay?: number
   done: string
+  /** Quién espera al final y qué dice. */ vuelve?: { quien: string; voz: string; t: string }
 }
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)],
   wait = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -390,7 +404,7 @@ export class Actions {
     g.audio.play('door')
     this.back = { x: p.x + p.nx * 1.4, z: p.z + p.nz * 1.4, y: p.y, yaw: Math.atan2(p.nx, p.nz) }
     await this.ui.fade(() => {
-      const r = (g.room = new Room(p, kind, this.s.d.hour))
+      const r = (g.room = new Room(p, kind, this.s.d.hour, gentio(p.id, this.s.d.day, this.s.d.hour)))
       r.scene.add(g.me.root)
       const h = this.s.d.hour
       for (const m of r.vidrieras) m.color.setScalar(h > 8 && h < 19 ? 1 : 0.14)
@@ -1264,10 +1278,55 @@ export class Actions {
       g.mode = 'walk'
       const n = nombra(undefined, Math.random())
       this.ui.say(n, j.done, rolDe(undefined, n))
-    }
+    } else if (j.vuelve) this.ui.say(j.vuelve.quien, j.vuelve.t, j.vuelve.voz)
     const need = j.stops[0].need
     if (need && this.s.d.bag[need]) this.s.add(need, -1)
     this.advance()
+  }
+  /** Recado que pide alguien en la calle. Se paga, se puede repetir y no cuenta para el final. */
+  async recado(o: Recado, voz: string, x: number, z: number) {
+    const g = this.g
+    if (this.job) return
+    this.back = { x, z, y: g.y, yaw: g.yaw }
+    const ds = this.doors(o.paradas, o.distancia[0], o.distancia[1]),
+      stops: Stop[] = ds.map((d, i) => ({
+        x: d.x + d.nx * 0.7,
+        z: d.z + d.nz * 0.7,
+        name: o.paradas > 1 ? `Casa ${i + 1} de ${o.paradas}` : 'La casa',
+        door: d,
+      }))
+    if (!stops.length) return
+    if (o.vuelve) stops.push({ x, z, name: `Volver con ${o.quien}` })
+    let dist = 0,
+      px = x,
+      pz = z
+    for (const s of stops) {
+      dist += Math.hypot(s.x - px, s.z - pz)
+      px = s.x
+      pz = s.z
+    }
+    const left = Math.round(50 + dist / 4.6 + stops.length * 14),
+      i = await this.ui.card(
+        o.titulo,
+        `${o.pide}\n${Math.round(dist / 10) * 10} metros en ${Math.floor(left / 60)} min ${left % 60} s.`,
+        [{ t: 'Hacerle el recado', price: `hasta ${jobPay(dist, left * 0.5, 0)} €`, main: true }],
+        { close: 'Ahora no', voz: [voz, o.pide] },
+      )
+    if (i !== 0) return
+    this.damage = 0
+    this.job = {
+      from: 'recado',
+      title: o.titulo,
+      stops,
+      i: 0,
+      left,
+      total: left,
+      dist,
+      done: o.puerta,
+      vuelve: o.vuelve ? { quien: o.quien, voz, t: o.vuelve } : undefined,
+    }
+    g.audio.play('coin')
+    this.ui.toast('Sigue el cuadro amarillo del minimapa')
   }
   private advance() {
     const j = this.job!

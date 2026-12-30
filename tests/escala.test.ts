@@ -33,7 +33,7 @@ describe('escala de dinero', () => {
     ).toBeUndefined()
   })
   it('la ropa de marca cuesta entre 60 y 180 € e incluye las marcas pedidas', () => {
-    expect(ROPA.every(r => r.precio >= 60 && r.precio <= 180)).toBe(true)
+    expect(ROPA.filter(r => r.marca).every(r => r.precio >= 60 && r.precio <= 180)).toBe(true)
     for (const m of ['Nike', 'Adidas', 'New Balance']) expect(ROPA.some(r => r.marca === m)).toBe(true)
   })
   it('vestir una prenda no toca las demás', () => {

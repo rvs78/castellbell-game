@@ -5,6 +5,7 @@ import type { Geo } from '../world/geo'
 import { GLASS, L, METAL, SMOOTH } from '../world/surface'
 import { rnd } from '../world/map'
 import type { Room } from './interior'
+import { tiendaRopa } from './tiendaRopa'
 
 /** Cartel de pared con texto. */
 export function cartel(
@@ -97,6 +98,7 @@ export function carteles(r: Room, L: Cartel[]) {
 }
 export const SALAS: Record<string, { w: number; d: number; monta: (r: Room, g: Geo) => void }> = {
   casa: { w: 12.4, d: 9.4, monta: interior },
+  ropa: { w: 9, d: 7, monta: tiendaRopa },
   estanc: {
     w: 11,
     d: 6,

@@ -209,8 +209,8 @@ export function avinguda(o: Obra) {
     const R = 0.95
     {
       const [x, z] = f.at(R, 1.2)
-      TIENDA.x = x
-      TIENDA.z = z
+      const [a, b] = f.at(R, 0.2)
+      Object.assign(TIENDA, { x, z, nx: x - a, nz: z - b, y: f.y })
     }
     f.box(3.3, 2.5, 0.06, R, 0.05, 0.08, '#1c2022', GLASS)
     f.box(3.3, 0.12, 0.9, R, -0.02, 0.3, '#b8674a', L.losa + 1)

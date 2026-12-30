@@ -1,7 +1,7 @@
 /** Interiores hechos con los croquis a mano del autor. Cada planta conserva la proporción del dibujo; x crece hacia el este y z hacia la calle.
  * Los muros exteriores y el techo tienen una sola cara: la cámara puede salir de la sala sin que tapen nada. Los tabiques son volúmenes y sí la frenan. */
 import * as THREE from 'three'
-import { Geo, glow, mat } from '../world/geo'
+import { nivel, Geo, glow, mat } from '../world/geo'
 import { GLASS, L, METAL, SMOOTH, solid, vitrina } from '../world/surface'
 import { rnd } from '../world/map'
 import { carteles, type Cartel } from './salas'
@@ -484,6 +484,26 @@ function lacova(o: Obra) {
   r.npc('Josep', -2.69, 2.42, PI / 2, 'sit', 21)
   r.npc('Carme', -2.675, 5.3, PI / 2, 'sit', 44)
   r.npc('Manel', 1.4, 1.35, PI / 2, 'idle', 73)
+  // sábado y domingo por la mañana no queda casi un sitio libre
+  if (r.lleno)
+    (
+      [
+        ['Núria', -1.35, -0.2, -1],
+        ['Pere', -2.85, 0.4, 1],
+        ['Dolors', -1.31, 2.42, -1],
+        ['Quim', -1.225, 5.3, -1],
+        ['Aina', -0.61, 2.45, 1],
+        ['Ferran', 0.71, 3.05, -1],
+        ['Rosa', -0.61, 4.2, 1],
+        ['Benet', 0.71, 4.8, -1],
+        ['Mercè', -2.22, -4.6, 1],
+        ['Nadal', -1.02, -4.6, -1],
+        ['Laia', 0.92, -6.35, 1],
+        ['Andreu', 2.12, -6.35, -1],
+      ] as [string, number, number, number][]
+    )
+      .filter((_, i) => nivel.q || i % 2)
+      .forEach(([n, x, z, s], i) => r.npc(n, x, z, (s * PI) / 2, 'sit', 90 + i * 7))
   const X = -1.225
   r.spots.push(
     { x: 1.45, z: 2.2, r: 1.9, label: 'Pedir en la barra', id: 'order' },

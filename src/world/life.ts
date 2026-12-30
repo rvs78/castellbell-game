@@ -157,6 +157,8 @@ export class Life {
   perdido = 0
   /** Segundos desde que alguien te vio de verdad. */ ojos = 99
   sitters: { a: Figure; s: Seat; name: string }[] = []
+  /** Personas de pie en la puerta de un bar: se descuentan de los peatones. */ corro = 0
+  /** Local con la terraza llena a esta hora. */ lleno = ''
   private walk: Road[]
   private slots: {
     x: number
@@ -408,13 +410,15 @@ export class Life {
       night = hour < 6 || hour > 23,
       nP = this.nivel > 3 ? 2 : night ? 3 : quality > 1 ? 10 : quality > 0 ? 7 : 4,
       // con los Mossos o el ejército en la calle, el tráfico se retira
-      nC = this.nivel > 3 ? 0 : night ? 2 : quality > 1 ? 9 : quality > 0 ? 6 : 4
+      nC = this.nivel > 3 ? 0 : night ? 2 : quality > 1 ? 9 : quality > 0 ? (this.corro ? 2 : 6) : this.corro ? 1 : 4
+    const llena = this.lleno && this.nivel < 4 && this.seats.some(s => s.place === this.lleno && Math.hypot(s.x - x, s.z - z) < 60),
+      caben = Math.max(1, nP - this.corro - (llena ? 4 : 0))
     this.peds = this.peds.filter(p => {
       if (Math.hypot(p.x - x, p.z - z) < (this.nivel > 3 ? 45 : 120)) return true
       p.a.dispose()
       return false
     })
-    for (let t = 0; t < 6 && this.peds.length < nP; t++) {
+    for (let t = 0; t < 6 && this.peds.length < caben; t++) {
       const r = this.walk[Math.floor(Math.random() * this.walk.length)],
         i = Math.floor(Math.random() * (r.p.length / 3 - 1)),
         px = r.p[i * 3],
@@ -521,16 +525,22 @@ export class Life {
         s.s.taken = false
       }
     this.sitters = this.sitters.filter(s => s.s.taken)
+    const L = [...this.seats.entries()],
+      lleno = (s: Seat) => !!llena && s.place === this.lleno
+    // la terraza llena se sienta primero, para que no le quiten el sitio las demás
+    if (llena) L.sort((a, b) => +lleno(b[1]) - +lleno(a[1]))
     if (!night)
-      for (const [i, s] of this.seats.entries())
+      for (const [i, s] of L)
         if (
           !s.taken &&
-          this.sitters.length < (this.nivel > 3 ? 2 : quality > 0 ? 9 : 4) &&
-          rnd(i * 7.7) < 0.5 &&
+          this.sitters.length <
+            (this.nivel > 3 ? 2 : lleno(s) ? (quality > 0 ? 14 : 7) : (quality > 0 ? 9 : 4) - (this.corro ? (quality > 1 ? 3 : 7) : 0)) &&
+          (lleno(s) || rnd(i * 7.7) < 0.5) &&
           Math.hypot(s.x - x, s.z - z) < 60
         ) {
           let n = i * 13.1
           const a = human('adult', () => rnd((n += 1.3)))
+          if (lleno(s) && 'cerca' in a) a.cerca = 6
           a.pose = 'sit'
           a.root.position.set(s.x, s.y, s.z)
           a.root.rotation.y = s.yaw

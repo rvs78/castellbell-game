@@ -379,7 +379,7 @@ export const hogar: Modulo = {
       g.audio.play('click')
       return null
     }
-    if (q === 'armario') return armario(g, false)
+    if (q === 'armario') return armario(g)
     if (q === 'cama')
       return g.ui
         .fade(() => {

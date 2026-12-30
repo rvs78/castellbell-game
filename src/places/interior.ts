@@ -39,6 +39,7 @@ export class Room implements Level {
     public place: Place,
     public kind: string,
     readonly hora = 12,
+    /** Hora punta: hay más clientes. */ readonly lleno = false,
   ) {
     this.scene.background = new THREE.Color('#1a1512')
     const planta = PLANTAS[place.id],

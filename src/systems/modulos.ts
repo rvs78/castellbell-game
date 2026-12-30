@@ -14,6 +14,7 @@ import { necesidades } from './necesidades'
 import { bares } from './bares'
 import { padel } from '../places/padel'
 import { hogar } from '../places/casa'
+import { ambiente } from './ambiente'
 import { aire } from './aire'
 import { escala } from './escala'
 import { autobus } from './autobus'
@@ -36,6 +37,7 @@ export const MODULOS: Modulo[] = [
   botin,
   caza,
   bares,
+  ambiente,
   padel,
   escala,
   hogar,

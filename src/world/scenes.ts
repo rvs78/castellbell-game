@@ -31,6 +31,7 @@ interface Scene {
   steps: Step[]
   kid?: boolean
   /** Quién hace la escena, si siempre es la misma persona. */ fijo?: Fijo
+  /** Bar de cuya puerta forma parte. */ bar?: string
   swing?: number
   thrower?: boolean
   seed: number
@@ -111,6 +112,7 @@ function prop(k: Prop) {
 export class Scenes {
   group = new THREE.Group()
   actors: Actor[] = []
+  /** Bar con la puerta llena: su pareja de siempre no sale, y hay menos escenas alrededor. */ lleno = ''
   list: Scene[] = []
   private swings: THREE.Group[] = []
   private ball: THREE.Mesh
@@ -179,6 +181,7 @@ export class Scenes {
         for (const e of [-1, 1])
           add({
             id: 'puerta',
+            bar: p.id,
             x: c.x,
             z: c.z,
             from: 10,
@@ -509,14 +512,14 @@ export class Scenes {
   update(dt: number, x: number, z: number, quality: number, hour: number, busy: boolean) {
     this.t += dt
     this.tick -= dt
-    const max = [5, 9, 14][quality] ?? 9
+    const max = ([5, 9, 14][quality] ?? 9) - (this.lleno && quality < 2 ? (quality ? 6 : 3) : 0),
+      sale = (s: Scene) => open(hour, s.from, s.to) && !(s.bar && s.bar === this.lleno)
     if (this.tick <= 0) {
       this.tick = 0.6
-      for (const o of [...this.actors])
-        if (!o.caido && (Math.hypot(o.s.x - x, o.s.z - z) > 85 || !open(hour, o.s.from, o.s.to))) this.drop(o)
+      for (const o of [...this.actors]) if (!o.caido && (Math.hypot(o.s.x - x, o.s.z - z) > 85 || !sale(o.s))) this.drop(o)
       const on = new Set(this.actors.map(o => o.s)),
         L = this.list
-          .filter(s => !on.has(s) && open(hour, s.from, s.to) && Math.hypot(s.x - x, s.z - z) < 65)
+          .filter(s => !on.has(s) && sale(s) && Math.hypot(s.x - x, s.z - z) < 65)
           .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))
       // si su figura aún se está descargando, pasa a la siguiente
       if (this.actors.length < max) L.some(s => this.spawn(s))

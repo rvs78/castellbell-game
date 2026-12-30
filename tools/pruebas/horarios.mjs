@@ -120,7 +120,12 @@ export default async (p, foto) => {
   await shot('aviso')
   await opcion('Salir sin pagar')
   await fuera()
-  ok('robar trae a la policía', await D(() => game.state.d.wanted === 1 && game.state.d.bag.pomes === 1))
+  // irse sin pagar cuenta como un robo; la policía acude al cuarto
+  ok('salir sin pagar cuenta como un robo', await D(() => game.state.d.wanted === 0 && game.state.d.bag.pomes === 1))
+  await D(() => {
+    for (let i = 0; i < 3; i++) game.state.falta('robos')
+  })
+  ok('el cuarto trae a la policía', await D(() => game.state.d.wanted === 1))
   // cierre con alguien dentro
   await D(() => {
     game.state.d.wanted = game.state.d.heat = 0

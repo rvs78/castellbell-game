@@ -26,7 +26,7 @@ describe('personal fijo de los locales', () => {
     }
   })
   it('a cualquier hora hay alguien detrás de cada mostrador', () => {
-    for (const local of ['lacova', 'jackpot', 'refugi', 'bonarea', 'calmisto'])
+    for (const local of ['lacova', 'jackpot', 'refugi', 'bonarea', 'calmisto', 'ropa'])
       for (let h = 0; h < 24; h += 0.5) expect(turno(local, h).length, `${local} ${h}`).toBeGreaterThan(0)
     for (let h = 0; h < 24; h++) expect(turno('lacova', h).length).toBe(2)
     expect(turno('farmacia', 12)).toEqual([])

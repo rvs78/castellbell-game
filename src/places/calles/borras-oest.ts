@@ -230,7 +230,8 @@ export function borrasOest(o: Obra) {
     rotulo(f, 'roba', 'ROBA', f.w * 0.5, 0.3, f.w * 0.14, 2.86, 0.1, '#ffffff', '#7a3f5c')
     {
       const [x, z] = f.at(f.w * 0.14, 1.2)
-      TIENDAS[1] = { x, z }
+      const [a, b] = f.at(f.w * 0.14, 0.2)
+      TIENDAS[1] = { x, z, nx: x - a, nz: z - b, y: f.y }
     }
     f.door(-f.w * 0.34, 0.8, 2.3, '#a9bccb', { step: '#8a8987' })
     placa(f, -f.w * 0.34, '64', 2.62)

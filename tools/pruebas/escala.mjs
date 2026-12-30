@@ -32,17 +32,29 @@ export default async (p, foto) => {
   ok('la tienda tiene puerta', T.x !== 0)
   await D(t => tp(t.x, t.z, Math.PI, 0.2), T)
   await w(800)
-  ok('se ofrece ropa', (await D(() => label())) === 'Mirar ropa de marca')
+  ok('se ofrece ropa', (await D(() => label())) === 'Entrar en la tienda de ropa')
   await D(() => {
     act()
   })
-  await w(400)
+  await p.waitForFunction(() => game.room?.kind === 'ropa', null, { timeout: 15000 })
+  await D(async () => void (await import('/src/systems/probador.ts')).probador(game, 'top'))
+  await p.waitForSelector('#probador')
+  for (const [tab, t] of [
+    ['top', 'Sudadera negra'],
+    ['bottom', 'Vaqueros'],
+    ['shoes', 'Zapatillas blancas'],
+  ]) {
+    await p.locator(`#probador [data-tab="${tab}"]`).click()
+    await p.locator('#probador .perchas button', { hasText: t }).first().click()
+    await p.locator('#probador .big').click()
+  }
   await shot('tienda')
-  await pulsa('Sudadera negra')
-  await pulsa('Vaqueros')
-  await pulsa('Zapatillas blancas')
-  await pulsa('Salir')
+  await p.locator('#probador [data-sal]').click()
   ok('ropero', await D(() => game.state.d.ropero.length === 3 && game.state.d.look.marca.t === 'NIKE'))
+  await D(() => {
+    game.act.leave()
+  })
+  await w(1200)
   await D(() => tp(-20, -136.5, Math.PI, 0.16))
   await w(1500)
   await shot('casa')

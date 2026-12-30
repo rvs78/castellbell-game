@@ -2007,7 +2007,7 @@
   {
    "id": "JUE-23",
    "titulo": "Ambiente del Jackpot y La Cova, y tienda de ropa",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "media",
    "que": "Gente en la puerta del Jackpot el viernes por la tarde y el fin de semana desde las 12, La Cova llena las mañanas del fin de semana, e interior de la tienda de ropa con más prendas.",
@@ -2018,14 +2018,19 @@
     "Menos de 220 llamadas y 500.000 triángulos en calidad media"
    ],
    "archivos": [
-    "src/world/scenes.ts",
+    "src/places/ambiente.ts",
+    "src/systems/ambiente.ts",
+    "src/places/datos/recados.json",
+    "src/places/tiendaRopa.ts",
+    "src/systems/probador.ts",
     "src/systems/escala.ts",
-    "src/places/salas.ts",
     "src/places/datos/ropa.json"
    ],
    "pruebas": [
-    "compras",
-    "rendimiento"
+    "ambiente",
+    "gentio",
+    "tienda",
+    "escala"
    ],
    "dependeDe": [
     "JUE-21"

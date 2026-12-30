@@ -1,0 +1,33 @@
+[
+  {
+    "id": "mobil",
+    "quien": "Ricard",
+    "cara": "Male_Adult_07",
+    "titulo": "El móvil de Ricard",
+    "pide": "Me he dejado el móvil en casa y no pienso perder el sitio. ¿Me lo traes? Te lo compenso.",
+    "puerta": "¿El móvil? Toma, y dile que no vuelva tarde.",
+    "vuelve": "¡Me has salvado la tarde! Toma, por las molestias.",
+    "paradas": 1,
+    "distancia": [90, 380]
+  },
+  {
+    "id": "sopar",
+    "quien": "Sandra",
+    "cara": "Female_Adult_01",
+    "titulo": "La cena de la madre de Sandra",
+    "pide": "Le prometí la cena a mi madre y aquí sigo. ¿Se la subes tú?",
+    "puerta": "¿De parte de Sandra? Qué detalle, gracias.",
+    "paradas": 1,
+    "distancia": [120, 520]
+  },
+  {
+    "id": "penya",
+    "quien": "Vane",
+    "cara": "Female_Adult_12",
+    "titulo": "Avisar a la peña",
+    "pide": "Falta gente de la peña. ¿Avisas a dos, que esto se anima?",
+    "puerta": "¿Que ya están todos? Me visto y bajo.",
+    "paradas": 2,
+    "distancia": [80, 420]
+  }
+]
