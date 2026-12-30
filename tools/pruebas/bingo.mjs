@@ -110,6 +110,14 @@ export default async (p, foto) => {
   await prisa(false)
   await tacha()
   await w(300)
+  ok(
+    'ninguna bola anterior sale cortada',
+    await D(() => {
+      const c = document.querySelector('.bolas ol').getBoundingClientRect(),
+        L = [...document.querySelectorAll('.bolas li')].map(q => q.getBoundingClientRect()).filter(q => q.top < c.bottom)
+      return L.length >= 4 && L.every(q => q.right <= c.right + 0.5)
+    }),
+  )
   await shot('lleno')
   await p.locator('[data-canta=bingo]').click()
   await prisa(true)

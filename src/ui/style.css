@@ -2633,7 +2633,8 @@ input[type='text'] {
   height: 36px;
   padding: 0;
   display: flex;
-  gap: 5px;
+  flex-wrap: wrap;
+  gap: 3px;
   overflow: hidden;
   list-style: none;
 }
@@ -2702,7 +2703,7 @@ input[type='text'] {
 }
 .bingo .cantos button {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 54px;
