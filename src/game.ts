@@ -49,6 +49,7 @@ import { almacen } from './systems/partida'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
 import { Fireworks, Polvo } from './world/fireworks'
 import { Particulas } from './world/particulas'
+import { Derrape } from './world/derrape'
 import { aterriza } from './systems/heridas'
 
 type Mode = 'home' | 'walk' | 'sit' | 'drive' | 'busy'
@@ -134,6 +135,7 @@ export class Game {
   mapGroup = new THREE.Group()
   private town!: THREE.Object3D
   private roads!: THREE.Object3D
+  private derrape!: Derrape
   private dancers: Figure[] = []
   limits!: Limits
   tapados!: Tapados
@@ -207,6 +209,7 @@ export class Game {
     this.fire = new Fireworks(this.scene)
     this.chispa = new Fireworks(this.scene, 0.11)
     this.particulas = new Particulas(this.scene)
+    this.derrape = new Derrape(this.scene, roads)
     this.azud = new Azud(m, m.fino!)
     this.mapGroup.add(this.terrain.group, town, roads, agua.rio, agua.piscinas, this.ext.group, this.azud.group)
     this.mapGroup.add(this.volumen.aleros)
@@ -258,6 +261,7 @@ export class Game {
     return 1
   }
   setQuality(q: number) {
+    if (q !== 0 && q !== 1 && q !== 2) q = 1
     if (q !== this.quality) this.compila = 2
     this.quality = q
     this.r.setPixelRatio(Math.min(devicePixelRatio, [1, 1.35, 2][q]))
@@ -623,6 +627,7 @@ export class Game {
       this.life.update(paused ? 0 : dt, this.x, this.z, this.y, this.extras, this.quality, this.state.d.hour, this.mode === 'busy')
       this.fire.update(dt)
       this.chispa.update(dt)
+      this.derrape.update(paused ? 0 : dt, this.mode === 'drive' ? this.car : null, this.quality, this.particulas)
       this.particulas.update(paused ? 0 : dt)
       this.azud.update(this, paused ? 0 : dt)
       for (const a of this.dancers) a.update(dt)
@@ -921,12 +926,7 @@ export class Game {
       dr = d.drunk > 0.3 ? Math.sin(this.time * 1.9) * d.drunk * 0.55 : 0,
       others = [...this.life.all(), ...this.extras],
       m = this.mando(dt, v, i),
-      hit = v.step(
-        dt,
-        { gas: m.gas, steer: Math.max(-1, Math.min(1, i.x * Math.min(1, 0.55 + Math.abs(i.x) * 0.5) + dr)), brake: m.brake },
-        this.map,
-        others,
-      )
+      hit = v.step(dt, { ...m, steer: Math.max(-1, Math.min(1, i.x * Math.min(1, 0.55 + Math.abs(i.x) * 0.5) + dr)) }, this.map, others)
     this.x = v.x
     this.y = v.y
     this.z = v.z
@@ -1085,6 +1085,7 @@ export class Game {
   private mando(dt: number, v: Vehicle, i: { pedal: number; tecla: number; brake: boolean }) {
     if (v.m.two) this.marcha = 'D'
     if (i.tecla) {
+      this.quieto = 0
       if (v.m.two) return { gas: i.tecla, brake: i.brake }
       if (i.tecla > 0 && v.v > -0.5) this.marcha = 'D'
       else if (i.tecla < 0 && v.v < 0.5) this.marcha = 'R'
@@ -1095,10 +1096,10 @@ export class Game {
       return { gas: this.marcha === 'R' ? -1 : 1, brake: i.brake }
     }
     if (i.pedal < 0) {
-      if (this.marcha === 'D' && v.v < 0.3) {
+      if (this.marcha === 'D' && (Math.abs(v.v) < 0.3 || this.quieto > 0.4)) {
         this.quieto += dt
-        if (this.quieto > 0.4) return { gas: -1, brake: false }
-      }
+        if (this.quieto > 0.4) return { gas: -1, brake: false, maniobra: true }
+      } else this.quieto = 0
       return { gas: 0, brake: true }
     }
     this.quieto = 0

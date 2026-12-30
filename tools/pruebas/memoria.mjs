@@ -55,8 +55,10 @@ export default async p => {
       a = P.fija(id)
     a.root.position.copy(game.me.root.position).x += 1
     game.scene.add(a.root)
-    await w(400)
-    return { figuras: n, libres: libres.length, subidas, vuelve: T.every(sube) }
+    for (let i = 0; i < 50 && !T.every(sube); i++) await w(100)
+    const vuelve = T.length > 0 && T.every(sube)
+    a.dispose()
+    return { figuras: n, libres: libres.length, subidas, vuelve }
   })
   console.log({ figuras, libres, subidas })
   const V = await D(() => {
@@ -82,9 +84,11 @@ export default async p => {
     return { lejos, paso, puntos: puntos.size }
   })
   console.log(V)
-  console.log({
+  const resultado = {
     libera: figuras > 12 && libres > 7 && subidas <= 6 && libres > subidas,
     vuelve,
     sombraQuieta: V.puntos > 2 && V.puntos < 20 && V.lejos < V.paso,
-  })
+  }
+  console.log(resultado)
+  if (!Object.values(resultado).every(Boolean)) throw new Error('Memoria o sombras fuera de los límites')
 }

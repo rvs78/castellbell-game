@@ -6,7 +6,7 @@ import type { Vehicle } from '../vehicles/vehicle'
 /** Niebla del Llobregat, en metros: altura en la que pierde dos tercios y alcance del cálculo. */
 const NIEBLA = { alto: 13, lejos: 900 }
 /** Bruma por altura con solución exacta a lo largo del rayo: ni pasos, ni bandas, ni halos en los contornos. */
-const ALTA = `uniform mat4 uW,uV,uCaja;uniform vec3 uCam,uNF,uNS,uSd;uniform vec2 uDer;uniform float uN,uK;uniform sampler2D tH;
+const ALTA = `uniform mat4 uW,uV,uCaja;uniform vec3 uCam,uNF,uNS,uSd;uniform vec2 uDer;uniform float uN,uK;uniform bool uHaz;uniform sampler2D tH;
       float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
       vec3 niebla(vec3 c){float d=textureLod(tD,v,0.).r;vec4 p=uW*vec4(vec3(v,d)*2.-1.,1.);vec3 r=p.xyz/p.w;float D=length(r);r/=D;
@@ -14,7 +14,7 @@ const ALTA = `uniform mat4 uW,uV,uCaja;uniform vec3 uCam,uNF,uNS,uSd;uniform vec
         float e=r.y*D/NH,o=exp(-max(y,-6.)/NH)*D*(abs(e)<.001?1.:(1.-exp(-e))/e);
         vec2 q=uCam.xz+uDer;o*=.45+.55*vn((q+r.xz*min(D,60.))/38.)+.55*vn((q.yx+r.zx*min(D,260.))/95.);
         c=mix(c,mix(uNF,uNS,.12+.75*g),(1.-exp(-o*uN*.011))*.86);
-        return c+uNS*texture2D(tH,v).r*(.2+.8*g);}
+        return uHaz?c+uNS*texture2D(tH,v).r*(.2+.8*g):c;}
       bool propio(vec2 u,float d){vec4 p=uCaja*vec4(vec3(u,d)*2.-1.,1.);vec3 q=abs(p.xyz/p.w);return max(q.x,max(q.y,q.z))<1.;}
       /** Estela del movimiento de la cámara. El vehículo propio ni se emborrona ni mancha lo que tiene detrás. */
       vec3 estela(vec3 c){float d=textureLod(tD,v,0.).r;if(propio(v,d))return c;
@@ -103,6 +103,7 @@ export class Post {
         uDer: { value: new THREE.Vector2() },
         uN: { value: 0 },
         uK: { value: 0 },
+        uHaz: { value: false },
       },
       defines: { NH: NIEBLA.alto.toFixed(1), NL: NIEBLA.lejos.toFixed(1), LARGO: '.035' },
       vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -221,6 +222,7 @@ export class Post {
     await q
   }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, quality: number, night: number, warm: number, sky?: Sky) {
+    if (quality < 2) this.deCoche = null
     const e = this.suave ? this.ebrio * 0.3 : this.ebrio,
       lienzo = this.r.domElement,
       f = !quality && e > 0.05 ? `blur(${(e * 1.8).toFixed(1)}px)` : ''
@@ -273,7 +275,8 @@ export class Post {
     this.quad.material = this.mat
     this.r.setRenderTarget(null)
     this.r.render(this.scene, this.cam)
-    Object.assign(this.r.info.render, { calls: info.calls + (u.uN.value && quality > 1 ? 4 : 3), triangles: info.triangles })
+    const pases = quality > 1 && u.uHaz.value ? 4 : 3
+    Object.assign(this.r.info.render, { calls: info.calls + pases, triangles: info.triangles + 2 * pases })
   }
   /** Matriz del fotograma anterior. Tras un salto, un cambio de vehículo o de vista, ese fotograma va sin desenfoque. */
   private estela(cam: THREE.PerspectiveCamera, v: Vehicle | null) {
@@ -311,6 +314,7 @@ export class Post {
   private niebla(cam: THREE.PerspectiveCamera, sky?: Sky) {
     const u = this.mat.uniforms,
       n = (u.uN.value = sky?.bruma ?? 0)
+    u.uHaz.value = false
     if (!sky || !n) return
     const sol = u.uSd.value.copy(sky.sun.position).sub(sky.sun.target.position).normalize() as THREE.Vector3,
       dia = 1 - u.uNight.value
@@ -326,12 +330,16 @@ export class Post {
       .multiplyScalar(0.12 + 1.2 * dia)
     u.uDer.value.set(this.t * 1.1, this.t * 0.6)
     // el sol en pantalla; se apaga al salir de ella y de noche
-    const p = new THREE.Vector4(sol.x, sol.y, sol.z, 0).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix),
-      h = this.hazMat.uniforms,
+    if (dia <= 0) return
+    const p = new THREE.Vector4(sol.x, sol.y, sol.z, 0).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix)
+    if (p.w <= 0) return
+    const h = this.hazMat.uniforms,
       x = p.x / p.w / 2 + 0.5,
       y = p.y / p.w / 2 + 0.5,
       fuera = Math.max(-x, x - 1, -y, y - 1, 0)
-    h.uS.value.set(x, y, p.w > 0 ? Math.max(0, 1 - fuera / 0.35) * n * dia : 0)
+    if (fuera >= 0.35) return
+    u.uHaz.value = true
+    h.uS.value.set(x, y, (1 - fuera / 0.35) * n * dia)
     h.uA.value = cam.aspect
     h.tD.value = this.rt.depthTexture
     const w = this.rt.width >> 2,

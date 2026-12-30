@@ -4,10 +4,9 @@ export default async (p, shot) => {
   await start(p)
   const w = ms => p.waitForTimeout(ms)
   await p.evaluate(() => {
-    at('jackpot', 9, 4)
+    at('lacova', 6)
     window.busca = () => {
-      const l = game.life
-        .all()
+      const l = game.life.parked
         .filter(v => v.m.f)
         .map(v => [v, Math.hypot(v.x - game.x, v.z - game.z)])
         .sort((a, b) => a[1] - b[1])[0][0]
@@ -16,12 +15,13 @@ export default async (p, shot) => {
       game.camYaw = Math.atan2(l.x - game.x, l.z - game.z)
     }
   })
-  await w(3000)
+  await p.waitForFunction(() => game.life.parked.some(v => v.m.f))
   await p.evaluate(() => busca())
   await w(1800)
   await shot('aparcado')
+  await p.waitForFunction(() => game.life.cars.some(c => c.v.m.f && c.v.v > 1))
   await p.evaluate(() => {
-    const c = game.life.cars.find(c => c.v.m.f)
+    const c = game.life.cars.find(c => c.v.m.f && c.v.v > 1)
     const [s, k] = c.v.dir
     tp(c.v.x + s * 9 + k * 3, c.v.z + k * 9 - s * 3, 0, 0.1)
     game.camYaw = Math.atan2(c.v.x - game.x, c.v.z - game.z)

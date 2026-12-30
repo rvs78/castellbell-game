@@ -36,7 +36,7 @@ export default async (p, shot) => {
   ok('se cae', cae === 'busy', cae)
   await w(900)
   await shot('caida')
-  await w(3500)
+  await p.waitForFunction(() => game.mode === 'walk' && game.me.pose === 'idle')
   const d = await p.evaluate(() => {
     game.save()
     const d = JSON.parse(localStorage.getItem('castellbell.v1'))

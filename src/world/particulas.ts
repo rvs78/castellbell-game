@@ -1,7 +1,7 @@
 /** Partículas en un solo dibujo: humo, fuego, chispas, destellos y agua pulverizada. La tarjeta gráfica calcula su trayectoria; aquí solo se anota dónde y cómo nacen. */
 import * as THREE from 'three'
 
-export type Clase = 'humo' | 'fuego' | 'chispa' | 'destello' | 'gota'
+export type Clase = 'humo' | 'fuego' | 'chispa' | 'destello' | 'gota' | 'neumatico'
 const CLASES: Clase[] = ['humo', 'fuego', 'chispa', 'destello', 'gota']
 export interface Emision {
   x: number
@@ -71,9 +71,9 @@ function bocanadas() {
   return t
 }
 const VERTICE = `attribute vec4 aP,aV,aC,aS;attribute vec2 aK;uniform float uT;uniform vec3 uViento;
-varying vec2 vU;varying vec4 vC;varying float vE,vCl;varying vec2 vG;varying float vId;
+varying vec2 vU;varying vec4 vC;varying float vE,vCl;varying vec2 vG;varying float vId,vAltura;
 void main(){
-  float t=uT-aP.w,e=t/aV.w; vU=position.xy; vC=aC; vE=e; vCl=aK.x; vId=aK.y; vG=vec2(1.,0.);
+  float t=uT-aP.w,e=t/max(aV.w,.001); vU=position.xy; vC=aC; vE=e; vCl=aK.x; vId=aK.y; vG=vec2(1.,0.);
   if(t<0.||e>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
   float k=max(aS.z,.001),d=(1.-exp(-k*t))/k; vec3 v=aV.xyz*exp(-k*t)+vec3(0.,aS.w*d,0.);
   vec3 p=aP.xyz+aV.xyz*d+vec3(0.,aS.w/k*(t-d),0.); if(aK.x<.5)p+=uViento*(t-d);
@@ -83,23 +83,30 @@ void main(){
     vec2 w=(viewMatrix*vec4(v,0.)).xy; float l=length(w); vec2 a=l>.01?w/l:vec2(0.,1.); float s=1.+min(l*(aK.x>3.5?.22:.5),9.);
     q=a*q.y*s+vec2(a.y,-a.x)*q.x;
   }else{ float g=aK.y*6.283+t*(aK.y-.5)*.9; vG=vec2(cos(g),sin(g)); q=mat2(vG.x,vG.y,-vG.y,vG.x)*q; }
+  // Altura de cada esquina respecto al centro inicial de la bocanada, en metros.
+  vAltura=p.y-aP.y+dot(viewMatrix[1].xy,q)*r;
   m.xy+=q*r; gl_Position=projectionMatrix*m;
 }`
-const FRAGMENTO = `uniform sampler2D tB;uniform vec3 uSol,uAmb,uDir;varying vec2 vU;varying vec4 vC;varying float vE,vCl;varying vec2 vG;varying float vId;
+const FRAGMENTO = `uniform sampler2D tB;uniform vec3 uSol,uAmb,uDir;varying vec2 vU;varying vec4 vC;varying float vE,vCl;varying vec2 vG;varying float vId,vAltura;
 void main(){
   float r=length(vU),suma=0.,a; vec3 c;
   if(vCl<1.5){
     float n=floor(vId*3.999); vec3 b=texture2D(tB,(vU*.49+.5+vec2(mod(n,2.),floor(n*.5)))*.5).rgb;
     vec2 g=(b.rg*2.-1.); g=mat2(vG.x,vG.y,-vG.y,vG.x)*g; float z=sqrt(max(1.-dot(g,g),0.)),luz=.5+.5*dot(vec3(g,z),uDir);
     float roe=vE*.62; a=smoothstep(roe,roe+.42,b.b)*(1.-vE*vE);
+    if(vCl<0.){
+      // Espesor de una nube esférica a lo largo del rayo. Absorción según la densidad local.
+      float espesor=2.*sqrt(max(0.,1.-r*r));
+      a=(1.-exp(-espesor*a))*smoothstep(-.19,.13,vAltura);
+    }
     c=vC.rgb*(uAmb+uSol*luz*luz);
     if(vCl>.5){ // bola de fuego: blanca al nacer, naranja después y hollín al final
       float q=clamp(b.b*1.5-vE*1.9+.12,0.,1.); c=mix(c,vec3(9.,3.1,.55)*q*q+vec3(2.2,.5,.05)*q,smoothstep(.02,.3,q)); suma=smoothstep(.1,.6,q)*.75; a=max(a,q);
     }
     a*=smoothstep(0.,.05,vE);
-  }else if(vCl<2.5){a=smoothstep(1.,.1,r)*(1.-vE*vE);c=vC.rgb*7.;suma=.9;}
+  }else if(vCl<2.5){a=(1.-smoothstep(.1,1.,r))*(1.-vE*vE);c=vC.rgb*7.;suma=.9;}
   else if(vCl<3.5){a=pow(max(1.-r,0.),2.2)*(1.-vE)*(1.-vE);c=vC.rgb*9.;suma=1.;}
-  else{a=smoothstep(1.,.2,r)*(1.-vE);c=vC.rgb*(uAmb*1.2+uSol*.8);}
+  else{a=(1.-smoothstep(.2,1.,r))*(1.-vE);c=vC.rgb*(uAmb*1.2+uSol*.8);}
   a*=vC.a; if(a<.004)discard;
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
@@ -160,7 +167,7 @@ export class Particulas {
     this.c.set(e.color ?? '#ffffff')
     aC.setXYZW(i, this.c.r, this.c.g, this.c.b, e.alfa ?? 1)
     aS.setXYZW(i, e.r[0], e.r[1], e.freno ?? 0, e.g ?? 0)
-    aK.setXY(i, CLASES.indexOf(clase), Math.random())
+    aK.setXY(i, clase === 'neumatico' ? -1 : CLASES.indexOf(clase), Math.random())
     for (const a of Object.values(this.at)) {
       a.addUpdateRange(i * a.itemSize, a.itemSize)
       a.needsUpdate = true
