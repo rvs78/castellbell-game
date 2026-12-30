@@ -36,9 +36,10 @@ async function boot() {
   const saved = State.load(almacen()),
     intro = new Intro(saved?.volume.music)
   void intro.abre()
-  if ((await home(ui, saved)) === 'continue' && saved) {
+  const sigue = await home(ui, saved)
+  if (sigue) {
     intro.cierra()
-    game.begin(saved, false)
+    game.begin(sigue, false)
   } else {
     const look = await maker((l, t, p) => game.showcase(l, t, p))
     intro.cierra()

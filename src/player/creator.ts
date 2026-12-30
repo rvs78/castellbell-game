@@ -6,13 +6,15 @@ import { el, $, esc, UI } from '../ui/ui'
 import { CREDITS } from '../places/content'
 import type { Save } from '../systems/state'
 import { cuando, resumen } from '../systems/partida'
+import { crea, trae } from '../systems/traspaso'
 
-export function home(ui: UI, saved: Save | null): Promise<'new' | 'continue'> {
+/** Devuelve la partida que se continúa, o null para empezar otra. */
+export function home(ui: UI, saved: Save | null): Promise<Save | null> {
   return new Promise(res => {
     const s = el(
       'div',
       'screen',
-      `<div class="plate title"><h1>Castellbell</h1><p>i el Vilar</p></div><p class="sitio" aria-hidden="true"></p><div class="go">${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="info">Obra no oficial. Créditos y datos</button></div>`,
+      `<div class="plate title"><h1>Castellbell</h1><p>i el Vilar</p></div><p class="sitio" aria-hidden="true"></p><div class="go">${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><button class="note" data-k="info">Obra no oficial. Créditos y datos</button></div>`,
     )
     s.id = 'home'
     $('#screens').append(s)
@@ -21,6 +23,21 @@ export function home(ui: UI, saved: Save | null): Promise<'new' | 'continue'> {
       if (!k) return
       if (k === 'info') {
         void ui.card('Sobre el juego', CREDITS)
+        return
+      }
+      if (k === 'traer') {
+        const i = saved
+          ? await ui.card('Pasar la partida entre dispositivos', 'La partida viaja en un código para copiar y pegar, sin cuentas.', [
+              { t: 'Llevar esta partida', sub: 'Crea un código para el otro dispositivo' },
+              { t: 'Traer una partida', sub: 'Pega aquí el código del otro dispositivo' },
+            ])
+          : 1
+        if (i === 0) return crea(ui, saved!)
+        const d = i === 1 && (await trae(ui, saved))
+        if (d) {
+          s.remove()
+          res(d)
+        }
         return
       }
       if (
@@ -35,7 +52,7 @@ export function home(ui: UI, saved: Save | null): Promise<'new' | 'continue'> {
       )
         return
       s.remove()
-      res(k as 'new' | 'continue')
+      res(k === 'continue' ? saved : null)
     }
   })
 }

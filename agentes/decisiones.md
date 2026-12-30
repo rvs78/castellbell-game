@@ -63,4 +63,5 @@ No las cambies sin consultar al autor.
 | Sin agua, roca ni hojas en fotografías: todo sale de código | Así no hay licencias que citar ni descargas que esperar |
 | Al morir se conservan encargos, vehículo, ropa y armas, y solo se pierde el dinero | Decisión del autor |
 | La partida se guarda en el dispositivo, sin cuentas | Puede haber menores, y una cuenta obligaría a tratar datos personales y a mantener un servidor |
+| El traspaso entre dispositivos es un código que contiene la partida entera | Un código corto exigiría un servidor. Lo pegado se trata como ajeno: se filtra y se acota al leerlo |
 | La corriente del río sale de la pendiente del cauce | No hay medidas de caudal: el agua corre donde el nivel baja y se remansa donde es llano |

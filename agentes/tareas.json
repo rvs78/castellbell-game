@@ -1769,6 +1769,33 @@
    "flujo": "agentes/arquitectura.md"
   },
   {
+   "id": "JUE-20",
+   "titulo": "Código para pasar la partida entre dispositivos",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "«Guardar y salir» y la portada crean un código para copiar y pegar que contiene la partida comprimida. En el otro dispositivo se pega en «Traer una partida».",
+   "aceptacion": [
+    "Funciona sin servidor ni cuentas",
+    "Un código incompleto o alterado se rechaza con un aviso claro",
+    "Antes de sustituir una partida se enseña cuál se pierde",
+    "El contenido pegado se filtra: ni código de página ni valores imposibles"
+   ],
+   "archivos": [
+    "src/systems/traspaso.ts",
+    "src/systems/partida.ts",
+    "src/player/creator.ts",
+    "tests/traspaso.test.ts"
+   ],
+   "pruebas": [
+    "partida"
+   ],
+   "dependeDe": [
+    "JUE-19"
+   ],
+   "flujo": "agentes/arquitectura.md"
+  },
+  {
    "id": "IMG-12",
    "titulo": "Roca con grietas en los taludes y sombra suave en las calles",
    "estado": "pendiente",

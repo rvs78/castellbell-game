@@ -52,7 +52,7 @@
 - **Fachadas:** `u` hacia la derecha de quien la mira, `y` sobre la acera, `v` hacia la calle.
 - **`Geo`** (`geo.ts`) acumula piezas en una sola malla con color por vértice. `layer` elige el material: en edificios, `L.<material> + 1` o `GLASS`, `METAL`, `CLOTH`, `SMOOTH`; en vehículos, `PINTURA`, `MATE`, `CROMO`, `NEGRO`, `TELA`, `OPTICA`. Devuélvelo a 0 al terminar.
 - **Azar repetible:** usa `rnd(n)` para lo que forma parte del pueblo; `Math.random` solo para lo que cambia en cada partida.
-- **Partida guardada:** `localStorage`, clave `castellbell.v1`. Los campos nuevos de `Save` deben ser opcionales, para no romper partidas existentes. Si retiras un modelo de vehículo, añade su equivalente en `ANTES`.
+- **Partida guardada:** `localStorage`, clave `castellbell.v1`. Los campos nuevos de `Save` deben ser opcionales, para no romper partidas existentes. Añádelos también a `OTROS` en `src/systems/traspaso.ts`; si no, no viajan en el código. Si retiras un modelo de vehículo, añade su equivalente en `ANTES`.
 - **Calidad:** 0 baja, 1 media (móvil por defecto), 2 alta. Las sombras empiezan en 1.
 - **Personas:** se cargan de forma progresiva. Hasta entonces se ve un `Avatar` sencillo, así que toda pose nueva debe funcionar en `Avatar` y en `Person`.
 - **Índices de edificio:** las fachadas apuntan a posiciones de `map.buildings`. Si se regenera el mapa y cambia el orden, se descolocan todas.

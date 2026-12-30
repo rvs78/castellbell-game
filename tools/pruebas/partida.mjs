@@ -45,10 +45,32 @@ export default async (p, foto) => {
     const l = game.map.place('lacova')
     return game.state.d.money === 321 && Math.hypot(game.x - l.x, game.z - l.z) < 8
   })
+  // llevar la partida con un código
+  await pausa('Pasar a otro dispositivo')
+  const codigo = await p.inputValue('#codigo')
+  await p.getByText('Copiar el código').click()
+  await p.getByText('Código copiado').waitFor()
+  await foto('codigo')
+  o.codigo = /^CV1:.{200,4000}:$/.test(codigo)
+  await p.locator('#sheet .opt:last-child').click()
+  await p.locator('#sheet .opt:last-child').click()
   await pausa('Finalizar la partida')
   await foto('finalizar')
   await Promise.all([p.waitForNavigation(), p.getByText('Finalizar y borrar').click()])
   await p.waitForSelector('[data-k=new]', { timeout: 60000 })
   o.finalizada = (await p.locator('[data-k=continue]').count()) === 0 && (await leida()) === null
+  // traerla a un dispositivo vacío
+  await foto('portada-vacia')
+  await p.click('[data-k=traer]')
+  await p.fill('#codigo', codigo.slice(0, -9))
+  await p.getByText('Comprobar el código').click()
+  o.incompleto = await p.getByText('está incompleto').isVisible()
+  await foto('incompleto')
+  await p.fill('#codigo', `Mi partida: ${codigo} adiós`)
+  await p.getByText('Comprobar el código').click()
+  await foto('encontrada')
+  await p.getByText('Jugar', { exact: true }).click()
+  await p.waitForFunction(() => game.mode === 'walk')
+  o.traida = (await leida()).money === 321 && (await D(() => game.state.d.money)) === 321
   console.log(o)
 }

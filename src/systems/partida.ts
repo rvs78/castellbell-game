@@ -2,6 +2,7 @@
 import type { Game } from '../game'
 import type { Save } from './state'
 import { eur } from '../ui/ui'
+import { crea } from './traspaso'
 
 /** Con las cookies bloqueadas, el navegador lanza un error con solo nombrar el almacenamiento. */
 export const almacen = () => {
@@ -47,12 +48,17 @@ export async function salir(g: Game): Promise<void> {
         : 'Este navegador no permite guardar. Si sales, perderás la partida. Suele ocurrir en modo privado o al abrir el juego dentro de otra aplicación: ábrelo en Chrome o Safari.',
       [
         { t: ok ? 'Salir y continuar otro día' : 'Salir sin guardar', main: ok },
+        { t: 'Pasar a otro dispositivo', sub: 'Con un código para copiar y pegar' },
         { t: 'Finalizar la partida', sub: 'La borra de este dispositivo' },
       ],
       { close: 'Seguir jugando' },
     )
   if (i === 0) return portada()
-  if (i !== 1) return
+  if (i === 1) {
+    await crea(g.ui, d)
+    return salir(g)
+  }
+  if (i !== 2) return
   const n = d.encargos?.hechos.length ?? 0,
     j = await g.ui.card(
       '¿Finalizar la partida?',

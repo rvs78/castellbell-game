@@ -1027,6 +1027,9 @@ button {
     0 0 3px #0a1230;
   max-width: 54ch;
   font-size: 15px;
+  min-height: 40px;
+  border-radius: 9px;
+  background: rgb(10 18 48 / 0.62);
 }
 #maker {
   padding: 0;
@@ -2044,6 +2047,10 @@ input[type='text'] {
   font-weight: 700;
   margin: 4px 0 12px;
 }
+.codigo input {
+  width: 100%;
+  text-overflow: ellipsis;
+}
 .apodo input,
 .chat input {
   min-height: 44px;
@@ -2516,6 +2523,9 @@ input[type='text'] {
   opacity: 0;
   background: #0b1430;
   pointer-events: none;
+}
+#home .sitio:empty {
+  display: none;
 }
 #home .sitio {
   position: absolute;
