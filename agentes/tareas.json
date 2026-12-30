@@ -1737,6 +1737,32 @@
     "IMG-10"
    ],
    "flujo": "agentes/flujos/zona-natural.md"
+  },
+  {
+   "id": "JUE-19",
+   "titulo": "Guardar, salir, continuar y finalizar la partida",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "La partida se guarda sola cada 20 segundos y al ocultar o cerrar la página. El menú permite salir a la portada y finalizar. La portada dice qué partida se continúa.",
+   "aceptacion": [
+    "Al cerrar la pestaña no se pierde nada",
+    "Guardar dentro de un local devuelve a su puerta",
+    "Finalizar pide confirmación y borra la partida",
+    "Si el navegador no deja guardar, se avisa antes de salir"
+   ],
+   "archivos": [
+    "src/systems/partida.ts",
+    "src/systems/state.ts",
+    "src/player/creator.ts"
+   ],
+   "pruebas": [
+    "partida",
+    "caida",
+    "conduccion"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/arquitectura.md"
   }
  ]
 }

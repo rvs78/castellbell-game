@@ -6,6 +6,7 @@ import './ui/style.css'
 import { WorldMap } from './world/map'
 import { Game, newSave } from './game'
 import { State } from './systems/state'
+import { almacen, vigila } from './systems/partida'
 import { UI, $ } from './ui/ui'
 import { home, maker } from './player/creator'
 import { Intro } from './audio/intro'
@@ -32,10 +33,10 @@ async function boot() {
     const { debug } = await import('./ui/debug')
     if (q.has('debug')) debug(game)
   }
-  const saved = State.load(localStorage),
+  const saved = State.load(almacen()),
     intro = new Intro(saved?.volume.music)
   void intro.abre()
-  if ((await home(ui, !!saved)) === 'continue' && saved) {
+  if ((await home(ui, saved)) === 'continue' && saved) {
     intro.cierra()
     game.begin(saved, false)
   } else {
@@ -43,6 +44,7 @@ async function boot() {
     intro.cierra()
     game.begin(newSave(look), true)
   }
+  vigila(game)
   // enlace directo a la zona de prueba
   if (q.has('azud')) game.act.alAzud()
 }

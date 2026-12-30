@@ -61,3 +61,5 @@ No las cambies sin consultar al autor.
 | FastNoise Lite, solo para preparar texturas; Jolt, Effekseer y ozz-animation, descartadas | Jolt añade unos 3 MB y obliga a rehacer la física de conducción; las otras dos duplican partículas y animación que el juego ya tiene |
 | Los once efectos se prueban en el azud, no en la plaza | Es un lugar real con agua, roca y árboles, y la plaza está al límite del presupuesto de dibujo |
 | Sin agua, roca ni hojas en fotografías: todo sale de código | Así no hay licencias que citar ni descargas que esperar |
+| Al morir se conservan encargos, vehículo, ropa y armas, y solo se pierde el dinero | Decisión del autor |
+| La partida se guarda en el dispositivo, sin cuentas | Puede haber menores, y una cuenta obligaría a tratar datos personales y a mantener un servidor |

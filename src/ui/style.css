@@ -1013,6 +1013,13 @@ button {
   background: var(--white);
   box-shadow: 0 5px 0 #8fa3ae;
 }
+#home .big small {
+  display: block;
+  margin-top: 3px;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.25;
+}
 #home .note {
   color: #fff;
   text-shadow:

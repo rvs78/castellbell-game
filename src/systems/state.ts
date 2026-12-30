@@ -54,6 +54,7 @@ export interface Mission {
 }
 export interface Save {
   v: 1
+  /** Cuándo se guardó por última vez, en milisegundos. */ guardada?: number
   look: Look
   money: number
   fines: number
@@ -141,22 +142,29 @@ export class State {
     public d: Save,
     private store?: Store,
   ) {}
-  static load(store: Store): Save | null {
+  static load(store?: Store): Save | null {
     try {
-      const d = JSON.parse(store.getItem(KEY) ?? 'null')
+      const d = JSON.parse(store?.getItem(KEY) ?? 'null')
       return d?.v === 1 ? { ...newSave(d.look), ...d } : null
     } catch {
       return null
     }
   }
+  /** Guarda la partida y dice si ha podido: el navegador puede tener el almacenamiento lleno o bloqueado. */
   save() {
+    if (!this.store || this.borrada) return false
     try {
-      this.store?.setItem(KEY, JSON.stringify(this.d))
+      this.d.guardada = Date.now()
+      this.store.setItem(KEY, JSON.stringify(this.d))
+      return true
     } catch {
-      /* almacenamiento lleno o bloqueado */
+      return false
     }
   }
+  /** Tras finalizarla, el guardado automático no puede resucitarla. */
+  private borrada = false
   reset() {
+    this.borrada = true
     this.store?.removeItem(KEY)
   }
   get canPay() {

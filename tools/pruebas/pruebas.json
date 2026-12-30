@@ -47,5 +47,6 @@
   "mossos": { "que": "Mossos con cuatro estrellas, ejército y drones con cinco, control de carretera y coste en la plaza", "esperado": "todo true" },
   "petanca": { "que": "Partida de petanca en su pantalla: apuntar, cargar, turnos, tanteo, premio, práctica y vuelta al pueblo", "esperado": "todo true" },
   "toques": {"que": "Dedos simulados: bajar de un coche robado, mochila, andar y correr, acción con dos dedos y pesca", "esperado": "todo true", "vertical": true},
-  "azud": { "que": "Zona de prueba del azud: viaje, tarima, muro, dos niveles de agua, efectos en marcha y mallas sin errores", "esperado": "todo true" }
+  "azud": { "que": "Zona de prueba del azud: viaje, tarima, muro, dos niveles de agua, efectos en marcha y mallas sin errores", "esperado": "todo true" },
+  "partida": { "que": "Guardado continuo y al cerrar, puerta del local, guardar y salir, continuar y finalizar", "esperado": "todo true", "vertical": true }
 }

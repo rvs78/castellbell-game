@@ -1,5 +1,6 @@
 /** Todo lo que se puede hacer: lugares, interiores, puertas, trabajos, menú y misiones. */
 import { TARIMA } from '../places/azud'
+import { salir } from './partida'
 import { cuerpo } from './busqueda'
 import { avanzar, completar, etapas, iniciar, recoger, ruta, secretos } from './ruta'
 import { MODULOS } from './modulos'
@@ -60,7 +61,7 @@ export class Actions {
   private avisoCierre = false
   private knocked = new Map<Door, number>()
   private busy = false
-  private back: { x: number; y: number; z: number; yaw: number } | null = null
+  /** Puerta del local en el que se está. */ back: { x: number; y: number; z: number; yaw: number } | null = null
   private seat: Seat | null = null
   private inPool = false
   private mm = 0
@@ -1398,6 +1399,7 @@ export class Actions {
           { t: 'Tu escala', sub: 'Qué puedes comprar y cuánto te falta' },
           { t: 'Armas y objetos', sub: 'Qué tienes, qué falta y dónde encontrarlo' },
           { t: 'Zona de prueba: el azud', sub: 'Los once efectos nuevos, junto al río' },
+          { t: 'Guardar y salir', sub: 'Continúa otro día o finaliza la partida' },
         ],
         { close: 'Seguir jugando' },
       )
@@ -1409,6 +1411,7 @@ export class Actions {
     if (i === 8) return progreso(this.g)
     if (i === 9) return arsenalMenu(this.g)
     if (i === 10) this.alAzud()
+    if (i === 11) return salir(this.g)
     if (i === 3) this.unstick(broken)
     if (i === 4) {
       if (this.job) {

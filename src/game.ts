@@ -41,6 +41,7 @@ import { Azud } from './world/azud'
 import { surf, loadSurfaces, cotaSuelo, luzRebotada, vitrina } from './world/surface'
 import { abierto } from './systems/horario'
 import { Portada } from './world/portada'
+import { almacen } from './systems/partida'
 import { buildSerra, buildContainers, Limits, LIMIT } from './world/surround'
 import { Fireworks, Polvo } from './world/fireworks'
 import { Particulas } from './world/particulas'
@@ -355,7 +356,7 @@ export class Game {
   /** Empieza o retoma una partida. */
   begin(d: Save, fresh: boolean) {
     this.finPortada()
-    this.state = new State(d, localStorage)
+    this.state = new State(d, almacen())
     for (const m of MISSIONS) this.state.missions.set(m.id, m)
     this.state.onMission = (m, step, end) => {
       if (end) {
@@ -514,14 +515,19 @@ export class Game {
       }
     return [x, z]
   }
+  /** Guarda la partida. Devuelve si ha podido. */
   save() {
-    if (!this.state || this.mode === 'home') return
-    const d = this.state.d
-    d.pos = [this.x, this.y, this.z]
+    if (!this.state || this.mode === 'home') return false
+    const d = this.state.d,
+      b = this.room ? this.act.back : null
+    // dentro de un local las coordenadas son las de la sala: se vuelve a la puerta
+    d.pos = b ? [b.x, b.y, b.z] : [this.x, this.y, this.z]
+    this.guardado = 0
     if (this.mine) d.car = { id: this.mine.m.id, color: this.mine.color, health: this.mine.health, fuel: this.mine.fuel }
     if (this.dos) d.dos = { id: this.dos.m.id, color: this.dos.color, health: this.dos.health, fuel: this.dos.fuel }
-    this.state.save()
+    return this.state.save()
   }
+  /** Segundos desde el último guardado. */ private guardado = 0
 
   private loop = (t: number) => {
     requestAnimationFrame(this.loop)
@@ -549,6 +555,7 @@ export class Game {
       this.homeCam(dt)
       return
     }
+    if ((this.guardado += dt) > 20 && this.mode !== 'busy') this.save()
     const paused = this.ui.open
     // la sirena solo la mueve `police`: sin ella se quedaría sonando
     if (paused || this.room) this.audio.siren(0)
