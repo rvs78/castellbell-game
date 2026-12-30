@@ -91,6 +91,7 @@ export async function importa(texto: string): Promise<Save | null> {
     const l = x.look as Record<string, unknown>
     for (const k in l) if (/color$|^skin$|^shoes$/i.test(k) && !COLOR.test(String(l[k]))) delete l[k]
     for (const k of ['real', 'ropa']) if (!GENTE.test(String(l[k]))) delete l[k]
+    if (l.peinado && l.peinado !== 'calvo' && l.peinado !== 'rapado' && !GENTE.test(String(l.peinado))) delete l.peinado
     l.name = String(l.name ?? '').slice(0, 24)
     const base = newSave(l as unknown as Save['look']),
       d: Record<string, unknown> = { ...base },

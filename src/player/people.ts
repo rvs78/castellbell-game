@@ -20,7 +20,7 @@ import { chapa } from '../vehicles/cars'
 import { LEJOS, aligera, eligeVersion, entera, preparaLigera } from './ligera'
 import { HUESOS, brillo, pieza } from './coraza'
 import type { Cuerpo } from '../systems/busqueda'
-import { conMascaras, loadMedidas, tienePiezas, vestir } from './wardrobe'
+import { conMascaras, loadMedidas, prestaPelo, tienePiezas, vestir } from './wardrobe'
 
 export type Kind = 'adult' | 'kid' | 'police' | 'waiter' | 'cook' | 'pharm' | 'worker' | 'courier' | 'gardener'
 const n2 = (p: string, l: number[]) => l.map(i => `${p}_${String(i).padStart(2, '0')}`)
@@ -44,10 +44,10 @@ export const HEROES: [string, string][] = [
   ['Montse', 'Female_Adult_08'],
   ['Paco', 'Male_Adult_03'],
   ['Aina', 'Female_Adult_12'],
-  ['Youssef', 'Male_Adult_17'],
+  ['Marc', 'Male_Adult_01'],
   ['Mercè', 'Female_Adult_09'],
-  ['Moussa', 'Male_Adult_12'],
-  ['Laia', 'Female_Adult_03'],
+  ['Andreu', 'Male_Adult_13'],
+  ['Laia', 'Female_Adult_01'],
 ]
 export const heroLook = (i: number): Look => ({ ...PRESETS[i], name: HEROES[i][0], real: HEROES[i][1] })
 const BASE = './people/',
@@ -139,8 +139,9 @@ export const loaded = () => pool.size
 /** Descarga lo que necesita un aspecto (cabeza, ropa y máscaras). */
 export async function prepara(l: Look) {
   const c = l.real ?? HEROES[0][1],
-    r = l.ropa ?? c
-  await Promise.all([one(c), one(r), conMascaras(c, r)])
+    r = l.ropa ?? c,
+    p = prestaPelo(l) || c
+  await Promise.all([one(c), one(r), one(p), conMascaras(c, r, p)])
 }
 /** Las partidas antiguas guardaban personajes ilustrados: pasan a una persona realista con su mismo nombre. */
 export const alDia = (l: Look): Look => (l.real ? l : { ...heroLook(0), name: l.name })
@@ -238,6 +239,7 @@ export class Person {
   private base = Q()
   private trash: { dispose(): void }[] = []
   private cara: string
+  private pelo: string
   constructor(
     readonly id: string,
     public seed = Math.random(),
@@ -249,6 +251,8 @@ export class Person {
     // la cabeza puede ser de otra figura
     this.cara = look?.real && look.real !== id && pool.has(look.real) ? look.real : ''
     if (this.cara) ocupa(this.cara, 1)
+    this.pelo = pool.has(prestaPelo(look)) ? prestaPelo(look) : ''
+    if (this.pelo) ocupa(this.pelo, 1)
     const src = pool.get(id)!
     this.a = src.clone()
     this.root.add(this.a.scene)
@@ -295,6 +299,7 @@ export class Person {
         look.real && look.real !== id ? (pool.get(look.real) ?? null) : null,
         this.bones,
         b => w.get(b) ?? world(b),
+        this.pelo ? pool.get(this.pelo)! : null,
       )
     }
     this.root.traverse(o => {
@@ -423,6 +428,7 @@ export class Person {
     this.coraza(false)
     suelta(this.id, this.hero ? 3 : 1)
     if (this.cara) suelta(this.cara, 1)
+    if (this.pelo) suelta(this.pelo, 1)
     this.off?.()
     this.an.dispose()
     this.trash.forEach(t => t.dispose())

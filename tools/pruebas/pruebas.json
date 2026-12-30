@@ -59,5 +59,6 @@
   "averia": { "que": "Humo por debajo del 10 %, fuego con cuenta atrás, explosión, taller y muerte dentro", "esperado": "todo true; cuatro capturas" },
   "pelea": { "que": "Golpear con las manos, respuesta, esquiva, agente a pie, multa y huida", "esperado": "todo true; cuatro capturas" },
   "invasion": { "que": "Pisar el campo durante el partido: aviso y policía", "esperado": "todo true; dos capturas" },
-  "caliu": { "que": "El Caliu: puerta a la explanada, llegada a pie, coches, mesas, presupuesto de dibujo e interior del bar", "esperado": "todo true; cinco capturas" }
+  "caliu": { "que": "El Caliu: puerta a la explanada, llegada a pie, coches, mesas, presupuesto de dibujo e interior del bar", "esperado": "todo true; cinco capturas" },
+  "creador": { "que": "Caras, peinados prestados, calvo, rapado, tipo de pelo, barba y complementos en la pantalla de elección", "esperado": "todo true; cuatro capturas", "vertical": true }
 }

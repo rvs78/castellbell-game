@@ -38,6 +38,12 @@ export interface Look {
   bolsoTejido?: number
   marca?: { t: string; c: string }
   suela?: boolean
+  /** Peinado: figura que presta el pelo, `calvo` o `rapado`; sin él, el de la propia cara. Tipo: liso, ondulado o rizado. */
+  peinado?: string
+  rizo?: number
+  /** Índice de BARBAS; sin él, la que traiga la cara. */
+  barba?: number
+  barbaColor?: string
 }
 export const OPT = {
   skin: ['#f3d0b1', '#e8b893', '#d49a6e', '#b57a4f', '#8a5a3a', '#5e3b28'],

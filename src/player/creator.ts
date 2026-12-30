@@ -1,7 +1,8 @@
 /** Portada y creador de avatar. */
 import type { Look } from './avatar'
 import { HEROES, alDia, heroLook } from './people'
-import { GENTE, PIEZAS, TEJIDOS, TONOS, zona } from './wardrobe'
+import { CERCANAS, GENTE, PIEZAS, TEJIDOS, TONOS, zona } from './wardrobe'
+import { BARBAS, PEINADOS, TIPOS, admite } from './pelo'
 import { el, $, esc, UI } from '../ui/ui'
 import { CREDITS } from '../places/content'
 import type { Save } from '../systems/state'
@@ -57,8 +58,8 @@ export function home(ui: UI, saved: Save | null): Promise<Save | null> {
   })
 }
 const NOMBRES = {
-  f: ['Montse', 'Aina', 'Laia', 'Mercè', 'Núria', 'Carla', 'Fàtima', 'Rosa'],
-  m: ['Jordi', 'Paco', 'Youssef', 'Moussa', 'Marc', 'Pau', 'Quim', 'Andreu'],
+  f: ['Montse', 'Aina', 'Laia', 'Mercè', 'Núria', 'Carla', 'Marta', 'Rosa'],
+  m: ['Jordi', 'Paco', 'Sergi', 'Marc', 'Pau', 'Quim', 'Andreu'],
 }
 const COLOR: Record<string, string> = {
   '#efece4': 'blanco',
@@ -91,17 +92,22 @@ const pick = <T>(l: T[]) => l[Math.floor(Math.random() * l.length)],
   sexo = (l: Look): 'f' | 'm' => (/Female/.test(l.real ?? '') ? 'f' : 'm')
 /** Combinación al azar, con colores que suelen ir juntos. */
 function azar(s: 'f' | 'm'): Look {
-  const neutro = ['#1f2226', '#23407f', '#5f4a38', '#6e7378', '#cbb994'],
+  const real = pick(CERCANAS[s]),
+    pelos = PEINADOS.map(p => p[1]).filter(p => p && p !== 'calvo' && admite(real, p)),
+    neutro = ['#1f2226', '#23407f', '#5f4a38', '#6e7378', '#cbb994'],
     r = Math.random
   return {
     ...heroLook(0),
     name: pick(NOMBRES[s]),
-    real: pick(GENTE[s]),
+    real,
+    peinado: r() < 0.55 && pelos.length ? pick(pelos) : undefined,
+    rizo: r() < 0.3 ? 1 + Math.floor(r() * 2) : 0,
+    barba: s === 'm' && r() < 0.5 ? Math.floor(r() * BARBAS.length) : undefined,
     ropa: pick(GENTE[s]),
     tall: 0.25 + r() * 0.6,
     wide: 0.25 + r() * 0.5,
     tinte: {
-      skin: r() < 0.7 ? pick(TONOS.skin) : undefined,
+      skin: r() < 0.5 ? pick(TONOS.skin.slice(0, 4)) : undefined,
       hair: r() < 0.7 ? pick(TONOS.hair.slice(0, 9)) : undefined,
       top: r() < 0.7 ? pick(TONOS.ropa) : undefined,
       bottom: r() < 0.5 ? pick(neutro) : undefined,
@@ -121,7 +127,8 @@ export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') 
     let k: Look = structuredClone(alDia(start ?? heroLook(0))),
       tab = start ? 'cabeza' : 'quien',
       turn = 0,
-      propio = !!start
+      propio = !!start,
+      todas = false
     const inicial = structuredClone(k)
     const s = el(
       'div',
@@ -149,7 +156,13 @@ export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') 
     const grid = (label: string, key: 'real' | 'ropa', hoja: string) => {
       const g = sexo(k),
         now = key === 'ropa' ? (k.ropa ?? k.real) : k.real
-      return `<div class="field"><span>${label}</span><div class="presets">${GENTE[g].map((id, i) => `<button data-key="${key}" data-id="${id}" aria-label="${label} ${i + 1}" aria-pressed="${now === id}">${lamina(g, i, hoja)}</button>`).join('')}</div></div>`
+      const lista =
+        key === 'real' && !todas && CERCANAS[g].includes(now!)
+          ? CERCANAS[g]
+          : key === 'real'
+            ? [...new Set([...CERCANAS[g], ...GENTE[g]])]
+            : GENTE[g]
+      return `<div class="field"><span>${label}</span><div class="presets">${lista.map((id, i) => `<button data-key="${key}" data-id="${id}" aria-label="${label} ${i + 1}" aria-pressed="${now === id}">${lamina(g, GENTE[g].indexOf(id), hoja)}</button>`).join('')}</div>${lista.length < GENTE[g].length ? '<button class="mas" data-mas="1">Más caras</button>' : ''}</div>`
     }
     const sw = (label: string, key: string, now: string | undefined, l: string[], base = true) =>
       `<div class="field"><span>${label}</span><div class="chips">${base ? `<button class="sw base" data-c="${key}" data-s="" aria-label="${label}, el original" aria-pressed="${!now}"></button>` : ''}${l.map((c, i) => `<button class="sw" style="background:${c}" data-c="${key}" data-s="${c}" aria-label="${label}, ${COLOR[c] ?? 'tono ' + (i + 1)}" aria-pressed="${now === c}"></button>`).join('')}</div></div>`
@@ -157,6 +170,8 @@ export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') 
       `<div class="field"><span>${label}</span><div class="chips">${PIEZAS[key].map((t, i) => `<button data-key="${key}" data-v="${i}" aria-pressed="${(k[key] ?? 0) === i}">${t}</button>`).join('')}</div></div>`
     const telas = (label: string, z: string, now = 0) =>
       `<div class="field"><span>${label}</span><div class="chips">${TEJIDOS.map((t, i) => `<button data-tj="${z}" data-v="${i}" aria-pressed="${now === i}">${t}</button>`).join('')}</div></div>`
+    const opciones = (label: string, dato: string, now: string, l: [string, string][]) =>
+      `<div class="field"><span>${label}</span><div class="chips">${l.map(([t, v]) => `<button data-o="${dato}" data-v="${v}" aria-pressed="${now === v}">${t}</button>`).join('')}</div></div>`
     const range = (label: string, key: 'tall' | 'wide', a: string, b: string) =>
       `<label class="field"><span>${label}</span><input type="range" min="0" max="1" step=".05" value="${k[key] ?? 0.5}" data-key="${key}"><small class="ends"><b>${a}</b><b>${b}</b></small></label>`
     const draw = () => {
@@ -173,9 +188,29 @@ export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') 
               },
             ).join('')}</div></div>`
           : tab === 'cabeza'
-            ? grid('Cara y peinado', 'real', 'cabezas') +
+            ? grid('Cara', 'real', 'cabezas') +
+              sw('Tono de piel', 'skin', t.skin, TONOS.skin) +
+              opciones(
+                'Peinado',
+                'peinado',
+                k.peinado ?? '',
+                PEINADOS.filter(p => admite(k.real!, p[1])),
+              ) +
+              (k.peinado === 'calvo' || k.peinado === 'rapado'
+                ? ''
+                : opciones(
+                    'Tipo de pelo',
+                    'rizo',
+                    String(k.rizo ?? 0),
+                    TIPOS.map((n, i) => [n, String(i)]),
+                  )) +
               sw('Color de pelo', 'hair', t.hair, TONOS.hair) +
-              sw('Tono de piel', 'skin', t.skin, TONOS.skin)
+              (sexo(k) === 'm'
+                ? opciones('Barba', 'barba', String(k.barba ?? ''), [
+                    ['La de la cara', ''],
+                    ...BARBAS.map((n, i): [string, string] => [n, String(i)]),
+                  ]) + ((k.barba ?? 0) > 0 ? sw('Color de la barba', 'barbaColor', k.barbaColor, TONOS.hair.slice(0, 9)) : '')
+                : '')
             : tab === 'cuerpo'
               ? range('Altura', 'tall', 'Más baja', 'Más alta') +
                 range('Complexión', 'wide', 'Delgada', 'Corpulenta') +
@@ -235,7 +270,7 @@ export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') 
       } else if (d.g) {
         if (d.g !== sexo(k)) {
           const g = d.g as 'f' | 'm'
-          k = { ...k, real: GENTE[g][0], ropa: undefined }
+          k = { ...k, real: CERCANAS[g][0], ropa: undefined, peinado: undefined, barba: undefined }
           nombre(NOMBRES[g][0])
         }
         sel = `[data-g="${d.g}"]`
@@ -247,8 +282,18 @@ export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') 
         if (d.key === 'real') {
           k.ropa ??= k.real
           k.real = d.id
+          if (k.peinado && !admite(d.id, k.peinado)) k.peinado = undefined
         } else k.ropa = d.id
         sel = `[data-key="${d.key}"][data-id="${d.id}"]`
+      } else if (d.mas) {
+        todas = true
+        sel = '[data-key="real"][aria-pressed="true"]'
+      } else if (d.o) {
+        const v = d.v!
+        if (d.o === 'peinado') k.peinado = v || undefined
+        else if (d.o === 'rizo') k.rizo = +v
+        else k.barba = v ? +v : undefined
+        sel = `[data-o="${d.o}"][data-v="${v}"]`
       } else if (d.tj) {
         const v = +d.v!
         if (d.tj === 'gorro') k.gorroTejido = v
@@ -257,6 +302,7 @@ export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') 
         sel = `[data-tj="${d.tj}"][data-v="${d.v}"]`
       } else if (d.c) {
         if (d.c === 'gorroColor' || d.c === 'bolsoColor') k[d.c] = d.s!
+        else if (d.c === 'barbaColor') k.barbaColor = d.s || undefined
         else k.tinte = { ...k.tinte, [d.c]: d.s || undefined }
         sel = `[data-c="${d.c}"][data-s="${d.s}"]`
       } else if (d.key) {

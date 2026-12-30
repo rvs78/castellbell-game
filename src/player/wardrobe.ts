@@ -3,13 +3,15 @@ import { aligera, entera } from './ligera'
 import * as THREE from 'three'
 import type { Avatar as Rocket } from 'rocketbox-threejs'
 import type { Look } from './avatar'
-import { Geo } from '../world/geo'
+import { GORRO, complementos } from './complementos'
+import { BARBA, aplasta, cuero, mideCara, peluca, pestanas, rapa, vello, type Cara } from './pelo'
 
 export const TEJIDOS = ['Liso', 'Rayas', 'Cuadros', 'Vaquero', 'Punto', 'Lunares', 'Cuero', 'Camuflaje', 'Forro polar']
 /** Dibujo de la tela calculado sobre la prenda: `p` y `n` son posición y normal en reposo, así no se deforma al andar. */
-const TELA = `float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+const RUIDO = `float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float rz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
-float cerca(float v){return 1.-smoothstep(.25,.9,fwidth(v));}
+`
+export const TELA = `${RUIDO}float cerca(float v){return 1.-smoothstep(.25,.9,fwidth(v));}
 vec3 tela(vec3 c,float t,vec3 p,vec3 n){if(t<.5)return c;vec3 a=abs(n);vec2 q=a.x>max(a.y,a.z)?p.zy:a.y>max(a.x,a.z)?p.xz:p.xy;float l=dot(c,vec3(.2126,.7152,.0722));vec3 o=l>.18?c*.2:mix(c,vec3(.8),.75);
 if(t<1.5)return mix(c,o,smoothstep(.55,.6,fract(p.y*11.))-smoothstep(.95,1.,fract(p.y*11.)));
 if(t<2.5){vec2 k=step(.5,fract(q*9.));vec2 h=step(.92,fract(q*9.+.2));return mix(mix(c,o,(k.x+k.y)*.36),vec3(.75,.68,.45),max(h.x,h.y)*.5);}
@@ -19,26 +21,15 @@ if(t<5.5){vec2 g=q*16.;g.x+=.5*mod(floor(g.y),2.);return mix(c,o,1.-smoothstep(.
 if(t<6.5)return c*(.7+.5*rz(q*38.)*rz(q*90.+3.)+.35*rz(q*5.));
 if(t<7.5){float r=rz(q*6.+2.)+.4*rz(q*14.);return r>.88?c*.32:r>.68?c*vec3(.72,.62,.5):r>.42?c:mix(c,vec3(.55,.55,.42),.45);}
 return c*(.62+.62*rz(q*46.)*(.55+.45*rz(q*105.)));}`
-const lisos = new Map<number, THREE.MeshStandardMaterial>()
-/** Material de los complementos con el dibujo pedido. */
-function liso(t = 0) {
-  let m = lisos.get(t)
-  if (m) return m
-  m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: t === 6 ? 0.42 : t ? 0.88 : 0.7, side: THREE.DoubleSide })
-  if (t) {
-    m.onBeforeCompile = s => {
-      s.vertexShader = s.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vPb,vNb;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPb=position*1.28;vNb=normal;')
-      s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vPb,vNb;\n${TELA}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb=tela(diffuseColor.rgb,${t}.,vPb*1.6,vNb);`)
-    }
-    m.customProgramCacheKey = () => 'tela-' + t
-  }
-  lisos.set(t, m)
-  return m
-}
+/** Calva, rapado, rizo y barba, en metros desde el centro de la boca. */
+const PELO = `{vec3 r=(vPc-uCa.xyz)*uCa.w,b=r-uBo.xyz;vec2 e=vec2(.006,0.);vec2 qm=clamp(fract(vMapUv),.002,.998)*.5+vec2(0.,.5);
+float m=uPl.w,fino=rz(vec2(b.x+b.z*.7,b.y)*1500.),hebra=rz(vec2((b.x+b.z*.8)*1100.,b.y*320.));
+if((m>2.5&&m<3.5)||(m>4.5&&m<8.)){if(m<4.5&&k.g<.22)discard;if(uBo.w>1.5)d*=.5+.95*rz(vec2(r.x+r.z*.8,r.y)*170.)*(.6+.8*rz(vec2(r.x-r.z,r.y)*330.));else if(uBo.w>.5)d*=.82+.36*(.5+.5*sin(r.y*150.+r.x*60.+3.*rz(r.xy*40.)));}
+else if((m>.5&&m<2.5)||m>8.){float z=k.g;for(int i=0;i<8;i++){float a=float(i)*.785;vec2 w=vec2(cos(a),sin(a));z+=texture2D(uMk,qm+w*.006).g+texture2D(uMk,qm+w*.014).g;}z=smoothstep(.08,.5,z/17.);
+float alto=r.y-uEy;float zona=smoothstep(.028,.05,alto)+smoothstep(.045,.02,r.z)*step(-.09,alto);z=max(z,min(1.,zona)*smoothstep(.62,.4,dot(d,vec3(.2126,.7152,.0722))/dot(uS,vec3(.2126,.7152,.0722))));if(alto<-.03&&r.z>.02)z=0.;if(m>8.)z=1.;vec3 t=uS*(.95+.1*rz(r.xz*60.));if((m>1.5&&m<8.5)||m>9.5){float lim=mix(-.07,.058-.25*max(0.,abs(r.x)-.035),smoothstep(.015,.055,r.z));float st=max(z,smoothstep(.03,.05,alto))*smoothstep(lim-.007,lim+.012,alto);t=mix(t,uPl.rgb,(uBo.w>.5?.96:.62+.25*fino)*st);z=max(z,st);}
+d=mix(d,t,z);zp=z;}
+if(m>3.5&&m<4.5){float v=barba(b,uBa.w);if(v*(.55+.45*fino)<.3+.55*vCa)discard;d=uBa.rgb*(.6+.55*vCa)*(.75+.5*hebra);zp=1.;}
+else if(m<2.5&&uBa.w>-.5){if(uBa.w<.5){float v=barba(b,4.);d=mix(d,uS*(.97+.06*fino),v*.8);zp=max(zp,v*.7);}else{float v=barba(b,uBa.w);d=mix(d,uBa.rgb*(.75+.5*hebra),v*(uBa.w<1.5?.2+.35*fino:.8+.15*hebra));}}}`
 const letreros = new Map<string, THREE.Texture>()
 /** Nombre de la marca escrito con letra neutra: sin logotipos. */
 function letrero(t: string, c: string) {
@@ -65,8 +56,8 @@ function letrero(t: string, c: string) {
 }
 const nada = new THREE.DataTexture(new Uint8Array(4), 1, 1)
 nada.needsUpdate = true
-type V3 = [number, number, number]
-interface Medida {
+export type V3 = [number, number, number]
+export interface Medida {
   top?: V3
   bottom?: V3
   shoes?: V3
@@ -81,6 +72,11 @@ const n2 = (p: string, l: number[]) => l.map(i => `${p}_Adult_${String(i).padSta
 export const GENTE = {
   f: n2('Female', [8, 1, 2, 3, 5, 7, 9, 11, 12, 14, 15, 17]),
   m: n2('Male', [5, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17]),
+}
+/** Las caras que se enseñan primero, con aspecto de vecinos de aquí; las demás quedan en «Más caras». */
+export const CERCANAS = {
+  f: n2('Female', [8, 1, 2, 7, 9, 17, 14, 15, 12]),
+  m: n2('Male', [1, 2, 5, 6, 7, 11, 13, 14, 3, 8, 16]),
 }
 export const TONOS = {
   skin: ['#f4cdb0', '#e3ab86', '#cf8f66', '#ad6f47', '#84502f', '#5a3520', '#3d2417'],
@@ -124,8 +120,11 @@ async function mask(id: string) {
   masks.set(id, t)
 }
 export const zona = (id: string, z: 'top' | 'bottom' | 'shoes') => !medidas || !!medidas[id]?.[z]
-export const tienePiezas = (l: Look) => masks.has(l.real ?? '') && masks.has(l.ropa ?? l.real ?? '')
+export const tienePiezas = (l: Look) =>
+  masks.has(l.real ?? '') && masks.has(l.ropa ?? l.real ?? '') && (!prestaPelo(l) || masks.has(prestaPelo(l)))
 export const conMascaras = (...ids: string[]) => Promise.all([loadMedidas(), ...ids.map(mask)])
+/** Figura que presta el peinado, si no es la propia ni una cabeza sin pelo. */
+export const prestaPelo = (l?: Look) => (l?.peinado ? (/_Adult_/.test(l.peinado) ? l.peinado : '') : l?.rizo ? (l.real ?? '') : '')
 
 const short = (n: string) => n.replace(/^Bip01[ _]?/, '').replace(/ /g, '_'),
   kind = (m: THREE.SkinnedMesh) => ((m.material as THREE.Material).name.match(/head|body|opacity/) ?? ['body'])[0]
@@ -150,6 +149,15 @@ const dominant = (g: THREE.BufferGeometry, i: number) => {
   return k
 }
 
+/** Arreglo del pelo. Modo: 1 calva, 2 rapado, 3 solo el pelo, 4 capas de barba. */
+interface Pelo {
+  modo: number
+  cara: Cara
+  tono: V3
+  rizo?: number
+  barba?: number
+  barbaTono?: V3
+}
 /** Material con recoloreado por zonas. `t` indica las casillas de la lámina de máscaras: prendas y piel/pelo. */
 function dye(
   src: THREE.Material,
@@ -164,9 +172,11 @@ function dye(
     tela?: [number, number]
     marca?: [THREE.Texture, number]
     suela?: boolean
+    pelo?: Pelo
   },
 ) {
   const m = src.clone() as THREE.MeshStandardMaterial,
+    capas = c.pelo?.modo === 4,
     u = {
       uMk: { value: masks.get(id)! },
       uA: { value: new THREE.Vector4(0, 0, 0, 0) },
@@ -179,6 +189,13 @@ function dye(
       uT: { value: new THREE.Vector3(c.tela?.[0] ?? 0, c.tela?.[1] ?? 0, c.suela ? 1 : 0) },
       uL: { value: c.marca?.[0] ?? nada },
       uY: { value: c.marca?.[1] ?? -9 },
+      ...(c.pelo && {
+        uPl: { value: new THREE.Vector4(...c.pelo.tono, c.pelo.modo) },
+        uBa: { value: new THREE.Vector4(...(c.pelo.barbaTono ?? c.pelo.tono), c.pelo.barba ?? -1) },
+        uEy: { value: c.pelo.cara.ey },
+        uCa: { value: new THREE.Vector4(...c.pelo.cara.h.toArray(), c.pelo.cara.s) },
+        uBo: { value: new THREE.Vector4(...c.pelo.cara.boca.toArray(), c.pelo.rizo ?? 0) },
+      }),
     },
     set = (v: THREE.Vector4, q?: [V3, number]) => {
       if (q) v.set(q[0][0], q[0][1], q[0][2], Math.max(q[1], 0.012))
@@ -207,10 +224,21 @@ function dye(
       )
       .replace(
         '#include <map_fragment>',
-        `#include <map_fragment>\n{vec2 q=clamp(fract(vMapUv),.002,.998)*.5;vec3 k=texture2D(uMk,q+${at}).rgb,d=diffuseColor.rgb;d=mix(d,uS*pow(max(d,vec3(.0005))/max(uM,vec3(.004)),vec3(uE)),k.r);d=dy(d,uH,k.g);${part === 'body' ? 'vec3 w=texture2D(uMk,q).rgb;d=dy(d,uA,w.r);d=dy(d,uB,w.g);d=dy(d,uC,w.b);if(uT.x>.5)d=mix(d,tela(d,uT.x,vPb,vNb),w.r);if(uT.y>.5)d=mix(d,tela(d,uT.y,vPb,vNb),w.g);if(uT.z>.5)d=mix(d,vec3(.78),w.b*(1.-smoothstep(-.962,-.952,vPb.y)));vec2 e=vec2(vPb.x/.31+.5,(vPb.y-uY)/.078+.5);if(vNb.z>.15&&w.r>.4&&e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.){vec4 t=texture2D(uL,e);d=mix(d,t.rgb,t.a);}' : ''}diffuseColor.rgb=d;}`,
+        `#include <map_fragment>\n${c.pelo ? 'float zp=0.;' : ''}{vec2 q=clamp(fract(vMapUv),.002,.998)*.5;vec3 k=texture2D(uMk,q+${at}).rgb,d=diffuseColor.rgb;d=mix(d,uS*pow(max(d,vec3(.0005))/max(uM,vec3(.004)),vec3(uE)),k.r);d=dy(d,uH,k.g);${part === 'body' ? 'vec3 w=texture2D(uMk,q).rgb;d=dy(d,uA,w.r);d=dy(d,uB,w.g);d=dy(d,uC,w.b);if(uT.x>.5)d=mix(d,tela(d,uT.x,vPb,vNb),w.r);if(uT.y>.5)d=mix(d,tela(d,uT.y,vPb,vNb),w.g);if(uT.z>.5)d=mix(d,vec3(.78),w.b*(1.-smoothstep(-.962,-.952,vPb.y)));vec2 e=vec2(vPb.x/.31+.5,(vPb.y-uY)/.078+.5);if(vNb.z>.15&&w.r>.4&&e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.){vec4 t=texture2D(uL,e);d=mix(d,t.rgb,t.a);}' : ''}${c.pelo ? PELO : ''}diffuseColor.rgb=d;}`,
       )
+    if (c.pelo) {
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', `#include <common>\nvarying vec3 vPc;varying float vCa;${capas ? 'attribute float aCapa;' : ''}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvPc=position;vCa=${capas ? 'aCapa' : '0.'};`)
+      s.fragmentShader = s.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>\nvarying vec3 vPc;varying float vCa;uniform vec4 uPl,uBa,uCa,uBo;uniform float uEy;\n${RUIDO}${BARBA}`,
+        )
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,zp));')
+    }
   }
-  m.customProgramCacheKey = () => 'tinte-' + part
+  m.customProgramCacheKey = () => 'tinte-' + part + (c.pelo ? '-pelo' + (capas ? '-capas' : '') : '')
   return m
 }
 /** Reparte más o menos volumen por el cuerpo sin tocar manos, pies ni cabeza. */
@@ -280,6 +308,28 @@ function pecho(m: THREE.SkinnedMesh) {
   const i = m.skeleton.bones.findIndex(b => /Spine2$/.test(b.name))
   return i < 0 ? 0.7 : new THREE.Vector3().setFromMatrixPosition(m.skeleton.boneInverses[i].clone().invert()).y + 0.05
 }
+/** Mide la ropa ya montada: el punto más saliente cerca de una altura, en metros desde un hueso. */
+function contorno(m: THREE.SkinnedMesh) {
+  const P = m.geometry.getAttribute('position'),
+    I = m.skeleton.boneInverses,
+    s = new THREE.Vector3().setFromMatrixScale(I[0]).x
+  return (hueso: string, x: number, y: number, lado: 'delante' | 'detras' | 'derecha') => {
+    const i = m.skeleton.bones.findIndex(b => short(b.name) === hueso)
+    if (i < 0) return 0
+    const h = new THREE.Vector3().setFromMatrixPosition(I[i].clone().invert())
+    let o = 0
+    for (let k = 0; k < P.count; k++) {
+      const X = (P.getX(k) - h.x) * s,
+        Z = (P.getZ(k) - h.z) * s
+      if (Math.abs((P.getY(k) - h.y) * s - y) > 0.055) continue
+      if (lado === 'derecha') {
+        // las manos quedan más abajo y más afuera que la cadera
+        if (X < o && X > -0.24 && Math.abs(Z) < 0.13) o = X
+      } else if (Math.abs(X - x) < 0.05) o = lado === 'delante' ? Math.max(o, Z) : Math.min(o, Z)
+    }
+    return o
+  }
+}
 /** Aplica el aspecto a una persona recién clonada. Devuelve lo que hay que liberar al cambiarla. */
 export function vestir(
   a: Rocket,
@@ -288,6 +338,7 @@ export function vestir(
   H: Rocket | null,
   bones: Map<string, THREE.Object3D>,
   rest: (b: THREE.Object3D) => THREE.Quaternion,
+  X: Rocket | null = null,
 ) {
   const trash: { dispose(): void }[] = [],
     cab = l.real ?? ropa,
@@ -367,212 +418,111 @@ export function vestir(
     trash.push(body.geometry)
     swell(body, w > 0 ? w * 0.05 : w * 0.017)
   }
-  complementos(l, C, bones, rest, trash, Math.max(0, w) * 0.05)
+  const presta = prestaPelo(l),
+    // mientras no llega el peinado prestado, se queda el propio
+    peinado = presta ? (X && masks.has(presta) ? presta : '') : (l.peinado ?? '')
+  if (peinado || l.barba !== undefined) peina()
+  if (l.gorro) {
+    const mujer = /Female/.test(cab)
+    for (const m of body.parent!.children as THREE.SkinnedMesh[])
+      if (m.isSkinnedMesh && m !== body && m.visible && m.geometry.index?.count) {
+        m.geometry = aplasta(m.geometry, mideCara(m, C.dim.eye, mujer), GORRO.borde, GORRO.pelo)
+        trash.push(m.geometry)
+      }
+  }
+  complementos(l, C, bones, rest, trash, Math.max(0, w) * 0.05, /Female/.test(cab), contorno(body))
   return trash
-}
-/** Gafas, gorros, bolsos y demás, en metros y con los ejes del cuerpo (x izquierda, y arriba, z delante). */
-function complementos(
-  l: Look,
-  C: Medida,
-  bones: Map<string, THREE.Object3D>,
-  rest: (b: THREE.Object3D) => THREE.Quaternion,
-  trash: { dispose(): void }[],
-  fat: number,
-) {
-  let dibujo = l.gorroTejido ?? 0
-  const put = (bone: string, f: (g: Geo) => void) => {
-      const b = bones.get(bone)
-      if (!b) return
-      const g = new Geo()
-      f(g)
-      if (!g.n) return
-      const q = g.build(),
-        m = new THREE.Mesh(q, liso(dibujo))
-      m.quaternion.copy(rest(b)).invert()
-      m.castShadow = true
-      b.add(m)
-      trash.push(q)
-    },
-    T = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, s: V3 = [1, 1, 1]) =>
-      new THREE.Matrix4().compose(
-        new THREE.Vector3(x, y, z),
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
-        new THREE.Vector3(...s),
-      ),
-    D = C.dim,
-    [, ey, ez] = D.eye,
-    r = D.ipd / 2,
-    P = Math.PI
-  const gf = l.gafas ?? 0,
-    gr = l.gorro ?? 0,
-    gc = l.gorroColor ?? '#23407f',
-    bl = l.bolso ?? 0,
-    bc = l.bolsoColor ?? '#1f2226',
-    ex = l.extra ?? 0
-  dibujo = 0
-  if (gf)
-    put('Head', g => {
-      const z = ez + 0.026,
-        sun = gf >= 3,
-        c = ['', '#1b1512', '#a9adb0', '#141416', '#b8974e'][gf],
-        th = gf === 1 || gf === 3 ? 0.0034 : 0.0014,
-        sx = gf === 2 ? 0.92 : 1.18,
-        sy = gf === 4 ? 0.98 : gf === 2 ? 0.92 : 0.8
-      for (const s of [-1, 1]) {
-        g.add(
-          new THREE.TorusGeometry(0.0205, th, 6, gf === 2 ? 20 : gf === 4 ? 14 : 12),
-          c,
-          T(s * r, ey - 0.002, z, 0, s * 0.1, 0, [sx, sy, 1]),
-        )
-        if (sun) g.add(new THREE.CircleGeometry(0.02, 16), '#15191c', T(s * r, ey - 0.002, z + 0.0005, 0, s * 0.1, 0, [sx, sy, 1]))
-        g.box(0.003, 0.005, 0.095, s * (r + 0.0265 * sx + 0.006), ey + 0.004, z - 0.05, c, s * -0.06)
+  /** Cambia el pelo y la barba de la cabeza ya montada. */
+  function peina() {
+    const mujer = /Female/.test(cab),
+      cabezas = body.parent!.children.filter(o => (o as THREE.SkinnedMesh).isSkinnedMesh && o !== body && o.visible) as THREE.SkinnedMesh[],
+      propias = cab !== ropa && H ? cabezas.filter(m => !own.includes(m)) : own,
+      cara = propias.find(m => kind(m) === 'head')
+    if (!cara) return
+    const c = mideCara(cara, C!.dim.eye, mujer),
+      tono = t.hair ? lin(t.hair) : (C!.hair ?? C!.lock ?? [0.02, 0.015, 0.012]),
+      barbaTono = l.barbaColor ? lin(l.barbaColor) : tono,
+      sin = peinado === 'calvo' || peinado === 'rapado',
+      D = peinado && !sin ? medidas?.[peinado] : undefined,
+      piel = div(skin, C!.face),
+      entero = cara.geometry,
+      fuente = (H && cab !== ropa ? H : a).skinnedMeshes.find(m => kind(m) === 'head')!.material as THREE.Material,
+      nueva = (de: THREE.SkinnedMesh, g: THREE.BufferGeometry, mat: THREE.Material, sk: THREE.Skeleton) => {
+        const m = new THREE.SkinnedMesh(g, mat)
+        m.castShadow = m.receiveShadow = true
+        m.frustumCulled = false
+        m.renderOrder = de.renderOrder
+        m.position.copy(de.position)
+        m.quaternion.copy(de.quaternion)
+        m.scale.copy(de.scale)
+        body.parent!.add(m)
+        m.updateMatrixWorld(true)
+        m.bind(sk, de.bindMatrix)
+        trash.push(g, mat)
       }
-      g.box(D.ipd - 0.04 * sx, 0.003, 0.003, 0, ey + 0.003, z + 0.002, c)
-    })
-  const rx = D.wide + 0.009,
-    zc = (D.back + Math.min(D.front, 0.125)) / 2,
-    rz = Math.min((Math.min(D.front, 0.125) - D.back) / 2 + 0.006, 0.125),
-    zb = Math.max(zc, -0.012),
-    ry = D.top - ey - 0.03 + 0.014,
-    y0 = ey + 0.034
-  const dome = (g: Geo, c: string, k = 1, h = ry, y = y0) =>
-      g.add(new THREE.SphereGeometry(1, 20, 9, 0, P * 2, 0, P / 2), c, T(0, y, zb, -0.08, 0, 0, [rx * k, h, rz * k])),
-    ring = (g: Geo, c: string, h: number, k: number, y = y0) =>
-      g.add(new THREE.CylinderGeometry(1, 1, h, 22, 1, true), c, T(0, y, zb, -0.08, 0, 0, [rx * k, 1, rz * k]))
-  dibujo = l.gorroTejido ?? 0
-  if (gr)
-    put('Head', g => {
-      const dark = '#' + new THREE.Color(gc).multiplyScalar(0.6).getHexString()
-      if (gr === 1 || gr === 2) {
-        dome(g, gc)
-        ring(g, gc, 0.03, 1.004, y0 - 0.012)
-        const s = gr === 1 ? 1 : -1,
-          q = new THREE.CylinderGeometry(1, 1, 0.006, 18, 1, false, -P / 2, P)
-        g.add(q, dark, T(0, y0 - 0.018, zb + s * rz * 0.72, s * 0.16, s < 0 ? P : 0, 0, [rx * 0.86, 1, 0.1]))
-        g.ball(0.009, 0, y0 + ry * 0.99, zb - 0.01, dark)
-      }
-      if (gr === 3 || gr === 6) {
-        const c = gr === 3 ? '#d9bd80' : gc,
-          band = gr === 3 ? gc : dark
-        dome(g, c, 1.02, ry * 1.04)
-        ring(g, band, 0.026, 1.045, y0 + 0.012)
-        g.add(new THREE.RingGeometry(0.86, gr === 3 ? 1.95 : 1.6, 30, 3), c, T(0, y0 - 0.001, zb, -P / 2 - 0.06, 0, 0, [rx, rz, 1]))
-        g.add(new THREE.RingGeometry(0.86, gr === 3 ? 1.95 : 1.6, 30, 3), dark, T(0, y0 - 0.005, zb, P / 2 - 0.06, 0, 0, [rx, rz, 1]))
-      }
-      if (gr === 4) {
-        dome(g, gc, 1.03, ry * 1.1)
-        ring(g, dark, 0.045, 1.06, y0 + 0.004)
-        g.ball(0.026, 0, y0 + ry * 1.16, zb - 0.01, dark, 1, 1, 1, 1)
-      }
-      if (gr === 5) {
-        dome(g, '#a61f2b', 1.03, ry * 1.12)
-        ring(g, '#1c1a1b', 0.036, 1.05, y0 + 0.004)
-        g.add(new THREE.CapsuleGeometry(0.043, 0.07, 6, 14), '#a61f2b', T(rx * 0.62, y0 + ry * 0.82, zb, 0, 0, 1.15))
-        g.add(new THREE.CapsuleGeometry(0.032, 0.05, 6, 14), '#9a1c27', T(rx * 1.12, y0 + ry * 0.42, zb + 0.005, 0, 0, 0.35))
-      }
-      if (gr === 7) {
-        dome(g, gc, 1.1, ry * 1.12, y0 - 0.006)
-        ring(g, gc, 0.06, 1.1, y0 - 0.035)
-        g.add(
-          new THREE.CylinderGeometry(1, 1, 0.05, 20, 1, true, -0.9, 1.8),
-          '#20262b',
-          T(0, y0 - 0.008, zb, 0, 0, 0, [rx * 1.13, 1, rz * 1.13]),
+    // rizar el pelo propio lo añade por encima, sin quitar nada
+    const suyo = peinado === cab
+    if (peinado && !suyo) {
+      cara.geometry = rapa(entero, cab, masks.get(cab)!, c, sin ? 0 : 0.004)
+      trash.push(cara.geometry)
+      const i = cara.skeleton.bones.indexOf(bones.get('Head') as THREE.Bone)
+      nueva(
+        cara,
+        cuero(i, c, sin ? 0.0025 : -0.0022),
+        dye(fuente, cab, 'head', { skin: piel, pelo: { modo: peinado === 'calvo' ? 9 : 10, cara: c, tono, rizo: sin ? 0 : 1 } }),
+        cara.skeleton,
+      )
+      for (const m of propias)
+        if (kind(m) === 'opacity') {
+          m.geometry = pestanas(m.geometry, cab, masks.get(cab)!, mideCara(m, C!.dim.eye, mujer))
+          trash.push(m.geometry)
+        }
+    }
+    set(
+      cara,
+      dye(fuente, cab, 'head', {
+        skin: piel,
+        hair: peinado && !suyo ? undefined : col(t.hair, C!.hair ?? C!.lock),
+        pelo: {
+          modo: peinado && !suyo ? (peinado === 'calvo' ? 1 : 2) : 0,
+          cara: c,
+          tono,
+          rizo: peinado && !sin ? 1 : 0,
+          barba: l.barba,
+          barbaTono,
+        },
+      }),
+    )
+    if ((l.barba ?? 0) > 1) {
+      const m = dye(fuente, cab, 'head', { skin: piel, pelo: { modo: 4, cara: c, tono, barba: l.barba, barbaTono } })
+      nueva(cara, vello(entero, c, l.barba === 4 ? 0.0065 : 0.0045), m, cara.skeleton)
+    }
+    if (D && X && masks.has(peinado))
+      for (const h of X.skinnedMeshes) {
+        const part = kind(h) as 'head' | 'body' | 'opacity'
+        if (part === 'body') continue
+        const de = mideCara(
+            X.skinnedMeshes.find(q => kind(q) === 'head')!,
+            D.dim.eye,
+            /Female/.test(peinado),
+          ),
+          propio = part === 'head' ? de : { ...de, ...mideCara(h, D.dim.eye, de.mujer) },
+          sk = new THREE.Skeleton(
+            h.skeleton.bones.map(b => (bones.get(short(b.name)) ?? bones.get('Head')!) as THREE.Bone),
+            h.skeleton.boneInverses.map(x => x.clone()),
+          ),
+          ref = lum((part === 'head' ? (D.hair ?? D.lock) : (D.lock ?? D.hair)) ?? [0.05, 0.05, 0.05])
+        trash.push(sk)
+        nueva(
+          h,
+          peluca(h.geometry, peinado, masks.get(peinado)!, part, propio, c, l.rizo ?? 0),
+          dye(h.material as THREE.Material, peinado, part, {
+            skin: div(skin, D.face),
+            hair: [tono, ref],
+            pelo: { modo: part === 'head' ? 3 : 5, cara: propio, tono, rizo: l.rizo },
+          }),
+          sk,
         )
       }
-    })
-  dibujo = l.bolsoTejido ?? 0
-  if (bl === 1) {
-    put('Spine2', g => {
-      const z = -0.2 - fat * 0.7
-      g.box(0.29, 0.4, 0.13, 0, -0.1, z, bc)
-      g.box(0.27, 0.1, 0.11, 0, 0.135, z, bc)
-      g.box(0.22, 0.17, 0.05, 0, -0.17, z - 0.085, '#' + new THREE.Color(bc).multiplyScalar(0.75).getHexString())
-      g.box(0.2, 0.008, 0.004, 0, -0.08, z - 0.112, '#b9bdc0')
-      for (const s of [-1, 1]) {
-        g.add(
-          new THREE.TorusGeometry(0.16, 0.009, 8, 22, P * 1.1),
-          bc,
-          T(s * 0.118, 0.0, -0.035, 0, P / 2, P * -0.05, [1.02 + fat * 3, 1.08, 2.1]),
-        )
-      }
-    })
   }
-  if (bl === 2) {
-    put('Spine1', g => {
-      const d = new THREE.Vector3(0.46, 0.888, 0),
-        n = new THREE.Vector3(0, 0, 1).cross(d),
-        m = new THREE.Matrix4()
-          .makeBasis(new THREE.Vector3(0, 0, 0.142 + fat * 1.1), d.clone().multiplyScalar(0.315), n.multiplyScalar(2.4))
-          .setPosition(-0.045, 0.03, 0.002)
-      g.add(new THREE.TorusGeometry(1, 0.006, 6, 40).scale(1, 1, 1), '#2a211b', m)
-    })
-    put('Pelvis', g => {
-      g.box(0.09, 0.22, 0.27, -0.235 - fat, -0.06, 0.02, bc)
-      g.box(0.098, 0.12, 0.275, -0.236 - fat, 0.0, 0.02, '#' + new THREE.Color(bc).multiplyScalar(0.8).getHexString())
-      g.box(0.02, 0.03, 0.03, -0.29 - fat, -0.055, 0.02, '#c8a24a')
-    })
-  }
-  if (bl === 3)
-    put('L_Hand', g => {
-      const x = 0.03 + fat * 1.4
-      g.add(new THREE.TorusGeometry(0.085, 0.007, 5, 16, P), bc, T(x, -0.16, 0.02, 0, P / 2, 0, [1, 1.35, 1]))
-      g.box(0.1, 0.2, 0.28, x, -0.26, 0.02, bc)
-      g.box(0.106, 0.03, 0.285, x, -0.17, 0.02, '#c8a24a')
-    })
-  dibujo = l.gorroTejido ?? 0
-  if (ex === 1)
-    put('Neck', g => {
-      for (const [y, k, c] of [
-        [0.0, 1.06, 1],
-        [0.032, 1, 0.86],
-        [0.06, 0.93, 1],
-      ])
-        g.add(
-          new THREE.TorusGeometry(0.072, 0.024, 7, 20),
-          '#' + new THREE.Color(gc).multiplyScalar(c).getHexString(),
-          T(0, y, 0.008, P / 2 - 0.18, 0, 0, [k, 1.05 * k, 1]),
-        )
-      g.box(0.075, 0.3, 0.022, 0.045, -0.15, 0.118 + fat * 0.6, gc, 0, 0, -0.1)
-    })
-  dibujo = 0
-  if (ex === 2)
-    put('L_Forearm', g => {
-      const h = bones.get('L_Hand')!,
-        b = bones.get('L_Forearm')!,
-        v = h.position.clone().applyQuaternion(rest(b)).multiplyScalar(0.93),
-        d = v.clone().normalize(),
-        q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d)
-      g.add(
-        new THREE.CylinderGeometry(0.031, 0.031, 0.022, 16, 1, true),
-        '#1f1a17',
-        new THREE.Matrix4().compose(v, q, new THREE.Vector3(1, 1, 1)),
-      )
-      const up = new THREE.Vector3(0, 1, 0).addScaledVector(d, -d.y).normalize()
-      g.add(
-        new THREE.CylinderGeometry(0.019, 0.019, 0.01, 18),
-        '#c9ccce',
-        new THREE.Matrix4().compose(
-          v.clone().addScaledVector(up, 0.031),
-          new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), up),
-          new THREE.Vector3(1, 1, 1),
-        ),
-      )
-    })
-  if (ex === 3)
-    put('Head', g => {
-      g.add(
-        new THREE.TorusGeometry(1, 0.07, 6, 24, P),
-        '#1b1d20',
-        T(0, ey - 0.005, zb * 0.5, 0, 0, 0, [rx + 0.012, D.top - ey + 0.018, 0.12]),
-      )
-      for (const s of [-1, 1]) {
-        g.add(new THREE.CylinderGeometry(0.036, 0.036, 0.026, 18), '#1b1d20', T(s * 0.088, ey - 0.012, 0, 0, 0, P / 2))
-        g.add(new THREE.CylinderGeometry(0.03, 0.03, 0.006, 18), gc, T(s * 0.104, ey - 0.012, 0, 0, 0, P / 2))
-      }
-    })
-  if (ex === 4)
-    put('Neck', g => {
-      g.add(new THREE.TorusGeometry(0.07, 0.0025, 5, 26), '#c8a24a', T(0, -0.005, 0.022, P / 2 - 0.6, 0, 0, [1, 1.25, 1]))
-      g.ball(0.009, 0, -0.055, 0.092, '#c8a24a')
-    })
 }

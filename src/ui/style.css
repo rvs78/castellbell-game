@@ -1158,6 +1158,14 @@ button {
 .sw.base {
   background: conic-gradient(#fff 25%, #c9ced8 0 50%, #fff 0 75%, #c9ced8 0) 0 0/14px 14px;
 }
+.mas {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-weight: 700;
+  color: var(--blue);
+  text-decoration: underline;
+}
 .presets [aria-pressed='true'] {
   background: var(--blue);
   color: #fff;
