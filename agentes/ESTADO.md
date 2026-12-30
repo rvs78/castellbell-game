@@ -22,7 +22,7 @@ Actualizado el 30/12/2026. Es la memoria compartida entre modelos: **léela al e
 | Imagen, solo en alta | Reflejos en el agua, niebla del río, desenfoque al conducir, penumbra (`penumbra.ts`) y volumen cercano (`cerca.ts`) |
 | Misiones, policía, minijuegos y final | Completos según [`REVISION.md`](REVISION.md) |
 | Partida | Una por dispositivo, en `localStorage` (`src/systems/partida.ts`). Se guarda cada 20 s y al ocultar la página. No hay cuentas: borrar los datos del navegador la borra. Pasa a otro dispositivo con un código (`src/systems/traspaso.ts`), sin los dibujos de las pintadas ni la calidad gráfica |
-| Voces | 413 grabaciones en `public/voces`, castellano y catalán. Cuatro voces para la calle y una propia para cada vecino con encargo. Se descargan al sonar. Volumen propio en Ajustes |
+| Voces | 448 grabaciones en `public/voces`, castellano y catalán. Cuatro voces para la calle y una propia para cada vecino con encargo. Se descargan al sonar. Volumen propio en Ajustes |
 | Chat | Programado, sin servidor publicado (`CHAT-01`) |
 
 ## Para que otro modelo refine
@@ -87,6 +87,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 30/12/2026 | JUE-22 | Botón para golpear, vecinos que responden o huyen, agente a pie, insultos suaves grabados y policía al invadir el campo durante el partido |
 | 30/12/2026 | JUE-21 | Árboles, barandas y muros bajos sólidos; coche con barra de estado, humo, fuego y explosión; atropellos con caída más real y cifras nuevas de la policía. Sigue el resto de la petición: `JUE-22`, `IMG-14`, `JUE-23` y `JUE-24` |
 | 30/12/2026 | FAC-11 | Plaza de la Bauma e interior de la iglesia |
 | 30/12/2026 | IMG-13 | Cuatro interiores según los croquis del autor y el Estanc Cal Misto en la Bauma |

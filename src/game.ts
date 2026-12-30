@@ -27,6 +27,7 @@ import { UI, $ } from './ui/ui'
 import { MISSIONS } from './places/content'
 import { Actions } from './systems/actions'
 import { nivel } from './world/geo'
+import { punetazo } from './systems/pelea'
 import { MODULOS } from './systems/modulos'
 import { CHAT_URL } from './ui/chat-url'
 const GLOBO =
@@ -798,7 +799,9 @@ export class Game {
     this.input.take('horn')
     if (this.input.take('use') && L === this.map && !this.swim) {
       const m = this.state.d.mano
-      if (m) for (const q of MODULOS) if (q.usa?.(this, m)) break
+      if (m) {
+        for (const q of MODULOS) if (q.usa?.(this, m)) break
+      } else punetazo(this)
     }
   }
 

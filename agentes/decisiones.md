@@ -80,3 +80,5 @@ No las cambies sin consultar al autor.
 | Los arbustos frenan y los troncos detienen | Parar en seco contra un arbusto resulta injusto campo a través |
 | El personal de los locales es inventado: nombres y rasgos los ha escrito el autor | Confirmado por el autor el 30/12/2026 |
 | Insultos suaves, aptos para menores | Decisión del autor |
+| Al pisar el césped, el partido se detiene y hay tres segundos para salir | Cruzar una esquina por error no debe traer a la policía |
+| El agente que acude por una pelea llega andando y pone una multa; solo persigue si se huye o se sigue golpeando | Petición del autor |

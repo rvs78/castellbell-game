@@ -14,6 +14,15 @@ const pez = (a: string, b: string, y = 24, s = 1) =>
 const pan = (f: string) => p('M5 30c0-12 9-17 19-17s19 5 19 17c0 6-38 6-38 0z', f) + l('M15 18l5 7M23 16l4 8M31 17l4 7', '#f0d3a0', 2.5)
 const bocadillo = (x: string) => p('M5 22c2-9 36-9 38 0z', '#d79b52') + p('M4 22h40v5H4z', x) + p('M5 27h38c0 9-38 9-38 0z', '#c98a45')
 const D: Record<string, string> = {
+  puno:
+    p('M12 22h25v11c0 6-4 9-9 9h-8c-5 0-8-4-8-9z', '#f1c7a3') +
+    [11, 18, 25, 32]
+      .map(
+        (x, i) =>
+          `<rect x="${x}" y="${[13, 10, 11, 14][i]}" width="7.4" height="${[15, 18, 17, 14][i]}" rx="3.6" fill="#f6d3b3" stroke="#a9693f" stroke-width="1.6"/>`,
+      )
+      .join('') +
+    l('M12 31c6-3 13-3 17 1', '#a9693f', 2.4),
   bate: l('M10 40L20 29', '#8d5a33', 4) + l('M20 29L37 10', '#d3a768', 8),
   tirachinas:
     l('M24 44V27M24 27C14 24 14 16 14 9M24 27C34 24 34 16 34 9', '#8a5a33', 5) +

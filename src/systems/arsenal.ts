@@ -3,6 +3,8 @@ import { rolDe } from '../audio/voces'
 import { DICE } from '../places/content'
 import * as THREE from 'three'
 import type { Game } from '../game'
+import type { Ped } from '../world/life'
+import { aMano, punetazo } from './pelea'
 import type { Modulo } from './registro'
 import { type Figure, quien } from '../player/people'
 import { Geo, flat } from '../world/geo'
@@ -148,9 +150,9 @@ function apunta(g: Game, a: Arma): Blanco | null {
   return L.sort((p, q) => p.peso - q.peso).find(b => limpia(g, b, b.d)) ?? null
 }
 /** Los que están cerca echan a correr. */
-export function espanta(g: Game, r: number) {
+export function espanta(g: Game, r: number, menos?: Ped) {
   for (const p of g.life.peds)
-    if (Math.hypot(p.x - g.x, p.z - g.z) < r) {
+    if (p !== menos && Math.hypot(p.x - g.x, p.z - g.z) < r) {
       p.huye = 5 + Math.random() * 3
       p.stop = 0
     }
@@ -425,6 +427,7 @@ export const arsenal: Modulo = {
     if (m) maneja(g, m, dt)
     else {
       apuntando = null
+      if (g.input.pulsa) punetazo(g)
       g.input.pulsa = g.input.suelta = g.input.cancela = false
     }
     vuelos(g, dt, llega(g))
@@ -443,7 +446,7 @@ export const arsenal: Modulo = {
     if (goma) goma.scale.z = 1 + f * 2.6
     if (linea?.visible && (visible -= dt) <= 0) linea.visible = false
     g.ui.mano(
-      m || (d.mano && !ARMAS[d.mano] && !TIROS[d.mano] && !g.room && g.mode === 'walk' ? d.mano : null),
+      m || (d.mano && !ARMAS[d.mano] && !TIROS[d.mano] && !g.room && g.mode === 'walk' ? d.mano : aMano(g) ? 'puno' : null),
       tira ? cuantos(g, m) : undefined,
     )
     if (a && T) {

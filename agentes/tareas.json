@@ -1978,7 +1978,7 @@
   {
    "id": "JUE-22",
    "titulo": "Golpear a las personas y policía en el campo de fútbol",
-   "estado": "pendiente",
+   "estado": "hecha",
    "zona": "juego",
    "prioridad": "alta",
    "que": "Botón para golpear sin arma; la persona grita, huye o devuelve el golpe, y al segundo llega un agente andando. Entrar en el césped durante el partido trae a la policía.",
@@ -1988,11 +1988,14 @@
     "Con el partido terminado se puede pisar el campo"
    ],
    "archivos": [
+    "src/systems/pelea.ts",
     "src/systems/futbol.ts",
     "src/places/content.ts",
     "src/audio/guion.ts"
    ],
    "pruebas": [
+    "pelea",
+    "invasion",
     "futbol",
     "voces"
    ],

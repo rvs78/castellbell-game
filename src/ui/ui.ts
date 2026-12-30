@@ -268,7 +268,11 @@ export class UI {
     $('b', b).textContent = n === undefined ? '' : String(n)
     b.setAttribute(
       'aria-label',
-      n === undefined ? 'Mantén pulsado para cargar y suelta para golpear' : `Mantén pulsado para apuntar y suelta para tirar. Quedan ${n}`,
+      id === 'puno'
+        ? 'Golpear'
+        : n === undefined
+          ? 'Mantén pulsado para cargar y suelta para golpear'
+          : `Mantén pulsado para apuntar y suelta para tirar. Quedan ${n}`,
     )
   }
   private enCesta = ''

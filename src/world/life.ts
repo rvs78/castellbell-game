@@ -32,6 +32,8 @@ export interface Ped {
   v: number
   seat?: Seat
   /** Segundos que lleva huyendo del jugador. */ huye?: number
+  /** Encarado con el jugador: segundos que le dura el enfado, hasta el próximo golpe y de brazo en alto. */
+  encara?: { t: number; pega: number; brazo: number }
   /** Paso que está cruzando, hacia qué lado y segundos de espera. */ cruza?: { p: Paso; s: 1 | -1; t: number; ya: boolean }
   /** Segundos hasta poder cruzar otra vez. */ calma?: number
 }
@@ -604,7 +606,15 @@ export class Life {
   private ped(p: Ped, dt: number, x: number, z: number, cars: Vehicle[]) {
     let sp = p.v
     const d = Math.hypot(p.x - x, p.z - z)
-    if (p.stop > 0) {
+    if (p.encara) {
+      p.cruza = undefined
+      p.yaw = Math.atan2(x - p.x, z - p.z)
+      sp = p.encara.brazo > 0 || d < 1.15 ? 0 : 3.4
+      const q = this.map.collide(p.x + Math.sin(p.yaw) * sp * dt, p.z + Math.cos(p.yaw) * sp * dt, 0.3, p.y + 0.4)
+      p.x = q.x
+      p.z = q.z
+      p.a.pose = p.encara.brazo > 0 ? 'golpea' : sp ? 'run' : 'talk'
+    } else if (p.stop > 0) {
       p.stop -= dt
       sp = 0
       p.a.pose = 'talk'

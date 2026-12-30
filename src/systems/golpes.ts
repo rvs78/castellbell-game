@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Modulo } from './registro'
 import { type Figure, quien } from '../player/people'
+import type { Ped } from '../world/life'
 import type { Vehicle } from '../vehicles/vehicle'
 import { flat } from '../world/geo'
 import { lesiona } from './heridas'
@@ -37,7 +38,8 @@ export interface Persona {
   y: number
   z: number
   nombre: string
-  nino?: boolean
+  /** Menor de edad: se aparta y no se le alcanza. */ nino?: boolean
+  /** Peatón al que corresponde, si lo es. */ ped?: Ped
   cae: () => Pick<Caido, 'vuelve' | 'marcha'>
 }
 let suelo: Caido[] = [],
@@ -55,6 +57,8 @@ const N = 48,
   P = new THREE.Vector3(),
   CERO = new THREE.Matrix4().makeScale(0, 0, 0)
 
+/** Gente que mueven otros módulos y a la que también se puede alcanzar. */
+export const masPersonas: ((g: Game) => Persona[])[] = []
 /** Todas las personas de la calle a las que se puede alcanzar. */
 export function personas(g: Game): Persona[] {
   const L = g.life,
@@ -66,6 +70,7 @@ export function personas(g: Game): Persona[] {
       y: p.y,
       z: p.z,
       nombre: p.name,
+      ped: p,
       cae: () => {
         L.peds = L.peds.filter(q => q !== p)
         return {
@@ -153,6 +158,7 @@ export function personas(g: Game): Persona[] {
         }
       },
     })
+  for (const f of masPersonas) o.push(...f(g))
   return o
 }
 /** Tira al suelo a una persona. Los niños nunca caen. Devuelve si la ha alcanzado. */
@@ -160,7 +166,7 @@ export function tumba(g: Game, p: Persona, vx: number, vz: number, grave: boolea
   if (p.nino) {
     if (g.time - golpeNino > 4) {
       golpeNino = g.time
-      g.ui.toast('El niño se ha apartado a tiempo')
+      g.ui.toast('Se ha apartado a tiempo')
     }
     return false
   }

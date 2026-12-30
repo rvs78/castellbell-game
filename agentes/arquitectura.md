@@ -23,6 +23,7 @@
 | `src/systems/modulos.ts` | Lista de mecánicas. Cada una es un `Modulo` (`registro.ts`) con sus acciones de calle, de lugar, de interior y su `update`: **lo nuevo va aquí**, no en `actions.ts` ni en `game.ts` |
 | `src/vehicles/choque.ts`, `src/systems/golpes.ts` | Impulso, inercia y abolladuras; atropellos, heridos, piezas y ambulancia. `personas(g)` lista a quien puede caer y `tumba()` la tira al suelo |
 | `src/systems/ley.ts` | Cuándo hay estrellas: 4 robos, 10 choques o 3 atropellos en 5 minutos (`TOPE`), o una herida. Lo demás es `state.multa()` |
+| `src/systems/pelea.ts` | Golpes con las manos: el vecino se encara (`Ped.encara`) o huye, y al segundo golpe (`AGRESION`) llega un agente andando. `masPersonas` en `golpes.ts` deja añadir gente alcanzable desde otros módulos |
 | `src/systems/averia.ts` | Humo por debajo del 10 % de estado, fuego y cuenta atrás a cero, explosión. `game.pierde(v)` manda el coche propio al taller |
 | `src/world/siembra.ts` | Dónde nace cada árbol, sin dibujar: lo usan el bosque y las pruebas. `map.tronco()` lo hace sólido y `map.matas` guarda los arbustos, que solo frenan |
 | `src/systems/arsenal.ts`, `armas.ts`, `caza.ts` | Armas en la mano, puntería asistida, daño por calibre y jabalíes |

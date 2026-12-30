@@ -55,5 +55,7 @@
   "botigues": { "que": "bonÀrea y Cal Misto según los croquis; la sala se libera al salir", "esperado": "todo true; cuatro capturas" },
   "bauma": { "que": "Plaza e interior de la iglesia de la Bauma: suelo llano, horario, vela y presbiterio", "esperado": "todo true; seis capturas" },
   "arboles": { "que": "El coche choca con los troncos a 30 y 90 km/h y los arbustos lo frenan", "esperado": "todo true; una captura" },
-  "averia": { "que": "Humo por debajo del 10 %, fuego con cuenta atrás, explosión, taller y muerte dentro", "esperado": "todo true; cuatro capturas" }
+  "averia": { "que": "Humo por debajo del 10 %, fuego con cuenta atrás, explosión, taller y muerte dentro", "esperado": "todo true; cuatro capturas" },
+  "pelea": { "que": "Golpear con las manos, respuesta, esquiva, agente a pie, multa y huida", "esperado": "todo true; cuatro capturas" },
+  "invasion": { "que": "Pisar el campo durante el partido: aviso y policía", "esperado": "todo true; dos capturas" }
 }

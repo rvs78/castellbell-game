@@ -3,12 +3,48 @@ import { DICE } from '../places/content'
 import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Modulo } from './registro'
-import { Apuesta, CUOTAS, Partido, resultado } from '../juegos/partido'
+import { ANCHO, Apuesta, CUOTAS, LARGO, Partido, resultado } from '../juegos/partido'
 import { CAMPO } from '../places/ajustes'
 import { EQUIPOS, enCampo, Estadio, GRADA, retransmite } from '../places/futbol'
 import { mandos, reloj } from '../juegos/marco'
 import { el, eur, $ } from '../ui/ui'
 
+/** Segundos sobre el césped con el partido en juego hasta que se avisa a la policía. */
+const AVISO = 3
+let invade = 0,
+  avisado = false
+/** Quien pisa el césped para el partido; si no sale a tiempo, acude la policía. Devuelve si está dentro. */
+function invasion(g: Game, dt: number) {
+  const dx = g.x - CAMPO.x,
+    dz = g.z - CAMPO.z,
+    s = Math.sin(CAMPO.a),
+    c = Math.cos(CAMPO.a),
+    dentro =
+      !p.fin &&
+      (g.mode === 'walk' || g.mode === 'drive') &&
+      g.y < CAMPO.y + 2.5 &&
+      Math.abs(dx * c - dz * s) < LARGO &&
+      Math.abs(dx * s + dz * c) < ANCHO
+  if (!dentro) {
+    invade = Math.max(0, invade - dt)
+    if (!invade) avisado = false
+    return false
+  }
+  if (!avisado && !invade) {
+    g.audio.play('whistle')
+    g.ui.onVoz('locutor', DICE.espontaneo)
+    g.ui.toast('El partido se ha parado: sal del campo o vendrá la policía', 'bad', 3000)
+  }
+  invade += dt
+  if (invade > AVISO && !avisado) {
+    avisado = true
+    invade = AVISO
+    g.audio.play('whistle')
+    g.state.addWanted(1)
+    g.ui.toast('Has invadido el campo: te busca la policía', 'bad', 3600)
+  }
+  return true
+}
 let campo: Estadio | null = null,
   p = new Partido(),
   descanso = 0
@@ -185,7 +221,8 @@ export const futbol: Modulo = {
         p = new Partido()
       }
     }
-    p.paso(Math.min(dt, 0.05))
+    // con alguien en el césped, el juego se detiene
+    if (!invasion(g, dt)) p.paso(Math.min(dt, 0.05))
     if (g.mode !== 'busy') p.sucesos.length = 0
     campo.dibuja(p, dt, g.time)
   },

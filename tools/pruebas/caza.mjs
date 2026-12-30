@@ -89,6 +89,11 @@ export default async (p, foto0) => {
   await D(() => {
     for (const q of C.presas()) if (q !== J) C.hiere(game, q, 999)
     J.estado = 'pasta'
+    // los troncos detienen el disparo: se busca una línea despejada
+    const libre = a =>
+      [...Array(24)].every((_, i) => !game.map.blocked(game.x + Math.sin(a) * i * 0.45, game.z + Math.cos(a) * i * 0.45, 0.6, game.y + 1.2))
+    for (let i = 0; i < 40 && !libre(game.camYaw); i++) game.camYaw += (i % 2 ? 1 : -1) * i * 0.08
+    game.yaw = game.camYaw
     J.x = game.x + Math.sin(game.camYaw) * 10
     J.z = game.z + Math.cos(game.camYaw) * 10
     game.input.use = true

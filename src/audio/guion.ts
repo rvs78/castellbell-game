@@ -3,6 +3,8 @@ import { CHAT, DICE as D, DOOR, FAVORES, OFFICE, XERRADA } from '../places/conte
 import encargos from '../places/datos/encargos.json'
 import { CALLE, rolEncargo } from './voces'
 
+/** Frases en catalán dentro de una lista mezclada. */
+const CATALAN = /^(Tros|Poca|Auxili)/
 export interface Linea {
   rol: string
   texto: string
@@ -75,6 +77,9 @@ export function guion(): Linea[] {
   CALLE.forEach((rol, i) => {
     for (const q of FAVORES) pon(rol, DOOR.favor[i % 2].replace('{i}', q.name.toLowerCase()))
   })
+  for (const t of [...D.insulto, ...D.socorro]) pon(CALLE, t, CATALAN.test(t) ? 'ca' : 'es')
+  pon('agente', [D.quieto, D.altoAhi])
+  pon('locutor', D.espontaneo)
   pon([...CALLE, 'agente'], golpes)
   pon([...CALLE, 'agente'], cops, 'ca')
   pon('toni', [D.cestoVacio, D.bolsa])

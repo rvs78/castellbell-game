@@ -3,6 +3,8 @@ export type Falta = 'robos' | 'choques' | 'atropellos'
 export type Faltas = Partial<Record<Falta, number[]>>
 /** Faltas seguidas que activan la búsqueda. */
 export const TOPE: Record<Falta, number> = { robos: 4, choques: 10, atropellos: 3 }
+/** Golpes a personas con los que acude un agente a pie. */
+export const AGRESION = 2
 /** Margen para que cuenten como seguidas, en segundos. */
 export const MARGEN = 300
 const reloj = (d: { day: number; hour: number }) => (d.day * 24 + d.hour) * 60
