@@ -185,14 +185,19 @@ export async function trae(ui: UI, actual: Save | null): Promise<Save | null> {
         : 'Pega primero el código.\n'
       continue
     }
-    const i = await ui.card(
-      'Partida encontrada',
-      `${resumen(d)}${d.guardada ? `. Guardada ${cuando(d.guardada)}` : ''}.${actual ? `\nSustituirá a la que hay en este dispositivo: ${resumen(actual)}. La actual se borrará.` : ''}`,
-      [{ t: actual ? 'Sustituir y jugar' : 'Jugar', main: true }],
-      { close: actual ? 'Conservar la actual' : 'Volver' },
-    )
-    if (i !== 0) return null
-    new State(d, almacen()).save()
-    return d
+    return recibe(ui, d, actual)
   }
+}
+
+/** Enseña la partida que llega y, si se acepta, la guarda en este dispositivo. */
+export async function recibe(ui: UI, d: Save, actual: Save | null): Promise<Save | null> {
+  const i = await ui.card(
+    'Partida encontrada',
+    `${resumen(d)}${d.guardada ? `. Guardada ${cuando(d.guardada)}` : ''}.${actual ? `\nSustituirá a la que hay en este dispositivo: ${resumen(actual)}. La actual se borrará.` : ''}`,
+    [{ t: actual ? 'Sustituir y jugar' : 'Jugar', main: true }],
+    { close: actual ? 'Conservar la actual' : 'Volver' },
+  )
+  if (i !== 0) return null
+  new State(d, almacen()).save()
+  return d
 }

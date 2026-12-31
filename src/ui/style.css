@@ -305,6 +305,28 @@ button {
 .lengua span {
   flex: 1;
 }
+/* aviso de la dirección antigua */
+#home .mudanza {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 14px;
+  line-height: 1.2;
+  outline: 2px solid var(--yolk);
+}
+.mudanza span {
+  flex: 1;
+}
+.mudanza button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 7px;
+  background: var(--yolk);
+  color: var(--ink);
+  font-weight: 700;
+  text-shadow: none;
+  white-space: nowrap;
+}
 .lengua button {
   min-height: 40px;
   padding: 0 14px;
@@ -2900,8 +2922,13 @@ input[type='text'] {
     width: min(50vw, 380px);
   }
   #home .big,
-  #home .lengua {
+  #home .lengua,
+  #home .mudanza {
     grid-column: span 2;
+  }
+  #home .go:has(.mudanza):has(.alt) .big {
+    grid-column: span 1;
+    font-size: 18px;
   }
   #home .big {
     padding-block: 10px;

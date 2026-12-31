@@ -8,7 +8,8 @@ import { CREDITS } from '../places/content'
 import type { Save } from '../systems/state'
 import { eligeIdioma, idioma, LENGUA, type Idioma } from '../places/traduccion'
 import { cuando, resumen } from '../systems/partida'
-import { crea, trae } from '../systems/traspaso'
+import { crea, exporta, recibe, trae } from '../systems/traspaso'
+import { antigua, enlace, NOMBRE } from '../ui/sitio'
 import { alterna, dentro, DIBUJO, EN_IPHONE, entra, laQuiere, NO_DEJA, pantalla } from '../ui/pantalla'
 
 /** Devuelve la partida que se continúa, o null para empezar otra. */
@@ -28,12 +29,18 @@ async function aguarda(b: HTMLButtonElement, q: Promise<unknown>) {
   b.removeAttribute('aria-busy')
   b.innerHTML = antes
 }
-export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; todos: Promise<void> }): Promise<Save | null> {
+export function home(
+  ui: UI,
+  saved: Save | null,
+  gente: { prota: Promise<void>; todos: Promise<void> },
+  /** Partida que venía en un enlace de mudanza; `guardada` si ya se ha quedado aquí. */
+  llega?: { partida: Save | null; guardada: boolean },
+): Promise<Save | null> {
   return new Promise(res => {
     const s = el(
       'div',
       'screen',
-      `<h1 class="nom"><img src="./titulo.webp" width="960" height="427" alt="Castellbell City, i el Vilar" draggable="false"></h1><p class="sitio" aria-hidden="true"></p><div class="go">${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><div class="lengua note" role="group" aria-label="Idioma de los diálogos"><span>Diálogos</span>${('es ca'.split(' ') as Idioma[]).map(l => `<button data-l="${l}" lang="${l}">${LENGUA[l]}</button>`).join('')}</div><button class="note" data-k="info">Obra no oficial hecha por Rubén. Créditos y datos</button></div>`,
+      `<h1 class="nom"><img src="./titulo.webp" width="960" height="427" alt="Castellbell City, i el Vilar" draggable="false"></h1><p class="sitio" aria-hidden="true"></p><div class="go">${antigua() ? `<div class="mudanza note"><span>El juego se ha mudado a <b>${NOMBRE}</b></span><button data-k="mudar">${saved ? 'Llevar mi partida' : 'Ir allí'}</button></div>` : ''}${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><div class="lengua note" role="group" aria-label="Idioma de los diálogos"><span>Diálogos</span>${('es ca'.split(' ') as Idioma[]).map(l => `<button data-l="${l}" lang="${l}">${LENGUA[l]}</button>`).join('')}</div><button class="note" data-k="info">Obra no oficial hecha por Rubén. Créditos y datos</button></div>`,
     )
     s.id = 'home'
     $('#screens').append(s)
@@ -56,6 +63,26 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
       if (laQuiere()) void entra()
     }
     let espera = false
+    const juega = async (b: HTMLButtonElement, d: Save) => {
+      espera = true
+      empieza()
+      await aguarda(b, gente.todos)
+      s.remove()
+      res(d)
+    }
+    if (llega?.guardada)
+      void ui.card('Tu partida ya está aquí', `${resumen(saved!)}.\nDesde ahora, juega en ${NOMBRE}.`, [], { close: 'Entendido' })
+    else if (llega?.partida)
+      void recibe(ui, llega.partida, saved).then(d => d && juega(s.querySelector<HTMLButtonElement>('[data-k=continue]')!, d))
+    else if (llega)
+      void ui.card(
+        'La partida no ha llegado',
+        'El enlace estaba incompleto. Vuelve a la dirección anterior y pulsa otra vez «Llevar mi partida».',
+        [],
+        {
+          close: 'Entendido',
+        },
+      )
     s.onclick = async e => {
       const b = (e.target as HTMLElement).closest('button'),
         k = b?.dataset.k
@@ -73,6 +100,10 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
         else if (!(await alterna())) void ui.card('Pantalla completa', `${NO_DEJA}.`)
         return
       }
+      if (k === 'mudar') {
+        location.href = enlace(saved ? await exporta(saved) : null, idioma())
+        return
+      }
       if (k === 'traer') {
         const i = saved
           ? await ui.card('Pasar la partida entre dispositivos', 'La partida viaja en un código para copiar y pegar, sin cuentas.', [
@@ -82,13 +113,7 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
           : 1
         if (i === 0) return crea(ui, saved!)
         const d = i === 1 && (await trae(ui, saved))
-        if (d) {
-          espera = true
-          empieza()
-          await aguarda(b, gente.todos)
-          s.remove()
-          res(d)
-        }
+        if (d) await juega(b, d)
         return
       }
       if (

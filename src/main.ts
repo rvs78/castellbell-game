@@ -6,7 +6,10 @@ import './ui/style.css'
 import { WorldMap } from './world/map'
 import { loadSurfaces } from './world/surface'
 import { Game, newSave } from './game'
-import { State } from './systems/state'
+import { State, type Save } from './systems/state'
+import { importa } from './systems/traspaso'
+import { eligeIdioma } from './places/traduccion'
+import { llegada } from './ui/sitio'
 import { almacen, vigila } from './systems/partida'
 import { UI, $ } from './ui/ui'
 import { home, maker } from './player/creator'
@@ -17,8 +20,21 @@ import { Intro } from './audio/intro'
 const carga = (window as unknown as { carga: ((n: number, t: string) => void) & { falla(t: string): void } }).carga,
   q = new URLSearchParams(location.search)
 async function boot() {
-  const saved = State.load(almacen()),
-    intro = new Intro(saved?.volume.music)
+  // quien viene de la dirección antigua trae su partida y su idioma en el enlace
+  const viene = llegada(location.hash)
+  let saved = State.load(almacen()),
+    llega: { partida: Save | null; guardada: boolean } | undefined
+  if (viene) {
+    history.replaceState(null, '', location.pathname + location.search)
+    if (viene.l) eligeIdioma(viene.l)
+    if (viene.codigo) {
+      const partida = await importa(viene.codigo),
+        guardada = !!partida && !saved
+      if (guardada) new State((saved = partida), almacen()).save()
+      llega = { partida, guardada }
+    }
+  }
+  const intro = new Intro(saved?.volume.music)
   void intro.abre()
   // mapa y texturas ya se están bajando a la vez desde index.html
   const texturas = loadSurfaces(),
@@ -40,7 +56,7 @@ async function boot() {
     const { debug } = await import('./ui/debug')
     if (q.has('debug')) debug(game)
   }
-  const sigue = await home(ui, saved, gente)
+  const sigue = await home(ui, saved, gente, llega)
   if (sigue) {
     intro.cierra()
     game.begin(sigue, false)
