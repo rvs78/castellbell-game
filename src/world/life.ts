@@ -170,6 +170,7 @@ export class Life {
     dos?: string
     fijo?: Fijo
     fila?: boolean
+    llena?: boolean
   }[] = []
   /** Los de las filas que quedan lejos: formas sencillas, todas en una o dos llamadas. */ private lejanos = new Lejanos()
   /** Dónde estabas en la última cuenta, para adelantarse si vas deprisa. */ private antes: [number, number] = [0, 0]
@@ -455,7 +456,7 @@ export class Life {
         if (!s.used && !s.gone && d >= cerca && d < hasta && rnd(s.id * 3.7) < LLENO) lejos.push(this.lejano(s))
         if (d >= cerca) continue
       }
-      if (d < 105 && !s.used && !s.gone && (s.dos || s.fijo || rnd(s.id * 3.7) < (s.fila ? LLENO : 0.62))) {
+      if (d < 105 && !s.used && !s.gone && (s.dos || s.fijo || s.llena || rnd(s.id * 3.7) < (s.fila ? LLENO : 0.62))) {
         const F = s.fijo,
           m = F
             ? modelo(F.modelo)

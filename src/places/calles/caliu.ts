@@ -124,10 +124,11 @@ function manto(
   up: number,
   color: string | ((x: number, z: number) => THREE.Color),
   lay: number,
+  /** Partes de cada celda del terreno, para que el color cambie a menor escala. */ partes = 1,
 ) {
   const P = Array.from({ length: R.length / 2 }, (_, i) => new THREE.Vector2(R[i * 2], R[i * 2 + 1])),
     liso = new THREE.Color(typeof color === 'string' ? color : 0),
-    S = map.s,
+    S = map.s / partes,
     lado = (a: THREE.Vector2, b: THREE.Vector2, p: THREE.Vector2) => (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
   for (const t of THREE.ShapeUtils.triangulateShape(P, [])) {
     const T = t.map(i => P[i]),
@@ -478,11 +479,12 @@ export function caliu(o: Obra) {
     f6.text('halo', 128, 7.4, 4.8, PU, (cota(0.6) + cota(5.4)) / 2, 3, halo, Math.PI / 2 - Math.atan((cota(0.6) - cota(5.4)) / 4.8))
   }
 
-  // ---- suelo: explanada clara sin plazas pintadas, paño oscuro y terraza blanca ----
+  // ---- suelo: explanada de tierra y grava gris, sin asfaltar ni pintar; paño oscuro y terraza blanca ----
   // hacia el talud del sur se funde con la tierra, sin borde recto
   const sur = CALIU.suelo.slice(24),
-    claro = new THREE.Color('#c9c0ae'),
-    tierra = new THREE.Color('#a08c70'),
+    claro = new THREE.Color('#a6a5a2'),
+    oscuro = new THREE.Color('#7f7f7c'),
+    tierra = new THREE.Color('#958873'),
     alSur = (x: number, z: number) => {
       let b = 1e9
       for (let i = 0; i + 3 < sur.length; i += 2) {
@@ -493,7 +495,78 @@ export function caliu(o: Obra) {
       }
       return b
     }
-  manto(map, g, punto, CALIU.suelo, 0.05, (x, z) => tierra.clone().lerp(claro, Math.min(1, alSur(x, z) / 3.5)), L.gravel + 1)
+  const mancha = (x: number, z: number) => {
+    const n = (k: number, f: number) => Math.sin(x * f + k) * Math.sin(z * f * 1.17 + k * 2.3)
+    return Math.min(1, Math.max(0, 0.42 + 0.34 * n(1, 0.31) + 0.26 * n(4, 0.83) + 0.2 * n(7, 1.9)))
+  }
+  manto(
+    map,
+    g,
+    punto,
+    CALIU.suelo,
+    0.05,
+    (x, z) => tierra.clone().lerp(claro.clone().lerp(oscuro, mancha(x, z)), Math.min(1, alSur(x, z) / 3.5)),
+    L.gravel + 1,
+    4,
+  )
+  // rodadas: tierra apisonada por donde entran, maniobran y salen los coches
+  for (const via of [
+    [
+      [225.5, 879.2],
+      [232, 878.5],
+      [240, 878.6],
+      [247, 880.2],
+      [253, 882.6],
+      [257.5, 885.6],
+    ],
+    [
+      [229.5, 875.8],
+      [237, 874.6],
+      [245, 873.6],
+      [251, 873.8],
+      [255, 876.4],
+    ],
+    [
+      [231, 877.6],
+      [236.5, 878.8],
+      [240.4, 881.2],
+      [241.6, 883.6],
+    ],
+  ] as P2[][]) {
+    const c = new THREE.CatmullRomCurve3(via.map(([x, z]) => new THREE.Vector3(x, 0, z))),
+      N = Math.ceil(c.getLength() / 0.8)
+    for (const s of [-0.74, 0.74]) {
+      let antes: [number, number] | null = null
+      for (let i = 0; i <= N; i++) {
+        const p = c.getPointAt(i / N),
+          t = c.getTangentAt(i / N),
+          // se borran en los extremos
+          k = Math.min(1, Math.min(i, N - i) / 5),
+          v = [-0.2, 0.2].map(e => {
+            const x = p.x - t.z * (s + e),
+              z = p.z + t.x * (s + e),
+              base = claro.clone().lerp(oscuro, mancha(x, z))
+            return punto(g, x, map.terrain(x, z) + 0.085, z, base.multiplyScalar(1 - 0.17 * k), L.gravel + 1)
+          }) as [number, number]
+        if (antes) g.idx.push(antes[0], antes[1], v[0], antes[1], v[1], v[0])
+        antes = v
+      }
+    }
+  }
+  // chopos altos tras los coches y al otro lado de la casa
+  for (const [x, z, k] of [
+    [240.5, 894.6, 52],
+    [245, 896.8, 60],
+    [249.6, 899.8, 56],
+    [234, 891.8, 46],
+    [283.5, 880.6, 54],
+    [287.5, 884.5, 60],
+    [291, 889.5, 50],
+  ]) {
+    map.orto.trees.push(x, z, k)
+    ;(map.orto.fijos ??= new Set()).add(x)
+    ;(map.orto.chopos ??= new Set()).add(x)
+  }
   manto(map, g, punto, [262.4, 877.3, 268.2, 879.4, 267.4, 885.9, 261.6, 883.4], 0.09, '#a39c90', L.asphalt + 1)
   manto(map, g, punto, [268.6, 879, 277.6, 883.6, 275.8, 886.9, 267.8, 886.4], 0.09, '#ece8de', L.losa + 1)
 

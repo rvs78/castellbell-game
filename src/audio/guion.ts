@@ -55,6 +55,9 @@ export const PAPEL: Record<string, [string, string]> = {
   loli: ['Vindemiatrix', 'Cajera de supermercado, madura, cariñosa y habladora.'],
   paula: ['Aoede', 'Dependienta de tienda de ropa, moderna y atenta.'],
   luisantonio: ['Charon', 'Estanquero, tranquilo, con humor seco.'],
+  carla: ['Leda', 'Dependienta de panadería, muy joven, risueña y vivaz.'],
+  mireia: ['Callirrhoe', 'Panadera de unos cuarenta años, cordial y resuelta.'],
+  txell: ['Achernar', 'Dependienta de panadería, suave y atenta.'],
 }
 
 interface Vecino {

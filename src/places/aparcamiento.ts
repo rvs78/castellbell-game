@@ -9,6 +9,7 @@ export interface Plaza {
   z: number
   yaw: number
   /** Fuera de una calle: sin asfalto ni rayas pintadas. */ suelta?: boolean
+  /** Siempre con un coche; las demás quedan vacías a veces. */ llena?: boolean
 }
 /** Calle, tramo en x, tramo en z y lado: hacia dónde queda la acera. */
 const FILAS: { n: string; x: [number, number]; z: [number, number]; lado: [number, number] }[] = [
@@ -18,13 +19,19 @@ const FILAS: { n: string; x: [number, number]; z: [number, number]; lado: [numbe
   { n: 'Carrer de la Bauma', x: [374, 440], z: [672, 752], lado: [-0.7, -0.7] },
   { n: 'Carrer del Camí del Puig', x: [8, 17], z: [-32, 12], lado: [-1, 0] },
 ]
-/** Explanada de El Caliu: cuatro coches con el morro al talud, donde se aparca en todas las ortofotos del ICGC. */
+/** Explanada de El Caliu: siete coches con el morro al talud, donde se aparca en todas las ortofotos del ICGC, y tres en el borde del nordeste. */
 export const CALIU_COCHES: Plaza[] = [
-  [242, 886.5],
-  [244.8, 887.9],
-  [247.6, 889.2],
-  [250.4, 890.4],
-].map(([x, z]) => ({ x, z, yaw: -0.45, suelta: true }))
+  [236.4, 883.7, -0.45],
+  [239.2, 885.1, -0.45],
+  [242, 886.5, -0.45],
+  [244.8, 887.9, -0.45],
+  [247.6, 889.2, -0.45],
+  [250.4, 890.4, -0.45],
+  [253.2, 891.7, -0.45],
+  [255.7, 870.9, 2.18],
+  [257.2, 873.1, 2.18],
+  [258.8, 875.3, 2.18],
+].map(([x, z, yaw]) => ({ x, z, yaw, suelta: true, llena: true }))
 /** De un coche al siguiente. */
 const PASO = 5.7,
   LARGO = 2.35
@@ -58,9 +65,7 @@ export function plazas(m: WorldMap, seats: Seat[]) {
         falta -= l
       }
     }
-  // life.ts deja vacías algunas plazas según su número de orden: en este puesto las cuatro salen ocupadas
-  sale.splice(-5, 0, ...CALIU_COCHES)
-  return sale
+  return [...sale, ...CALIU_COCHES]
 }
 function cabe(m: WorldMap, seats: Seat[], ya: Plaza[], x: number, z: number, dx: number, dz: number, nx: number, nz: number) {
   const y = m.terrain(x, z) + 0.5

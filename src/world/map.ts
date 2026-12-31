@@ -135,7 +135,7 @@ export class WorldMap implements Level {
   /** Una medida por edificio, o 0 si el LiDAR no la da: tools/bake-map/alturas.py. */
   alturas: (0 | number[])[] = []
   /** Color de tejados y arbolado urbano según la ortofoto del ICGC. */
-  orto!: { roofs: number[]; trees: number[]; fijos?: Set<number> }
+  orto!: { roofs: number[]; trees: number[]; fijos?: Set<number>; /** Chopos: copa estrecha y alta. */ chopos?: Set<number> }
   async init() {
     const [m, h, c, f, s, o, t, a] = await Promise.all(
       ['map.dat', 'height.dat', 'class.dat', 'far.dat', 'serra.dat', 'orto.dat', 'terme.dat', 'alturas.dat'].map(load),

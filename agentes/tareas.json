@@ -2194,6 +2194,35 @@
    "dependeDe": [],
    "flujo": "agentes/flujos/actualizar-mapa.md",
    "nota": "El LiDAR no mide la lámina del canal: la cota del agua es aproximada. El viaducto y el puente de hierro del fondo siguen como estaban."
+  },
+  {
+   "id": "FAC-13",
+   "titulo": "Explanada de El Caliu y dependientas del Forn de Cabrianes",
+   "estado": "hecha",
+   "zona": "fachadas",
+   "prioridad": "media",
+   "que": "Explanada de tierra y grava gris con rodadas, diez coches y chopos. En el Forn, Carla, Mireia y Txell con gorro de panadera y delantal.",
+   "aceptacion": [
+    "Diez coches sin pisar la calzada ni el paso a la puerta",
+    "Tres dependientas por la mañana y dos el resto del día, detrás del mostrador",
+    "Cada una saluda y despacha con su voz"
+   ],
+   "archivos": [
+    "src/places/calles/caliu.ts",
+    "src/places/aparcamiento.ts",
+    "src/places/interior.ts",
+    "src/places/datos/personal.json",
+    "src/player/complementos.ts"
+   ],
+   "pruebas": [
+    "caliu",
+    "personal"
+   ],
+   "dependeDe": [
+    "FAC-12"
+   ],
+   "flujo": "agentes/flujos/fachada.md",
+   "nota": "Carla es como la describe el autor; Mireia y Txell son nombres inventados. El mostrador se ha bajado 20 cm para que se vea a Carla."
   }
  ]
 }

@@ -7,6 +7,8 @@ const CASOS = [
   ['refugi', 12, ['Elenin'], [-1.6, -1.2, Math.PI]],
   ['bonarea', 12, ['Loli'], [-2.4, 4.9, -Math.PI / 2]],
   ['calmisto', 12, ['Luis Antonio'], [-0.2, -0.5, Math.PI]],
+  ['forn', 9, ['Carla', 'Mireia', 'Txell'], [-0.6, 1, Math.PI]],
+  ['forn', 17, ['Carla', 'Txell'], [-0.6, 1, Math.PI]],
 ]
 export default async (p, foto) => {
   const { ok, fin } = comprueba(),

@@ -59,6 +59,24 @@
       "saluda": "Buenas. Prensa, tabaco o conversación, usted dirá.",
       "sirve": "Buenas, ¿tabaco o caramelos?",
       "look": { "real": "Male_Adult_13", "peinado": "calvo", "barba": 0, "wide": 0, "tall": 0.5 }
+    },
+    "carla": {
+      "nombre": "Carla", "sexo": "f",
+      "saluda": "¡Hola! Acaba de salir una hornada, todavía quema.",
+      "sirve": "¿Qué te pongo? Las magdalenas son de hoy.",
+      "look": { "real": "Female_Adult_01", "tinte": { "hair": "#4a2c1c", "top": "#c9d3da", "bottom": "#2a2d33" }, "wide": 0.4, "tall": 0, "gorro": 8, "gorroColor": "#f4f1ea", "delantal": "#f4f1ea" }
+    },
+    "mireia": {
+      "nombre": "Mireia", "sexo": "f",
+      "saluda": "¡Bon dia! Pasa, que hoy el pan ha salido redondo.",
+      "sirve": "Dime, ¿barra o de payés?",
+      "look": { "real": "Female_Adult_14", "ropa": "Female_Adult_01", "tinte": { "hair": "#33201a", "top": "#c9d3da", "bottom": "#2a2d33" }, "wide": 0.6, "tall": 0.55, "gorro": 8, "gorroColor": "#f4f1ea", "delantal": "#f4f1ea" }
+    },
+    "txell": {
+      "nombre": "Txell", "sexo": "f",
+      "saluda": "¡Hola! Un momento, que saco la bandeja y estoy contigo.",
+      "sirve": "¿Te lo corto o te lo llevas entero?",
+      "look": { "real": "Female_Adult_17", "ropa": "Female_Adult_01", "tinte": { "hair": "#b98a4f", "top": "#c9d3da", "bottom": "#2a2d33" }, "wide": 0.5, "tall": 0.4, "gorro": 8, "gorroColor": "#f4f1ea", "delantal": "#f4f1ea" }
     }
   },
   "dentro": {
@@ -67,7 +85,8 @@
     "refugi": [[0, 24, ["elenin"]]],
     "bonarea": [[0, 24, ["loli"]]],
     "calmisto": [[0, 24, ["luisantonio"]]],
-    "ropa": [[0, 24, ["paula"]]]
+    "ropa": [[0, 24, ["paula"]]],
+    "forn": [[6, 13, ["carla", "mireia", "txell"]], [13, 18, ["carla", "txell"]], [18, 6, ["mireia", "txell"]]]
   },
   "terraza": {
     "lacova": [[10, 16, "juan"], [16, 23.5, "yebes"]],

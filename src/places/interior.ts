@@ -406,14 +406,16 @@ export class Room implements Level {
     g.box(5.4, 0.62, 0.8, -0.6, 0.31, -1.2, '#8a5a36')
     g.box(w, 1, 0.06, 0, 0.5, -d / 2 + 0.04, '#6b4630')
     g.layer = GLASS
-    g.box(5.3, 0.6, 0.75, -0.6, 0.95, -1.2, '#9fc0c6')
+    g.box(5.3, 0.42, 0.75, -0.6, 0.84, -1.2, '#9fc0c6')
     g.layer = SMOOTH
-    g.box(5.5, 0.05, 0.85, -0.6, 1.27, -1.2, '#e9e4d8')
+    g.box(5.5, 0.05, 0.85, -0.6, 1.07, -1.2, '#e9e4d8')
     g.layer = 0
     this.solid(-0.6, -1.2, 2.8, 0.5)
     for (let i = 0; i < 18; i++) {
       const x = -3 + i * 0.285
-      g.ball(0.1, x, 1.36, -1.05 - (i % 2) * 0.25, pan[i % 4], 1.2, 0.6, 1, 1)
+      // hueco para que se vea a quien despacha
+      if (Math.abs(x + 0.6) < 0.5) continue
+      g.ball(0.1, x, 1.16, -1.05 - (i % 2) * 0.25, pan[i % 4], 1.2, 0.6, 1, 1)
     }
     for (const y of [1.15, 1.6, 2.05]) {
       g.layer = L.wood + 1
@@ -433,10 +435,12 @@ export class Room implements Level {
     g.box(1.7, 0.8, 0.04, 2.6, 2, -d / 2 + 0.06, '#2b2422')
     for (let i = 0; i < 4; i++) g.box(1.2 - (i % 2) * 0.3, 0.04, 0.01, 2.6, 2.25 - i * 0.16, -d / 2 + 0.09, '#e9e6df')
     g.layer = METAL
-    g.box(0.35, 0.3, 0.35, 1.6, 1.45, -1.25, '#b8bcc0')
+    g.box(0.35, 0.3, 0.35, 1.75, 1.25, -1.2, '#b8bcc0')
     g.layer = 0
-    this.npc('Montse', -0.6, -2.2, 0, 'talk', 23)
-    this.npc('Antònia', 1.4, 0.6, Math.PI, 'idle', 51)
+    // tres por la mañana y dos el resto del día, todas detrás del mostrador
+    this.fijo(0, -0.6, -2.15, 0, 'talk')
+    this.fijo(1, -2.3, -2.2, 0.15, 'idle')
+    this.fijo(2, 1.1, -2.2, -0.2, 'idle')
     this.spots.push({ x: -0.6, z: -0.2, r: 2, label: 'Comprar pan', id: 'order' })
   }
   /** Cesto junto a la caja: se va llenando. */

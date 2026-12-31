@@ -35,6 +35,8 @@ export interface Look {
   /** Tejido de cada prenda y complemento (índice de TEJIDOS), nombre escrito en el pecho y suela blanca. */
   tejido?: { top?: number; bottom?: number }
   gorroTejido?: number
+  /** Color del delantal con peto; solo lo lleva quien atiende un horno. */
+  delantal?: string
   bolsoTejido?: number
   marca?: { t: string; c: string }
   suela?: boolean

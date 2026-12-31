@@ -95,3 +95,4 @@ No las cambies sin consultar al autor.
 | El tablero del Pont Vell sube hasta 156 m, cinco más que antes | Lo mide el LiDAR. Con la rasante anterior, casi plana, no cabían los arcos ni el lomo de las fotos |
 | El canal del Burés corta el terreno en vez de hundir sus nudos | Los nudos están cada 4 m y el canal mide 8: los muros saldrían en rampa. Las celdas cortadas se dibujan recortadas por la orilla |
 | La orilla del canal siempre lleva muro o baranda, y solo se sale por cuatro escaleras | Evita caídas por descuido y que los coches acaben en el agua. Se puede saltar a propósito |
+| Tres dependientas en el Forn hasta las 13 h y dos después; el gorro de panadera no se puede comprar | Petición del autor. Fuera del horno confundiría a los vecinos con el personal |

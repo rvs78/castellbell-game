@@ -194,3 +194,11 @@ Planta: ortofoto del ICGC. Cotas: su LiDAR 2021-2023. Ambos CC BY 4.0. Trazado d
 | Pasarela y bóveda de la carretera | -356, -1212 y -347, -1216 | Ortofoto; fotos | Aplicado; despiece aproximado |
 | Rejas, macetas, tendederos, globos, plátanos encalados y cipreses | -420 a -357 | Fotos del autor | Aplicado; número y sitio exacto, aproximados |
 | Compuertas de la toma y escaleras de salida | — | — | Añadido: las escaleras hacen falta para salir del agua |
+
+## FAC-13 · 31/12/2026
+
+| Elemento | Posición (x, z) | Fuente | Resultado |
+|---|---|---|---|
+| Explanada sin asfaltar, gris | 250, 884 | Foto del autor, solo mirada | Aplicado. Rodadas, inventadas |
+| Siete coches ante el talud y tres al nordeste | 245, 888 y 257, 873 | La misma foto; ortofotos del ICGC | Número y lado, aplicados; modelos, inventados |
+| Chopos tras los coches y junto a la casa | 245, 897 y 287, 884 | La misma foto | Aplicado; sitio exacto, aproximado |

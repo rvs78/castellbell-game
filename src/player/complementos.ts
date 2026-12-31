@@ -486,6 +486,84 @@ export function complementos(
             )
       }
     })
+  if (gr === 8)
+    // gorro de panadera: banda ancha y copa blanda con frunces, algo caída hacia atrás
+    put('Head', g => {
+      const n = 13,
+        alto = ry * 1.36
+      g.add(
+        piel(78, 12, (u, v) => {
+          const a = u * 2 * P,
+            // por debajo de la mitad, la tela sale de la banda; después se cierra
+            q = v * P * 0.94,
+            sale = 0.03 * Math.sin(Math.min(P, q * 1.25)) ** 0.8,
+            f = 1 + 0.045 * Math.cos(a * n) * Math.sin(q) ** 0.7,
+            R = Math.cos(Math.max(0, q - P * 0.36) * 0.86) ** 0.62
+          return [
+            Math.sin(a) * (rx * R + sale * R) * f,
+            0.034 + (alto - 0.034) * (1 - Math.cos(q)) * 0.5 + 0.004 * Math.cos(a * n + 1) * v,
+            Math.cos(a) * (rz * R + sale * R) * f - 0.016 * v,
+          ]
+        }),
+        gc,
+        TILT,
+      )
+      g.add(banda(0.012, 0.05, 0.0015, 0.0035), tono(gc, 0.93), TILT)
+    })
+  if (l.delantal) {
+    // peto y falda del delantal, ceñidos a la ropa que lleve debajo
+    const c = l.delantal,
+      borde = tono(c, 0.8)
+    put('Spine2', g => {
+      const de = (x: number, y: number) => tope('Spine2', x, y, 'delante') + 0.011,
+        Y = [0.1, 0.03, -0.05, -0.14, -0.23, -0.32],
+        X = [-0.085, -0.045, 0, 0.045, 0.085],
+        Z = Y.map(y => X.map(x => de(x, y)))
+      g.add(
+        piel(
+          X.length - 1,
+          Y.length - 1,
+          (u, v) => {
+            const i = Math.round(u * (X.length - 1)),
+              j = Math.round(v * (Y.length - 1))
+            // cae recto desde el pecho
+            return [X[i] * (1 + v * 0.35), Y[j], Math.max(Z[j][i], Z[Math.min(j, 2)][i] - 0.02 * v)]
+          },
+          false,
+        ),
+        c,
+      )
+      for (const s of [-1, 1])
+        g.add(
+          cinta(
+            [
+              [s * 0.078, 0.095, de(s * 0.078, 0.09)],
+              [s * 0.082, 0.17, de(s * 0.082, 0.17)],
+              [s * 0.062, 0.235, 0.02],
+              [s * 0.03, 0.225, tope('Spine2', s * 0.03, 0.2, 'detras') - 0.01],
+            ],
+            0.02,
+            0.003,
+            p => new THREE.Vector3(p.x * 0.3, 0.3, p.z),
+          ),
+          borde,
+        )
+    })
+    put('Pelvis', g => {
+      const a = Math.max(0.15, -tope('Pelvis', 0, 0, 'derecha')) + 0.012,
+        d = tope('Pelvis', 0, 0.02, 'delante') + 0.016,
+        t = -tope('Pelvis', 0, 0.02, 'detras') + 0.014,
+        elipse = (o: number, y: number, e = 0): V3 => [Math.sin(o) * (a + e), y, Math.cos(o) * ((Math.cos(o) > 0 ? d : t) + e)]
+      g.add(
+        piel(22, 5, (u, v) => elipse((u - 0.5) * 2.5, 0.12 - v * 0.52, 0.004 + v * 0.045 + 0.005 * v * Math.sin(u * 40)), false),
+        c,
+      )
+      g.add(
+        piel(36, 1, (u, v) => elipse(u * 2 * P, 0.12 - v * 0.03, 0.007)),
+        borde,
+      )
+    })
+  }
   dibujo = l.bolsoTejido ?? 0
   const bh = tono(bc, 0.72)
   if (bl === 1)

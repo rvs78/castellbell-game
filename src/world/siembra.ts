@@ -64,8 +64,8 @@ export function siembra(map: WorldMap, ci: number, cj: number) {
       z,
       giro: rnd(i + 4) * 6.3,
       s,
-      alto: s,
-      tinte: [+(rnd(i + 6) < 0.15), 0.85 + rnd(i + 7) * 0.3, rnd(i + 8) ** 3 * 0.7],
+      alto: map.orto.chopos?.has(x) ? s * 1.75 : s,
+      tinte: [+(!fijo && rnd(i + 6) < 0.15), 0.85 + rnd(i + 7) * 0.3, rnd(i + 8) ** 3 * 0.7],
     })
   }
   return L

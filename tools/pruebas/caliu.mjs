@@ -157,14 +157,14 @@ export default async (p, foto) => {
       via: Math.min(...S.map(s => m.calzada(s.x, s.z, false))),
     }
   })
-  ok('cuatro coches, fuera de la calzada y lejos de la puerta', c.n === 4 && c.calzada > 1 && !c.dentro && c.cerca > 10, JSON.stringify(c))
+  ok('diez coches, fuera de la calzada y lejos de la puerta', c.n === 10 && c.calzada > 1 && !c.dentro && c.cerca > 8, JSON.stringify(c))
   ok('el paso hasta la puerta queda libre', c.paso === 0, c.paso)
   ok('siete mesas, sin invadir el paso ni la calzada', c.sillas === 28 && c.eje > 1.2 && c.via > 3, [c.sillas, c.eje, c.via].join())
 
   await D(() => mira(9, 20))
   await p.waitForTimeout(2500)
   const v = await D(() => {
-    const V = game.life.parked.filter(v => v.x > 238 && v.x < 254 && v.z > 883 && v.z < 894),
+    const V = game.life.parked.filter(v => v.x > 232 && v.x < 262 && v.z > 868 && v.z < 895),
       i = game.r.info
     i.autoReset = false
     i.reset()
@@ -173,7 +173,7 @@ export default async (p, foto) => {
     i.autoReset = true
     return { n: V.length, t }
   })
-  ok('los cuatro coches están aparcados', v.n === 4, v.n)
+  ok('los diez coches están aparcados', v.n === 10, v.n)
   ok('menos de 220 llamadas y 500 mil triángulos', v.t[0] <= 220 && v.t[1] <= 500, v.t.join())
   await foto('caliu-explanada')
 
