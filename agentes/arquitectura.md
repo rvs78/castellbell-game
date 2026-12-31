@@ -10,6 +10,7 @@
 | `src/world/map.ts` | Terreno, calles, edificios, colisiones y lugares. `Level` es la interfaz que comparten la calle y los interiores |
 | `src/world/town.ts`, `terrain.ts`, `nature.ts`, `detail.ts` | Casas y calles, relieve, cielo y árboles, balcones y hierba |
 | `src/world/rio.ts` | Agua con corriente: `cauce(m)` calcula el mapa y `materialRio(F)` lo dibuja. También la usan el azud y la pesca |
+| `src/places/bures.ts` | Canal del Burés y rasante del Pont Vell, sin Three.js. `WorldMap.canal` da el borde, el suelo y el nivel del agua; `canal.celdas` son las que `terrain.ts` dibuja recortadas. El dibujo está en `pontvell.ts` y `calles/bures.ts` |
 | `src/world/arboles.ts` | Lámina de hojas, material del follaje y las tres mallas del árbol. El color de cada ejemplar lleva especie, tono y sequedad, no un color |
 | `src/world/life.ts` | Tráfico, peatones, aparcados, aparcabicis, policía y tren |
 | `src/juegos/escenario.ts` | Marco de los minijuegos con escena propia |

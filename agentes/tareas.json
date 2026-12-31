@@ -2130,7 +2130,9 @@
     "azud",
     "mobiliario"
    ],
-   "dependeDe": ["REN-05"],
+   "dependeDe": [
+    "REN-05"
+   ],
    "flujo": "agentes/flujos/rendimiento.md",
    "nota": "Ver agentes/IMG-15.md para las técnicas, aproximaciones y límites. Falta medir en un móvil real."
   },
@@ -2162,6 +2164,36 @@
    ],
    "flujo": "agentes/flujos/fachada.md",
    "nota": "Aspecto de noviembre de 2018, la última fecha con foto libre. Son aproximados: cuál es la puerta de entrada y cómo es, barandilla, vidrios y techo del porche, pavimento, luces, número de mesas y fachadas trasera y nordeste. La franja marrón se deja lisa porque no se sabe qué es. Con una foto propia de la fachada actual se puede afinar."
+  },
+  {
+   "id": "MAP-08",
+   "titulo": "Pont Vell y canal del Burés",
+   "estado": "hecha",
+   "zona": "mapa",
+   "prioridad": "alta",
+   "que": "Puente con cuatro arcos distintos, tajamares y rasante real, y el canal que pasaba por camino, con agua, muros, escaleras y orillas.",
+   "aceptacion": [
+    "Se cruza el puente a pie y se pasa por debajo",
+    "El canal tiene su propio nivel y se sale por las escaleras",
+    "Ningún coche entra en el agua",
+    "Menos de 220 llamadas y 500.000 triángulos en calidad 1"
+   ],
+   "archivos": [
+    "src/places/bures.ts",
+    "src/places/pontvell.ts",
+    "src/places/calles/bures.ts",
+    "src/world/map.ts",
+    "src/world/terrain.ts",
+    "src/world/rio.ts"
+   ],
+   "pruebas": [
+    "bures",
+    "limites",
+    "trafico"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/actualizar-mapa.md",
+   "nota": "El LiDAR no mide la lámina del canal: la cota del agua es aproximada. El viaducto y el puente de hierro del fondo siguen como estaban."
   }
  ]
 }

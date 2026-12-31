@@ -43,7 +43,16 @@ const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1
 /** Terreno por sectores de 256 m con tres niveles de detalle. */
 export class Terrain {
   group = new THREE.Group()
-  private chunks: { i: number; j: number; x: number; z: number; lod: number; m: THREE.Mesh; g: (THREE.BufferGeometry | null)[] }[] = []
+  private chunks: {
+    i: number
+    j: number
+    x: number
+    z: number
+    lod: number
+    canal: boolean
+    m: THREE.Mesh
+    g: (THREE.BufferGeometry | null)[]
+  }[] = []
   /** Las losetas lejanas se dibujan juntas en bloques de 4 × 4 o de 2 × 2: una llamada por bloque. Donde ya no se dibujan calles ni casas, a media resolución. */
   private bloques: { m: THREE.Mesh; c: Terrain['chunks']; min: number }[] = []
   constructor(private map: WorldMap) {
@@ -53,7 +62,16 @@ export class Terrain {
         m.receiveShadow = true
         m.matrixAutoUpdate = false
         this.group.add(m)
-        this.chunks.push({ i, j, x: map.x0 + (i + 0.5) * N * 4, z: map.z0 + (j + 0.5) * N * 4, lod: 4, m, g: [null, null, m.geometry] })
+        this.chunks.push({
+          i,
+          j,
+          x: map.x0 + (i + 0.5) * N * 4,
+          z: map.z0 + (j + 0.5) * N * 4,
+          lod: 4,
+          canal: false,
+          m,
+          g: [null, null, m.geometry],
+        })
       }
     for (const [k, st, min] of [
       [4, 8, 900],
@@ -72,6 +90,11 @@ export class Terrain {
             c: this.chunks.filter(c => Math.floor(c.i / k) === i && Math.floor(c.j / k) === j),
           })
         }
+    for (const k of map.canal?.celdas ?? []) {
+      const i = Math.floor((k % map.nx) / N),
+        j = Math.floor(k / map.nx / N)
+      this.chunks.find(c => c.i === i && c.j === j)!.canal = true
+    }
     this.group.add(...this.horizon())
   }
   update(x: number, z: number, quality: number) {
@@ -79,7 +102,7 @@ export class Terrain {
     for (const c of this.chunks) {
       const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 128,
         q = [0.25, 0.4, 1][quality]
-      const lod = d < 130 * q ? 1 : d < 520 * q ? 2 : 4
+      const lod = d < (c.canal ? Math.max(130 * q, 240) : 130 * q) ? 1 : d < 520 * q ? 2 : 4
       if (lod === c.lod) continue
       const s = lod === 1 ? 0 : lod === 2 ? 1 : 2
       if (!c.g[s]) {
@@ -143,11 +166,59 @@ export class Terrain {
       cw.push(...(map.cls[o] === 2 && this.kerb(i, j) ? WT[7] : WT[map.cls[o]]))
     }
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) push(ci * N + i * st, cj * N + j * st, 0)
+    // donde pasa el canal, la celda se dibuja recortada por la orilla
+    const corta = (T: number[]) => {
+      const canal = map.canal!,
+        D = 8,
+        vert = (u: number, v: number) => {
+          const w = [1 - (u + v) / D, u / D, v / D]
+          return [pos, nor, col, cw].map((L, q) => {
+            const k = q === 3 ? 4 : 3
+            return Array.from({ length: k }, (_, e) => T.reduce((s, t, h) => s + L[t * k + e] * w[h], 0))
+          })
+        }
+      type Punto = { a: number[][]; d: number }
+      const fila = Array.from({ length: D + 1 }, (_, v) =>
+          Array.from({ length: D + 1 - v }, (_, u): Punto => {
+            const a = vert(u, v)
+            return { a, d: canal.borde(a[0][0], a[0][2]) }
+          }),
+        ),
+        pon = (P: Punto[]) => {
+          const fuera: Punto[] = []
+          P.forEach((p, i) => {
+            const q = P[(i + 1) % 3]
+            if (p.d >= 0) fuera.push(p)
+            if (p.d >= 0 !== q.d >= 0) {
+              const k = p.d / (p.d - q.d)
+              fuera.push({ a: p.a.map((L, e) => L.map((x, h) => x + (q.a[e][h] - x) * k)), d: 0 })
+            }
+          })
+          const o = pos.length / 3
+          for (const { a } of fuera) {
+            pos.push(...a[0])
+            nor.push(...a[1])
+            col.push(...a[2])
+            cw.push(...a[3])
+          }
+          for (let i = 2; i < fuera.length; i++) idx.push(o, o + i - 1, o + i)
+        }
+      for (let v = 0; v < D; v++)
+        for (let u = 0; u < D - v; u++) {
+          pon([fila[v][u], fila[v][u + 1], fila[v + 1][u]])
+          if (u + v < D - 1) pon([fila[v][u + 1], fila[v + 1][u + 1], fila[v + 1][u]])
+        }
+    }
     for (let j = 0; j < n; j++)
       for (let i = 0; i < n; i++) {
         const a = j * (n + 1) + i,
           b = a + 1,
           d = a + n + 1
+        if (st === 1 && map.canal?.celdas.has((cj * N + j) * map.nx + ci * N + i)) {
+          corta([a, d, b])
+          corta([b, d, d + 1])
+          continue
+        }
         idx.push(a, d, b, b, d, d + 1)
       }
     // faldón que oculta las juntas entre niveles de detalle
@@ -160,6 +231,14 @@ export class Terrain {
       }
       for (let t = 0; t < n; t++) {
         const a = o + t * 2
+        // el faldón no puede cruzar el canal
+        if (st === 1 && map.canal) {
+          const p = f(t),
+            q = f(t + 1),
+            x = map.x0 + 4 * (ci * N + (p[0] + q[0]) / 2),
+            z = map.z0 + 4 * (cj * N + (p[1] + q[1]) / 2)
+          if (map.canal.borde(x, z) < 2.1) continue
+        }
         flip ? idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3) : idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
       }
     }

@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { WorldMap, Level } from './world/map'
 import { Terrain } from './world/terrain'
 import { buildTown, buildRoads, buildWater, waterUniforms, night } from './world/town'
+import { aguaCanal } from './world/rio'
 import { Forest, Sky } from './world/nature'
 import { Life, POSTURA } from './world/life'
 import { Exterior, SQUARES } from './places/exterior'
@@ -191,7 +192,8 @@ export class Game {
     await pause()
     onda.value = hornea(this.r, 'onda')
     const roads = (this.roads = buildRoads(m)),
-      agua = buildWater(m)
+      agua = buildWater(m),
+      canal = aguaCanal()
     progress(0.82, 'Llamando a los vecinos…')
     await loadPeople()
     this.forest = new Forest(m)
@@ -211,11 +213,11 @@ export class Game {
     this.particulas = new Particulas(this.scene)
     this.derrape = new Derrape(this.scene, roads)
     this.azud = new Azud(m, m.fino!)
-    this.mapGroup.add(this.terrain.group, town, roads, agua.rio, agua.piscinas, this.ext.group, this.azud.group)
+    this.mapGroup.add(this.terrain.group, town, roads, agua.rio, agua.piscinas, canal, this.ext.group, this.azud.group)
     this.mapGroup.add(this.volumen.aleros)
     this.scene.add(this.volumen.bordes, this.grass.mesh, this.balconies.group, this.mapGroup, this.forest.group, this.life.group)
     this.lejana = new SombraLejana(this.scene, this.sky.sun, [this.mapGroup, this.forest.group])
-    this.reflejo = new Reflejo(this.scene, m, [agua.rio, agua.piscinas, this.azud.agua], [this.mapGroup], this.forest.group, {
+    this.reflejo = new Reflejo(this.scene, m, [agua.rio, agua.piscinas, canal, this.azud.agua], [this.mapGroup], this.forest.group, {
       on: () => this.azud.aqui,
       ve: [this.terrain.group, this.azud.group],
     })

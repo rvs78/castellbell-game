@@ -5,6 +5,8 @@ import { Geo } from './geo'
 import { materialCauce } from './rio'
 import { surfaceMaterial, solid, L, ALTO_V, ALTO_F } from './surface'
 import { MUROS } from '../places/calles/comun'
+import { esPontVell } from '../places/bures'
+import { pontVell } from '../places/pontvell'
 
 export const night = { value: 0 }
 const WALL = ['#e9dcc0', '#dcb98f', '#f2ead9', '#cf9a72', '#e6cdab', '#f4f0e6', '#c08f6c', '#d9d2c2', '#b06d4f', '#e3b9a0', '#eadfa9'].map(
@@ -476,7 +478,8 @@ export function buildRoads(map: WorldMap) {
         k = `${Math.floor(r.p[o] / CR)},${Math.floor(r.p[o + 2] / CR)}`
       let q = bridges.get(k)
       if (!q) bridges.set(k, (q = new Geo(false)))
-      bridge(q, r, map)
+      if (esPontVell(r)) pontVell(q, r, map)
+      else if (!r.propio) bridge(q, r, map)
     }
   }
   const m = roadMaterial()
@@ -498,11 +501,10 @@ export function buildRoads(map: WorldMap) {
 }
 function bridge(g: Geo, r: Road, map: WorldMap) {
   const p = r.p,
-    stone = r.n === 'el Pont Vell',
-    col = new THREE.Color(stone ? '#c09a74' : r.w < 3 ? '#8b6f55' : '#c4bfb4'),
+    col = new THREE.Color(r.w < 3 ? '#8b6f55' : '#c4bfb4'),
     hw = r.w / 2 + 0.3,
-    th = stone ? 1.6 : r.w < 3 ? 0.35 : 1
-  g.layer = stone ? L.stone + 1 : L.concrete + 1
+    th = r.w < 3 ? 0.35 : 1
+  g.layer = L.concrete + 1
   let s = 0,
     next = 14
   for (let i = 0; i + 5 < p.length; i += 3) {
@@ -529,13 +531,11 @@ function bridge(g: Geo, r: Road, map: WorldMap) {
     put(hw * 2, th, 0, -th / 2 - 0.03, col)
     if (r.k !== 'rail')
       for (const e of [-1, 1])
-        stone
-          ? put(0.3, 1, e * hw, 0.4, '#b38d68')
-          : (put(0.08, 0.09, e * hw, 0.95, '#6b7a80'),
-            put(0.08, 0.07, e * hw, 0.5, '#6b7a80'),
-            put(0.09, 1, e * hw, 0.45, '#6b7a80'.replace('6b', '7b')).pos)
+        (put(0.08, 0.09, e * hw, 0.95, '#6b7a80'),
+          put(0.08, 0.07, e * hw, 0.5, '#6b7a80'),
+          put(0.09, 1, e * hw, 0.45, '#6b7a80'.replace('6b', '7b')).pos)
     s += L
-    if (!stone && s > next && r.w > 2) {
+    if (s > next && r.w > 2) {
       const gy = map.terrain(b[0], b[2]) - 2,
         hh = b[1] - th - gy
       next = s + 24
@@ -547,48 +547,7 @@ function bridge(g: Geo, r: Road, map: WorldMap) {
         )
     }
   }
-  if (stone) arches(g, p, hw, map)
 }
-/** Arcos apuntados y tajamares del Pont Vell. */
-function arches(g: Geo, p: Float32Array, hw: number, map: WorldMap) {
-  const step = 0.7,
-    span = 17,
-    pier = 4,
-    rise = 6.6
-  let s = 0
-  for (let i = 0; i + 5 < p.length; i += 3) {
-    const dx = p[i + 3] - p[i],
-      dy = p[i + 4] - p[i + 1],
-      dz = p[i + 5] - p[i + 2],
-      L = Math.hypot(dx, dz) || 1,
-      ry = Math.atan2(dx, dz),
-      n = Math.max(1, Math.round(L / step))
-    for (let k = 0; k < n; k++) {
-      const t = (k + 0.5) / n,
-        q = s + t * L,
-        x = p[i] + dx * t,
-        z = p[i + 2] + dz * t,
-        top = p[i + 1] + dy * t - 1.5,
-        gy = map.terrain(x, z) - 2,
-        m = ((q + span * 0.25) % span) / span,
-        u = Math.abs(m * span - span / 2) / ((span - pier) / 2),
-        at = (w: number, a: number, b: number, c: string) => {
-          if (b > a)
-            g.add(new THREE.BoxGeometry(w, b - a, L / n + 0.04), c, new THREE.Matrix4().makeRotationY(ry).setPosition(x, (a + b) / 2, z))
-        }
-      if (u >= 1) {
-        at(hw * 2, gy, top, '#b38d68')
-        at(hw * 2 + 2.6 * Math.max(0, 1 - (Math.abs(m > 0.5 ? 1 - m : m) * span) / 2), gy, top - rise - 1, '#a67f5c')
-      } else {
-        const soffit = top - 0.7 - rise * (1 - Math.sqrt(Math.max(0, 1 - u * u * 0.98 - u * 0.02)))
-        at(hw * 2, Math.max(gy, soffit), top, '#b89370')
-        at(hw * 2 + 0.16, Math.max(gy, soffit), soffit + 0.6, '#d3b48d')
-      }
-    }
-    s += L
-  }
-}
-
 export const waterUniforms = { uT: { value: 0 } }
 /** Agua de las piscinas, con las teselas del fondo. */
 export const materialAgua = () =>

@@ -57,7 +57,7 @@ function placa(g: Geo, P: THREE.Vector3[], e: number, c: string, bajo: string, l
   )
 }
 /** Tubo recto entre dos puntos. */
-function tubo(g: Geo, a: THREE.Vector3, b: THREE.Vector3, r: number, c: string, lay = METAL, seg = 7) {
+export function tubo(g: Geo, a: THREE.Vector3, b: THREE.Vector3, r: number, c: string, lay = METAL, seg = 7) {
   const d = b.clone().sub(a),
     q = new THREE.CylinderGeometry(r, r, d.length(), seg)
   g.layer = lay

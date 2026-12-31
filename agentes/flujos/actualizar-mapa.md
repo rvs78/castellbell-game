@@ -177,3 +177,20 @@ Fuentes. Alturas: LiDAR 2021-2023. Planta: ortofotos de 2016, 2018 y 2021 a 2025
 | Cuatro coches | 246, 888 | Ortofotos | Aplicado; modelos inventados |
 
 No se sabe cómo es la fachada después de 2018. El autor envió una captura de Street View: no se ha tomado nada de ella.
+
+## MAP-08 · 31/12/2026
+
+Planta: ortofoto del ICGC. Cotas: su LiDAR 2021-2023. Ambos CC BY 4.0. Trazado del canal: OpenStreetMap. El aspecto sale de fotos del autor, solo miradas.
+
+| Elemento | Posición (x, z) | Fuente | Resultado |
+|---|---|---|---|
+| Rasante del Pont Vell | -429, -1214 a -464, -1330 | LiDAR | Aplicada: de 146,9 a 156,1 y 155,1 m. Se descuenta cerca de un metro por los pretiles |
+| Tres pilas y tajamares aguas arriba | z -1243, -1266 y -1300 | Ortofoto | Aplicado |
+| Cuatro arcos de 8,8, 18, 28,4 y 24 m | — | Hueco entre pilas; fotos para la forma | Aplicado. Altura de las claves, aproximada |
+| Estribo de la otra orilla | -464, -1331 | LiDAR | El relieve de 4 m tapaba el último arco: rebajado bajo el puente y subido detrás |
+| Orillas del canal, dos tramos descubiertos | 71, -1085 a -419, -1209 y -430, -1207 a -455, -1193 | Ortofoto | Aplicado, con ±0,5 m |
+| Cota del agua, 145,55 | — | El LiDAR no la mide | Aproximada: algo más de un metro bajo los muelles, como en las fotos |
+| Pista contigua | orilla sur | Ortofoto | Es una senda estrecha. Se conserva apartada del muro, sin coches |
+| Pasarela y bóveda de la carretera | -356, -1212 y -347, -1216 | Ortofoto; fotos | Aplicado; despiece aproximado |
+| Rejas, macetas, tendederos, globos, plátanos encalados y cipreses | -420 a -357 | Fotos del autor | Aplicado; número y sitio exacto, aproximados |
+| Compuertas de la toma y escaleras de salida | — | — | Añadido: las escaleras hacen falta para salir del agua |

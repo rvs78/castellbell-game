@@ -1,6 +1,6 @@
 # Estado del juego y relevo
 
-Actualizado el 30/12/2026. Es la memoria compartida entre modelos: **léela al empezar y añade una línea al registro al terminar**. Los pendientes con sus criterios están solo en [`tareas.json`](tareas.json); el porqué de cada decisión, en [`decisiones.md`](decisiones.md).
+Actualizado el 31/12/2026. Es la memoria compartida entre modelos: **léela al empezar y añade una línea al registro al terminar**. Los pendientes con sus criterios están solo en [`tareas.json`](tareas.json); el porqué de cada decisión, en [`decisiones.md`](decisiones.md).
 
 ## Dónde está cada cosa
 
@@ -88,6 +88,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 31/12/2026 | MAP-08 | Pont Vell con cuatro arcos, tajamares y rasante real; canal del Burés con agua, muros, pasarela y escaleras |
 | 30/12/2026 | JUE-24 | Bingo en El Refugi: noventa bolas, cartón de 2 o 5 €, cinco rivales que cantan y cobran, números que se tachan a mano, botones de línea y bingo, y tres ritmos. Elenin canta los números, grabados. Queda completa la petición de quince puntos. |
 | 30/12/2026 | JUE-23 | Puerta del Jackpot llena el viernes por la tarde y el fin de semana, con tres recados pagados; La Cova llena las mañanas del fin de semana; tienda de ropa con Paula, probador y 51 prendas. |
 | 30/12/2026 | IMG-14 | Creador con calvo, rapado, quince peinados, tipo de pelo, barba y complementos rehechos; diez personas con nombre, aspecto y voz en La Cova, el Jackpot, El Refugi, bonÀrea y Cal Misto |

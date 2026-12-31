@@ -92,3 +92,6 @@ No las cambies sin consultar al autor.
 | La ropa se vende por el corte que ya tienen las figuras; solo se ofrece lo que hay para cada una | Un corte sin figura que lo lleve no se puede poner |
 | El bingo reparte el 20 % de lo recaudado en la línea y el 60 % en el bingo; el resto es de la casa | Como la tragaperras, a la larga se pierde. El dinero es siempre del juego |
 | En el bingo nadie avisa al jugador de un número que se le escapa ni canta por él | El autor pide que tache y cante a mano. El contador solo mira lo tachado |
+| El tablero del Pont Vell sube hasta 156 m, cinco más que antes | Lo mide el LiDAR. Con la rasante anterior, casi plana, no cabían los arcos ni el lomo de las fotos |
+| El canal del Burés corta el terreno en vez de hundir sus nudos | Los nudos están cada 4 m y el canal mide 8: los muros saldrían en rampa. Las celdas cortadas se dibujan recortadas por la orilla |
+| La orilla del canal siempre lleva muro o baranda, y solo se sale por cuatro escaleras | Evita caídas por descuido y que los coches acaben en el agua. Se puede saltar a propósito |

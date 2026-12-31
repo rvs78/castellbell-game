@@ -2,6 +2,12 @@
 import * as THREE from 'three'
 import { WorldMap } from './map'
 import { flora } from './arboles'
+import { AGUA, TRAMOS, extremos, mundo, orilla, type Tramo } from '../places/bures'
+
+const canalEn = (t: Tramo, u: number): [number, number, number, number] => {
+  const [x, z] = mundo(t, u, (orilla(t.n, u) + orilla(t.o, u)) / 2)
+  return [x, AGUA, z, 7]
+}
 
 /** Metros desde la cámara a los que el reflejo empieza a perderse y desaparece. */
 const CERCA = 110,
@@ -97,6 +103,7 @@ export class Reflejo {
       rio = esRio
     }
     for (let i = 0; i < lev.length; i++) mira(line[i * 2], lev[i], line[i * 2 + 1], 16, true)
+    if (this.map.canal) for (const t of TRAMOS) for (let [u, b] = extremos(t); u < b; u += 12) mira(...canalEn(t, u), true)
     for (const q of this.map.raw.pools) {
       let x = 0,
         z = 0,

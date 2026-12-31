@@ -2,6 +2,7 @@
 import type { Paso } from '../systems/trafico'
 import placesInfo from '../places/places.json'
 import { ajustar, macizos } from '../places/ajustes'
+import { AGUA, alzaPuente, bures, type Canal } from '../places/bures'
 import { azud, type Relieve } from '../places/azud'
 
 export type RoadKind = string
@@ -12,6 +13,7 @@ export interface Road {
   b: boolean
   g: string
   p: Float32Array
+  /** Puente que dibuja su propio módulo. */ propio?: boolean
 }
 export interface PlaceInfo {
   id: string
@@ -128,6 +130,7 @@ export class WorldMap implements Level {
 
   /** Relieve a medio metro de la zona del azud. */ fino?: Relieve
   /** Láminas de agua planas que sustituyen a las celdas del río. */ planos: { r: number[]; h: number }[] = []
+  /** Canal Burés: corta el terreno y tiene su propia agua (`bures.ts`). */ canal?: Canal
   serra: any
   /** Una medida por edificio, o 0 si el LiDAR no la da: tools/bake-map/alturas.py. */
   alturas: (0 | number[])[] = []
@@ -161,6 +164,7 @@ export class WorldMap implements Level {
       }
     }
     this.roads = raw.roads.map(([k, w, n, b, g, p]) => ({ k, w, n, b: !!b, g, p: new Float32Array(p) }))
+    alzaPuente(this.roads)
     for (const r of this.roads) if (r.b) this.addDeck(r)
     this.buildings = raw.buildings.map((a, i) => ({ g: a[0], f: a[1], y: a[2], lo: a[3], r: a.slice(4), m: this.alturas[i] || undefined }))
     // El grupo 334 comparte portal en lo alto de la cuesta. Cada bloque tiene su propia rasante.
@@ -191,6 +195,7 @@ export class WorldMap implements Level {
     })
     ajustar(this)
     azud(this)
+    bures(this)
     macizos(this)
     this.barandas()
   }
@@ -242,6 +247,8 @@ export class WorldMap implements Level {
   /** Altura del terreno, interpolada sobre los mismos triángulos que se dibujan. */
   terrain(x: number, z: number) {
     if (this.fino?.en(x, z)) return this.fino.y(x, z)
+    const c = this.canal?.suelo(x, z)
+    if (c != null) return c
     const W = this.nx + 1
     const fx = Math.min(Math.max((x - this.x0) / this.s, 0), this.nx - 1e-3),
       fz = Math.min(Math.max((z - this.z0) / this.s, 0), this.nz - 1e-3)
@@ -265,15 +272,21 @@ export class WorldMap implements Level {
   }
 
   deckAt(x: number, z: number) {
-    let best = -1e9
+    let best = -1e9,
+      punta = -1e9
     for (const d of this.decks.get(key(Math.floor(x / 32) + 200, Math.floor(z / 32) + 200)) ?? []) {
       const dx = d.bx - d.ax,
         dz = d.bz - d.az,
         l2 = dx * dx + dz * dz
-      const t = Math.min(1, Math.max(0, ((x - d.ax) * dx + (z - d.az) * dz) / l2))
-      if (Math.hypot(x - d.ax - dx * t, z - d.az - dz * t) < d.hw) best = Math.max(best, d.ay + (d.by - d.ay) * t)
+      const k = ((x - d.ax) * dx + (z - d.az) * dz) / l2,
+        t = Math.min(1, Math.max(0, k))
+      if (Math.hypot(x - d.ax - dx * t, z - d.az - dz * t) >= d.hw) continue
+      const y = d.ay + (d.by - d.ay) * t
+      if (t === k) best = Math.max(best, y)
+      else punta = Math.max(punta, y)
     }
-    return best
+    // en una cuesta, el extremo redondo del tramo siguiente haría un escalón: solo cuenta donde no hay otro suelo
+    return best < -1e8 || punta > best + 0.6 ? punta : best
   }
   private poolAt(x: number, z: number) {
     for (const p of this.raw.pools) if (Math.abs(p.r[0] - x) < 60 && Math.abs(p.r[1] - z) < 60 && inPoly(p.r, x, z)) return p
@@ -293,6 +306,7 @@ export class WorldMap implements Level {
   }
   private waterLevel(x: number, z: number) {
     if (this.fino?.en(x, z)) return this.fino.nivel(x, z)
+    if (this.canal?.dentro(x, z)) return AGUA
     const { line, lev } = this.raw.water
     let b = 1e9,
       l = 0
@@ -313,7 +327,9 @@ export class WorldMap implements Level {
       const l = this.fino.nivel(x, z)
       return this.fino.y(x, z) < l - 0.04 ? l : null
     }
-    if (this.classAt(x, z) !== 4) return null
+    const b = this.canal?.borde(x, z) ?? 99
+    if (b < 0) return this.terrain(x, z) < AGUA - 0.04 ? AGUA : null
+    if (b < 6 || this.classAt(x, z) !== 4) return null
     return this.waterLevel(x, z)
   }
 

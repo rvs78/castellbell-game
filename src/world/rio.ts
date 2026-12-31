@@ -1,6 +1,7 @@
 /** Agua con corriente. Un mapa guarda, para cada punto del río, hacia dónde va, a qué velocidad, cuánta espuma lleva y qué hondura tiene. */
 import * as THREE from 'three'
 import { corriente, ZONA } from '../places/azud'
+import { AGUA, TRAMOS, extremos, mundo, orilla } from '../places/bures'
 import type { WorldMap } from './map'
 import { surfaceMaterial } from './surface'
 import { waterUniforms } from './town'
@@ -139,4 +140,43 @@ export function materialCauce(m: WorldMap) {
     // la espuma se junta a rodales: entre uno y otro, el rápido solo riza
     'uniform sampler2D uRio;uniform vec4 uRioM;vec4 cauce(vec2 P){vec4 F=texture(uRio,(P-uRioM.xy)*uRioM.zw);F.b*=.25+1.1*smoothstep(.40,.66,texture(uOnda,P*.019).a*.6+texture(uOnda,P*.071+.4).a*.4);return F;}',
   )
+}
+/** Lámina del canal Burés: agua lenta, sin espuma. La corriente depende solo de x: basta un mapa de una fila. */
+export function aguaCanal() {
+  const X0 = -464,
+    W = 136,
+    d = new Uint8Array(W * 4),
+    pos: number[] = [],
+    idx: number[] = []
+  for (let i = 0; i < W; i++) {
+    const x = X0 + (i + 0.5) * 4,
+      t = TRAMOS[x < -425 ? 1 : 0],
+      [a, b] = extremos(t),
+      u = Math.min(b - 1, Math.max(a + 1, t.c === 1 ? x : (x - t.x) / t.c)),
+      m = (w: number) => mundo(t, w, (orilla(t.n, w) + orilla(t.o, w)) / 2),
+      [p, q] = [m(u - 1), m(u + 1)],
+      l = Math.hypot(q[0] - p[0], q[1] - p[1])
+    d.set(cifra(((p[0] - q[0]) / l) * 0.34, ((p[1] - q[1]) / l) * 0.34, 0, 0.95), i * 4)
+  }
+  for (const t of TRAMOS) {
+    const [a, b] = extremos(t),
+      n = Math.round((b - a) / 5)
+    for (let i = 0; i <= n; i++) {
+      const u = a + ((b - a) * i) / n,
+        o = pos.length / 3
+      for (const p of [mundo(t, u, orilla(t.n, u) - 0.2), mundo(t, u, orilla(t.o, u) + 0.2)]) pos.push(p[0], AGUA, p[1])
+      if (i) idx.push(o - 2, o - 1, o, o - 1, o + 1, o)
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => +(i % 3 === 1)), 3)) // prettier-ignore
+  g.setIndex(idx)
+  const m = new THREE.Mesh(
+    g,
+    materialRio(`texture(uCan,vec2((vWp.x-(${X0}.))/${W * 4}.,.5))`, { uCan: { value: textura(d, W, 1) } }, 'uniform sampler2D uCan;'),
+  )
+  m.renderOrder = 2
+  m.receiveShadow = true
+  return m
 }
