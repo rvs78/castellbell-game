@@ -1002,6 +1002,19 @@ button {
 .intro[aria-pressed='false'] .on {
   display: none;
 }
+#home > .pantalla {
+  position: fixed;
+  z-index: 12;
+  top: calc(12px + var(--st));
+  right: calc(70px + env(safe-area-inset-right, 0px));
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--white);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px #0a123055;
+}
 #screens:has(#maker) > .intro {
   right: auto;
   left: calc(12px + env(safe-area-inset-left, 0px));
@@ -2844,6 +2857,9 @@ input[type='text'] {
   #screens > .intro.espera::after {
     top: 9px;
     right: calc(100% + 10px);
+  }
+  #screens:has(.pantalla) > .intro.espera::after {
+    right: calc(100% + 68px);
   }
 }
 /* durante la carga, el botón de la música va por encima de la pantalla */

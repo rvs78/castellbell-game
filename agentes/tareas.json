@@ -2291,6 +2291,36 @@
     "REN-06"
    ],
    "flujo": "agentes/arquitectura.md"
+  },
+  {
+   "id": "JUE-25",
+   "titulo": "Pantalla completa",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "media",
+   "que": "Botón en la portada y fila en Ajustes. La preferencia se guarda en el dispositivo y se aplica con el toque que empieza la partida. En el iPhone, que no la permite, una ficha explica cómo abrir el juego desde la pantalla de inicio. La portada y los créditos dicen que la obra está hecha por Rubén.",
+   "aceptacion": [
+    "Entra y sale desde la portada y desde Ajustes",
+    "Vuelve al continuar la partida",
+    "El iPhone recibe instrucciones"
+   ],
+   "archivos": [
+    "src/ui/pantalla.ts",
+    "src/player/creator.ts",
+    "src/systems/actions.ts",
+    "src/ui/style.css",
+    "public/icon-180.png"
+   ],
+   "pruebas": [
+    "pantalla",
+    "portada",
+    "intro",
+    "partida"
+   ],
+   "dependeDe": [
+    "IMG-16"
+   ],
+   "flujo": "agentes/arquitectura.md"
   }
  ]
 }

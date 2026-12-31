@@ -67,5 +67,6 @@
   "gentio": { "que": "Coste de dibujo un sábado, con el Jackpot y La Cova llenos", "esperado": "sin errores: en q1, menos de 220 llamadas y 500 mil triángulos" },
   "ambiente": { "que": "Puerta del Jackpot en fin de semana, recado pagado y La Cova llena", "esperado": "todo true; recado cobrado sin sumar encargos" },
   "bures": { "que": "Pont Vell y canal del Burés: cruzar, pasar por debajo, nadar, salir por las escaleras y coste de dibujo", "esperado": "todo true; cinco capturas" },
-  "tienda": { "que": "Tienda de ropa con Paula: probarse sin pagar, comprar, quitarse y cambiar", "esperado": "todo true; gorra a 14 € pagada una sola vez" }
+  "tienda": { "que": "Tienda de ropa con Paula: probarse sin pagar, comprar, quitarse y cambiar", "esperado": "todo true; gorra a 14 € pagada una sola vez" },
+  "pantalla": { "que": "Pantalla completa desde la portada y Ajustes, recuerdo al continuar y ficha del iPhone", "esperado": "todo true; tres capturas", "vertical": true }
 }

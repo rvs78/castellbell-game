@@ -1,4 +1,5 @@
 /** Todo lo que se puede hacer: lugares, interiores, puertas, trabajos, menú y misiones. */
+import { alterna, dentro, EN_IPHONE, NO_DEJA, pantalla } from '../ui/pantalla'
 import { CALLE, nombra, rolDe } from '../audio/voces'
 import { TARIMA } from '../places/azud'
 import { gentio } from '../places/ambiente'
@@ -1606,6 +1607,7 @@ export class Actions {
             price: d.suave || d.nitido ? 'No' : 'Sí',
             off: d.suave,
           },
+          ...(pantalla === 'no' ? [] : [{ t: 'Pantalla completa', price: dentro() ? 'Sí' : 'No' }]),
         ],
         {
           html: `<label class="field"><span>Música</span><input type="range" id="vm" min="0" max="1" step=".05" value="${d.volume.music}"></label><label class="field"><span>Efectos</span><input type="range" id="vf" min="0" max="1" step=".05" value="${d.volume.fx}"></label><label class="field"><span>Voces</span><input type="range" id="vv" min="0" max="1" step=".05" value="${d.volume.voz ?? 1}"></label>`,
@@ -1631,6 +1633,11 @@ export class Actions {
     }
     if (r === 2) {
       d.nitido = !d.nitido
+      return this.settings()
+    }
+    if (r === 3) {
+      if (pantalla === 'iphone') await this.ui.card('Jugar a pantalla completa', EN_IPHONE, [], { close: 'Entendido' })
+      else if (!(await alterna())) this.ui.toast(NO_DEJA, 'bad')
       return this.settings()
     }
     if (r === 0) {

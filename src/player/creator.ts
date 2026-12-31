@@ -8,6 +8,7 @@ import { CREDITS } from '../places/content'
 import type { Save } from '../systems/state'
 import { cuando, resumen } from '../systems/partida'
 import { crea, trae } from '../systems/traspaso'
+import { alterna, dentro, DIBUJO, EN_IPHONE, entra, laQuiere, NO_DEJA, pantalla } from '../ui/pantalla'
 
 /** Devuelve la partida que se continúa, o null para empezar otra. */
 /** Mientras llega lo que hace falta, el botón pulsado lo dice y no admite otro toque. */
@@ -31,10 +32,24 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
     const s = el(
       'div',
       'screen',
-      `<h1 class="nom"><img src="./titulo.webp" width="960" height="427" alt="Castellbell City, i el Vilar" draggable="false"></h1><p class="sitio" aria-hidden="true"></p><div class="go">${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><button class="note" data-k="info">Obra no oficial. Créditos y datos</button></div>`,
+      `<h1 class="nom"><img src="./titulo.webp" width="960" height="427" alt="Castellbell City, i el Vilar" draggable="false"></h1><p class="sitio" aria-hidden="true"></p><div class="go">${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><button class="note" data-k="info">Obra no oficial hecha por Rubén. Créditos y datos</button></div>`,
     )
     s.id = 'home'
     $('#screens').append(s)
+    const P = el('button', 'intro pantalla', DIBUJO) as HTMLButtonElement,
+      pinta = () => {
+        P.setAttribute('aria-pressed', String(dentro()))
+        P.setAttribute('aria-label', dentro() ? 'Salir de la pantalla completa' : 'Pantalla completa')
+      }
+    P.dataset.k = 'pantalla'
+    pinta()
+    if (pantalla !== 'no') s.append(P)
+    document.addEventListener('fullscreenchange', pinta)
+    /** Quien la tenía puesta vuelve a entrar con el toque que empieza la partida. */
+    const empieza = () => {
+      document.removeEventListener('fullscreenchange', pinta)
+      if (laQuiere()) void entra()
+    }
     let espera = false
     s.onclick = async e => {
       const b = (e.target as HTMLElement).closest('button'),
@@ -42,6 +57,11 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
       if (!b || !k || espera) return
       if (k === 'info') {
         void ui.card('Sobre el juego', CREDITS)
+        return
+      }
+      if (k === 'pantalla') {
+        if (pantalla === 'iphone') void ui.card('Jugar a pantalla completa', EN_IPHONE, [], { close: 'Entendido' })
+        else if (!(await alterna())) void ui.card('Pantalla completa', `${NO_DEJA}.`)
         return
       }
       if (k === 'traer') {
@@ -55,6 +75,7 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
         const d = i === 1 && (await trae(ui, saved))
         if (d) {
           espera = true
+          empieza()
           await aguarda(b, gente.todos)
           s.remove()
           res(d)
@@ -73,6 +94,7 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
       )
         return
       espera = true
+      empieza()
       await aguarda(b, k === 'continue' ? gente.todos : gente.prota)
       s.remove()
       res(k === 'continue' ? saved : null)

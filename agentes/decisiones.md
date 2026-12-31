@@ -99,3 +99,4 @@ No las cambies sin consultar al autor.
 | El mapa y las texturas se piden con `fetch` desde `index.html`, no con `preload` | Con `preload`, Chromium fallaba a veces al reutilizar una descarga a medias y el pueblo salía sin texturas |
 | La música no se baja entera hasta acabar la carga | Pesa casi lo mismo que todo lo que necesita la portada |
 | El juego se llama «Castellbell City», con «i el Vilar» en vertical | Decisión del autor. Las letras recuerdan a los juegos de acción urbana sin copiar la tipografía ni el logotipo de ninguno |
+| La pantalla completa se elige y se guarda en el dispositivo, no en la partida | El navegador solo la concede tras un toque, y cada pantalla es distinta. El iPhone no la admite en una página web: se abre sin barras desde el icono |
