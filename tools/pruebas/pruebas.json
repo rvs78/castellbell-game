@@ -69,5 +69,6 @@
   "bures": { "que": "Pont Vell y canal del Burés: cruzar, pasar por debajo, nadar, salir por las escaleras y coste de dibujo", "esperado": "todo true; cinco capturas" },
   "tienda": { "que": "Tienda de ropa con Paula: probarse sin pagar, comprar, quitarse y cambiar", "esperado": "todo true; gorra a 14 € pagada una sola vez" },
   "pantalla": { "que": "Pantalla completa desde la portada y Ajustes, recuerdo al continuar y ficha del iPhone", "esperado": "todo true; tres capturas", "vertical": true },
-  "idioma": { "que": "Idioma de los diálogos: portada, Ajustes, encargos en las dos lenguas, vecinos y bingo, siempre con la misma voz", "esperado": "todo true; cinco capturas", "vertical": true }
+  "idioma": { "que": "Idioma de los diálogos: portada, Ajustes, encargos en las dos lenguas, vecinos y bingo, siempre con la misma voz", "esperado": "todo true; cinco capturas", "vertical": true },
+  "mudanza": { "que": "La dirección antigua avisa y lleva la partida y el idioma a la nueva, que pregunta si ya hay otra. Solo en local", "esperado": "todo true; tres capturas", "vertical": true }
 }

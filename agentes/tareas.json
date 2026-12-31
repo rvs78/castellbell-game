@@ -2354,6 +2354,34 @@
     "JUE-25"
    ],
    "flujo": "agentes/flujos/mision.md"
+  },
+  {
+   "id": "PUB-01",
+   "titulo": "Dirección castellbell.vercel.app y mudanza de la partida",
+   "estado": "hecha",
+   "zona": "base",
+   "prioridad": "alta",
+   "que": "El juego se publica también en https://castellbell.vercel.app/, que pasa a ser la dirección oficial. La de GitHub sigue abierta: su portada avisa de la mudanza y un botón lleva la partida y el idioma dentro del enlace.",
+   "aceptacion": [
+    "Cada subida a main se publica en las dos direcciones",
+    "La partida llega a la nueva sin pasar por ningún servidor",
+    "Si en la nueva ya hay partida, pregunta antes de sustituirla"
+   ],
+   "archivos": [
+    "vercel.json",
+    "src/ui/sitio.ts",
+    "src/main.ts",
+    "src/player/creator.ts",
+    "src/systems/traspaso.ts",
+    "servidor/chat/wrangler.jsonc"
+   ],
+   "pruebas": [
+    "mudanza",
+    "portada",
+    "partida"
+   ],
+   "dependeDe": [],
+   "flujo": "agentes/flujos/publicar.md"
   }
  ]
 }

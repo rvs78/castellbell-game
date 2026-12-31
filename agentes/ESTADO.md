@@ -4,7 +4,7 @@ Actualizado el 31/12/2026. Es la memoria compartida entre modelos: **léela al e
 
 ## Dónde está cada cosa
 
-- Publicado en https://rvs78.github.io/castellbell-game/. `main` es siempre lo que está en línea.
+- Publicado en https://castellbell.vercel.app/ (Vercel, proyecto `castellbell`, plan gratuito) y en https://rvs78.github.io/castellbell-game/ (GitHub Pages), que avisa de la mudanza. `main` es siempre lo que está en línea en las dos.
 - Las ramas `tarea/*` ya integradas siguen en GitHub porque la sesión que las creó no podía borrarlas. `npm run tareas` las distingue: «en curso» significa que hay confirmaciones sin integrar.
 - `tarea/DOC-01` es de otro agente y tiene una confirmación sin integrar, anterior a este documento. No la mezcles sin revisarla: propone `EXP-02` (recorrer a pie la Ruta del Borràs) y `CON-01` (marcha atrás con freno prolongado), que conviene contrastar con el juego actual.
 
@@ -89,6 +89,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 | Fecha | Tarea | Resultado |
 |---|---|---|
 | 31/12/2026 | JUE-26 | Diálogos con traducción al castellano o al catalán, a elegir en la portada; las voces no cambian |
+| 31/12/2026 | PUB-01 | Dirección oficial castellbell.vercel.app; la de GitHub avisa y lleva la partida en el enlace |
 | 31/12/2026 | JUE-25 | Pantalla completa en la portada y en Ajustes, ficha para el iPhone y autoría en la portada |
 | 31/12/2026 | IMG-16 | El juego se llama «Castellbell City»: título elegido por el autor en la carga, la portada y el final, e icono nuevo |
 | 31/12/2026 | REN-06 | Portada con 3,7 MB en lugar de 7,7; personas en segundo plano; pantalla de carga con el Pont Vell; música desde la carga y toma de la Bauma desde la plaza |

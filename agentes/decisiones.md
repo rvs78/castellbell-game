@@ -101,3 +101,4 @@ No las cambies sin consultar al autor.
 | El juego se llama «Castellbell City», con «i el Vilar» en vertical | Decisión del autor. Las letras recuerdan a los juegos de acción urbana sin copiar la tipografía ni el logotipo de ninguno |
 | La pantalla completa se elige y se guarda en el dispositivo, no en la partida | El navegador solo la concede tras un toque, y cada pantalla es distinta. El iPhone no la admite en una página web: se abre sin barras desde el icono |
 | Cada persona habla siempre en su lengua y la elección de idioma solo añade la traducción escrita | Decisión del autor. Conserva las voces grabadas y ayuda a aprender el otro idioma. Menús y fichas siguen en castellano |
+| La dirección oficial es castellbell.vercel.app y la de GitHub sigue abierta | Decisión del autor: gratuita y con el nombre del pueblo. El navegador guarda las partidas por dirección, así que la antigua avisa y lleva la partida dentro del enlace, sin servidor |

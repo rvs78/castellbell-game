@@ -2928,7 +2928,15 @@ input[type='text'] {
   }
   #home .go:has(.mudanza):has(.alt) .big {
     grid-column: span 1;
-    font-size: 18px;
+    font-size: 17px;
+    padding: 8px 12px;
+  }
+  #home .go:has(.mudanza) .big small {
+    font-size: 14px;
+  }
+  #home .go .mudanza.note {
+    order: 0;
+    padding: 3px 3px 3px 10px;
   }
   #home .big {
     padding-block: 10px;

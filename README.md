@@ -2,6 +2,8 @@
 
 Mundo abierto en 3D para el navegador del móvil, ambientado en Castellbell i el Vilar, el pueblo real. Eliges o creas un personaje y te mueves libremente: conduces, llevas el coche al taller, nadas en la piscina, tomas algo en los bares, repartes encargos o descubres el patrimonio.
 
+Se juega en **https://castellbell.vercel.app/**.
+
 **Obra no oficial y sin ánimo de lucro.** No está vinculada al Ajuntament ni a los negocios que aparecen. Todos los personajes son ficticios.
 
 ## Ponerlo en marcha
