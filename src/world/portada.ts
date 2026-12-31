@@ -32,19 +32,20 @@ const TOMAS: Toma[] = [
     campoV: [66, 62],
   },
   {
+    // en la plaza, a la altura de los ojos: de la puerta a la fachada entera con la torre
     sitio: 'La Bauma',
     hora: 17.6,
     s: 8,
     ojo: [
-      [330, 14, 780],
-      [350, 11, 760],
+      [403.3, 1.7, 693.4],
+      [407, 1.7, 688.2],
     ],
     mira: [
-      [387, 7, 713],
-      [387, 7, 713],
+      [396.2, 3.6, 701.1],
+      [395.6, 7, 700.5],
     ],
-    campo: [50, 44],
-    campoV: [66, 60],
+    campo: [58, 68],
+    campoV: [70, 84],
   },
   {
     sitio: 'El Burés',

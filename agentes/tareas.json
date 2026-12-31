@@ -2223,6 +2223,43 @@
    ],
    "flujo": "agentes/flujos/fachada.md",
    "nota": "Carla es como la describe el autor; Mireia y Txell son nombres inventados. El mostrador se ha bajado 20 cm para que se vea a Carla."
+  },
+  {
+   "id": "REN-06",
+   "titulo": "Carga en dos planos, puente de carga, música y toma de la Bauma",
+   "estado": "hecha",
+   "zona": "rendimiento",
+   "prioridad": "alta",
+   "que": "La portada pide solo el mapa, las texturas y el programa, a la vez; las personas llegan después. La pantalla de carga levanta el Pont Vell según el avance real. La música se intenta desde el principio y vale el primer toque durante la carga. La toma de la Bauma muestra la fachada desde la plaza.",
+   "aceptacion": [
+    "Menos de 4,5 MB necesarios para la portada",
+    "La barra avanza sin retroceder",
+    "Un toque durante la carga enciende la música",
+    "«Elegir personaje» y «Continuar» esperan a las personas y lo dicen"
+   ],
+   "archivos": [
+    "index.html",
+    "vite.config.ts",
+    "src/main.ts",
+    "src/game.ts",
+    "src/world/pide.ts",
+    "src/player/people.ts",
+    "src/player/creator.ts",
+    "src/audio/intro.ts",
+    "src/world/portada.ts",
+    "src/world/map.ts"
+   ],
+   "pruebas": [
+    "carga",
+    "portada",
+    "intro",
+    "partida"
+   ],
+   "dependeDe": [
+    "REN-05"
+   ],
+   "flujo": "agentes/arquitectura.md",
+   "nota": "Para medir tiempo y peso, `npm run build`, `npx vite preview` y la prueba `carga` con URL a ese servidor."
   }
  ]
 }

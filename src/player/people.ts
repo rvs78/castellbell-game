@@ -1,6 +1,7 @@
 /** Personas realistas (Microsoft Rocketbox, MIT): carga, animaciones capturadas y poses propias trasladadas a su esqueleto. */
 import * as THREE from 'three'
 import {
+  avatarUrl,
   loadAvatar,
   loadClipSet,
   clipSetUrl,
@@ -99,41 +100,65 @@ function suelta(id: string, n: number) {
       for (const v of Object.values(t)) if ((v as THREE.Texture | null)?.isTexture) (v as THREE.Texture).dispose()
   }
 }
-/** Primero, lo imprescindible para empezar; el resto del reparto llega después, de uno en uno. */
-export async function loadPeople() {
-  try {
-    await Promise.all([
-      ...(['female', 'male'] as ClipSkeleton[]).map(async s => {
-        sets.set(s, await loadClipSet(clipSetUrl(s, BASE)))
-      }),
-      ...HEROES.map(h => one(h[1])),
-      loadMedidas().catch(() => {}),
-    ])
-  } catch (e) {
-    console.warn('Personas realistas no disponibles', e)
-    sets.clear()
-    return
-  }
-  void (async () => {
-    for (const id of [
-      ...CAST.kid,
-      ...CAST.police,
-      ...CAST.waiter,
-      ...CAST.adult,
-      ...CAST.cook,
-      ...CAST.pharm,
-      ...CAST.worker,
-      ...CAST.courier,
-      ...CAST.gardener,
-    ]) {
-      try {
-        await one(id)
-      } catch {
-        /* se queda con los ya cargados */
-      }
-      await new Promise(r => setTimeout(r, 120))
+/** Deja en la caché del navegador lo que pedirá `loadPeople`, sin descomprimirlo todavía. */
+export function adelanta(l: Look = heroLook(0)) {
+  const L = alDia(l),
+    caras = [...new Set([L.real, L.ropa])].filter(Boolean).map(id => avatarUrl({ id: id!, lod: 'low', baseUrl: BASE }))
+  for (const u of [clipSetUrl('female', BASE), clipSetUrl('male', BASE), ...caras])
+    void fetch(u, { priority: 'low' })
+      .then(r => r.arrayBuffer())
+      .catch(() => {})
+}
+/** Llegan con la portada ya en pantalla. `prota`: animaciones y quien se va a ver primero; `todos`: además, los demás protagonistas,
+ * que son también los primeros vecinos. El resto del reparto viene después, de uno en uno. */
+export function loadPeople(l: Look = heroLook(0)) {
+  const prota = (async () => {
+      const L = alDia(l)
+      await Promise.all([
+        ...(['female', 'male'] as ClipSkeleton[]).map(async s => {
+          sets.set(s, await loadClipSet(clipSetUrl(s, BASE)))
+        }),
+        loadMedidas().catch(() => {}),
+        prepara(L),
+      ])
+    })(),
+    todos = prota
+      .then(async () => {
+        const cola = HEROES.map(h => h[1])
+        // de dos en dos: descomprimirlos a la vez pararía la portada
+        await Promise.all(
+          [0, 1].map(async () => {
+            for (let id = cola.shift(); id; id = cola.shift()) await one(id)
+          }),
+        )
+        void resto()
+      })
+      .catch(e => {
+        // sin ellas se juega con las figuras dibujadas
+        console.warn('Personas realistas no disponibles', e)
+        sets.clear()
+      })
+  return { prota: prota.catch(() => {}), todos }
+}
+async function resto() {
+  for (const id of [
+    ...CAST.kid,
+    ...CAST.police,
+    ...CAST.waiter,
+    ...CAST.adult,
+    ...CAST.cook,
+    ...CAST.pharm,
+    ...CAST.worker,
+    ...CAST.courier,
+    ...CAST.gardener,
+  ]) {
+    try {
+      await one(id)
+    } catch {
+      /* se queda con los ya cargados */
     }
-  })()
+    await new Promise(r => setTimeout(r, 120))
+  }
 }
 export const loaded = () => pool.size
 /** Descarga lo que necesita un aspecto (cabeza, ropa y máscaras). */
@@ -684,8 +709,10 @@ export class Hero {
   root = new THREE.Group()
   body!: Figure
   private key = ''
-  constructor(l: Look) {
-    this.setLook(l)
+  /** Con `pide` en falso solo se pone la figura provisional: las reales se bajan después. */
+  constructor(l: Look, pide = true) {
+    if (pide) this.setLook(l)
+    else this.mount(l, false)
   }
   private turn = 0
   /** Muestra al momento lo que ya esté cargado y completa el resto en cuanto llega. */

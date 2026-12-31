@@ -1,4 +1,4 @@
-/** Tema del juego en la portada y el creador de personaje. Se declara en `intro` de public/music/playlist.json. */
+/** Tema del juego en la carga, la portada y el creador de personaje. Se declara en `intro` de public/music/playlist.json. */
 import { el, $ } from '../ui/ui'
 const GESTOS = ['pointerup', 'touchend', 'click', 'keyup'] as const
 /** Callarla vale para la visita: la próxima vez vuelve a sonar. */
@@ -24,7 +24,8 @@ export class Intro {
       .catch(() => null)) as { intro?: { file: string; title: string } } | null
     if (!j?.intro || this.fin) return
     const a = (this.a = new globalThis.Audio())
-    a.preload = 'auto'
+    // mientras no pueda sonar no compite con lo que necesita la portada
+    a.preload = this.libre ? 'auto' : 'metadata'
     a.loop = true
     a.volume = this.vol
     a.src = `${import.meta.env.BASE_URL}music/${encodeURIComponent(j.intro.file)}`
@@ -52,6 +53,14 @@ export class Intro {
     for (const n of GESTOS) addEventListener(n, this.toque)
     document.addEventListener('visibilitychange', this.vista)
     this.suena()
+  }
+  private libre = false
+  /** Acabada la carga, el tema se baja entero para que empiece sin espera. */
+  descarga(tras: Promise<unknown>) {
+    void tras.then(() => {
+      this.libre = true
+      if (this.a && !this.fin) this.a.preload = 'auto'
+    })
   }
   private toque = (e: Event) => {
     if (!this.b?.contains(e.target as Node)) this.suena()

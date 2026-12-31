@@ -1,4 +1,5 @@
 /** Superficies realistas: texturas CC0 (Poly Haven) proyectadas según la posición, sin coordenadas UV en la malla. */
+import { pide } from './pide'
 import * as THREE from 'three'
 import MEAN from './texmeans.json'
 import { nivel } from './geo'
@@ -97,7 +98,7 @@ if(uRebK>0.&&vWp.y>100.){
 }`
 
 async function sheet(name: string, srgb: boolean) {
-  const img = await createImageBitmap(await (await fetch(`${import.meta.env.BASE_URL}tex/${name}.webp`)).blob(), {
+  const img = await createImageBitmap(new Blob([await pide(`tex/${name}.webp`)]), {
     colorSpaceConversion: 'none',
   })
   const N = img.width / 4,

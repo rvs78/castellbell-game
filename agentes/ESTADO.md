@@ -16,7 +16,7 @@ Actualizado el 31/12/2026. Es la memoria compartida entre modelos: **léela al e
 | Edificios | Alturas y cubiertas del LiDAR. Con fachada propia: Joaquim Borràs hasta el 78, l'Avinguda, plaça de Barcelona y parroquia. El resto, fachada genérica |
 | Controles | Los botones usan `Input.toca`, que responde con dos dedos. **No uses `click` en botones de acción** |
 | A pie | 2,4 m/s andando y 7,2 corriendo, solo con el botón |
-| Portada | Cinco planos en `src/world/portada.ts`; el último, el sol por la Foradada. La música suena tras el primer toque |
+| Portada | Cinco planos en `src/world/portada.ts`; el último, el sol por la Foradada. La música se intenta desde la pantalla de carga y suena, como tarde, con el primer toque |
 | Imagen, todas las calidades | Desgaste y humedad en muros y suelo, barniz en coches, tonos AgX, halos de noche |
 | Zona del azud | Once efectos en calidad media ([`zona-natural.md`](flujos/zona-natural.md)); el resto del río sigue como antes |
 | Imagen, solo en alta | Reflejos en el agua, niebla del río, desenfoque al conducir, penumbra (`penumbra.ts`) y volumen cercano (`cerca.ts`) |
@@ -88,6 +88,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 31/12/2026 | REN-06 | Portada con 3,7 MB en lugar de 7,7; personas en segundo plano; pantalla de carga con el Pont Vell; música desde la carga y toma de la Bauma desde la plaza |
 | 31/12/2026 | FAC-13 | El Caliu con explanada de tierra gris, diez coches y chopos. Carla, Mireia y Txell en el Forn, con gorro y delantal |
 | 31/12/2026 | MAP-08 | Pont Vell con cuatro arcos, tajamares y rasante real; canal del Burés con agua, muros, pasarela y escaleras |
 | 30/12/2026 | JUE-24 | Bingo en El Refugi: noventa bolas, cartón de 2 o 5 €, cinco rivales que cantan y cobran, números que se tachan a mano, botones de línea y bingo, y tres ritmos. Elenin canta los números, grabados. Queda completa la petición de quince puntos. |

@@ -10,7 +10,23 @@ import { cuando, resumen } from '../systems/partida'
 import { crea, trae } from '../systems/traspaso'
 
 /** Devuelve la partida que se continúa, o null para empezar otra. */
-export function home(ui: UI, saved: Save | null): Promise<Save | null> {
+/** Mientras llega lo que hace falta, el botón pulsado lo dice y no admite otro toque. */
+const LLEGAN = 'Llegan los vecinos…'
+async function aguarda(b: HTMLButtonElement, q: Promise<unknown>) {
+  const antes = b.innerHTML
+  let ya = false
+  void q.then(() => (ya = true))
+  await Promise.resolve()
+  if (ya) return
+  b.setAttribute('aria-busy', 'true')
+  b.disabled = true
+  b.textContent = LLEGAN
+  await q
+  b.disabled = false
+  b.removeAttribute('aria-busy')
+  b.innerHTML = antes
+}
+export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; todos: Promise<void> }): Promise<Save | null> {
   return new Promise(res => {
     const s = el(
       'div',
@@ -19,9 +35,11 @@ export function home(ui: UI, saved: Save | null): Promise<Save | null> {
     )
     s.id = 'home'
     $('#screens').append(s)
+    let espera = false
     s.onclick = async e => {
-      const k = (e.target as HTMLElement).closest('button')?.dataset.k
-      if (!k) return
+      const b = (e.target as HTMLElement).closest('button'),
+        k = b?.dataset.k
+      if (!b || !k || espera) return
       if (k === 'info') {
         void ui.card('Sobre el juego', CREDITS)
         return
@@ -36,6 +54,8 @@ export function home(ui: UI, saved: Save | null): Promise<Save | null> {
         if (i === 0) return crea(ui, saved!)
         const d = i === 1 && (await trae(ui, saved))
         if (d) {
+          espera = true
+          await aguarda(b, gente.todos)
           s.remove()
           res(d)
         }
@@ -52,6 +72,8 @@ export function home(ui: UI, saved: Save | null): Promise<Save | null> {
         )) !== 0
       )
         return
+      espera = true
+      await aguarda(b, k === 'continue' ? gente.todos : gente.prota)
       s.remove()
       res(k === 'continue' ? saved : null)
     }
@@ -122,7 +144,11 @@ function azar(s: 'f' | 'm'): Look {
   }
 }
 /** Devuelve el aspecto elegido. `show` actualiza el modelo 3D en vivo y encuadra el cuerpo o la cara. */
-export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') => void, start?: Look): Promise<Look> {
+export function maker(
+  show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') => void,
+  start?: Look,
+  todos?: Promise<void>,
+): Promise<Look> {
   return new Promise(res => {
     let k: Look = structuredClone(alDia(start ?? heroLook(0))),
       tab = start ? 'cabeza' : 'quien',
@@ -255,8 +281,10 @@ export function maker(show: (l: Look, turn?: number, plano?: 'cuerpo' | 'cara') 
       }
       if (b.classList.contains('big')) {
         k.name = name.value.trim() || 'Forastero'
-        s.remove()
-        res(k)
+        void aguarda(b, todos ?? Promise.resolve()).then(() => {
+          s.remove()
+          res(k)
+        })
         return
       }
       let sel = ''

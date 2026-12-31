@@ -1,4 +1,5 @@
 /** Datos del mapa real y consultas físicas (alturas, puentes, agua y colisiones). */
+import { pide } from './pide'
 import type { Paso } from '../systems/trafico'
 import placesInfo from '../places/places.json'
 import { ajustar, macizos } from '../places/ajustes'
@@ -91,9 +92,7 @@ interface Raw {
 }
 
 export async function load(name: string): Promise<ArrayBuffer> {
-  const res = await fetch(`${import.meta.env.BASE_URL}map/${name}`)
-  if (!res.ok) throw new Error(`No se pudo cargar ${name}`)
-  const buf = await res.arrayBuffer()
+  const buf = await pide(`map/${name}`)
   const b = new Uint8Array(buf)
   if (b[0] !== 0x1f || b[1] !== 0x8b) return buf // el servidor ya lo ha descomprimido
   return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -196,6 +195,8 @@ export class WorldMap implements Level {
     ajustar(this)
     azud(this)
     bures(this)
+    // hasta aquí se han podido apartar vías
+    marcos = new WeakMap()
     macizos(this)
     this.barandas()
   }
@@ -531,19 +532,33 @@ export class WorldMap implements Level {
   /** Punto de calzada más cercano para vehículos. */
   nearestRoad(x: number, z: number, kinds = DRIVE) {
     let b = 1e12,
-      o = { x, z, y: 0, dir: 0, w: 6, n: '' }
+      q: Road | null = null,
+      k = 0
     for (const r of this.roads) {
       if (r.b || !kinds.has(r.k)) continue
-      const p = r.p
+      const p = r.p,
+        [x0, z0, x1, z1] = marco(p)
+      if (Math.max(0, x0 - x, x - x1) ** 2 + Math.max(0, z0 - z, z - z1) ** 2 >= b) continue
       for (let i = 0; i + 5 < p.length; i += 3) {
         const d = (p[i] - x) ** 2 + (p[i + 2] - z) ** 2
         if (d < b) {
           b = d
-          o = { x: p[i], y: p[i + 1], z: p[i + 2], dir: Math.atan2(p[i + 3] - p[i], p[i + 5] - p[i + 2]), w: r.w, n: r.n }
+          q = r
+          k = i
         }
       }
     }
-    return { ...o, d: Math.sqrt(b) }
+    if (!q) return { x, z, y: 0, dir: 0, w: 6, n: '', d: Math.sqrt(b) }
+    const p = (q as Road).p
+    return {
+      x: p[k],
+      y: p[k + 1],
+      z: p[k + 2],
+      dir: Math.atan2(p[k + 3] - p[k], p[k + 5] - p[k + 2]),
+      w: (q as Road).w,
+      n: (q as Road).n,
+      d: Math.sqrt(b),
+    }
   }
 }
 
@@ -558,15 +573,34 @@ export const DRIVE = new Set([
   'tertiary_link',
 ])
 
+let marcos = new WeakMap<Float32Array, [number, number, number, number]>()
+/** Rectángulo que ocupa el trazado de una vía: evita recorrer entera la que queda lejos. */
+function marco(p: Float32Array) {
+  let m = marcos.get(p)
+  if (!m) {
+    m = [1e9, 1e9, -1e9, -1e9]
+    for (let i = 0; i < p.length; i += 3) {
+      m[0] = Math.min(m[0], p[i])
+      m[1] = Math.min(m[1], p[i + 2])
+      m[2] = Math.max(m[2], p[i])
+      m[3] = Math.max(m[3], p[i + 2])
+    }
+    marcos.set(p, m)
+  }
+  return m
+}
 /** Si la vía pasa a menos de media calzada de un tramo de baranda y a su misma altura. */
 function cruza(q: Road, x: number, z: number, y0: number) {
-  const p = q.p
+  const p = q.p,
+    [x0, z0, x1, z1] = marco(p),
+    a = q.w / 2 + 0.7
+  if (x < x0 - a || x > x1 + a || z < z0 - a || z > z1 + a) return false
   for (let i = 0; i + 5 < p.length; i += 3) {
     const dx = p[i + 3] - p[i],
       dz = p[i + 5] - p[i + 2],
       t = Math.min(1, Math.max(0, ((x - p[i]) * dx + (z - p[i + 2]) * dz) / (dx * dx + dz * dz || 1))),
       y = p[i + 1] + (p[i + 4] - p[i + 1]) * t
-    if (Math.abs(y - y0) < 2 && Math.hypot(x - p[i] - dx * t, z - p[i + 2] - dz * t) < q.w / 2 + 0.7) return true
+    if (Math.abs(y - y0) < 2 && Math.hypot(x - p[i] - dx * t, z - p[i + 2] - dz * t) < a) return true
   }
   return false
 }

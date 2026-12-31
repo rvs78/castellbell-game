@@ -96,3 +96,5 @@ No las cambies sin consultar al autor.
 | El canal del Burés corta el terreno en vez de hundir sus nudos | Los nudos están cada 4 m y el canal mide 8: los muros saldrían en rampa. Las celdas cortadas se dibujan recortadas por la orilla |
 | La orilla del canal siempre lleva muro o baranda, y solo se sale por cuatro escaleras | Evita caídas por descuido y que los coches acaben en el agua. Se puede saltar a propósito |
 | Tres dependientas en el Forn hasta las 13 h y dos después; el gorro de panadera no se puede comprar | Petición del autor. Fuera del horno confundiría a los vecinos con el personal |
+| El mapa y las texturas se piden con `fetch` desde `index.html`, no con `preload` | Con `preload`, Chromium fallaba a veces al reutilizar una descarga a medias y el pueblo salía sin texturas |
+| La música no se baja entera hasta acabar la carga | Pesa casi lo mismo que todo lo que necesita la portada |

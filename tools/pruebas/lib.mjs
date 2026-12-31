@@ -7,6 +7,8 @@ export const start = async p => {
   await p.waitForSelector('.panel > .big')
   await p.waitForTimeout(600)
   await p.evaluate(() => document.querySelector('.panel > .big').click())
+  // los vecinos llegan en segundo plano: la calle los espera
+  await p.waitForFunction(() => game.state && game.mode === 'walk', null, { timeout: 60000 })
   await p.waitForTimeout(1200)
   await p.evaluate(() => {
     const Q0 = location.search.includes('calidad=0') ? 0 : 1

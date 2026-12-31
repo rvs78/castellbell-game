@@ -2,7 +2,7 @@
 
 ## Recorrido de un fotograma
 
-`main.ts` carga mapa, texturas y personas y crea `Game`. `game.ts` avanza el mundo y dibuja a través de `post.ts`. Con `?debug`, o en desarrollo, el juego está en `window.game`.
+`index.html` lleva dentro la pantalla de carga y pide ya mapa y texturas; `src/world/pide.ts` los recoge. `main.ts` crea `Game`, muestra la portada y solo entonces trae a las personas (`loadPeople`): `prota` basta para el creador y `todos`, para salir a la calle. Nada de lo que hace `Game.build` puede depender de ellas. `game.ts` avanza el mundo y dibuja a través de `post.ts`. Con `?debug`, o en desarrollo, el juego está en `window.game`.
 
 | Módulo | Contenido |
 |---|---|
@@ -65,6 +65,7 @@
 - **Partida guardada:** `localStorage`, clave `castellbell.v1`. Los campos nuevos de `Save` deben ser opcionales, para no romper partidas existentes. Añádelos también a `OTROS` en `src/systems/traspaso.ts`; si no, no viajan en el código. Si retiras un modelo de vehículo, añade su equivalente en `ANTES`.
 - **Voces:** `src/audio/guion.ts` dice qué frases se graban, con qué papel y carácter; `voces.ts`, qué voz tiene cada persona. El archivo se busca por la huella del texto: si cambias una frase, se lee en silencio y `tests/voces.test.ts` avisa. Para grabarla, `node tools/voces.mjs` (cuesta dinero: pide permiso al autor). Las frases de quien atiende están en `DICE` (`content.ts`); se dicen con `ui.say(nombre, texto, papel)` o con `voz` en `ui.card`.
 - **Calidad:** 0 baja, 1 media (móvil por defecto), 2 alta. Las sombras empiezan en 1.
+- **Pantalla de carga:** `window.carga(avance, texto)` mueve el coche y levanta los arcos. El trazado sale de las medidas de `src/places/bures.ts`; si cambian los arcos, hay que rehacer los SVG de `index.html`.
 - **Personas:** se cargan de forma progresiva. Hasta entonces se ve un `Avatar` sencillo, así que toda pose nueva debe funcionar en `Avatar` y en `Person`.
 - **Índices de edificio:** las fachadas apuntan a posiciones de `map.buildings`. Si se regenera el mapa y cambia el orden, se descolocan todas.
 

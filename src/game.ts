@@ -12,7 +12,7 @@ import { Life, POSTURA } from './world/life'
 import { Exterior, SQUARES } from './places/exterior'
 import { Room } from './places/interior'
 import type { Look, Pose } from './player/avatar'
-import { Hero, Figure, human, heroLook, loadPeople, eye as peopleEye } from './player/people'
+import { Hero, Figure, human, heroLook, eye as peopleEye } from './player/people'
 import { Input } from './player/input'
 import { Vehicle, modelo } from './vehicles/vehicle'
 import { clave, duracion, grabada } from './audio/voces'
@@ -41,7 +41,7 @@ import { Cerca } from './world/cerca'
 import { SombraLejana } from './world/lejos'
 import { Reflejo } from './world/reflejo'
 import { Azud } from './world/azud'
-import { surf, loadSurfaces, cotaSuelo, luzRebotada, vitrina } from './world/surface'
+import { surf, cotaSuelo, luzRebotada, vitrina } from './world/surface'
 import { abierto } from './systems/horario'
 import { hornea } from './world/horno'
 import { onda } from './world/rio'
@@ -163,17 +163,17 @@ export class Game {
     this.resize()
   }
   /** Construye el pueblo por pasos para que la barra de carga avance. */
-  async build(progress: (n: number, t: string) => void) {
-    const pause = () => new Promise(r => setTimeout(r)),
+  async build(progress: (n: number, t: string) => void, texturas: Promise<void>) {
+    // un fotograma entre paso y paso: así la pantalla de carga llega a pintarlo
+    const pause = () => new Promise(r => requestAnimationFrame(() => setTimeout(r))),
       m = this.map
-    progress(0.2, 'Preparando los materiales…')
-    await loadSurfaces()
-    progress(0.35, 'Levantando el relieve…')
+    progress(0.5, 'Levantando el relieve…')
     await pause()
     this.terrain = new Terrain(m)
+    await pause()
     this.ext = new Exterior(m)
     cotaSuelo(m)
-    progress(0.5, 'Construyendo las casas…')
+    progress(0.62, 'Construyendo las casas…')
     await pause()
     const {
       root: town,
@@ -188,14 +188,14 @@ export class Game {
     this.balconies = new Balconies(m, balconies)
     this.volumen = new Cerca(m, remates)
     this.grass = new Grass(m)
-    progress(0.7, 'Asfaltando las calles…')
+    progress(0.75, 'Asfaltando las calles…')
     await pause()
     onda.value = hornea(this.r, 'onda')
     const roads = (this.roads = buildRoads(m)),
       agua = buildWater(m),
       canal = aguaCanal()
-    progress(0.82, 'Llamando a los vecinos…')
-    await loadPeople()
+    progress(0.84, 'Plantando los árboles…')
+    await pause()
     this.forest = new Forest(m)
     const bins = buildContainers(m, [...this.ext.seats, ...m.places], this.ext.borras.bins)
     this.limits = new Limits(m)
@@ -223,16 +223,12 @@ export class Game {
     })
     this.setQuality(this.quality)
     this.ui.bake(m)
-    this.me = new Hero(heroLook(0))
+    this.me = new Hero(heroLook(0), false)
     this.me.root.visible = false
     this.scene.add(this.me.root)
-    const c = m.place('lacova')
-    for (let i = 0; i < 40; i++) {
-      this.terrain.update(c.x, c.z, 2)
-      this.forest.update(c.x, c.z, 2)
-    }
-    progress(0.95, 'Abriendo los bares…')
-    await pause()
+    progress(0.92, 'Abriendo los bares…')
+    // las texturas se bajan mientras se construye: solo hacen falta para dibujar
+    await Promise.all([texturas, pause()])
     this.wire()
     requestAnimationFrame(t => {
       this.last = t
