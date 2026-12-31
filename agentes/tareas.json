@@ -2382,6 +2382,36 @@
    ],
    "dependeDe": [],
    "flujo": "agentes/flujos/publicar.md"
+  },
+  {
+   "id": "JUE-27",
+   "titulo": "Botón QR: compartir e instalar la app",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Botón redondo en la portada que abre la ficha «Comparte Castellbell City»: código QR de la dirección oficial, compartir el enlace, instalar la app, copiar la dirección y guardar la imagen del código. El juego pasa a ser instalable, con iconos PNG en el manifiesto.",
+   "aceptacion": [
+    "El código se lee con un lector cualquiera y lleva a la dirección oficial",
+    "Instalar usa el aviso del navegador, y en iPhone explica los pasos de Safari",
+    "Ya instalada o en la dirección antigua no se ofrece instalar"
+   ],
+   "archivos": [
+    "src/ui/comparte.ts",
+    "tools/qr.mjs",
+    "public/qr.svg",
+    "public/manifest.webmanifest",
+    "src/player/creator.ts",
+    "src/ui/pantalla.ts"
+   ],
+   "pruebas": [
+    "comparte",
+    "portada",
+    "pantalla"
+   ],
+   "dependeDe": [
+    "PUB-01"
+   ],
+   "flujo": "agentes/flujos/publicar.md"
   }
  ]
 }

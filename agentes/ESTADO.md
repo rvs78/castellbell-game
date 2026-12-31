@@ -90,6 +90,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 |---|---|---|
 | 31/12/2026 | JUE-26 | Diálogos con traducción al castellano o al catalán, a elegir en la portada; las voces no cambian |
 | 31/12/2026 | PUB-01 | Dirección oficial castellbell.vercel.app; la de GitHub avisa y lleva la partida en el enlace |
+| 31/12/2026 | JUE-27 | Botón QR en la portada: compartir, copiar, guardar el código e instalar el juego como app |
 | 31/12/2026 | JUE-25 | Pantalla completa en la portada y en Ajustes, ficha para el iPhone y autoría en la portada |
 | 31/12/2026 | IMG-16 | El juego se llama «Castellbell City»: título elegido por el autor en la carga, la portada y el final, e icono nuevo |
 | 31/12/2026 | REN-06 | Portada con 3,7 MB en lugar de 7,7; personas en segundo plano; pantalla de carga con el Pont Vell; música desde la carga y toma de la Bauma desde la plaza |

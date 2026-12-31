@@ -10,6 +10,7 @@ import { eligeIdioma, idioma, LENGUA, type Idioma } from '../places/traduccion'
 import { cuando, resumen } from '../systems/partida'
 import { crea, exporta, recibe, trae } from '../systems/traspaso'
 import { antigua, enlace, NOMBRE } from '../ui/sitio'
+import { comparte, DIBUJO_QR } from '../ui/comparte'
 import { alterna, dentro, DIBUJO, EN_IPHONE, entra, laQuiere, NO_DEJA, pantalla } from '../ui/pantalla'
 
 /** Devuelve la partida que se continúa, o null para empezar otra. */
@@ -52,6 +53,10 @@ export function home(
     P.dataset.k = 'pantalla'
     pinta()
     if (pantalla !== 'no') s.append(P)
+    const Q = el('button', 'intro comparte', DIBUJO_QR)
+    Q.dataset.k = 'comparte'
+    Q.setAttribute('aria-label', 'Compartir el juego con un código QR')
+    s.append(Q)
     document.addEventListener('fullscreenchange', pinta)
     const marca = () => {
       for (const b of s.querySelectorAll<HTMLElement>('[data-l]')) b.setAttribute('aria-pressed', String(b.dataset.l === idioma()))
@@ -98,6 +103,10 @@ export function home(
       if (k === 'pantalla') {
         if (pantalla === 'iphone') void ui.card('Jugar a pantalla completa', EN_IPHONE, [], { close: 'Entendido' })
         else if (!(await alterna())) void ui.card('Pantalla completa', `${NO_DEJA}.`)
+        return
+      }
+      if (k === 'comparte') {
+        void comparte(ui)
         return
       }
       if (k === 'mudar') {

@@ -45,6 +45,7 @@
 | `src/systems/armadura.ts` | Garaje, traje (`player/coraza.ts`), rayos, destrozos, vuelo y ruptura de la valla |
 | `src/ui/chat.ts` y `servidor/chat/` | Panel del chat y su servidor en Cloudflare; comparten `reglas.ts` |
 | `src/ui/pantalla.ts` | Pantalla completa y su preferencia en el dispositivo |
+| `src/ui/comparte.ts` | Ficha de compartir: código QR, enlace, instalación como app e imagen del código. El QR es `public/qr.svg`, que dibuja `npm run qr` (`tools/qr.mjs`) |
 | `src/ui/sitio.ts` | Dirección oficial del juego y mudanza desde las anteriores: la partida viaja tras la almohadilla del enlace |
 | `src/places/traduccion.ts` y `datos/traducciones.json` | Idioma en que se leen los diálogos. **Toda frase hablada nueva necesita su traducción**: `tests/traduccion.test.ts` lo exige. Las correcciones se hacen en el JSON, a la derecha; la frase original va ligada a su grabación |
 | `src/ui/final.ts` | Las dos pantallas finales |

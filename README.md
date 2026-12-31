@@ -80,6 +80,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - Voces de los vecinos: sintéticas, generadas con Gemini 3.8 Flash TTS (`tools/voces.mjs`) a partir de los diálogos del juego. Usan voces de catálogo y no imitan a ninguna persona.
 - Referencia visual de fachadas y mobiliario: fotografías de colaboradores de [Mapillary](https://www.mapillary.com) (CC BY-SA 4.0), consultadas con `tools/referencias/mapillary.py`; no se incluyen en el juego.
 - Texturas: [Poly Haven](https://polyhaven.com), dominio público (CC0). Se empaquetan con `tools/textures/bake.py`. Panot, losa, persiana, mampostería, revoco, tarima, lona y granito son propias, generadas con Blender (`tools/blender/texturas.py`).
+- Código QR de la portada: dibujado con [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), con `npm run qr`. El juego no carga la biblioteca.
 - Ruido de suciedad y desgaste: generado con [FastNoise Lite](https://github.com/Auburn/FastNoiseLite) (MIT), con `tools/textures/ruido.mjs`. El juego no carga la biblioteca.
 - Tipografías: Bowlby One y Barlow Semi Condensed (SIL Open Font License).
 

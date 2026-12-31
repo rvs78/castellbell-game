@@ -114,7 +114,7 @@ export async function importa(texto: string): Promise<Save | null> {
   }
 }
 
-async function copia(t: string) {
+export async function copia(t: string) {
   try {
     await navigator.clipboard.writeText(t)
     return true

@@ -12,7 +12,8 @@
     "formato": "prettier --write src tests tools servidor/chat/src vite.config.ts",
     "prueba": "node tools/pruebas/correr.mjs",
     "tareas": "node tools/tareas.mjs",
-    "audios": "node tools/audios.mjs"
+    "audios": "node tools/audios.mjs",
+    "qr": "node tools/qr.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-semi-condensed": "^6.0.1",
@@ -24,6 +25,7 @@
     "@types/three": "^0.188.0",
     "fastnoise-lite": "^1.1.1",
     "prettier": "3.10.3",
+    "qrcode-generator": "^2.0.4",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

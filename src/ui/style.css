@@ -1053,7 +1053,8 @@ button {
 .intro[aria-pressed='false'] .on {
   display: none;
 }
-#home > .pantalla {
+#home > .pantalla,
+#home > .comparte {
   position: fixed;
   z-index: 12;
   top: calc(12px + var(--st));
@@ -1065,6 +1066,30 @@ button {
   display: grid;
   place-items: center;
   box-shadow: 0 2px 8px #0a123055;
+}
+#home > .comparte,
+#home:has(.pantalla) > .pantalla {
+  right: calc(70px + env(safe-area-inset-right, 0px));
+}
+#home:has(.pantalla) > .comparte {
+  right: calc(128px + env(safe-area-inset-right, 0px));
+}
+/* código QR de la ficha de compartir */
+.qr {
+  margin: 4px 0 12px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--ink);
+}
+.qr img {
+  display: block;
+  margin: 0 auto 6px;
+  width: min(216px, 46vh);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
 }
 #screens:has(#maker) > .intro {
   right: auto;
@@ -2910,9 +2935,12 @@ input[type='text'] {
     right: calc(100% + 10px);
   }
 }
-#screens:has(.pantalla) > .intro.espera::after {
+#screens:has(.comparte) > .intro.espera::after {
   top: 9px;
   right: calc(100% + 68px);
+}
+#screens:has(.pantalla) > .intro.espera::after {
+  right: calc(100% + 126px);
 }
 /* móvil tumbado: los botones no llegan a los de arriba */
 @media (orientation: landscape) and (max-height: 430px) {
