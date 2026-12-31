@@ -88,6 +88,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 31/12/2026 | IMG-16 | El juego se llama «Castellbell City»: título elegido por el autor en la carga, la portada y el final, e icono nuevo |
 | 31/12/2026 | REN-06 | Portada con 3,7 MB en lugar de 7,7; personas en segundo plano; pantalla de carga con el Pont Vell; música desde la carga y toma de la Bauma desde la plaza |
 | 31/12/2026 | FAC-13 | El Caliu con explanada de tierra gris, diez coches y chopos. Carla, Mireia y Txell en el Forn, con gorro y delantal |
 | 31/12/2026 | MAP-08 | Pont Vell con cuatro arcos, tajamares y rasante real; canal del Burés con agua, muros, pasarela y escaleras |

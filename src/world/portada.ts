@@ -143,6 +143,9 @@ export class Portada {
   corta(i: number) {
     this.i = (i + TOMAS.length) % TOMAS.length
     this.t = 0
+    this.rotula()
+  }
+  private rotula() {
     this.rotulo ??= document.querySelector('#home .sitio')
     if (this.rotulo) this.rotulo.textContent = TOMAS[this.i].sitio
   }
@@ -156,6 +159,8 @@ export class Portada {
       this.corta(this.i + 1)
       corte = true
     }
+    // el primer plano empieza antes de que exista la portada
+    if (!this.rotulo) this.rotula()
     const T = TOMAS[this.i],
       n = this.quieta ? 0.5 : this.t / T.s,
       k = T.sitio.startsWith('La Foradada') ? suave(Math.min(1, n * 1.25)) : n

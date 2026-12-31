@@ -31,7 +31,7 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
     const s = el(
       'div',
       'screen',
-      `<div class="plate title"><h1>Castellbell</h1><p>i el Vilar</p></div><p class="sitio" aria-hidden="true"></p><div class="go">${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><button class="note" data-k="info">Obra no oficial. Créditos y datos</button></div>`,
+      `<h1 class="nom"><img src="./titulo.webp" width="960" height="427" alt="Castellbell City, i el Vilar" draggable="false"></h1><p class="sitio" aria-hidden="true"></p><div class="go">${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><button class="note" data-k="info">Obra no oficial. Créditos y datos</button></div>`,
     )
     s.id = 'home'
     $('#screens').append(s)

@@ -98,3 +98,4 @@ No las cambies sin consultar al autor.
 | Tres dependientas en el Forn hasta las 13 h y dos después; el gorro de panadera no se puede comprar | Petición del autor. Fuera del horno confundiría a los vecinos con el personal |
 | El mapa y las texturas se piden con `fetch` desde `index.html`, no con `preload` | Con `preload`, Chromium fallaba a veces al reutilizar una descarga a medias y el pueblo salía sin texturas |
 | La música no se baja entera hasta acabar la carga | Pesa casi lo mismo que todo lo que necesita la portada |
+| El juego se llama «Castellbell City», con «i el Vilar» en vertical | Decisión del autor. Las letras recuerdan a los juegos de acción urbana sin copiar la tipografía ni el logotipo de ninguno |

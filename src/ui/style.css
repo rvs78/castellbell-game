@@ -967,21 +967,15 @@ button {
   padding: calc(18px + var(--st)) calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));
   touch-action: pan-y;
 }
-.title {
-  padding: 18px 30px 20px;
-  width: max-content;
+/* Título del juego: letras de public/titulo.webp */
+.nom {
+  width: min(88vw, 430px);
+  line-height: 0;
 }
-.title h1 {
-  font:
-    400 clamp(38px, 11vw, 84px)/0.95 'Bowlby One',
-    sans-serif;
-  letter-spacing: -0.01em;
-}
-.title p {
-  font-size: clamp(20px, 4.6vw, 34px);
-  font-weight: 600;
-  text-align: right;
-  line-height: 1;
+.nom img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 10px #0a123066);
 }
 #screens > .intro {
   position: fixed;
@@ -1480,11 +1474,8 @@ input[type='text'] {
     align-items: flex-end;
     flex-wrap: wrap;
   }
-  .title h1 {
-    font-size: 44px;
-  }
-  .title p {
-    font-size: 20px;
+  .nom {
+    width: min(42vw, 400px);
   }
   .card {
     max-height: 94dvh;
@@ -2019,6 +2010,20 @@ input[type='text'] {
   color: var(--yolk);
   margin: 0 0 12px;
   text-wrap: balance;
+}
+.final .marca {
+  display: block;
+  width: min(56vw, 260px);
+  height: auto;
+  margin: 0 0 14px;
+}
+@media (orientation: landscape) {
+  .final .marca {
+    position: absolute;
+    right: calc(24px + var(--sr));
+    top: calc(20px + var(--st));
+    width: min(34vw, 420px);
+  }
 }
 .final p {
   font-size: 19px;
@@ -2815,8 +2820,11 @@ input[type='text'] {
   box-shadow: inset 0 0 0 2px #fff;
 }
 @media (orientation: portrait) {
+  #home {
+    padding-top: calc(72px + env(safe-area-inset-top, 0px));
+  }
   #home .sitio {
-    top: calc(132px + env(safe-area-inset-top, 0px));
+    top: calc(84px + min(39.2vw, 191px) + env(safe-area-inset-top, 0px));
   }
 }
 #screens > .intro.espera::after {
@@ -2834,15 +2842,13 @@ input[type='text'] {
 }
 @media (orientation: portrait) {
   #screens > .intro.espera::after {
-    top: calc(100% + 76px);
+    top: 9px;
+    right: calc(100% + 10px);
   }
 }
 /* durante la carga, el botón de la música va por encima de la pantalla */
 #boot:not(.off) ~ #screens > .intro {
   z-index: 31;
-}
-#boot:not(.off) ~ #screens > .intro.espera::after {
-  top: calc(100% + 8px);
 }
 /* Golpes al jugador y fin de la partida */
 #dolor {

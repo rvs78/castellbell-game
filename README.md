@@ -1,6 +1,6 @@
-# Castellbell i el Vilar, el juego
+# Castellbell City
 
-Mundo abierto en 3D para el navegador del móvil, ambientado en el pueblo real. Eliges o creas un personaje y te mueves libremente: conduces, llevas el coche al taller, nadas en la piscina, tomas algo en los bares, repartes encargos o descubres el patrimonio.
+Mundo abierto en 3D para el navegador del móvil, ambientado en Castellbell i el Vilar, el pueblo real. Eliges o creas un personaje y te mueves libremente: conduces, llevas el coche al taller, nadas en la piscina, tomas algo en los bares, repartes encargos o descubres el patrimonio.
 
 **Obra no oficial y sin ánimo de lucro.** No está vinculada al Ajuntament ni a los negocios que aparecen. Todos los personajes son ficticios.
 
@@ -73,6 +73,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - Tejados y arbolado urbano: ortofoto de l'Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0), con `tools/bake-map/tejados.py`.
 - Montserrat: Terrain Tiles, con `tools/bake-map/serra.py`; las agujas se añaden sobre las cumbres reales.
 - Personas y animaciones: Microsoft Rocketbox (MIT), reducidas con `tools/people/strip.mjs`, sin marcas (`sin-marcas.mjs`) y con máscaras de color (`mascaras.mjs`); licencia en `public/people/`.
+- Título: letras dibujadas con un modelo de imagen de Google a partir de una descripción propia, sin partir de otros logotipos. «i el Vilar», en [Bowlby One](https://fonts.google.com/specimen/Bowlby+One) (OFL).
 - Voces de los vecinos: sintéticas, generadas con Gemini 3.8 Flash TTS (`tools/voces.mjs`) a partir de los diálogos del juego. Usan voces de catálogo y no imitan a ninguna persona.
 - Referencia visual de fachadas y mobiliario: fotografías de colaboradores de [Mapillary](https://www.mapillary.com) (CC BY-SA 4.0), consultadas con `tools/referencias/mapillary.py`; no se incluyen en el juego.
 - Texturas: [Poly Haven](https://polyhaven.com), dominio público (CC0). Se empaquetan con `tools/textures/bake.py`. Panot, losa, persiana, mampostería, revoco, tarima, lona y granito son propias, generadas con Blender (`tools/blender/texturas.py`).

@@ -10,6 +10,7 @@ export function pantallaFinal(g: Game, secreto: boolean): Promise<void> {
       antes = g.mode,
       c = el('div', secreto ? 'final secreto' : 'final'),
       caja = el('div', 'texto'),
+      marca = Object.assign(new Image(), { className: 'marca', src: './titulo.webp', alt: 'Castellbell City, i el Vilar' }),
       h = el('h1'),
       p = el('p'),
       dl = el('dl'),
@@ -42,7 +43,7 @@ export function pantallaFinal(g: Game, secreto: boolean): Promise<void> {
     }
     sigue.textContent = 'Seguir jugando'
     otra.textContent = 'Volver a la portada'
-    caja.append(h, p, dl, sigue, otra)
+    caja.append(marca, h, p, dl, sigue, otra)
     c.append(caja)
     document.body.append(c)
     sigue.focus({ preventScroll: true })

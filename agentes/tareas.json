@@ -2260,6 +2260,37 @@
    ],
    "flujo": "agentes/arquitectura.md",
    "nota": "Para medir tiempo y peso, `npm run build`, `npx vite preview` y la prueba `carga` con URL a ese servidor."
+  },
+  {
+   "id": "IMG-16",
+   "titulo": "Título «Castellbell City»",
+   "estado": "hecha",
+   "zona": "imagen",
+   "prioridad": "alta",
+   "que": "Letras propias en crema y rojizo de los sillares, elegidas por el autor entre cuatro versiones, con «i el Vilar» en vertical. Están en la carga, la portada y el final. Cambian también la pestaña, el manifiesto y el icono.",
+   "aceptacion": [
+    "Menos de 80 KB",
+    "El nombre se lee en texto para lectores de pantalla",
+    "Se mantiene el aviso de obra no oficial"
+   ],
+   "archivos": [
+    "public/titulo.webp",
+    "public/icon.svg",
+    "public/manifest.webmanifest",
+    "index.html",
+    "src/player/creator.ts",
+    "src/ui/final.ts",
+    "src/ui/style.css"
+   ],
+   "pruebas": [
+    "carga",
+    "portada",
+    "partida"
+   ],
+   "dependeDe": [
+    "REN-06"
+   ],
+   "flujo": "agentes/arquitectura.md"
   }
  ]
 }
