@@ -288,6 +288,35 @@ button {
 #speech:empty {
   display: none;
 }
+/* Traducción de lo que se dice, bajo la frase original */
+.tra {
+  display: block;
+  font-size: 0.9em;
+  font-weight: 500;
+  font-style: italic;
+  opacity: 0.8;
+}
+#home .lengua {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 14px;
+}
+.lengua span {
+  flex: 1;
+}
+.lengua button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 7px;
+  color: #fff;
+  font-weight: 600;
+}
+.lengua [aria-pressed='true'] {
+  background: var(--white);
+  color: var(--ink);
+  text-shadow: none;
+}
 #speech b {
   display: block;
   color: var(--blue);
@@ -2858,8 +2887,33 @@ input[type='text'] {
     top: 9px;
     right: calc(100% + 10px);
   }
-  #screens:has(.pantalla) > .intro.espera::after {
-    right: calc(100% + 68px);
+}
+#screens:has(.pantalla) > .intro.espera::after {
+  top: 9px;
+  right: calc(100% + 68px);
+}
+/* móvil tumbado: los botones no llegan a los de arriba */
+@media (orientation: landscape) and (max-height: 430px) {
+  #home .go {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: min(50vw, 380px);
+  }
+  #home .big,
+  #home .lengua {
+    grid-column: span 2;
+  }
+  #home .big {
+    padding-block: 10px;
+  }
+  #home .lengua {
+    order: 1;
+  }
+  #home .note:not(.lengua) {
+    order: 2;
+    padding: 3px 8px;
+    font-size: 14px;
+    line-height: 1.2;
   }
 }
 /* durante la carga, el botón de la música va por encima de la pantalla */

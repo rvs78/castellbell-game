@@ -1,4 +1,5 @@
 import { dibujo } from './dibujos'
+import { escribe, traduce } from '../places/traduccion'
 import { WorldMap, Place } from '../world/map'
 export const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T
 export const el = (tag: string, cls = '', html = '') => {
@@ -37,7 +38,7 @@ export interface Option {
   main?: boolean
 }
 export interface CardOpts {
-  /** Quién lo dice y, si no es el texto de la ficha, qué dice. */ voz?: [string | null, string?]
+  /** Es un diálogo: quién lo dice (null, sin voz) y, si no es el texto de la ficha, qué dice. */ voz?: [string | null, string?]
   img?: string
   face?: string
   html?: string
@@ -90,14 +91,18 @@ export class UI {
     setTimeout(() => e.remove(), ms)
   }
   say(who: string, t: string, rol: string | null = null) {
-    const dura = this.onVoz(rol, t)
-    $('#speech').innerHTML = `<b>${esc(who)}</b>${esc(t)}`
+    const dura = this.onVoz(rol, t),
+      tr = traduce(t),
+      q = el('span')
+    escribe(q, t, tr)
+    $('#speech').innerHTML = `<b>${esc(who)}</b>`
+    $('#speech').append(q)
     clearTimeout(this.sp)
     this.sp = window.setTimeout(
       () => {
         $('#speech').innerHTML = ''
       },
-      Math.max(1600 + t.length * 45, dura * 1000 + 600),
+      Math.max(1600 + (t.length + (tr?.length ?? 0)) * 45, dura * 1000 + 600),
     )
   }
   action(label: string | null) {
@@ -197,7 +202,8 @@ export class UI {
       b.append(t)
       for (const l of text.split('\n').filter(Boolean)) {
         const p = el('p')
-        p.textContent = l
+        if (o.voz) escribe(p, l)
+        else p.textContent = l
         b.append(p)
       }
       h.append(b)
@@ -217,7 +223,8 @@ export class UI {
       all.forEach((q, i) => {
         const e = el('button', 'opt' + ((q as Option).main ? ' main' : '')) as HTMLButtonElement,
           s = el('span')
-        s.textContent = q.t
+        if (o.voz) escribe(s, q.t)
+        else s.textContent = q.t
         const u = q as Option
         if (u.icono) e.append(el('i', 'dib', u.icono))
         if (u.sub) {

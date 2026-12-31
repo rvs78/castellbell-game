@@ -1,4 +1,5 @@
 /** Marco de los minijuegos con escena propia: cielo, luz, cámara, rótulos, pausa y música. El pueblo ni se mueve ni se dibuja. */
+import { escribe } from '../places/traduccion'
 import * as THREE from 'three'
 import type { Game } from '../game'
 import type { Estilo } from '../audio/audio'
@@ -72,8 +73,9 @@ export class Escenario {
   get alto() {
     return innerHeight > innerWidth
   }
-  di(t: string) {
-    if (this.voz.textContent !== t) this.voz.textContent = t
+  /** `tr`, si alguien lo dice en el otro idioma, es su traducción. */
+  di(t: string, tr: string | null = null) {
+    if (this.voz.textContent !== t + (tr ?? '')) escribe(this.voz, t, tr)
   }
   boton(t: string, q: 'a' | 'b', clase = 'accion') {
     const b = el('button', clase)

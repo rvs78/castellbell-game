@@ -1,4 +1,5 @@
 /** Todo lo que se puede hacer: lugares, interiores, puertas, trabajos, menú y misiones. */
+import { eligeIdioma, idioma, LENGUA } from '../places/traduccion'
 import { alterna, dentro, EN_IPHONE, NO_DEJA, pantalla } from '../ui/pantalla'
 import { CALLE, nombra, rolDe } from '../audio/voces'
 import { TARIMA } from '../places/azud'
@@ -1607,6 +1608,7 @@ export class Actions {
             price: d.suave || d.nitido ? 'No' : 'Sí',
             off: d.suave,
           },
+          { t: 'Idioma de los diálogos', sub: 'Las voces no cambian: se añade la traducción', price: LENGUA[idioma()] },
           ...(pantalla === 'no' ? [] : [{ t: 'Pantalla completa', price: dentro() ? 'Sí' : 'No' }]),
         ],
         {
@@ -1636,6 +1638,10 @@ export class Actions {
       return this.settings()
     }
     if (r === 3) {
+      eligeIdioma(idioma() === 'es' ? 'ca' : 'es')
+      return this.settings()
+    }
+    if (r === 4) {
       if (pantalla === 'iphone') await this.ui.card('Jugar a pantalla completa', EN_IPHONE, [], { close: 'Entendido' })
       else if (!(await alterna())) this.ui.toast(NO_DEJA, 'bad')
       return this.settings()

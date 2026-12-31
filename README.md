@@ -74,6 +74,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - Montserrat: Terrain Tiles, con `tools/bake-map/serra.py`; las agujas se añaden sobre las cumbres reales.
 - Personas y animaciones: Microsoft Rocketbox (MIT), reducidas con `tools/people/strip.mjs`, sin marcas (`sin-marcas.mjs`) y con máscaras de color (`mascaras.mjs`); licencia en `public/people/`.
 - Título: letras dibujadas con un modelo de imagen de Google a partir de una descripción propia, sin partir de otros logotipos. «i el Vilar», en [Bowlby One](https://fonts.google.com/specimen/Bowlby+One) (OFL).
+- Traducciones de los diálogos entre castellano y catalán: hechas con IA. Se corrigen en `src/places/datos/traducciones.json`.
 - Voces de los vecinos: sintéticas, generadas con Gemini 3.8 Flash TTS (`tools/voces.mjs`) a partir de los diálogos del juego. Usan voces de catálogo y no imitan a ninguna persona.
 - Referencia visual de fachadas y mobiliario: fotografías de colaboradores de [Mapillary](https://www.mapillary.com) (CC BY-SA 4.0), consultadas con `tools/referencias/mapillary.py`; no se incluyen en el juego.
 - Texturas: [Poly Haven](https://polyhaven.com), dominio público (CC0). Se empaquetan con `tools/textures/bake.py`. Panot, losa, persiana, mampostería, revoco, tarima, lona y granito son propias, generadas con Blender (`tools/blender/texturas.py`).

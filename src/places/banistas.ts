@@ -194,7 +194,7 @@ interface Nadador {
 }
 let grupo: THREE.Group | null = null,
   agua: Nadador[] = []
-const CHARLA = [
+export const CHARLA = [
   'El agua está buenísima una vez dentro.',
   'He dejado la toalla a las once para tener sombra.',
   'Hoy no me muevo hasta que cierren.',
@@ -315,7 +315,7 @@ export const banistas: Modulo = {
     for (const s of sitios) {
       const d = Math.hypot(s.x - g.x, s.z - g.z)
       if (d < 1.7) {
-        pon('Hablar', 4 - d, () => g.ui.toast(CHARLA[Math.floor(Math.random() * CHARLA.length)], '', 3600))
+        pon('Hablar', 4 - d, () => g.ui.say('Bañista', CHARLA[Math.floor(Math.random() * CHARLA.length)]))
         return
       }
     }

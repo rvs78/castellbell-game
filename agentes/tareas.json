@@ -2321,6 +2321,39 @@
     "IMG-16"
    ],
    "flujo": "agentes/arquitectura.md"
+  },
+  {
+   "id": "JUE-26",
+   "titulo": "Idioma de los diálogos con traducción",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "El jugador elige castellano o catalán en la portada y en Ajustes. Las voces y las frases originales no cambian: si alguien habla en el otro idioma, debajo sale la traducción, también en las respuestas. Menús, avisos y fichas siguen en castellano.",
+   "aceptacion": [
+    "Toda frase del guion y toda respuesta tiene traducción",
+    "Suena la misma grabación en los dos idiomas",
+    "La elección se recuerda en el dispositivo"
+   ],
+   "archivos": [
+    "src/places/traduccion.ts",
+    "src/places/datos/traducciones.json",
+    "src/ui/ui.ts",
+    "src/player/creator.ts",
+    "src/systems/actions.ts",
+    "src/juegos/bingo.ts",
+    "src/systems/futbol.ts"
+   ],
+   "pruebas": [
+    "idioma",
+    "voces",
+    "misiones",
+    "bingo",
+    "futbol"
+   ],
+   "dependeDe": [
+    "JUE-25"
+   ],
+   "flujo": "agentes/flujos/mision.md"
   }
  ]
 }

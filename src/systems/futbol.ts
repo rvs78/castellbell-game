@@ -1,4 +1,5 @@
 /** Partido en el campo del Castellbell: grada, porra previa y segunda pantalla. */
+import { escribe } from '../places/traduccion'
 import { DICE } from '../places/content'
 import * as THREE from 'three'
 import type { Game } from '../game'
@@ -147,7 +148,7 @@ async function mira(g: Game) {
       for (const s of p.sucesos.splice(0)) {
         const di = (q: string, n = 2.4, frase = q) => {
           g.ui.onVoz('locutor', frase)
-          voz.textContent = q
+          escribe(voz, q)
           dice = n
         }
         if (s === 'gol') {

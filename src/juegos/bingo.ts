@@ -1,4 +1,5 @@
 /** Bingo de noventa bolas en la mesa de El Refugi: cinco rivales, cartón que se tacha a mano y dos premios. */
+import { traduce } from '../places/traduccion'
 import * as THREE from 'three'
 import type { Game } from '../game'
 import { nombra, rolDe } from '../audio/voces'
@@ -317,7 +318,8 @@ async function partida(E: Escenario, precio: number, elenin: Figure): Promise<Fi
     casillas = mesa.querySelector<HTMLElement>('.carton')!,
     cantos = [...mesa.querySelectorAll<HTMLButtonElement>('[data-canta]')]
   let r = Math.max(0, Math.min(2, g.state.d.record?.bingoRitmo ?? 0)),
-    /** Texto pasajero y segundos que le quedan. */ aviso = '',
+    /** Texto pasajero, su traducción y segundos que le quedan. */ aviso = '',
+    avisoTr: string | null = null,
     queda = 0,
     cantado_ = false
   const ponRitmo = () => {
@@ -343,8 +345,9 @@ async function partida(E: Escenario, precio: number, elenin: Figure): Promise<Fi
   // el aviso, junto al cartón: es donde se mira
   mesa.prepend(E.caja.querySelector(':scope > p')!)
   E.caja.append(mesa)
-  const dice = (t: string, s = 2.6) => {
+  const dice = (t: string, s = 2.6, tr = traduce(t)) => {
       aviso = t
+      avisoTr = tr
       queda = s
     },
     /** Lo que falta según lo tachado: si se escapa un número, no lo delata. */
@@ -359,7 +362,7 @@ async function partida(E: Escenario, precio: number, elenin: Figure): Promise<Fi
       E.tanteo.textContent =
         B.busca === 'bingo' ? `Se juega el bingo: ${eur(B.premio('bingo'))}` : `Se juega la línea: ${eur(B.premio('linea'))}`
       for (const b of cantos) b.disabled = b.dataset.canta !== B.busca
-      E.di(queda > 0 ? aviso : estado())
+      E.di(queda > 0 ? aviso : estado(), queda > 0 ? avisoTr : null)
     }
   casillas.onclick = e => {
     const b = (e.target as HTMLElement).closest('button')
@@ -399,7 +402,7 @@ async function partida(E: Escenario, precio: number, elenin: Figure): Promise<Fi
     const dt = await E.paso()
     if (dt < 0) return -1
     queda = Math.max(0, queda - dt)
-    E.di(queda > 0 ? aviso : estado())
+    E.di(queda > 0 ? aviso : estado(), queda > 0 ? avisoTr : null)
     gira = Math.max(0, gira - dt)
     if (gira > 0) {
       J.o.rotation.x += dt * 7
@@ -464,6 +467,8 @@ async function partida(E: Escenario, precio: number, elenin: Figure): Promise<Fi
     P.pinta(B)
     rivales.forEach((q, k) => numeros(B.cartones[k + 1]).includes(n) && q.papel.pinta(B.cartones[k + 1], B.fuera))
     g.ui.onVoz('elenin', cantado(n))
+    // la bola ya enseña la cifra; solo los apodos necesitan traducción
+    if (traduce(cantado(n))) dice(cantado(n))
     refresca()
     // quien lo completa tarda un poco en darse cuenta; el jugador tiene ese rato para adelantarse o empatar
     const T = RITMOS[r].s,
@@ -479,7 +484,7 @@ async function partida(E: Escenario, precio: number, elenin: Figure): Promise<Fi
           x.ya = true
           x.q.pie = 3.4
           g.ui.onVoz(x.q.rol, GRITO[p])
-          dice(`${x.q.nombre}: ${GRITO[p]}`, 3)
+          dice(`${x.q.nombre}: ${GRITO[p]}`, 3, traduce(GRITO[p]))
         }
       if (cantado_) fuera = Math.min(fuera, Math.max(t + 0.02, gritan.length ? 3 : 1.4))
     }

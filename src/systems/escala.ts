@@ -239,7 +239,7 @@ async function mostrador(g: Game, s: string) {
         f?.nombre ?? 'Conxita',
         f?.sirve ?? '¿Qué buscabas?',
         K.map(k => ({ t: SECCIONES[k][0] })),
-        { close: 'Solo miraba', voz: f ? [f.id, f.sirve] : undefined },
+        { close: 'Solo miraba', voz: f ? [f.id, f.sirve] : [null] },
       )
     if (i < 0) return
     s = K[i]

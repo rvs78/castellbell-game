@@ -6,6 +6,7 @@ import { BARBAS, PEINADOS, TIPOS, admite } from './pelo'
 import { el, $, esc, UI } from '../ui/ui'
 import { CREDITS } from '../places/content'
 import type { Save } from '../systems/state'
+import { eligeIdioma, idioma, LENGUA, type Idioma } from '../places/traduccion'
 import { cuando, resumen } from '../systems/partida'
 import { crea, trae } from '../systems/traspaso'
 import { alterna, dentro, DIBUJO, EN_IPHONE, entra, laQuiere, NO_DEJA, pantalla } from '../ui/pantalla'
@@ -32,7 +33,7 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
     const s = el(
       'div',
       'screen',
-      `<h1 class="nom"><img src="./titulo.webp" width="960" height="427" alt="Castellbell City, i el Vilar" draggable="false"></h1><p class="sitio" aria-hidden="true"></p><div class="go">${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><button class="note" data-k="info">Obra no oficial hecha por Rubén. Créditos y datos</button></div>`,
+      `<h1 class="nom"><img src="./titulo.webp" width="960" height="427" alt="Castellbell City, i el Vilar" draggable="false"></h1><p class="sitio" aria-hidden="true"></p><div class="go">${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><div class="lengua note" role="group" aria-label="Idioma de los diálogos"><span>Diálogos</span>${('es ca'.split(' ') as Idioma[]).map(l => `<button data-l="${l}" lang="${l}">${LENGUA[l]}</button>`).join('')}</div><button class="note" data-k="info">Obra no oficial hecha por Rubén. Créditos y datos</button></div>`,
     )
     s.id = 'home'
     $('#screens').append(s)
@@ -45,6 +46,10 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
     pinta()
     if (pantalla !== 'no') s.append(P)
     document.addEventListener('fullscreenchange', pinta)
+    const marca = () => {
+      for (const b of s.querySelectorAll<HTMLElement>('[data-l]')) b.setAttribute('aria-pressed', String(b.dataset.l === idioma()))
+    }
+    marca()
     /** Quien la tenía puesta vuelve a entrar con el toque que empieza la partida. */
     const empieza = () => {
       document.removeEventListener('fullscreenchange', pinta)
@@ -54,6 +59,10 @@ export function home(ui: UI, saved: Save | null, gente: { prota: Promise<void>; 
     s.onclick = async e => {
       const b = (e.target as HTMLElement).closest('button'),
         k = b?.dataset.k
+      if (b?.dataset.l) {
+        eligeIdioma(b.dataset.l as Idioma)
+        return marca()
+      }
       if (!b || !k || espera) return
       if (k === 'info') {
         void ui.card('Sobre el juego', CREDITS)
