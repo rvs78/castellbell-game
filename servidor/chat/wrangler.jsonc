@@ -3,7 +3,7 @@
   "name": "castellbell-chat",
   "main": "src/index.ts",
   "compatibility_date": "2026-05-01",
-  "vars": { "ORIGENES": "https://rvs78.github.io,http://localhost:5173" },
+  "vars": { "ORIGENES": "https://castellbell.vercel.app,https://rvs78.github.io,http://localhost:5173" },
   "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }] },
   // El plan gratuito exige almacenamiento SQLite.
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
