@@ -81,6 +81,7 @@ El mapa (`public/map/*`) solo lo cambia una persona a la vez, y obliga a repetir
 - Una prueba unitaria del mapa («se llega andando desde La Cova…») puede agotar sus 5 s si hay un navegador abierto. Repítela sola antes de darla por rota.
 - Si `deploy-pages` falla con «No artifacts named github-pages», es un tropiezo de GitHub: relanza la misma ejecución.
 - Al publicar mientras alguien juega, los archivos antiguos desaparecen. `actions.ts` guarda la partida y recarga.
+- El buzón no se puede probar de verdad desde un entorno en la nube: Web3Forms responde 403 sin cabeceras de origen a lo que no sale del navegador de un usuario, y el juego muestra «No se ha podido enviar». `npm run prueba -- buzon` simula el servicio. El envío real lo comprueba una persona desde su dispositivo.
 
 ## Registro
 
@@ -89,7 +90,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 | Fecha | Tarea | Resultado |
 |---|---|---|
 | 01/01/2027 | JUE-28 | «Sobre el juego» con versión y novedades por fecha, desde la portada y el menú. El juego pasa a la versión 1.5 |
-| 01/01/2027 | JUE-29 | Buzón para escribir al autor en «Sobre el juego», activo con la clave del autor. Envía con Web3Forms desde el navegador |
+| 01/01/2027 | JUE-29 | Buzón para escribir al autor en «Sobre el juego», activo con la clave del autor. Envía con Web3Forms desde el navegador. Falta que el autor confirme que un envío real le llega |
 | 31/12/2026 | JUE-26 | Diálogos con traducción al castellano o al catalán, a elegir en la portada; las voces no cambian |
 | 31/12/2026 | PUB-01 | Dirección oficial castellbell.vercel.app; la de GitHub avisa y lleva la partida en el enlace |
 | 31/12/2026 | JUE-27 | Botón QR en la portada: compartir, copiar, guardar el código e instalar el juego como app |

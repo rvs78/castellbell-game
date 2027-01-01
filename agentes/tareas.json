@@ -2443,7 +2443,7 @@
   {
    "id": "JUE-29",
    "titulo": "Buzón «Escribir al autor»",
-   "estado": "hecha",
+   "estado": "bloqueada",
    "zona": "juego",
    "prioridad": "media",
    "que": "Formulario de contacto y sugerencias en «Sobre el juego»: motivo, mensaje y correo opcional. Sale del navegador hacia Web3Forms, que lo reenvía al correo del autor; esa dirección no está en el juego ni en el repositorio. La clave del formulario, pública por diseño, está en `PUBLICADA` (src/ui/buzon.ts); vacía, el juego no ofrece el buzón.",
@@ -2466,7 +2466,8 @@
    ],
    "dependeDe": [
     "JUE-28"
-   ]
+   ],
+   "necesitaDelAutor": "Confirmar que un mensaje enviado desde su móvil llega a su correo. Desde un entorno en la nube no se puede probar: el servicio responde 403 a lo que no viene del navegador de un usuario"
   }
  ]
 }
