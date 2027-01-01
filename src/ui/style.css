@@ -1075,6 +1075,61 @@ button {
   right: calc(128px + env(safe-area-inset-right, 0px));
 }
 /* código QR de la ficha de compartir */
+.buzon select,
+.buzon textarea {
+  border: 2px solid var(--blue);
+  border-radius: 9px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  background: #fff;
+  color: var(--ink);
+  width: 100%;
+}
+.buzon select {
+  min-height: 44px;
+}
+.buzon textarea {
+  padding: 9px 12px;
+  min-height: 112px;
+  resize: vertical;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.buzon input {
+  width: 100%;
+}
+.buzon small {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--ink);
+  opacity: 0.75;
+}
+.buzon .trampa {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.nov h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--blue);
+  margin: 14px 0 6px;
+}
+.nov h3:first-child {
+  margin-top: 4px;
+}
+.nov ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  max-width: 60ch;
+}
+.nov li {
+  margin-bottom: 5px;
+}
 .qr {
   margin: 4px 0 12px;
   text-align: center;

@@ -2412,6 +2412,62 @@
     "PUB-01"
    ],
    "flujo": "agentes/flujos/publicar.md"
+  },
+  {
+   "id": "JUE-28",
+   "titulo": "Novedades por versión y ficha «Sobre el juego»",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "media",
+   "que": "«Sobre el juego» pasa a ser una ficha propia, abierta desde la portada y desde el menú: créditos, versión con su fecha y la opción «Novedades». Las novedades van por versión y fecha, una versión por día con cambios, escritas para quien juega. La versión de package.json sigue a la primera de la lista.",
+   "aceptacion": [
+    "La ficha se abre desde la portada y desde el menú del juego",
+    "Se ven las dos últimas versiones y, si se piden, todas",
+    "Ninguna novedad cuenta cosas internas ni personales: lo vigila una prueba"
+   ],
+   "archivos": [
+    "src/ui/sobre.ts",
+    "src/ui/novedades.ts",
+    "src/player/creator.ts",
+    "src/systems/actions.ts",
+    "tests/novedades.test.ts",
+    "tools/pruebas/sobre.mjs"
+   ],
+   "pruebas": [
+    "sobre",
+    "portada",
+    "pantalla"
+   ],
+   "dependeDe": []
+  },
+  {
+   "id": "JUE-29",
+   "titulo": "Buzón «Escribir al autor»",
+   "estado": "bloqueada",
+   "zona": "juego",
+   "prioridad": "media",
+   "que": "Formulario de contacto y sugerencias en «Sobre el juego»: motivo, mensaje y correo opcional. Sale del navegador hacia Web3Forms, que lo reenvía al correo del autor; esa dirección no está en el juego ni en el repositorio. El código está hecho y probado con el servicio simulado. Falta la clave del formulario: mientras `PUBLICADA` esté vacía en src/ui/buzon.ts, el juego no ofrece el buzón.",
+   "aceptacion": [
+    "Con clave, la portada y los créditos ofrecen escribir al autor",
+    "Solo viajan el mensaje, el correo si se da y cuatro datos del juego",
+    "Casilla oculta, tiempo mínimo y tope por dispositivo frenan los envíos automáticos",
+    "Un envío real llega al correo del autor"
+   ],
+   "archivos": [
+    "src/ui/buzon.ts",
+    "src/ui/sobre.ts",
+    "src/ui/style.css",
+    "tests/buzon.test.ts",
+    "tools/pruebas/buzon.mjs"
+   ],
+   "pruebas": [
+    "buzon",
+    "sobre"
+   ],
+   "dependeDe": [
+    "JUE-28"
+   ],
+   "necesitaDelAutor": "La clave del formulario, que se crea con su correo en web3forms.com. Es pública por diseño"
   }
  ]
 }

@@ -13,6 +13,7 @@ import { copa } from './bares'
 import { arsenalMenu, atiende, mochila } from './necesidades'
 import { COMIDA, descansa } from './vital'
 import { dibujo } from '../ui/dibujos'
+import { sobre } from '../ui/sobre'
 import type { Game } from '../game'
 import { Room } from '../places/interior'
 import { SQUARES, Seat, pistaCerca } from '../places/exterior'
@@ -34,7 +35,6 @@ import {
   HERITAGE,
   TRIPS,
   STEP_PLACE,
-  CREDITS,
   DICE,
 } from '../places/content'
 import { TOPE } from './ley'
@@ -1543,7 +1543,7 @@ export class Actions {
       } else this.ui.toast('Hazlo de pie y en la calle')
     }
     if (i === 5) return this.settings()
-    if (i === 6) await this.ui.card('Sobre el juego', CREDITS)
+    if (i === 6) await sobre(this.ui)
   }
   /** Lleva a la tarima del azud, de pie y mirando al salto. */
   alAzud() {

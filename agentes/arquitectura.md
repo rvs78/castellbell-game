@@ -47,6 +47,8 @@
 | `src/ui/pantalla.ts` | Pantalla completa y su preferencia en el dispositivo |
 | `src/ui/comparte.ts` | Ficha de compartir: código QR, enlace, instalación como app e imagen del código. El QR es `public/qr.svg`, que dibuja `npm run qr` (`tools/qr.mjs`) |
 | `src/ui/sitio.ts` | Dirección oficial del juego y mudanza desde las anteriores: la partida viaja tras la almohadilla del enlace |
+| `src/ui/sobre.ts` y `src/ui/novedades.ts` | Ficha «Sobre el juego»: créditos, versión y novedades por fecha. La lista de novedades es para jugadores y tiene reglas propias (`agentes/flujos/publicar.md`) |
+| `src/ui/buzon.ts` | Buzón para escribir al autor. Envía a Web3Forms desde el navegador; sin clave en `PUBLICADA`, no se ofrece |
 | `src/places/traduccion.ts` y `datos/traducciones.json` | Idioma en que se leen los diálogos. **Toda frase hablada nueva necesita su traducción**: `tests/traduccion.test.ts` lo exige. Las correcciones se hacen en el JSON, a la derecha; la frase original va ligada a su grabación |
 | `src/ui/final.ts` | Las dos pantallas finales |
 | `src/systems/pintadas.ts` | Espráis, tapias pintables (`datos/paredes.json`), racha y premio |

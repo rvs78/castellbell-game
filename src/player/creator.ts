@@ -4,13 +4,14 @@ import { HEROES, alDia, heroLook } from './people'
 import { CERCANAS, GENTE, PIEZAS, TEJIDOS, TONOS, zona } from './wardrobe'
 import { BARBAS, PEINADOS, TIPOS, admite } from './pelo'
 import { el, $, esc, UI } from '../ui/ui'
-import { CREDITS } from '../places/content'
 import type { Save } from '../systems/state'
 import { eligeIdioma, idioma, LENGUA, type Idioma } from '../places/traduccion'
 import { cuando, resumen } from '../systems/partida'
 import { crea, exporta, recibe, trae } from '../systems/traspaso'
 import { antigua, enlace, NOMBRE } from '../ui/sitio'
 import { comparte, DIBUJO_QR } from '../ui/comparte'
+import { CLAVE } from '../ui/buzon'
+import { sobre } from '../ui/sobre'
 import { alterna, dentro, DIBUJO, EN_IPHONE, entra, laQuiere, NO_DEJA, pantalla } from '../ui/pantalla'
 
 /** Devuelve la partida que se continúa, o null para empezar otra. */
@@ -41,7 +42,7 @@ export function home(
     const s = el(
       'div',
       'screen',
-      `<h1 class="nom"><img src="./titulo.webp" width="960" height="427" alt="Castellbell City, i el Vilar" draggable="false"></h1><p class="sitio" aria-hidden="true"></p><div class="go">${antigua() ? `<div class="mudanza note"><span>El juego se ha mudado a <b>${NOMBRE}</b></span><button data-k="mudar">${saved ? 'Llevar mi partida' : 'Ir allí'}</button></div>` : ''}${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><div class="lengua note" role="group" aria-label="Idioma de los diálogos"><span>Diálogos</span>${('es ca'.split(' ') as Idioma[]).map(l => `<button data-l="${l}" lang="${l}">${LENGUA[l]}</button>`).join('')}</div><button class="note" data-k="info">Obra no oficial hecha por Rubén. Créditos y datos</button></div>`,
+      `<h1 class="nom"><img src="./titulo.webp" width="960" height="427" alt="Castellbell City, i el Vilar" draggable="false"></h1><p class="sitio" aria-hidden="true"></p><div class="go">${antigua() ? `<div class="mudanza note"><span>El juego se ha mudado a <b>${NOMBRE}</b></span><button data-k="mudar">${saved ? 'Llevar mi partida' : 'Ir allí'}</button></div>` : ''}${saved ? `<button class="big" data-k="continue">Continuar la partida<small>${esc(resumen(saved))}${saved.guardada ? `. Guardada ${cuando(saved.guardada)}` : ''}</small></button>` : ''}<button class="big ${saved ? 'alt' : ''}" data-k="new">${saved ? 'Empezar de nuevo' : 'Elegir personaje'}</button><button class="note" data-k="traer">${saved ? 'Pasar la partida entre dispositivos' : 'Traer una partida de otro dispositivo'}</button><div class="lengua note" role="group" aria-label="Idioma de los diálogos"><span>Diálogos</span>${('es ca'.split(' ') as Idioma[]).map(l => `<button data-l="${l}" lang="${l}">${LENGUA[l]}</button>`).join('')}</div><button class="note" data-k="info">Obra no oficial hecha por Rubén. ${CLAVE ? 'Créditos, novedades y contacto' : 'Créditos y novedades'}</button></div>`,
     )
     s.id = 'home'
     $('#screens').append(s)
@@ -97,7 +98,7 @@ export function home(
       }
       if (!b || !k || espera) return
       if (k === 'info') {
-        void ui.card('Sobre el juego', CREDITS)
+        void sobre(ui)
         return
       }
       if (k === 'pantalla') {
