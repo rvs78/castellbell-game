@@ -89,7 +89,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 | Fecha | Tarea | Resultado |
 |---|---|---|
 | 01/01/2027 | JUE-28 | «Sobre el juego» con versión y novedades por fecha, desde la portada y el menú. El juego pasa a la versión 1.5 |
-| 01/01/2027 | JUE-29 | Buzón para escribir al autor, hecho y probado con el servicio simulado. Oculto hasta que el autor dé la clave del formulario |
+| 01/01/2027 | JUE-29 | Buzón para escribir al autor en «Sobre el juego», activo con la clave del autor. Envía con Web3Forms desde el navegador |
 | 31/12/2026 | JUE-26 | Diálogos con traducción al castellano o al catalán, a elegir en la portada; las voces no cambian |
 | 31/12/2026 | PUB-01 | Dirección oficial castellbell.vercel.app; la de GitHub avisa y lleva la partida en el enlace |
 | 31/12/2026 | JUE-27 | Botón QR en la portada: compartir, copiar, guardar el código e instalar el juego como app |

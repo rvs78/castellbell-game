@@ -23,12 +23,19 @@ export default async (p, shot) => {
 
   // portada, sin clave: créditos, versión y novedades
   await p.waitForSelector(INFO)
-  di('la portada anuncia las novedades', (await p.textContent(INFO)) === 'Obra no oficial hecha por Rubén. Créditos y novedades')
+  di(
+    'la portada anuncia las novedades y el contacto',
+    (await p.textContent(INFO)) === 'Obra no oficial hecha por Rubén. Créditos, novedades y contacto',
+  )
   await p.click(INFO)
   await dice(p, 'Sobre el juego')
-  const t = await p.textContent('#sheet .card')
+  const t = await p.textContent('#sheet .card'),
+    o = await opciones(p)
   di('los créditos dicen la versión', /Versión \d+\.\d+ · \d+ de [a-z]+ de 20\d\d/.test(t))
-  di('sin clave no se ofrece el buzón', !(await opciones(p)).some(o => o.includes('Escribir')) && !t.includes('Web3Forms'))
+  di(
+    'ofrece escribir al autor y las novedades',
+    ['Escribir al autor', 'Novedades'].every(n => o.some(x => x.includes(n))) && t.includes('Web3Forms'),
+  )
   await shot('creditos')
   await elige(p, 'Novedades')
   await p.waitForSelector('#sheet .nov')

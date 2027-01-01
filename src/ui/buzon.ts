@@ -13,7 +13,7 @@ const SERVICIO = 'https://api.web3forms.com/submit'
  * Clave del formulario. Es pública por diseño, como un alias de correo: identifica el buzón, no da acceso a nada.
  * Vacía: el juego no ofrece el buzón. La crea el autor con su correo en web3forms.com (agentes/flujos/publicar.md).
  */
-const PUBLICADA = ''
+const PUBLICADA = 'c1bf7e4c-6719-4176-bb6b-e9a8cf043b94'
 const enPruebas = () => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('buzon'))
 export const CLAVE: string = import.meta.env.DEV ? (enPruebas() ?? PUBLICADA) : PUBLICADA
 

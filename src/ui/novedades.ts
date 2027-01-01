@@ -16,7 +16,11 @@ export const NOVEDADES: Version[] = [
   {
     v: '1.5',
     f: '2027-01-01',
-    c: ['Lista de novedades, como esta, en «Sobre el juego»', 'La versión del juego se ve junto a los créditos'],
+    c: [
+      'Buzón para escribir al autor: sugerencias, fallos y peticiones de cambio',
+      'Lista de novedades, como esta, en «Sobre el juego»',
+      'La versión del juego se ve junto a los créditos',
+    ],
   },
   {
     v: '1.4',
