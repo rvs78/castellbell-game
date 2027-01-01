@@ -158,7 +158,9 @@ export class Game {
     this.sky = new Sky(this.scene, this.r)
     this.input = new Input(canvas, $('#stick'), $('#knob'), $('#wheel'))
     this.scene.add(...this.lamps, this.head, this.head.target)
-    this.setQuality(+(new URLSearchParams(location.search).get('calidad') ?? (matchMedia('(pointer:coarse)').matches ? 1 : 2)))
+    this.setQuality(
+      +(new URLSearchParams(location.search).get('calidad') ?? (this.sinTarjeta() ? 0 : matchMedia('(pointer:coarse)').matches ? 1 : 2)),
+    )
     addEventListener('resize', () => this.resize())
     this.resize()
   }
@@ -579,12 +581,19 @@ export class Game {
 
   private loop = (t: number) => {
     requestAnimationFrame(this.loop)
-    const real = Math.min(0.25, (t - this.last) / 1000)
+    const paso = (t - this.last) / 1000,
+      real = Math.min(0.25, paso)
     this.last = t
     this.fps += (1 / Math.max(real, 0.001) - this.fps) * 0.04
-    const n = real > 0.05 ? Math.min(3, Math.ceil(real / 0.034)) : 1,
-      dt = Math.min(real / n, 0.05)
-    for (let i = 0; i < n; i++) this.step(dt, i === n - 1)
+    if (this.mode === 'home' && !this.escenario) {
+      // la presentación va con el reloj: en un equipo lento los planos duran lo mismo, aunque se vean a saltos
+      this.step(Math.min(1, paso))
+      this.ritmo(paso)
+    } else {
+      const n = real > 0.05 ? Math.min(3, Math.ceil(real / 0.034)) : 1,
+        dt = Math.min(real / n, 0.05)
+      for (let i = 0; i < n; i++) this.step(dt, i === n - 1)
+    }
     this.render(real)
   }
   /** Minijuego con escena propia: mientras dura, el pueblo ni avanza ni se dibuja. */
@@ -1725,6 +1734,36 @@ export class Game {
       this.scene.add(a.root)
       this.dancers.push(a)
     }
+  }
+  /** El navegador dibuja con el procesador, sin tarjeta gráfica: pasa con la aceleración apagada o un controlador vetado. */
+  private sinTarjeta() {
+    const gl = this.r.getContext(),
+      e = gl.getExtension('WEBGL_debug_renderer_info')
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : '')
+  }
+  /** Calidad pedida en la dirección: no se toca sola. */
+  private pedida = new URLSearchParams(location.search).has('calidad')
+  private medida = { t: 0, n: 0, tardos: 0, calma: 3 }
+  /**
+   * En la portada aún no hay partida que diga la calidad. Tras unos segundos de calma, mientras llegan los últimos archivos,
+   * si el equipo no da 24 imágenes por segundo baja un escalón. Un tirón suelto (un corte de plano) no cuenta; cuatro seguidos, sí.
+   */
+  private ritmo(paso: number) {
+    if (this.pedida || !this.quality || document.hidden || this.compila) return
+    const m = this.medida
+    if ((m.calma -= paso) > 0) return
+    if (paso > 0.5) {
+      if (++m.tardos < 4) return
+    } else {
+      m.tardos = 0
+      m.t += paso
+      m.n++
+      if (m.t < 2) return
+      if (m.n / m.t >= 24) return void (m.t = m.n = 0)
+    }
+    m.t = m.n = m.tardos = 0
+    m.calma = 1.5
+    this.setQuality(this.quality - 1)
   }
   /** Ajuste automático de calidad según el rendimiento real del teléfono. */
   private auto(real: number) {

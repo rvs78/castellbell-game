@@ -2467,6 +2467,35 @@
    "dependeDe": [
     "JUE-28"
    ]
+  },
+  {
+   "id": "REN-07",
+   "titulo": "Presentación de la portada en ordenador y tableta",
+   "estado": "hecha",
+   "zona": "rendimiento",
+   "prioridad": "alta",
+   "que": "En un PC que dibuja despacio (calidad alta por defecto, o Chrome sin aceleración gráfica) la presentación de paisajes se quedaba casi parada en el primer plano: el tiempo avanzaba por fotograma. Ahora va con el reloj (`loop` en src/game.ts), la portada baja la calidad sola (`ritmo`), se arranca en baja si el navegador dibuja con el procesador (`sinTarjeta`), la portada se encaja en pantallas grandes y, sin gráficos 3D, la carga lo avisa en lugar de quedarse esperando.",
+   "aceptacion": [
+    "Con dibujo lento, cada plano dura lo previsto y la calidad baja sola",
+    "En ordenador y tableta el título, el rótulo del lugar y el menú se ven enteros y sin pisarse",
+    "El móvil, de pie y tumbado, queda como estaba",
+    "Sin gráficos 3D aparece un aviso con el paso para activarlos"
+   ],
+   "archivos": [
+    "src/game.ts",
+    "src/main.ts",
+    "src/ui/style.css",
+    "index.html",
+    "tools/pruebas/presenta.mjs"
+   ],
+   "pruebas": [
+    "presenta",
+    "portada",
+    "carga"
+   ],
+   "dependeDe": [
+    "REN-06"
+   ]
   }
  ]
 }

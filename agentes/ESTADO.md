@@ -90,6 +90,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 | Fecha | Tarea | Resultado |
 |---|---|---|
 | 01/01/2027 | JUE-28 | «Sobre el juego» con versión y novedades por fecha, desde la portada y el menú. El juego pasa a la versión 1.5 |
+| 01/01/2027 | REN-07 | Presentación de la portada en ordenador y tableta: los planos van con el reloj y no por fotograma, la calidad baja sola en la portada si no se llega a 24 imágenes por segundo, arranque en calidad baja cuando el navegador dibuja sin tarjeta gráfica, portada encajada en pantallas grandes y aviso si no hay gráficos 3D. Reproducido aquí sin tarjeta gráfica; falta que el autor lo confirme en su PC |
 | 01/01/2027 | JUE-29 | Buzón para escribir al autor en «Sobre el juego», activo con la clave del autor. Envía con Web3Forms desde el navegador. El autor ha confirmado que un envío real desde su móvil le llega |
 | 31/12/2026 | JUE-26 | Diálogos con traducción al castellano o al catalán, a elegir en la portada; las voces no cambian |
 | 31/12/2026 | PUB-01 | Dirección oficial castellbell.vercel.app; la de GitHub avisa y lleva la partida en el enlace |

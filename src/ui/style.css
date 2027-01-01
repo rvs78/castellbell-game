@@ -3122,3 +3122,54 @@ input[type='text'] {
 #hud.arde #toasts {
   visibility: hidden;
 }
+/* Portada en ordenador y tableta: título entero, rótulo del lugar debajo y menú a su medida */
+@media (orientation: landscape) and (min-height: 431px) {
+  #home {
+    --titulo: min(40vw, 58vh, 720px);
+    --borde: 18px;
+  }
+  #home .nom {
+    width: var(--titulo);
+  }
+  #home .sitio {
+    left: calc(var(--borde) + var(--sl));
+    top: calc(var(--borde) + 14px + var(--titulo) * 0.445 + var(--st));
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  #home {
+    --borde: 28px;
+    padding: calc(28px + var(--st)) calc(28px + var(--sr)) calc(28px + var(--sb)) calc(28px + var(--sl));
+  }
+  #home .sitio {
+    font-size: 18px;
+  }
+  #home .go {
+    width: min(100%, 420px);
+    gap: 12px;
+  }
+  #home .big {
+    font-size: 24px;
+    padding: 18px 26px;
+  }
+  #home .big small {
+    font-size: 18px;
+  }
+  #home .note {
+    font-size: 17px;
+    min-height: 46px;
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
+  #home {
+    --titulo: min(76vw, 640px);
+    padding-top: calc(80px + var(--st));
+  }
+  #home .nom {
+    width: var(--titulo);
+  }
+  #home .sitio {
+    left: calc(28px + var(--sl));
+    top: calc(94px + var(--titulo) * 0.445 + var(--st));
+  }
+}

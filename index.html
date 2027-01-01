@@ -45,9 +45,9 @@ window.carga=(()=>{const B=document.getElementById('boot'),O=document.getElement
 R=[[0.0,0.531],[0.041,0.4929],[0.0902,0.4429],[0.1393,0.3952],[0.2377,0.3262],[0.2951,0.2881],[0.3934,0.2143],[0.4918,0.1429],[0.541,0.1071],[0.5861,0.0905],[0.6393,0.1095],[0.6885,0.1286],[0.7951,0.1371],[1.0,0.1381]],F=[0,.2406,.4447,.7336],quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,
 en=n=>{let i=1;while(i<R.length-1&&R[i][0]<n)i++;const[a,b]=R[i-1],[c,d]=R[i],k=(n-a)/(c-a);return[n,b+(d-b)*k,Math.atan2((d-b)*210,(c-a)*1220)]},
 va=n=>{const[x,y,g]=en(n);return[`translate(${(x*100).toFixed(2)}%,${((y-1)*100).toFixed(2)}%)`,`rotate(${g.toFixed(3)}rad)`]};
-let p=0,t='Descargando el pueblo…';
+let p=0,t='Descargando el pueblo…',mal=false;
 G.style.transformOrigin='0 100%';
-const f=(n,q)=>{if(q)t=q;n=Math.max(p,Math.min(1,n));T.forEach((e,i)=>n>F[i]&&e.classList.add('ya'));
+const f=(n,q)=>{if(mal)return;if(q)t=q;n=Math.max(p,Math.min(1,n));T.forEach((e,i)=>n>F[i]&&e.classList.add('ya'));
 const L=[0,.25,.5,.75,1].map(k=>va(p+(n-p)*k));
 if(quieto||!C.animate){C.style.transform=L[4][0];G.style.transform=L[4][1]}else[C,G].forEach((e,i)=>e.animate(L.map(l=>({transform:l[i]})),{duration:n<1?800:350,fill:'forwards'}));
 p=n;O.setAttribute('aria-valuenow',Math.round(n*100));M.textContent=t+' '+Math.round(n*100)+' %'};
@@ -55,7 +55,7 @@ f(.02);
 /* Kilobytes que se bajan antes de la portada. */
 const K={index:550,color:905,relieve:900,height:545,map:371,ruido:100},S=3371;let s=0;
 try{new PerformanceObserver(l=>{for(const e of l.getEntries()){const k=/([a-z]+)[^/]*\.(?:js|dat|webp)$/.exec(e.name);if(k&&K[k[1]]){s+=K[k[1]];K[k[1]]=0;f(.02+.46*s/S)}}}).observe({type:'resource',buffered:true})}catch(e){}
-return Object.assign(f,{falla:q=>{B.classList.add('mal');M.textContent=q}})})()
+return Object.assign(f,{falla:q=>{mal=true;B.classList.add('mal');M.textContent=q}})})()
 </script>
 <!--estilos-->
 <canvas id="view" aria-label="Vista 3D del pueblo"></canvas>

@@ -34,6 +34,8 @@ async function boot() {
       llega = { partida, guardada }
     }
   }
+  // sin gráficos 3D no hay juego: se dice antes de bajar nada más, y cómo arreglarlo
+  if (!document.createElement('canvas').getContext('webgl2')) return carga.falla(SIN_3D)
   const intro = new Intro(saved?.volume.music)
   void intro.abre()
   // mapa y texturas ya se están bajando a la vez desde index.html
@@ -69,6 +71,8 @@ async function boot() {
   // enlace directo a la zona de prueba
   if (q.has('azud')) game.act.alAzud()
 }
+const SIN_3D =
+  'Tu navegador no puede mostrar gráficos 3D. En Chrome, abre Configuración, Sistema, activa «Usar aceleración gráfica cuando esté disponible» y reinicia el navegador.'
 boot().catch(e => {
   console.error(e)
   carga.falla('No se ha podido cargar el juego. Comprueba la conexión y que el navegador admite WebGL, y recarga la página.')

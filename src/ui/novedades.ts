@@ -20,6 +20,8 @@ export const NOVEDADES: Version[] = [
       'Buzón para escribir al autor: sugerencias, fallos y peticiones de cambio',
       'Lista de novedades, como esta, en «Sobre el juego»',
       'La versión del juego se ve junto a los créditos',
+      'En ordenador y tableta la portada se ve entera y los paisajes pasan a su ritmo, aunque el equipo sea lento',
+      'Si el navegador no puede mostrar gráficos 3D, el juego lo avisa y dice cómo activarlos',
     ],
   },
   {
