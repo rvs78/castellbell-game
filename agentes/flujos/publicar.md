@@ -19,6 +19,8 @@
 
 **Buzón.** La clave del formulario está en `PUBLICADA`, en `src/ui/buzon.ts`. La crea el autor con su correo en web3forms.com y es pública. Si llega correo basura, el autor genera otra y se cambia aquí. El plan gratuito admite 250 mensajes al mes.
 
+**Estadísticas y panel.** El juego envía sucesos anónimos a `/api/e` (`src/ui/estadisticas.ts`) y el autor los ve en https://castellbell.vercel.app/admin. Necesita dos cosas en Vercel, que solo puede hacer el autor: una base «Upstash for Redis» conectada al proyecto (Storage; plan gratuito, región europea), que pone sola `KV_REST_API_URL` y `KV_REST_API_TOKEN`, y las variables `PANEL_USUARIO` y `PANEL_CLAVE` (Settings, Environment Variables). Tras cambiarlas hay que volver a desplegar. Sin ellas, el panel responde que falta configurarlo y el juego no cuenta nada. Para contar algo nuevo, añádelo a la lista cerrada de `api/_lib/listas.js` (y a `listas.d.ts`), llama a `cuenta()` y ponle nombre en `api/_lib/pagina.js`; nunca texto libre ni nada que señale a una persona. `npm run panel` enseña el panel en local con datos inventados. Si se agota el cupo gratuito, se deja de contar y el juego sigue igual.
+
 **Si falla la publicación:** `gh run view <número> --log-failed`. Lo publicado antes sigue en línea.
 
 **Si lo publicado está roto:** `git revert <commit>` en una rama y nueva solicitud de cambios. No reescribas la historia de `main`.

@@ -24,6 +24,10 @@ Se publica solo en GitHub Pages al subir cambios a `main` (`.github/workflows/de
 
 El trabajo pendiente, las guías paso a paso y las normas para personas y agentes de IA están en [`agentes/`](agentes/README.md); el resumen, en [`AGENTS.md`](AGENTS.md).
 
+## Estadísticas
+
+El juego cuenta las visitas de forma anónima: solo totales por día, sin cookies y sin guardar direcciones IP. Lo explica la ficha «Sobre el juego». El autor los ve en un panel privado, con usuario y contraseña. Detalle en [`agentes/flujos/publicar.md`](agentes/flujos/publicar.md); `npm run panel` lo enseña en local con datos de ejemplo.
+
 ## Chat
 
 Opcional y apagado hasta que cada persona lo activa. No guarda mensajes, salvo los denunciados, que se borran a los siete días. Detalle en [`specs/chat`](specs/chat/spec.md). Mientras no se publique su servidor, el juego no lo muestra.
@@ -61,6 +65,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - `src/world/scenes.ts`: rutinas de los vecinos con su horario y parque infantil.
 - `src/world/surround.ts`: Montserrat, vallas del límite y contenedores (posiciones en `CONTAINERS`).
 - `src/world/surface.ts`, `detail.ts` y `post.ts`: materiales, detalle cercano y efectos de imagen.
+- `api/`: funciones de Vercel del recuento anónimo y del panel privado; `src/ui/estadisticas.ts`, lo que envía el juego.
 - `agentes/`: tareas, coordinación, arquitectura, decisiones, recomendaciones y guías.
 - `tools/pruebas/`: guiones que juegan de verdad y hacen capturas.
 - `specs/`: constitución, especificación, plan y tareas.

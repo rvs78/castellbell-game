@@ -52,6 +52,7 @@ import { Fireworks, Polvo } from './world/fireworks'
 import { Particulas } from './world/particulas'
 import { Derrape } from './world/derrape'
 import { aterriza } from './systems/heridas'
+import { cuenta, tarjeta, tramo } from './ui/estadisticas'
 
 type Mode = 'home' | 'walk' | 'sit' | 'drive' | 'busy'
 const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)),
@@ -163,6 +164,23 @@ export class Game {
     )
     addEventListener('resize', () => this.resize())
     this.resize()
+    this.avisa(canvas)
+  }
+  /** Cuenta, sin más datos, con qué familia de tarjeta se juega y si algo deja de dibujarse. */
+  private avisa(canvas: HTMLCanvasElement) {
+    cuenta('gpu', tarjeta(this.grafica()))
+    canvas.addEventListener('webglcontextlost', () => cuenta('fallo', 'contexto'))
+    let dicho = false
+    this.r.debug.onShaderError = (gl, programa, vertices, fragmentos) => {
+      console.error(
+        'Un efecto gráfico no compila:',
+        gl.getProgramInfoLog(programa),
+        gl.getShaderInfoLog(vertices),
+        gl.getShaderInfoLog(fragmentos),
+      )
+      if (!dicho) cuenta('fallo', 'sombreador')
+      dicho = true
+    }
   }
   /** Construye el pueblo por pasos para que la barra de carga avance. */
   async build(progress: (n: number, t: string) => void, texturas: Promise<void>) {
@@ -391,6 +409,7 @@ export class Game {
     for (const m of MISSIONS) this.state.missions.set(m.id, m)
     this.state.onMission = (m, step, end) => {
       if (end) {
+        cuenta('mision', m.id)
         this.audio.play('win')
         this.ui.toast(`${m.title}: completado, +${m.reward} €`, 'good', 3600)
       }
@@ -439,6 +458,10 @@ export class Game {
     this.eye.set(0, 0, 0)
     this.compila = 2
     this.save()
+    cuenta('partida', fresh ? 'nueva' : 'continuar')
+    cuenta('cal', this.quality)
+    // con la partida ya en marcha, a qué ritmo se dibuja
+    setTimeout(() => !document.hidden && cuenta('fps', tramo(this.fps)), 20_000)
   }
   /** Coloca el coche propio en la calle más próxima. */
   bringCar(near?: { x: number; z: number }, k: 'car' | 'dos' = 'car') {
@@ -1736,10 +1759,14 @@ export class Game {
     }
   }
   /** El navegador dibuja con el procesador, sin tarjeta gráfica: pasa con la aceleración apagada o un controlador vetado. */
-  private sinTarjeta() {
+  /** Nombre de la tarjeta gráfica, si el navegador lo da. */
+  private grafica() {
     const gl = this.r.getContext(),
       e = gl.getExtension('WEBGL_debug_renderer_info')
-    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : '')
+    return e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''
+  }
+  private sinTarjeta() {
+    return tarjeta(this.grafica()) === 'procesador'
   }
   /** Calidad pedida en la dirección: no se toca sola. */
   private pedida = new URLSearchParams(location.search).has('calidad')
@@ -1764,6 +1791,7 @@ export class Game {
     m.t = m.n = m.tardos = 0
     m.calma = 1.5
     this.setQuality(this.quality - 1)
+    cuenta('baja', 'portada')
   }
   /** Ajuste automático de calidad según el rendimiento real del teléfono. */
   private auto(real: number) {
@@ -1774,6 +1802,7 @@ export class Game {
         this.slow = 0
         this.setQuality(this.quality - 1)
         this.fps = 40
+        cuenta('baja', 'partida')
       }
     } else this.slow = Math.max(0, this.slow - real)
   }

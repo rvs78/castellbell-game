@@ -14,6 +14,11 @@ export interface Version {
 
 export const NOVEDADES: Version[] = [
   {
+    v: '1.6',
+    f: '2027-01-02',
+    c: ['El juego cuenta las visitas de forma anónima, sin cookies ni datos personales. Se explica en «Sobre el juego»'],
+  },
+  {
     v: '1.5',
     f: '2027-01-01',
     c: [

@@ -2496,6 +2496,46 @@
    "dependeDe": [
     "REN-06"
    ]
+  },
+  {
+   "id": "PUB-02",
+   "titulo": "Estadísticas anónimas y panel privado del autor",
+   "estado": "hecha",
+   "zona": "base",
+   "prioridad": "alta",
+   "que": "El autor quiere ver, en una dirección privada con usuario y contraseña, cuánta gente juega y cómo: visitas y jugadores en directo, progreso, aparato y gráficos, país y procedencia. Siempre de forma anónima: solo totales por día, sin cookies y sin direcciones IP. El juego envía sucesos de una lista cerrada a una función de Vercel, que los suma en una base Redis gratuita. El panel está en /admin.",
+   "aceptacion": [
+    "castellbell.vercel.app/admin pide usuario y contraseña y, sin ellos, no enseña nada",
+    "El panel muestra quién juega ahora, lo último y gráficos de hoy, 7, 30 y 90 días, en móvil y en ordenador",
+    "Ninguna orden al almacén contiene una dirección IP, el navegador completo ni texto libre",
+    "El juego no guarda nada del recuento en el aparato y sigue igual si el servidor falla",
+    "«Sobre el juego» avisa del recuento",
+    "Sin las variables del autor en Vercel, el panel dice que falta configurarlo"
+   ],
+   "archivos": [
+    "api/e.js",
+    "api/panel.js",
+    "api/admin.js",
+    "api/_lib/listas.js",
+    "api/_lib/cuenta.js",
+    "api/_lib/acceso.js",
+    "api/_lib/almacen.js",
+    "api/_lib/pagina.js",
+    "src/ui/estadisticas.ts",
+    "src/ui/sobre.ts",
+    "tools/panel.mjs",
+    "tools/almacen-falso.mjs",
+    "tests/estadisticas.test.ts",
+    "tools/pruebas/estadisticas.mjs",
+    "vercel.json"
+   ],
+   "pruebas": [
+    "estadisticas",
+    "sobre"
+   ],
+   "dependeDe": [
+    "PUB-01"
+   ]
   }
  ]
 }

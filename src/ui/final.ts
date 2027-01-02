@@ -2,9 +2,11 @@
 import * as THREE from 'three'
 import type { Game } from '../game'
 import { el, eur } from './ui'
+import { cuenta } from './estadisticas'
 
 export const SECRETO = '¡Lo lograste! Eres el mejor. Rubén te felicita por haber encontrado el trucazo del siglo.'
 export function pantallaFinal(g: Game, secreto: boolean): Promise<void> {
+  cuenta('final', secreto ? 'secreto' : 'normal')
   return new Promise(res => {
     const d = g.state.d,
       antes = g.mode,

@@ -6,6 +6,7 @@ import type { Estilo } from '../audio/audio'
 import { eye } from '../player/people'
 import { Sky } from '../world/nature'
 import { el } from '../ui/ui'
+import { cuenta, minijuego } from '../ui/estadisticas'
 import { ayuda, mandos, reloj } from './marco'
 
 /** Escena y cielo compartidos: crear otro mapa de reflejos en cada partida sería lento. */
@@ -62,6 +63,7 @@ export class Escenario {
     g.mode = 'busy'
     this.mira()
     g.escenario = this
+    cuenta('juego', minijuego(o.nombre))
   }
   private mira() {
     this.cam.aspect = innerWidth / innerHeight

@@ -10,6 +10,7 @@ import { State, type Save } from './systems/state'
 import { importa } from './systems/traspaso'
 import { eligeIdioma } from './places/traduccion'
 import { llegada } from './ui/sitio'
+import { cuenta, empieza } from './ui/estadisticas'
 import { almacen, vigila } from './systems/partida'
 import { UI, $ } from './ui/ui'
 import { home, maker } from './player/creator'
@@ -34,8 +35,12 @@ async function boot() {
       llega = { partida, guardada }
     }
   }
+  empieza()
   // sin gráficos 3D no hay juego: se dice antes de bajar nada más, y cómo arreglarlo
-  if (!document.createElement('canvas').getContext('webgl2')) return carga.falla(SIN_3D)
+  if (!document.createElement('canvas').getContext('webgl2')) {
+    cuenta('fallo', 'sin3d')
+    return carga.falla(SIN_3D)
+  }
   const intro = new Intro(saved?.volume.music)
   void intro.abre()
   // mapa y texturas ya se están bajando a la vez desde index.html
@@ -75,5 +80,6 @@ const SIN_3D =
   'Tu navegador no puede mostrar gráficos 3D. En Chrome, abre Configuración, Sistema, activa «Usar aceleración gráfica cuando esté disponible» y reinicia el navegador.'
 boot().catch(e => {
   console.error(e)
+  cuenta('fallo', 'error')
   carga.falla('No se ha podido cargar el juego. Comprueba la conexión y que el navegador admite WebGL, y recarga la página.')
 })

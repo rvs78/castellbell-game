@@ -1,14 +1,16 @@
-/** Ficha «Sobre el juego»: créditos, versión, buzón y novedades. Se abre desde la portada y desde el menú. */
+/** Ficha «Sobre el juego»: créditos, avisos, versión, buzón y novedades. Se abre desde la portada y desde el menú. */
 import { CREDITS } from '../places/content'
 import { buzon, CLAVE } from './buzon'
 import { ACTUAL, novedades, rotulo } from './novedades'
 import type { UI } from './ui'
 
 const BUZON = 'El buzón «Escribir al autor» envía tu mensaje por correo a través de Web3Forms; el juego no guarda nada.'
+/** Aviso del recuento de uso (src/ui/estadisticas.ts). */
+const CUENTA = 'El juego cuenta las visitas de forma anónima, sin cookies y sin guardar direcciones IP, para saber cuánto se juega.'
 
 export async function sobre(ui: UI): Promise<void> {
   for (;;) {
-    const i = await ui.card('Sobre el juego', `${CREDITS}${CLAVE ? '\n' + BUZON : ''}\n${rotulo(ACTUAL)}`, [
+    const i = await ui.card('Sobre el juego', `${CREDITS}${CLAVE ? '\n' + BUZON : ''}\n${CUENTA}\n${rotulo(ACTUAL)}`, [
       ...(CLAVE ? [{ t: 'Escribir al autor', sub: 'Sugerencias, fallos y peticiones de cambio' }] : []),
       { t: 'Novedades', sub: 'Qué ha cambiado en cada versión' },
     ])

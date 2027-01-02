@@ -9,6 +9,7 @@ import datos from '../places/datos/encargos.json'
 import { fija, type Figure } from '../player/people'
 import { Geo, flat } from '../world/geo'
 import { pantallaFinal } from '../ui/final'
+import { cuenta } from '../ui/estadisticas'
 import { el, eur, $ } from '../ui/ui'
 
 export const META = 10
@@ -237,6 +238,7 @@ async function conversa(g: Game, v: Vecino) {
       g.audio.play('win')
       g.state.emit({ type: 'encargo', id: e.id })
       g.save()
+      cuenta('encargo', f.n)
       await g.ui.card(e.quien, r[2], [], {
         html: `<p><b>${e.titulo}: completado.</b> Cobras ${eur(total)}${item ? ' y te llevas un plato del río' : ''}. Encargos: ${f.n} de ${Math.max(META, f.n)}.</p>`,
         close: no,

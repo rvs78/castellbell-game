@@ -1,19 +1,20 @@
 {
   "name": "castellbell-game",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && tsc --noEmit -p api && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "check": "tsc --noEmit",
-    "formato": "prettier --write src tests tools servidor/chat/src vite.config.ts",
+    "check": "tsc --noEmit && tsc --noEmit -p api",
+    "formato": "prettier --write src tests tools api servidor/chat/src vite.config.ts",
     "prueba": "node tools/pruebas/correr.mjs",
     "tareas": "node tools/tareas.mjs",
     "audios": "node tools/audios.mjs",
-    "qr": "node tools/qr.mjs"
+    "qr": "node tools/qr.mjs",
+    "panel": "node tools/panel.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-semi-condensed": "^6.0.1",

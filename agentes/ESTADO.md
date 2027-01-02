@@ -1,6 +1,6 @@
 # Estado del juego y relevo
 
-Actualizado el 31/12/2026. Es la memoria compartida entre modelos: **léela al empezar y añade una línea al registro al terminar**. Los pendientes con sus criterios están solo en [`tareas.json`](tareas.json); el porqué de cada decisión, en [`decisiones.md`](decisiones.md).
+Actualizado el 02/01/2027. Es la memoria compartida entre modelos: **léela al empezar y añade una línea al registro al terminar**. Los pendientes con sus criterios están solo en [`tareas.json`](tareas.json); el porqué de cada decisión, en [`decisiones.md`](decisiones.md).
 
 ## Dónde está cada cosa
 
@@ -89,6 +89,7 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 
 | Fecha | Tarea | Resultado |
 |---|---|---|
+| 02/01/2027 | PUB-02 | Recuento anónimo de uso y panel privado en `/admin`: visitas y jugadores ahora, progreso, aparato y gráficos, país y procedencia. Solo totales por día, sin cookies ni direcciones IP. Aviso en «Sobre el juego». Versión 1.6. Falta que el autor conecte la base gratuita y ponga su usuario y contraseña en Vercel; hasta entonces el panel dice que falta configurarlo |
 | 01/01/2027 | JUE-28 | «Sobre el juego» con versión y novedades por fecha, desde la portada y el menú. El juego pasa a la versión 1.5 |
 | 01/01/2027 | REN-07 | Presentación de la portada en ordenador y tableta: los planos van con el reloj y no por fotograma, la calidad baja sola en la portada si no se llega a 24 imágenes por segundo, arranque en calidad baja cuando el navegador dibuja sin tarjeta gráfica, portada encajada en pantallas grandes y aviso si no hay gráficos 3D. Reproducido aquí sin tarjeta gráfica; falta que el autor lo confirme en su PC |
 | 01/01/2027 | JUE-29 | Buzón para escribir al autor en «Sobre el juego», activo con la clave del autor. Envía con Web3Forms desde el navegador. El autor ha confirmado que un envío real desde su móvil le llega |
