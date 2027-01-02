@@ -33,7 +33,8 @@ import { MODULOS } from './systems/modulos'
 import { CHAT_URL } from './ui/chat-url'
 const GLOBO =
   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>'
-import { cambia as cambiaArma } from './systems/arsenal'
+import { conZoom } from './systems/balistica'
+import { guarda as guardaArma, siguiente as cambiaArma } from './systems/arsenal'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Post, tonos } from './world/post'
 import { Grass, Balconies } from './world/detail'
@@ -319,6 +320,7 @@ export class Game {
       b.onclick = () => void import('./ui/chat').then(m => m.abre(this)).catch(() => this.ui.toast('El chat no se ha podido abrir'))
     }
     i.apunta($('#bUse'), $('#bNo'))
+    i.toca($('#bGuarda'), () => guardaArma(this))
     i.hold($('#bRun'), () => {
       i.corre = !i.corre
       $('#bRun').setAttribute('aria-pressed', String(i.corre))
@@ -365,7 +367,8 @@ export class Game {
       if (u.open || this.mode === 'home' || this.mode === 'busy' || (e.target as HTMLElement).tagName === 'INPUT') return
       if (e.code === 'KeyM') this.openMap()
       if (e.code === 'KeyI') void this.act.bolsa()
-      if (e.code === 'KeyQ' && !this.car) cambiaArma(this)
+      if (e.code === 'KeyQ' && !this.car) guardaArma(this)
+      if (e.code === 'KeyT' && !this.car && !this.brio) cambiaArma(this)
       if (this.car) {
         if (e.code === 'KeyR') this.nextRadio()
         if (e.code === 'KeyC') this.vista()
@@ -683,9 +686,21 @@ export class Game {
   private lookInput(dt: number) {
     const [dx, dy, dz] = this.input.takeLook()
     // al apuntar, el giro es más fino
-    this.camYaw -= dx * (this.punteria < 0 ? 0.0055 : 0.0032)
-    this.camPitch = Math.max(this.punteria < 0 ? -0.35 : -0.6, Math.min(1.25, this.camPitch + dy * (this.punteria < 0 ? 0.0042 : 0.0026)))
-    this.camDist = Math.max(2.4, Math.min(9, this.camDist + dz))
+    if (this.tirador) {
+      // con aumento, el giro se reduce en la misma proporción
+      const k = (this.punteria < 0 ? 0.0044 : 0.0034) / this.zoom
+      this.camYaw -= dx * k
+      this.camPitch = Math.max(-1.2, Math.min(1.2, this.camPitch + dy * k * 0.85))
+      // la rueda del ratón pasa de un arma a otra
+      if (dz && this.time > this.rueda) {
+        this.rueda = this.time + 0.25
+        cambiaArma(this)
+      }
+    } else {
+      this.camYaw -= dx * (this.punteria < 0 ? 0.0055 : 0.0032)
+      this.camPitch = Math.max(this.punteria < 0 ? -0.35 : -0.6, Math.min(1.25, this.camPitch + dy * (this.punteria < 0 ? 0.0042 : 0.0026)))
+      this.camDist = Math.max(2.4, Math.min(9, this.camDist + dz))
+    }
     this.look = dx || dy ? 1.6 : Math.max(0, this.look - dt)
   }
 
@@ -702,7 +717,9 @@ export class Game {
     const v = this.brida.toFixed(2)
     if (v !== this.brizna) $('#prisa').style.opacity = this.brizna = v
     if (this.car && this.dentro) return
-    const fov = (innerWidth < innerHeight ? 74 : 60) + (this.state.d.suave ? 3 : 11) * this.brida
+    this.zoom += ((this.tirador && this.punteria >= 0 ? this.aumento : 1) - this.zoom) * Math.min(1, dt * 11)
+    if (Math.abs(this.zoom - 1) < 0.004) this.zoom = 1
+    const fov = conZoom((innerWidth < innerHeight ? 74 : 60) + (this.state.d.suave ? 3 : 11) * this.brida, this.zoom)
     if (Math.abs(fov - this.cam.fov) > 0.02) {
       this.cam.fov = fov
       this.cam.updateProjectionMatrix()
@@ -1076,6 +1093,16 @@ export class Game {
   gesto: { pose: Pose; hasta: number } | null = null
   /** Fuerza con la que se apunta, de 0 a 1; -1 si no se está apuntando. */
   punteria = -1
+  /** Vista de tirador: la cámara en los ojos mientras se lleva algo con lo que apuntar. La enciende `arsenal`. */
+  tirador = false
+  /** Aumento de ahora y el que se busca al apuntar. */
+  zoom = 1
+  aumento = 1
+  /** Lo que se ve en la mano en esa vista, colocado respecto a la cámara. */
+  visor: { o: THREE.Object3D; p: THREE.Vector3; r: THREE.Euler } | null = null
+  /** Paso de la espalda a los ojos, de 0 a 1. */ private asoma = 0
+  private tapado = false
+  private rueda = 0
   private cerca = 0
   /** Se agacha a recoger algo del suelo. */
   async agacha() {
@@ -1456,9 +1483,17 @@ export class Game {
       pitch = this.camPitch
     this.cerca += ((this.punteria < 0 ? 0 : 1) - this.cerca) * Math.min(1, dt * 9)
     if (this.cerca > 0.01 && !c && !room) dist += ((innerWidth < innerHeight ? 2.5 : 1.7) - dist) * this.cerca
+    this.asoma = c || room ? 0 : Math.max(0, Math.min(1, this.asoma + (this.tirador ? dt : -dt) * 7))
+    const dentro = this.asoma === 1,
+      tapa = this.asoma > 0.5
+    if (tapa !== this.tapado) {
+      this.tapado = tapa
+      this.me.root.visible = !tapa
+    }
+    if (this.asoma) dist = Math.max(0.3, dist * (1 - this.asoma))
     // con un arma en la mano, la cámara se asoma por el hombro para no tapar la mira
     if (!c && !room && this.mode === 'walk' && this.state?.d.mano) {
-      const lado = innerWidth < innerHeight ? 0.62 - 0.2 * this.cerca : 0.62
+      const lado = (innerWidth < innerHeight ? 0.62 - 0.2 * this.cerca : 0.62) * (1 - this.asoma)
       tx -= Math.cos(this.camYaw) * lado
       tz += Math.sin(this.camYaw) * lado
       if (this.map.blocked(tx, tz, 0.2, ty)) {
@@ -1524,8 +1559,14 @@ export class Game {
       aim(bp)
       d = best
     }
-    const e = new V(tx + dx * d, ty + dy * d, tz + dz * d)
-    if (!this.eye.lengthSq() || this.eye.distanceTo(e) > 25) this.eye.copy(e)
+    if (dentro) {
+      aim(pitch)
+      tx -= dx * 10
+      ty += 0.04 - dy * 10
+      tz -= dz * 10
+    }
+    const e = dentro ? new V(this.x, this.y + 1.59, this.z) : new V(tx + dx * d, ty + dy * d, tz + dz * d)
+    if (dentro || !this.eye.lengthSq() || this.eye.distanceTo(e) > 25) this.eye.copy(e)
     else {
       const k = 1 - Math.exp(-dt * (c ? 12 : 16))
       this.eye.lerp(e, k)
@@ -1547,6 +1588,17 @@ export class Game {
       this.cam.position.y += Math.sin(t * 83 + 1) * 0.13 * k
       this.cam.rotateZ(Math.sin(t * 57 + 2) * 0.03 * k)
       this.temblor *= Math.exp(-dt * 4.2)
+    }
+    const q = this.visor
+    if (q) {
+      q.o.visible = dentro
+      if (dentro) {
+        const a = this.state.d.suave ? 0 : Math.min(1, this.speed / 5) * 0.012,
+          f = this.time * 8
+        this.cam.updateMatrixWorld()
+        q.o.position.set(q.p.x + Math.sin(f) * a, q.p.y - Math.abs(Math.cos(f)) * a, q.p.z * this.zoom).applyMatrix4(this.cam.matrixWorld)
+        q.o.quaternion.copy(this.cam.quaternion).multiply(new THREE.Quaternion().setFromEuler(q.r))
+      }
     }
   }
   private render(real: number) {

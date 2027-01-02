@@ -298,20 +298,69 @@ export class UI {
     b.classList.toggle('lleno', c.n > 0)
   }
   private nota = ''
-  /** `f`, fuerza cargada de 0 a 1; `abre`, dispersión en radianes. */
-  mira(on: boolean, blanco: boolean, f = 0, abre = 0) {
+  /** Cajas de munición que se pintan en los dos mapas. */
+  cajas: { id: string; x: number; z: number; llena: boolean }[] = []
+  private enVisor = ''
+  /** Vista de tirador: tipo de mira, si se mira por la lente y marcas de caída, en píxeles bajo el centro. */
+  visor(tipo: '' | 'tele' | 'cruz' | 'perdigon' | 'caida', lente = false, marcas: [number, number][] = []) {
+    const k = `${tipo}|${lente}|${marcas.map(m => Math.round(m[1]))}`
+    if (k === this.enVisor) return
+    this.enVisor = k
+    this.hud.classList.toggle('tirador', !!tipo)
+    this.hud.classList.toggle('lente', lente)
+    $('#mira').dataset.t = tipo
+    const L = $('#marcas')
+    L.hidden = tipo !== 'caida'
+    while (L.children.length < marcas.length) L.append(el('i', '', '<b></b>'))
+    // desde la más lejana, se escriben las etiquetas que no se pisan
+    const con = new Set<number>()
+    let y = 1e9
+    for (let i = marcas.length - 1; i >= 0; i--)
+      if (Math.abs(y - marcas[i][1]) >= 15) {
+        con.add(i)
+        y = marcas[i][1]
+      }
+    ;[...L.children].forEach((e, i) => {
+      const m = marcas[i],
+        h = e as HTMLElement
+      h.hidden = !m
+      if (!m) return
+      h.style.top = `${Math.round(m[1])}px`
+      h.firstElementChild!.textContent = con.has(i) ? `${m[0]} m` : ''
+    })
+  }
+  private enMuni = ''
+  /** Munición que queda de lo que se lleva en la mano. `tope` 0: sin límite. */
+  municion(id: string, nombre = '', n = 0, tope = 0, aviso = '') {
+    const k = `${id}|${n}|${aviso}`
+    if (k === this.enMuni) return
+    this.enMuni = k
+    const m = $('#muni')
+    m.hidden = !id
+    if (!id) return
+    $('i', m).innerHTML = dibujo(id)
+    $('b', m).textContent = n ? (tope ? `${n} / ${tope}` : String(n)) : 'Sin munición'
+    $('small', m).textContent = n ? nombre : aviso
+    m.classList.toggle('poca', n > 0 && n <= Math.max(2, tope * 0.2))
+    m.classList.toggle('nada', !n)
+  }
+  /** `f`, fuerza cargada de 0 a 1; `abre`, dispersión en radianes; `esc`, píxeles por radián. */
+  mira(on: boolean, blanco: boolean, f = 0, abre = 0, esc = 900) {
     const m = $('#mira')
     if (m.hidden === on) m.hidden = !on
     m.classList.toggle('on', blanco)
-    const k = `${Math.round(f * 50)}|${Math.round(abre * 900)}`
+    const k = `${Math.round(f * 50)}|${Math.round(abre * esc)}`
     if (k === this.nota) return
     this.nota = k
     m.style.setProperty('--f', String(f))
-    m.style.setProperty('--r', `${Math.round(abre * 900)}px`)
+    m.style.setProperty('--r', `${Math.round(abre * esc)}px`)
   }
-  cancelar(on: boolean) {
-    const b = $('#bNo')
+  cancelar(on: boolean, guarda = false) {
+    const b = $('#bNo'),
+      q = $('#bGuarda'),
+      v = guarda && !on
     if (b.hidden === on) b.hidden = !on
+    if (q.hidden === v) q.hidden = !v
   }
   /** Faltas recientes que aún no han traído a la policía. */
   faltas(L: [string, number, number][]) {
@@ -336,11 +385,35 @@ export class UI {
       }
     }
   }
+  private medida?: ResizeObserver
+  /** Línea de la radio: si no cabe, se desplaza en bucle hasta que se ha leído entera. */
+  private rotulo(e: Element, t: string) {
+    let i = e.firstElementChild as HTMLElement | null
+    if (i?.textContent === t) return
+    e.textContent = ''
+    i = el('i')
+    i.textContent = i.dataset.t = t
+    e.append(i)
+    this.corre(e)
+  }
+  private corre(e: Element) {
+    const i = e.firstElementChild as HTMLElement | null
+    if (!i || !e.clientWidth) return
+    e.classList.remove('corre')
+    const w = i.getBoundingClientRect().width
+    if (w <= e.clientWidth + 1) return
+    i.style.setProperty('--w', `${-w - 40}px`)
+    i.style.animationDuration = `${((w + 40) / 32 + 2.4).toFixed(1)}s`
+    e.classList.add('corre')
+  }
   /** Radio del coche: emisora sintonizada y lista desplegable. */
   radio(nombre: string, detalle: string, lista: string[], activa: number, elige: (i: number) => void) {
     const d = $('#rDial')
-    d.children[0].textContent = nombre
-    d.children[1].textContent = detalle
+    this.rotulo(d.children[0], nombre)
+    this.rotulo(d.children[1], detalle)
+    // se mide al aparecer la radio y cuando cambia de ancho
+    this.medida ??= new ResizeObserver(() => [...d.children].forEach(e => this.corre(e)))
+    this.medida.observe(d)
     $('#radio').classList.toggle('off', activa < 0)
     const e = $('#emisoras')
     e.innerHTML = ''
@@ -471,6 +544,18 @@ export class UI {
     g.fill()
     g.stroke()
   }
+  /** Caja de munición en el mapa: verde con una bala, o gris si ya está vacía. */
+  private caja(g: CanvasRenderingContext2D, x: number, y: number, r: number, llena: boolean) {
+    this.mark(g, x, y, llena ? '#4c5b32' : '#8d9296', r, true)
+    g.fillStyle = llena ? '#f4b730' : '#d5dade'
+    g.beginPath()
+    g.moveTo(x - r * 0.38, y + r * 0.66)
+    g.lineTo(x - r * 0.38, y - r * 0.1)
+    g.quadraticCurveTo(x - r * 0.3, y - r * 0.6, x, y - r * 0.78)
+    g.quadraticCurveTo(x + r * 0.3, y - r * 0.6, x + r * 0.38, y - r * 0.1)
+    g.lineTo(x + r * 0.38, y + r * 0.66)
+    g.fill()
+  }
   mini(
     map: WorldMap,
     x: number,
@@ -493,6 +578,11 @@ export class UI {
       const dx = (p.x - x) * s,
         dz = (p.z - z) * s
       if (Math.hypot(dx, dz) < W / 2 - 6) this.mark(g, W / 2 + dx, W / 2 + dz, p.color, p.star ? 6 : 5)
+    }
+    for (const p of this.cajas) {
+      const dx = (p.x - x) * s,
+        dz = (p.z - z) * s
+      if (Math.hypot(dx, dz) < W / 2 - 8) this.caja(g, W / 2 + dx, W / 2 + dz, 8, p.llena)
     }
     for (const p of cops) {
       const dx = (p.x - x) * s,
@@ -579,6 +669,7 @@ export class UI {
         g.fillStyle = '#16203a'
         g.fillText(p.name, a, b - 12)
       }
+      for (const q of this.cajas) this.caja(g, X(q.x), Z(q.z), 9, q.llena)
       if (target) this.mark(g, X(target.x), Z(target.z), '#f4b730', 9, true)
       g.save()
       g.translate(X(x), Z(z))
@@ -633,8 +724,10 @@ export class UI {
       if (moved > 9 || e.type === 'pointercancel') return
       const wx = cx + (e.clientX - innerWidth / 2) / k,
         wz = cz + (e.clientY - innerHeight / 2) / k,
-        p = map.places
-          .filter(q => !q.oculto)
+        p = [
+          ...map.places.filter(q => !q.oculto),
+          ...this.cajas.map(q => ({ ...q, name: q.llena ? 'Munición' : 'Munición, vacía hasta mañana' })),
+        ]
           .map(q => ({ q, d: Math.hypot(q.x - wx, q.z - wz) * k }))
           .sort((a, b) => a.d - b.d)[0]
       if (target && Math.hypot(target.x - wx, target.z - wz) * k < 20) {

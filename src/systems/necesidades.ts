@@ -10,7 +10,7 @@ import { COMIDA, nivel } from './vital'
 import { ARMAS } from './armas'
 import { cambia } from './arsenal'
 import { EXPLOSIVOS, LANZABLES, TIROS } from './balistica'
-import { cercano } from './botin'
+import { cajaCerca, cercano } from './botin'
 import { ruta, secretos, usar } from './ruta'
 
 const espera = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -134,13 +134,27 @@ export async function arsenalMenu(g: Game): Promise<void> {
         off: !p && !tiene,
       }
     }),
+    caja = cajaCerca(d, g.x, g.z),
     i = await g.ui.card(
       'Armas y objetos',
-      'Ningún comercio las vende: están escondidas por el pueblo. Toca una para sacarla o para marcar en el mapa dónde hay.\nLos bidones rojos y las bombonas naranjas estallan con un disparo, un golpe fuerte o el coche.',
-      L,
+      'Ningún comercio las vende: están escondidas por el pueblo. Toca una para sacarla o para marcar en el mapa dónde hay. Las cajas verdes del mapa dan munición cada día.\nLos bidones rojos y las bombonas naranjas estallan con un disparo, un golpe fuerte o el coche.',
+      [
+        {
+          t: 'Caja de munición más cercana',
+          icono: dibujo('municion'),
+          sub: caja ? `A ${Math.round(caja.d / 10) * 10} m. Toca para marcarla en el mapa` : 'Hoy están todas vacías. Mañana se rellenan',
+          off: !caja,
+        },
+        ...L,
+      ],
     )
   if (i < 0) return
-  const q = L[i]
+  if (!i) {
+    if (!caja) return
+    g.target = { x: caja.x, z: caja.z, name: 'Munición' }
+    return g.ui.toast('Destino: munición. Sigue la ruta del mapa', 'good')
+  }
+  const q = L[i - 1]
   if (q.tiene && (!q.p || (await g.ui.card(q.t, '', [{ t: 'Llevar en la mano', main: true }, { t: 'Marcar dónde hay más' }])) === 0))
     return cambia(g, q.id)
   if (!q.p) return

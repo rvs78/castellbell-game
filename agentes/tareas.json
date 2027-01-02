@@ -2568,6 +2568,64 @@
    "dependeDe": [
     "PUB-02"
    ]
+  },
+  {
+   "id": "JUE-30",
+   "titulo": "Vista de tirador, munición a la vista y cajas de munición",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "alta",
+   "que": "Al llevar en la mano un arma de fuego, el tirachinas o algo para lanzar, la cámara pasa a los ojos, con una mira según lo que se lleva y la munición que queda. Al mantener pulsado, aumenta. Dieciséis cajas repartidas por el mapa rellenan la munición cada día de juego.",
+   "aceptacion": [
+    "Lente de cuatro aumentos en el rifle, cruz en las demás armas y marcas de caída en lo que se lanza",
+    "El disparo va a donde señala la mira, y el bate no cambia la vista",
+    "Se ve la munición que queda y, a cero, la distancia a la caja más cercana",
+    "«Guardar» devuelve la vista normal; también coche, agua, caída y locales",
+    "Las cajas salen en los dos mapas, en gris si están vacías, y solo dan para armas que ya se tienen"
+   ],
+   "archivos": [
+    "src/systems/arsenal.ts",
+    "src/systems/botin.ts",
+    "src/systems/balistica.ts",
+    "src/game.ts",
+    "src/ui/ui.ts",
+    "src/ui/style.css",
+    "tools/municion.mjs"
+   ],
+   "pruebas": [
+    "tirador",
+    "municion",
+    "punteria",
+    "armas",
+    "explosivos",
+    "caza"
+   ],
+   "dependeDe": []
+  },
+  {
+   "id": "JUE-31",
+   "titulo": "Título y autor de la radio en bucle",
+   "estado": "hecha",
+   "zona": "juego",
+   "prioridad": "media",
+   "que": "En la radio del coche, el nombre de la emisora y el título con su autor se desplazan en bucle cuando no caben, tanto en los mandos como en el salpicadero.",
+   "aceptacion": [
+    "El texto largo se lee entero y enlaza sin saltos",
+    "Lo que cabe está quieto",
+    "Con movimiento reducido avanza a saltos"
+   ],
+   "archivos": [
+    "src/ui/ui.ts",
+    "src/ui/style.css",
+    "src/vehicles/cuadro.ts"
+   ],
+   "pruebas": [
+    "rotulo",
+    "radio",
+    "cabina",
+    "conduccion"
+   ],
+   "dependeDe": []
   }
  ]
 }

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { ARMAS, CAE, dano, deFuego, GRAVE, recarga } from '../src/systems/armas'
 import { CEBOS, contra, guarda, nueva, pelea, reparto, sortea, sorteaEn, talla, TOPE, valor, ZONAS } from '../src/systems/pescar'
-import { EXPLOSIVOS } from '../src/systems/balistica'
-import { cercano, delDia, quedan, apunta, POR_DIA } from '../src/systems/botin'
+import { aumento, caidas, conZoom, EXPLOSIVOS, LANZABLES, marcas } from '../src/systems/balistica'
+import { ESCOLA, PARC } from '../src/places/ajustes'
+import { cajaCerca, cajas, cercano, delDia, lote, quedan, apunta, POR_DIA, TOPE_PIEDRAS } from '../src/systems/botin'
 
 describe('armas', () => {
   it('el daño depende del calibre y de la distancia', () => {
@@ -69,6 +70,53 @@ describe('escondites', () => {
       const p = cercano({ day: 1 }, id, -42, 9)!
       expect(Math.hypot(p.x + 42, p.z - 9), id).toBeLessThan(200)
     }
+  })
+})
+describe('cajas de munición', () => {
+  it('son dieciséis, separadas, y una queda cerca del inicio', () => {
+    const C = cajas({ day: 1 })
+    expect(C).toHaveLength(16)
+    for (const a of C) for (const b of C) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(60)
+    expect(cajaCerca({ day: 1 }, -42, 9)!.d).toBeLessThan(100)
+  })
+  it('lejos del colegio y del parque infantil', () => {
+    for (const P of [ESCOLA, PARC])
+      for (let i = 0; i < P.length; i += 2)
+        for (const c of cajas({ day: 1 })) expect(Math.hypot(c.x - P[i], c.z - P[i + 1])).toBeGreaterThan(59)
+  })
+  it('se vacían al cogerlas y se rellenan al día siguiente', () => {
+    const d = { day: 4, botin: { m0: 4 } }
+    expect(cajas(d)[0].llena).toBe(false)
+    expect(cajaCerca(d, -42, 9)!.id).not.toBe('m0')
+    d.day = 5
+    expect(cajas(d).every(c => c.llena)).toBe(true)
+    // lo apuntado de una caja no molesta a los escondites
+    expect(quedan(d)).toHaveLength(quedan({ day: 5 }).length)
+  })
+  it('dan un lote por arma sin pasar del máximo', () => {
+    expect(lote({ bag: {} })).toEqual([['pedra', 3]])
+    expect(lote({ armas: { bate: 0, pistola: 80, rifle: 0 }, bag: { pedra: TOPE_PIEDRAS - 1 } })).toEqual([
+      ['pistola', 10],
+      ['rifle', 10],
+      ['pedra', 1],
+    ])
+    expect(lote({ armas: { bate: 0, rifle: 40 }, bag: { pedra: 20 } })).toEqual([])
+  })
+})
+describe('vista de tirador', () => {
+  it('el rifle aumenta más que nada', () => {
+    for (const id of [...Object.keys(ARMAS), ...LANZABLES]) if (id !== 'rifle') expect(aumento(id)).toBeLessThan(aumento('rifle'))
+    expect(conZoom(60, 1)).toBeCloseTo(60)
+    expect(Math.tan((conZoom(60, 4) * Math.PI) / 360) * 4).toBeCloseTo(Math.tan(Math.PI / 6))
+  })
+  it('las marcas bajan con la distancia y con menos fuerza', () => {
+    const a = caidas('tirachinas', 1),
+      b = caidas('tirachinas', 0.6)
+    expect(a).toHaveLength(marcas('tirachinas').length)
+    for (let i = 2; i < a.length; i++) expect(a[i] ?? 9).toBeGreaterThan(a[i - 1]!)
+    expect(b[1]!).toBeGreaterThan(a[1]!)
+    // floja, la piedra no llega a veinte metros
+    expect(caidas('pedra', 0)[3]).toBeNull()
   })
 })
 describe('pesca', () => {

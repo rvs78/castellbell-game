@@ -150,6 +150,11 @@ const D: Record<string, string> = {
     p('M10 14h28v28H10z', '#e9e6df') +
     p('M10 14h28v9H10z', '#6d7276') +
     [15, 21, 27].map(x => p(`M${x} 5h5v11h-5z`, '#fff') + p(`M${x} 5h5v4h-5z`, '#d79b52')).join(''),
+  municion:
+    p('M5 18h38v23H5z', '#4c5b32') +
+    p('M3 13h42v7H3z', '#64763f') +
+    p('M14 25h20v10H14z', '#f4b730') +
+    [18, 24, 30].map(x => l(`M${x} 28v4`, '#37432a', 2.6)).join(''),
   caramels: p('M7 17l9 7-9 7zM41 17l-9 7 9 7z', '#8fd0c0') + c(24, 24, 11, '#4fb39c', 9) + l('M18 20l12 8', '#e6fffa', 3),
   Venda: c(24, 24, 15, '#f2efe6') + c(24, 24, 5, '#cfc8b8') + l('M24 12a12 12 0 0 1 12 12', '#cfc8b8'),
   Botiquín: p('M6 15h36v25H6z', '#c22f2b') + p('M17 9h14v6H17z', '#8c1f1c') + p('M21 20h6v5h5v6h-5v5h-6v-5h-5v-6h5z', '#fff'),

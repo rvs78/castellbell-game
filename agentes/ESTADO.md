@@ -91,6 +91,8 @@ Lo más reciente, arriba. Una línea por entrega: fecha, tarea, qué cambia y qu
 |---|---|---|
 | 02/01/2027 | PUB-02 | Recuento anónimo de uso y panel privado en `/admin`: visitas y jugadores ahora, progreso, aparato y gráficos, país y procedencia. Solo totales por día, sin cookies ni direcciones IP. Aviso en «Sobre el juego». Versión 1.6. Activo desde el mismo día: el autor conectó la base y el acceso está puesto en Vercel |
 | 02/01/2027 | PUB-03 | El panel enseña los jugadores por el nombre que escriben: última vez, visitas, días y minutos, durante 30 días. Se avisa bajo el campo del nombre y, una vez, a las partidas de antes. Versión 1.7 |
+| 02/01/2027 | JUE-30 | Vista de tirador al llevar un arma, el tirachinas o algo para lanzar, con tres miras, aumento al apuntar y munición a la vista. Dieciséis cajas de munición en los mapas |
+| 02/01/2027 | JUE-31 | El título y el autor de la radio del coche se desplazan en bucle si no caben, también en el salpicadero. Versión 1.8 |
 | 01/01/2027 | JUE-28 | «Sobre el juego» con versión y novedades por fecha, desde la portada y el menú. El juego pasa a la versión 1.5 |
 | 01/01/2027 | REN-07 | Presentación de la portada en ordenador y tableta: los planos van con el reloj y no por fotograma, la calidad baja sola en la portada si no se llega a 24 imágenes por segundo, arranque en calidad baja cuando el navegador dibuja sin tarjeta gráfica, portada encajada en pantallas grandes y aviso si no hay gráficos 3D. Reproducido aquí sin tarjeta gráfica; falta que el autor lo confirme en su PC |
 | 01/01/2027 | JUE-29 | Buzón para escribir al autor en «Sobre el juego», activo con la clave del autor. Envía con Web3Forms desde el navegador. El autor ha confirmado que un envío real desde su móvil le llega |

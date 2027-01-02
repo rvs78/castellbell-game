@@ -64,6 +64,7 @@ return Object.assign(f,{falla:q=>{mal=true;B.classList.add('mal');M.textContent=
 <div id="prisa" aria-hidden="true"></div>
 <div id="dolor" aria-hidden="true"></div>
 <div id="hud" hidden>
+  <div id="lente" aria-hidden="true"><i></i></div>
   <div id="stick"><i id="knob"></i></div>
   <div id="tl"><button id="mini" aria-label="Abrir el mapa"><canvas width="168" height="168"></canvas><b id="north">N</b></button><button id="bChat" class="round" hidden aria-label="Chat"></button></div>
   <div id="tr"><div class="plate num" id="money"></div><div id="clock"></div><div id="wanted" role="status"></div><div id="faltas"></div><div id="vital"><i></i><meter id="vHambre" min="0" max="100" low="30" value="100" aria-label="Hambre: 100 es saciado"></meter><i></i><meter id="vEnergia" min="0" max="100" low="30" value="100" aria-label="Energía"></meter></div><button id="menu" class="round" aria-label="Menú"></button></div>
@@ -80,8 +81,11 @@ return Object.assign(f,{falla:q=>{mal=true;B.classList.add('mal');M.textContent=
     <button id="bBag" class="round" aria-label="Mochila"></button><button id="bUse" class="round" hidden aria-label="Usar"><i></i><b></b></button><button id="bRun" class="round" aria-label="Correr" aria-pressed="false"></button><button id="bJump" class="round" aria-label="Saltar"></button><button id="bExit" class="round" aria-label="Bajar del vehículo"></button><button id="bHorn" class="round" aria-label="Claxon"></button><button id="bCam" class="round" aria-label="Ver el interior del coche"></button><button id="bGear" aria-label="Cambiar entre marcha adelante y marcha atrás"><b>D</b><b>R</b></button>
     <button id="bBrake" class="pedal" aria-label="Frenar">Freno</button><button id="bGas" class="pedal gas" aria-label="Acelerar">Gas</button>
   </div>
-  <div id="mira" hidden></div>
+  <div id="mira" hidden><i></i><i></i><i></i><i></i></div>
+  <div id="marcas" aria-hidden="true" hidden></div>
+  <div id="muni" role="status" hidden><i></i><span><b></b><small></small></span></div>
   <button id="bNo" hidden>Cancelar</button>
+  <button id="bGuarda" hidden>Guardar</button>
   <button id="bCesta" hidden><i></i><span><b></b><small></small></span></button>
   <button id="act" hidden><span></span></button>
   <div id="debug" hidden></div>

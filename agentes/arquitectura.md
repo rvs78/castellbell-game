@@ -29,7 +29,8 @@
 | `src/systems/pelea.ts` | Golpes con las manos: el vecino se encara (`Ped.encara`) o huye, y al segundo golpe (`AGRESION`) llega un agente andando. `masPersonas` en `golpes.ts` deja añadir gente alcanzable desde otros módulos |
 | `src/systems/averia.ts` | Humo por debajo del 10 % de estado, fuego y cuenta atrás a cero, explosión. `game.pierde(v)` manda el coche propio al taller |
 | `src/world/siembra.ts` | Dónde nace cada árbol, sin dibujar: lo usan el bosque y las pruebas. `map.tronco()` lo hace sólido y `map.matas` guarda los arbustos, que solo frenan |
-| `src/systems/arsenal.ts`, `armas.ts`, `caza.ts` | Armas en la mano, puntería asistida, daño por calibre y jabalíes |
+| `src/systems/arsenal.ts`, `armas.ts`, `caza.ts` | Armas en la mano, vista de tirador (`Game.tirador`, `visor`, `zoom`), daño por calibre y jabalíes |
+| `src/systems/botin.ts` | Dinero, armas y cajas de munición. Las cajas se reparten con `tools/municion.mjs` y se recuerdan en `Save.botin` como `m0`…`m15` |
 | `src/systems/botin.ts` | Dinero y armas escondidos; los puntos están en `datos/botin.json` |
 | `src/juegos/pesca.ts`, `pescar.ts` | Pesca (carga diferida) y sus reglas |
 | `src/juegos/` | Minijuegos con carga diferida: petanca, pesca, pádel, tragaperras, bingo, baile, recreativas y helicóptero |

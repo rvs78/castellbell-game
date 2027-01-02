@@ -39,7 +39,8 @@ Opcional y apagado hasta que cada persona lo activa. No guarda mensajes, salvo l
 | Moverse o girar | Joystick o volante | WASD o flechas |
 | Cámara | Arrastrar | Arrastrar |
 | Acción | Botón amarillo | E |
-| Usar lo que llevas en la mano | Botón rojo: un toque tira con ayuda; mantenido apunta y carga, arrastrar dirige y soltar dispara | R o clic, igual |
+| Usar lo que llevas en la mano | La vista pasa a los ojos, con su mira y la munición que queda. Botón rojo: un toque tira a la mira; mantenido acerca la vista, arrastrar dirige y soltar dispara | R o clic, igual. T o la rueda cambian de arma |
+| Guardar o sacar el arma | Botón «Guardar» o la mochila | Q |
 | Anular el tiro | Cancelar, o soltar sobre ese botón | C o botón derecho |
 | Saltar o frenar | Botón de flecha o Freno | Espacio |
 | Marcha atrás | Palanca D/R y Gas, o mantener Freno con el coche parado | S, o X para cambiar la palanca |

@@ -37,6 +37,21 @@ export class Cuadro {
     g.fillStyle = c
     g.fillText(t, x, y, w)
   }
+  /** Línea de la radio centrada en `x`: si no cabe en `w`, corre en bucle, con una pausa al principio. */
+  private rotulo(t: string, x: number, y: number, s: number, c: string, w: number) {
+    const g = this.g
+    g.font = `600 ${s}px system-ui,sans-serif`
+    const l = g.measureText(t).width
+    if (l <= w) return this.texto(t, x, y, s, c)
+    const vuelta = l + s * 2.5,
+      d = Math.max(0, ((performance.now() / 1000) % (vuelta / 60 + 1.5)) - 1.5) * 60
+    g.save()
+    g.beginPath()
+    g.rect(x - w / 2, y - s, w, s * 2)
+    g.clip()
+    for (const k of [0, vuelta]) this.texto(t, x - w / 2 - d + k, y, s, c, 'left', 9999)
+    g.restore()
+  }
   private reloj(
     x: number,
     y: number,
@@ -166,8 +181,8 @@ export class Cuadro {
         this.texto(e, 26, y + 17, 20, on ? '#0c1117' : '#dfe8ef', 'left', 200)
       })
       this.texto(off ? 'Apagada' : l.fm, 372, 92, 46, '#fff', 'center', 240, '700')
-      this.texto(off ? 'Elige una emisora' : l.radio, 372, 138, 25, col, 'center', 240)
-      this.texto(l.tema, 372, 172, 19, '#a9b8c5', 'center', 240)
+      this.rotulo(off ? 'Elige una emisora' : l.radio, 372, 138, 25, col, 240)
+      this.rotulo(l.tema, 372, 172, 22, '#a9b8c5', 240)
       for (let i = 0; i < 16; i++) {
         const h = off ? 3 : 6 + Math.abs(Math.sin(performance.now() / 170 + i * 1.7)) * 26
         g.fillStyle = col
@@ -180,8 +195,16 @@ export class Cuadro {
       g.fillStyle = off ? '#0b0c0b' : new THREE.Color(col).multiplyScalar(0.1).getStyle()
       g.fillRect(70, old ? 14 : 22, 372, old ? 118 : 138)
       this.texto(off ? '--.-' : l.fm, 256, old ? 54 : 66, old ? 58 : 52, off ? '#3a3a36' : col, 'center', 350, '700')
-      this.texto(off ? 'Radio apagada' : l.radio, 256, old ? 106 : 112, 30, off ? '#5b5b55' : col, 'center', 350)
-      if (!old) this.texto(off ? '' : l.tema, 256, 143, 21, col, 'center', 350)
+      // los antiguos tienen una sola línea: emisora, título y autor seguidos
+      this.rotulo(
+        off ? 'Radio apagada' : old ? `${l.radio}, ${l.tema}` : l.radio,
+        256,
+        old ? 106 : 110,
+        old ? 28 : 29,
+        off ? '#5b5b55' : col,
+        350,
+      )
+      if (!old) this.rotulo(off ? '' : l.tema, 256, 142, 24, col, 350)
       for (const x of [35, W - 35]) {
         g.beginPath()
         g.arc(x, old ? 73 : 90, 26, 0, 7)

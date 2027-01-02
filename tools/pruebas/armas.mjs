@@ -59,6 +59,8 @@ export default async (p, foto0) => {
       q.stop = 30
       q.huye = 0
       q.y = game.map.ground(q.x, q.z, 1e4)
+      // la mira, al pecho
+      game.camPitch = Math.atan2(game.y + 1.59 - q.y - 1.1, d)
       return q
     }
   })
@@ -89,20 +91,10 @@ export default async (p, foto0) => {
     }, id)
     await w(500)
     await D(() => {
-      game.camYaw = game.yaw + 1.2
-      game.camPitch = 0.1
-      game.camDist = 2.6
       game.input.use = true
     })
     await w(260)
-    await D(() => {
-      game.camYaw += 0.5
-    })
-    await w(120)
     await shot(id)
-    await D(() => {
-      game.camYaw -= 1.2
-    })
   }
   ok('cinco armas usadas', await D(() => game.state.d.armas.rifle === 9 && game.state.d.armas.escopeta === 9))
   await p.click('#bBag')

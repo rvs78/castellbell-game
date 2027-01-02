@@ -96,6 +96,8 @@ export default async (p, foto0) => {
     game.yaw = game.camYaw
     J.x = game.x + Math.sin(game.camYaw) * 10
     J.z = game.z + Math.cos(game.camYaw) * 10
+    // la mira, a media altura del animal
+    game.camPitch = Math.atan2(game.y + 1.59 - game.map.terrain(J.x, J.z) - 0.5, 10)
     game.input.use = true
   })
   await w(500)

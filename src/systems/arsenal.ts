@@ -1,4 +1,4 @@
-/** Lo que se lleva en la mano: mantener pulsado apunta y carga, soltar dispara, y un toque corto usa la ayuda de puntería. Sin sangre ni muertes: quien recibe un impacto cae y lo atiende una ambulancia. */
+/** Lo que se lleva en la mano, visto desde los ojos salvo el bate: mantener pulsado apunta y carga, soltar dispara, y un toque corto tira a la mira con una ayuda ligera. Sin sangre ni muertes: quien recibe un impacto cae y lo atiende una ambulancia. */
 import { rolDe } from '../audio/voces'
 import { DICE } from '../places/content'
 import * as THREE from 'three'
@@ -11,7 +11,24 @@ import { Geo, flat } from '../world/geo'
 import { ARMAS, Arma, CAE, dano, deFuego, GRAVE } from './armas'
 import { personas, tumba, salta, Persona } from './golpes'
 import { presas, hiere, Presa } from './caza'
-import { batazo, dispersion, elevacion, EXPLOSIVOS, fuerza, impacto, LANZABLES, salida, TIROS, Vuelo } from './balistica'
+import {
+  ARCO,
+  aumento,
+  batazo,
+  caidas,
+  dispersion,
+  elevacion,
+  EXPLOSIVOS,
+  fuerza,
+  impacto,
+  LANZABLES,
+  marcas,
+  salida,
+  TIROS,
+  Vuelo,
+} from './balistica'
+import { cajaCerca } from './botin'
+import { ITEM_NAME } from '../places/content'
 import { CLASE, golpeaObjeto, objetos, type Objeto } from './objetos'
 import { arco, dianas, enVuelo, lanza, rayo, Toque, vuelos } from './punteria'
 
@@ -105,6 +122,7 @@ let puesta = '',
   mira = 0,
   linea: THREE.Line | null = null,
   visible = 0,
+  enVista = '',
   arma3d: THREE.Mesh | null = null
 interface Blanco {
   x: number
@@ -231,7 +249,7 @@ function disparo(g: Game, id: string, f: number, D = dianas(g)): Vuelo {
     v = salida(TIROS[id], f),
     d = centro(g, 45, D).p.sub(o).normalize()
   // un arrojadizo se tira algo por encima de donde se mira, como con el brazo
-  if (id !== 'tirachinas') d.y += 0.12
+  if (id !== 'tirachinas') d.y += ARCO
   d.normalize()
   return { x: o.x, y: o.y, z: o.z, vx: d.x * v, vy: d.y * v, vz: d.z * v }
 }
@@ -243,10 +261,15 @@ function gasta(g: Game, id: string) {
     if (!d.bag[id]) d.mano = null
   }
 }
+const metros = (d: number) => `${Math.max(10, Math.round(d / 10) * 10)} m`
 function vacia(g: Game, id: string) {
   if (id === 'bate' || cuantos(g, id) > 0) return false
   g.audio.play('click')
-  g.ui.toast(`Sin ${id === 'tirachinas' ? 'canicas' : 'munición'}. Busca más: menú, «Armas y objetos»`, 'bad')
+  const c = cajaCerca(g.state.d, g.x, g.z)
+  g.ui.toast(
+    `Sin ${id === 'tirachinas' ? 'canicas' : 'munición'}. ${c ? `Hay una caja a ${metros(c.d)}: mira el mapa` : 'Las cajas se rellenan mañana'}`,
+    'bad',
+  )
   return true
 }
 /** Fogonazo, ruido, retroceso y vecinos que huyen. */
@@ -277,8 +300,27 @@ function golpea(g: Game, f: number) {
       da(g, Math.round(dano(a, b.d) * batazo(f)), b)
     }, 170)
 }
-/** Toque corto: dispara al blanco más centrado sin tener que apuntar. */
+/** Toque corto en la vista de tirador: va a la mira, con algo de margen alrededor de las personas. */
+function rapido(g: Game, id: string) {
+  const T = TIROS[id]
+  if (!T) return dispara(g, id, 0.3, 0.22)
+  if (g.time < espera || vacia(g, id)) return
+  espera = g.time + (ARMAS[id]?.cadencia ?? 0.6)
+  const v = salida(T, id === 'tirachinas' ? 0.6 : 0.7),
+    o = mano(g, g.camYaw),
+    { c, p } = centro(g, 24, undefined, 0.22),
+    dx = p.x - o.x,
+    dz = p.z - o.z,
+    l = Math.hypot(dx, dz) || 1,
+    // sin nada delante, sale hacia donde se mira
+    e = (c && elevacion(l, p.y - o.y, v)) ?? Math.atan2(p.y - o.y, l) + (id === 'tirachinas' ? 0 : ARCO)
+  gasta(g, id)
+  golpe = 1
+  suelta(g, id, { ...o, vx: (dx / l) * Math.cos(e) * v, vy: Math.sin(e) * v, vz: (dz / l) * Math.cos(e) * v })
+}
+/** Toque corto sin la vista de tirador: al blanco más centrado, sin tener que apuntar. */
 function usa(g: Game, id: string) {
+  if (g.tirador) return rapido(g, id)
   const a = ARMAS[id]
   if (g.time < espera || vacia(g, id)) return
   espera = g.time + (a?.cadencia ?? 0.6)
@@ -311,8 +353,8 @@ function suelta(g: Game, id: string, v: Vuelo) {
   lanza(g, TIROS[id], v, EXPLOSIVOS.includes(id) ? modeloArma(id) : undefined)
   if (TIROS[id].f! > 0.6) g.ui.toast('¡Aléjate!', 'bad', 1600)
 }
-/** Suelta el botón tras apuntar `t` segundos. */
-function dispara(g: Game, id: string, t: number) {
+/** Suelta el botón tras apuntar `t` segundos. `margen`, ayuda alrededor de las personas, en metros. */
+function dispara(g: Game, id: string, t: number, margen = 0.05) {
   const a = ARMAS[id],
     T = TIROS[id]
   if (g.time < espera || vacia(g, id)) return
@@ -322,10 +364,12 @@ function dispara(g: Game, id: string, t: number) {
   if (T) {
     const v = disparo(g, id, fuerza(t, T.carga))
     gasta(g, id)
+    golpe = 1
     g.gesto = { pose: id === 'tirachinas' ? 'tensa' : 'golpea', hasta: g.time + 0.4 }
     return suelta(g, id, v)
   }
-  const { c, p } = centro(g, a.alcance, undefined, id === 'escopeta' ? 0.3 : 0.05, dispersion(a.largo, t, g.speed))
+  const { c, p } = centro(g, a.alcance, undefined, id === 'escopeta' ? 0.3 : margen, dispersion(a.largo, t, g.speed))
+  golpe = 1
   gasta(g, id)
   g.gesto = { pose: a.largo ? 'fusil' : 'apunta', hasta: g.time + 1.25 }
   fuego(g, id, p)
@@ -386,7 +430,7 @@ function maneja(g: Game, id: string, dt: number) {
       }
       apuntando = { t: 0 }
       // al empezar, la vista sube del suelo a la altura del blanco
-      g.camPitch = Math.min(g.camPitch, 0.06)
+      if (!g.tirador) g.camPitch = Math.min(g.camPitch, 0.06)
     }
     apuntando.t += dt
   }
@@ -396,12 +440,111 @@ function maneja(g: Game, id: string, dt: number) {
     g.camPitch += k * 0.6
   }
 }
-/** Pasa a la siguiente arma que se tenga, o a ninguna. */
-export function cambia(g: Game, id?: string | null) {
-  const L = [null, ...Object.keys(g.state.d.armas ?? {}), ...LANZABLES.filter(k => g.state.d.bag[k])],
-    i = L.indexOf(g.state.d.mano ?? null)
-  g.state.d.mano = id === undefined ? L[(i + 1) % L.length] : id
+/** Saca algo, o lo guarda con `null`. */
+export function cambia(g: Game, id: string | null) {
+  g.state.d.mano = id
   g.audio.play('click')
+}
+const tengo = (g: Game) => [...Object.keys(g.state.d.armas ?? {}), ...LANZABLES.filter(k => g.state.d.bag[k])]
+/** Pasa a la siguiente arma que se tenga. */
+export function siguiente(g: Game) {
+  const L = tengo(g)
+  if (L.length) cambia(g, L[(L.indexOf(g.state.d.mano ?? '') + 1) % L.length])
+}
+/** Guarda lo que se lleva; con las manos vacías, saca lo último que se llevó. */
+export function guarda(g: Game) {
+  const L = tengo(g)
+  if (g.state.d.mano) cambia(g, null)
+  else if (L.length) cambia(g, L.includes(ultima) ? ultima : L[0])
+}
+/** Mira de cada cosa. */
+const tipo = (id: string) => (TIROS[id] ? 'caida' : id === 'rifle' ? 'tele' : id === 'escopeta' ? 'perdigon' : 'cruz')
+let ultima = '',
+  golpe = 0,
+  previa = 0.2
+/** Mano propia que sujeta lo que se ve en la vista de tirador; el origen es el de la empuñadura. */
+function puno(piel: string, manga: string, izquierda = false) {
+  const g = new Geo(),
+    s = izquierda ? -1 : 1
+  g.ball(0.04, 0.004 * s, -0.01, -0.012, piel, 0.95, 1.1, 1, 0, 3)
+  for (let i = 0; i < 4; i++) g.ball(0.0135, -0.03 * s, 0.022 - i * 0.021, 0.014, piel, 1.2, 0.85, 1.5, 0, 2)
+  g.ball(0.013, 0.026 * s, 0.034, 0.02, piel, 0.9, 0.9, 1.9, 0, 2)
+  // antebrazo hacia atrás y abajo
+  g.cyl(0.036, 0.028, 0.12, 0.018 * s, -0.058, -0.066, piel, 20, 0, 0.9)
+  g.cyl(0.058, 0.044, 0.36, 0.045 * s, -0.19, -0.235, manga, 20, 0, 0.9)
+  return g
+}
+/** Prepara lo que se ve en la mano: una copia del modelo y las manos. */
+function visor(g: Game, id: string) {
+  g.visor?.o.removeFromParent()
+  g.visor = null
+  if (!id) return
+  const L = g.state.d.look,
+    piel = L.tinte?.skin ?? '#d9a27e',
+    manga = L.tinte?.top ?? '#39424f',
+    o = new THREE.Group(),
+    m = modeloArma(id),
+    mete = (x: number, y: number, z: number, izq: boolean, rx = 0) => {
+      const h = new THREE.Mesh(puno(piel, manga, izq).build(), flat)
+      h.position.set(x, y, z)
+      h.rotation.x = rx
+      o.add(h)
+    }
+  o.add(m)
+  mete(0, id === 'tirachinas' ? -0.03 : TIROS[id] ? -0.03 : -0.01, -0.01, id === 'tirachinas')
+  if (ARMAS[id]?.largo) mete(0, -0.005, 0.3, true, 0.25)
+  else if (ARMAS[id] && id !== 'tirachinas') mete(-0.02, -0.035, 0.012, true)
+  o.traverse(q => {
+    q.castShadow = false
+    q.frustumCulled = false
+  })
+  g.scene.add(o)
+  g.visor = { o, p: new THREE.Vector3(), r: new THREE.Euler(0, Math.PI, 0) }
+}
+/** Dónde va en la pantalla: a un lado al andar y al centro al apuntar. `k`, paso de un sitio a otro. */
+const SITIO: Record<string, [number, number, number][]> = {
+  tirachinas: [
+    [0.1, -0.24, -0.52],
+    [0, -0.2, -0.5],
+  ],
+  lanza: [
+    [0.2, -0.2, -0.46],
+    [0.24, -0.09, -0.4],
+  ],
+  corta: [
+    [0.17, -0.2, -0.46],
+    [0, -0.125, -0.5],
+  ],
+  larga: [
+    [0.16, -0.19, -0.36],
+    [0, -0.125, -0.44],
+  ],
+}
+let alza = 0
+function coloca(g: Game, id: string, a: boolean, dt: number) {
+  const q = g.visor
+  if (!q) return
+  const T = TIROS[id],
+    S = SITIO[id === 'tirachinas' ? id : T ? 'lanza' : ARMAS[id].largo ? 'larga' : 'corta']
+  alza += ((a ? 1 : 0) - alza) * Math.min(1, dt * 12)
+  golpe = Math.max(0, golpe - dt * (T ? 2.6 : 5))
+  const k = golpe * golpe
+  q.p.fromArray(S[0].map((n, i) => n + (S[1][i] - n) * alza))
+  // en vertical, lo de los lados se acerca al centro
+  if (innerWidth < innerHeight) q.p.x *= 0.55
+  q.r.set(0, Math.PI, 0)
+  if (T && id !== 'tirachinas') {
+    // el brazo lanza hacia delante y vuelve con otra
+    q.p.z -= k * 0.25
+    q.p.y -= (1 - Math.abs(golpe * 2 - 1)) * 0.2
+    q.r.x = alza * -0.5 + k * 0.9
+    q.o.children[0].visible = golpe < 0.45
+  } else if (!T) {
+    q.p.z += k * 0.07
+    q.r.x = -k * 0.16
+  }
+  // por la lente del rifle no se ve el arma
+  if (g.zoom > 2) q.p.y -= 2
 }
 export const arsenal: Modulo = {
   usa(g, id) {
@@ -424,6 +567,20 @@ export const arsenal: Modulo = {
       arma3d = m ? modeloArma(m) : null
       if (arma3d) g.me.hold(arma3d)
     }
+    const vista = tira && g.mode === 'walk' && !g.car
+    if (vista !== g.tirador) {
+      g.tirador = vista
+      if (vista) {
+        previa = Math.max(0.12, g.camPitch)
+        g.camPitch = Math.min(g.camPitch, 0.03)
+      } else g.camPitch = previa
+    }
+    if (tira && enVista !== m) {
+      enVista = m
+      visor(g, m)
+    } else if (!tira && enVista) visor(g, (enVista = ''))
+    if (d.mano) ultima = d.mano
+    if (vista) g.yaw = g.camYaw
     if (m) maneja(g, m, dt)
     else {
       apuntando = null
@@ -434,6 +591,7 @@ export const arsenal: Modulo = {
     const a = apuntando && apuntando.t >= 0.12 ? apuntando : null,
       f = a ? fuerza(a.t, T ? T.carga : m === 'bate' ? 0.8 : 0.7) : 0
     g.punteria = a ? f : -1
+    if (vista) g.aumento = aumento(m)
     g.me.tension = f
     if (a) {
       g.yaw = g.camYaw
@@ -444,11 +602,16 @@ export const arsenal: Modulo = {
     }
     const goma = m === 'tirachinas' ? arma3d?.children[0] : null
     if (goma) goma.scale.z = 1 + f * 2.6
+    const goma2 = m === 'tirachinas' ? g.visor?.o.children[0].children[0] : null
+    if (goma2) goma2.scale.z = 1 + f * 1.1
+    coloca(g, m, !!a, dt)
     if (linea?.visible && (visible -= dt) <= 0) linea.visible = false
     g.ui.mano(
       m || (d.mano && !ARMAS[d.mano] && !TIROS[d.mano] && !g.room && g.mode === 'walk' ? d.mano : aMano(g) ? 'puno' : null),
       tira ? cuantos(g, m) : undefined,
     )
+    // píxeles por radián en el centro de la pantalla
+    const esc = innerHeight / 2 / Math.tan((g.cam.fov * Math.PI) / 360)
     if (a && T) {
       const D = dianas(g)
       objetivo = null
@@ -462,16 +625,35 @@ export const arsenal: Modulo = {
             ? null
             : a
               ? (centro(g, ARMAS[m].alcance, undefined, 0.05).c as unknown as Blanco)
-              : apunta(g, ARMAS[m] ?? { ...ARMAS.tirachinas, alcance: 13 })
+              : vista
+                ? (centro(g, T ? 24 : ARMAS[m].alcance, undefined, 0.22).c as unknown as Blanco)
+                : apunta(g, ARMAS[m] ?? { ...ARMAS.tirachinas, alcance: 13 })
       }
       g.ui.mira(
         (tira || !!a) && g.mode === 'walk',
         !!objetivo && (!!objetivo.p || !!objetivo.presa),
         m === 'bate' ? f : 0,
-        a && !T && tira ? dispersion(ARMAS[m].largo, a.t, g.speed) : 0,
+        !T && (vista || a) && tira ? dispersion(ARMAS[m].largo, a ? a.t : 0.3, g.speed) : 0,
+        vista ? esc : 900,
       )
     }
-    g.ui.cancelar(!!a)
+    g.ui.visor(
+      vista ? tipo(m) : '',
+      vista && m === 'rifle' && g.zoom > 2,
+      vista && T ? caidas(m, a ? f : 1).flatMap((c, i) => (c === null ? [] : [[marcas(m)[i], Math.tan(c) * esc] as [number, number]])) : [],
+    )
+    if (vista) {
+      const n = cuantos(g, m),
+        c = n ? null : cajaCerca(d, g.x, g.z)
+      g.ui.municion(
+        m,
+        ARMAS[m]?.nombre ?? ITEM_NAME[m],
+        n,
+        ARMAS[m]?.cargador ?? 0,
+        c ? `Caja a ${metros(c.d)}` : 'Mañana se rellenan las cajas',
+      )
+    } else g.ui.municion('')
+    g.ui.cancelar(!!a, vista)
     g.expuesto.vuelan = enVuelo()
   },
 }

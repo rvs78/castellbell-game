@@ -21,9 +21,8 @@ export default async (p, foto) => {
     tp(r.x, r.z, r.dir, 0.1)
     window.pon = (k = 9, q = game.life.peds[0]) => {
       const y = game.camYaw
-      // la cámara mira por encima del hombro derecho: la mira pasa 62 cm a ese lado
-      q.x = game.x + Math.sin(y) * k - Math.cos(y) * 0.62
-      q.z = game.z + Math.cos(y) * k + Math.sin(y) * 0.62
+      q.x = game.x + Math.sin(y) * k
+      q.z = game.z + Math.cos(y) * k
       q.stop = 60
       q.huye = 0
       q.y = game.map.ground(q.x, q.z, 1e4)

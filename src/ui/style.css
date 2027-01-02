@@ -646,8 +646,34 @@ button {
 #rDial span {
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+#rDial i {
+  display: inline-block;
+  font-style: normal;
+}
+/* título y autor que no caben: avanzan en bucle, con una copia detrás para que no haya hueco */
+#rDial .corre {
+  width: 100%;
+  text-align: left;
+  mask: linear-gradient(90deg, #0000, #000 10px calc(100% - 10px), #0000);
+}
+#rDial .corre i {
+  animation: rotulo 9s linear infinite;
+}
+#rDial .corre i::after {
+  content: attr(data-t) / '';
+  position: absolute;
+  padding-left: 40px;
+}
+@keyframes rotulo {
+  0%,
+  14% {
+    transform: translateX(10px);
+  }
+  100% {
+    transform: translateX(calc(10px + var(--w)));
+  }
 }
 #rDial b {
   font-size: 16px;
@@ -1637,6 +1663,10 @@ input[type='text'] {
     animation: none !important;
     transition: none !important;
   }
+  /* sin movimiento continuo, pero legible entero: avanza a saltos */
+  #rDial .corre i {
+    animation: rotulo 9s steps(3) infinite !important;
+  }
 }
 
 /* Acciones a pie, puntería y pesca */
@@ -1728,6 +1758,211 @@ input[type='text'] {
 }
 #mira.on::after {
   background: #ff5a43;
+}
+/* vista de tirador: una mira para cada cosa */
+#mira i {
+  display: none;
+}
+#mira:is([data-t='tele'], [data-t='cruz'], [data-t='perdigon'], [data-t='caida']) {
+  --c: #fff;
+  box-shadow: none;
+}
+#mira[data-t].on {
+  --c: #ff5a43;
+}
+#mira:is([data-t='tele'], [data-t='cruz'], [data-t='perdigon'], [data-t='caida']) i {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 13px;
+  height: 3px;
+  margin: -1.5px -6.5px;
+  background: var(--c);
+  box-shadow: 0 0 0 1px #0a1230aa;
+  transform: rotate(var(--a)) translateX(calc(13px + var(--r, 0px)));
+}
+#mira i:nth-child(1) {
+  --a: 0deg;
+}
+#mira i:nth-child(2) {
+  --a: 90deg;
+}
+#mira i:nth-child(3) {
+  --a: 180deg;
+}
+#mira i:nth-child(4) {
+  --a: 270deg;
+}
+#mira:is([data-t='tele'], [data-t='cruz'], [data-t='perdigon'])::before {
+  display: none;
+}
+#mira:is([data-t='tele'], [data-t='cruz'], [data-t='caida'])::after {
+  inset: 11px;
+  background: var(--c);
+  box-shadow: 0 0 0 1px #0a1230aa;
+}
+#mira[data-t='perdigon'] {
+  box-shadow:
+    0 0 0 2px var(--c),
+    0 0 0 3px #0a1230aa,
+    inset 0 0 0 1px #0a1230aa;
+  width: 64px;
+  height: 64px;
+  margin: -32px;
+}
+#mira[data-t='perdigon']::after {
+  inset: 30px;
+  background: var(--c);
+  box-shadow: 0 0 0 1px #0a1230aa;
+}
+#mira[data-t='perdigon'] i {
+  transform: rotate(var(--a)) translateX(calc(38px + var(--r, 0px)));
+}
+#mira[data-t='caida']::before {
+  inset: -19px;
+}
+#mira[data-t='caida'] i:nth-child(2) {
+  display: none;
+}
+.lente #mira i {
+  display: none !important;
+}
+/* lente del rifle: círculo, cruz fina y marcas cada cierto ángulo */
+#lente {
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #0000 calc(44vmin - 5px),
+    #050608 calc(44vmin - 1px),
+    #2a2e33 calc(44vmin + 1px),
+    #050608 calc(44vmin + 5px)
+  );
+}
+.lente #lente {
+  opacity: 1;
+  transition: opacity 0.1s;
+}
+#lente i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 88vmin;
+  height: 88vmin;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  --n: #0b0d10;
+  background:
+    linear-gradient(var(--n), var(--n)) 50% 50% / 1.5px 100% no-repeat,
+    linear-gradient(var(--n), var(--n)) 50% 50% / 100% 1.5px no-repeat,
+    linear-gradient(90deg, var(--n) 27%, #0000 27% 73%, var(--n) 73%) 50% 50% / 100% 5px no-repeat,
+    linear-gradient(#0000 73%, var(--n) 73%) 50% 50% / 5px 100% no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        #0000 0 calc(4.4vmin - 1px),
+        var(--n) calc(4.4vmin - 1px) calc(4.4vmin + 0.5px),
+        #0000 calc(4.4vmin + 0.5px) 4.4vmin
+      )
+      50% 50% / 44vmin 11px no-repeat,
+    repeating-linear-gradient(
+        #0000 0 calc(4.4vmin - 1px),
+        var(--n) calc(4.4vmin - 1px) calc(4.4vmin + 0.5px),
+        #0000 calc(4.4vmin + 0.5px) 4.4vmin
+      )
+      50% 50% / 11px 44vmin no-repeat;
+  box-shadow: inset 0 0 6vmin 1vmin #000a;
+}
+/* por dónde pasa lo lanzado a cada distancia */
+#marcas {
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+#marcas i {
+  position: absolute;
+  left: -9px;
+  width: 18px;
+  height: 2px;
+  margin-top: -1px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #0a1230aa;
+  font-style: normal;
+}
+#marcas b {
+  position: absolute;
+  left: 24px;
+  top: -9px;
+  font-size: 13px;
+  line-height: 20px;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow:
+    0 0 2px #0a1230,
+    0 1px 3px #0a1230;
+}
+/* munición que queda */
+#muni {
+  right: calc(14px + var(--sr));
+  bottom: calc(92px + var(--sb));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 8px;
+  border-radius: 12px;
+  background: #0c1733d9;
+  color: #fff;
+  line-height: 1.1;
+  pointer-events: none;
+}
+#muni svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+#muni b {
+  display: block;
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#muni small {
+  font-size: 14px;
+}
+#muni.poca b {
+  color: var(--yolk);
+}
+#muni.nada b {
+  color: #ff8f7d;
+}
+.tirador #bUse b {
+  display: none;
+}
+#bGuarda {
+  right: calc(14px + var(--sr));
+  bottom: calc(148px + var(--sb));
+  min-height: 46px;
+  padding: 8px 18px;
+  border-radius: 23px;
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 16px;
+}
+.tirador #bNo {
+  bottom: calc(148px + var(--sb));
+}
+@media (orientation: portrait) {
+  #muni {
+    bottom: calc(172px + var(--sb));
+  }
+  #bGuarda,
+  .tirador #bNo {
+    bottom: calc(228px + var(--sb));
+  }
 }
 .tension {
   height: 20px;

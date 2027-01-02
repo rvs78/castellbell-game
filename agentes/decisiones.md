@@ -55,7 +55,7 @@ No las cambies sin consultar al autor.
 | La policía solo ve con línea de visión y busca donde te vio por última vez | Petición del autor: esconderse tiene que servir |
 | Uniformes y vehículos oficiales con texto, sin escudos; blindado y camión de diseño genérico | Regla de no usar logotipos |
 | Con cuatro estrellas o más se retiran el tráfico y casi todos los peatones | Deja sitio al despliegue dentro del presupuesto de dibujo |
-| Un toque dispara con ayuda y mantener apunta a mano | En el móvil hace falta una forma rápida |
+| Un toque dispara a la mira, con un margen de 22 cm alrededor de las personas, y mantener apunta a mano | En el móvil hace falta una forma rápida. Desde JUE-30 ya no elige blanco por su cuenta |
 | La lengua de cada persona depende de su nombre | Así habla siempre igual, como pidió el autor |
 | Las referencias de edificios y paisajes son vídeos y fotos del autor; los de Google Maps no se abren | Las condiciones de Google prohíben crear datos a partir de Street View |
 | Mapillary como referencia de calle, solo para mirar | Su licencia CC BY-SA lo permite. En el pueblo hay un recorrido de 2019; lo que diga el autor pesa más |
@@ -114,3 +114,7 @@ No las cambies sin consultar al autor.
 | Las funciones de `api/` están en JavaScript con tipos en comentarios | Vercel las publica tal cual. Su constructor no se ha probado con la versión de TypeScript del proyecto, y así no depende de él. `tsc -p api` las comprueba igual |
 | Aviso del recuento en «Sobre el juego», sin interruptor | Decisión del autor. No se guarda nada por persona, así que no hay nada que cada jugador pueda activar o borrar |
 | El panel enseña el nombre que escribe cada jugador, con visitas, días y minutos, 30 días (PUB-03) | Petición del autor. Cambia la decisión anterior de no guardar nada por persona. Se avisa bajo el campo del nombre, y a las partidas de antes una sola vez, porque el nombre puede ser real y puede haber menores. No se envían los nombres de serie. Sin identificador por aparato: dos personas con el mismo nombre salen juntas |
+| Con algo para disparar o lanzar en la mano, la cámara pasa a los ojos; al mantener pulsado, aumenta (JUE-30) | Decisión del autor. El bate se queda en la vista normal porque no apunta |
+| Cada cosa tiene su mira: lente en el rifle, cruz en las demás armas y marcas de caída en lo que se lanza | Decisión del autor. Lo lanzado cae con la distancia, y las marcas dicen dónde estará a cada una |
+| Dieciséis cajas de munición, con icono en los dos mapas, gratis y llenas cada día de juego | Decisión del autor. Solo dan para armas que ya se tienen. Ninguna junto a un comercio ni a menos de 60 m del colegio, el parque infantil, la academia, la piscina o el centro médico |
+| El título y el autor de la radio corren en bucle solo si no caben (JUE-31) | Petición del autor. Lo que cabe se lee mejor quieto. Con el movimiento reducido del móvil, avanza a saltos |

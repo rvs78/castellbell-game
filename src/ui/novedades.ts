@@ -14,9 +14,14 @@ export interface Version {
 
 export const NOVEDADES: Version[] = [
   {
-    v: '1.7',
+    v: '1.8',
     f: '2027-01-02',
     c: [
+      'Con un arma, el tirachinas o una piedra en la mano se ve por los ojos del personaje, con punto de mira',
+      'Mantén pulsado para acercar la vista: el rifle tiene mira telescópica de cuatro aumentos',
+      'La munición que te queda está siempre a la vista',
+      'Dieciséis cajas de munición por el municipio, marcadas en el mapa. Se rellenan cada día',
+      'En la radio del coche, el título y el autor se desplazan para leerlos enteros',
       'El juego cuenta las visitas, sin cookies ni direcciones IP',
       'El autor del juego ve el nombre que escribes y cuánto juegas; se borra a los 30 días',
       'Si no quieres que se envíe, deja el nombre vacío. Se explica en «Sobre el juego»',

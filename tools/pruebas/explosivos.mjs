@@ -34,8 +34,8 @@ export default async (p, foto) => {
   await w(600)
   const lista = await D(() => [...document.querySelectorAll('.opt')].map(b => b.textContent))
   ok(
-    'lista de ocho armas y explosivos',
-    lista.length === 9 && lista.slice(0, 8).every(t => /\d+ m/.test(t)),
+    'lista de la caja de munición y ocho armas y explosivos',
+    lista.length === 10 && lista.slice(0, 9).every(t => /\d+ m/.test(t)),
     JSON.stringify(lista.map(t => t.slice(-60))),
   )
   await shot('lista')

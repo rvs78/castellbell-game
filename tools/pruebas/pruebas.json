@@ -1,4 +1,7 @@
 {
+  "tirador": { "que": "Vista de tirador: las cuatro miras, aumento, tiro a la mira, munición, guardar, coche y caída", "esperado": "todo en true", "vertical": true },
+  "municion": { "que": "Cajas de munición: mapas, recogida, relleno diario, menú y salida de la vista en un local", "esperado": "todo en true" },
+  "rotulo": { "que": "El título y el autor de la radio se desplazan en bucle si no caben, y están quietos si caben", "esperado": "todo en true", "vertical": true },
   "derrape": { "que": "Frenada en curva sobre asfalto y disipación de las marcas y el humo", "esperado": "deriva en las tres calidades y efectos solo en media y alta" },
   "ruta": { "que": "Reto desde Pausa, tres paradas y alerta máxima", "esperado": "3 etapas, 5 estrellas", "vertical": true },
   "portada": { "que": "Portada, creador de personaje y salida a la calle, sin ayudas de depuración", "esperado": "errores http 0", "publica": true },
