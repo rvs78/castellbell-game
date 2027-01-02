@@ -417,7 +417,10 @@ export function guion() {
         }
         t.appendChild(ul)
       }
-      caja.appendChild(t)
+      // el hueco entre tarjetas va como relleno: los márgenes se recortan al final de cada columna
+      const h = el('div', 'hueco')
+      h.appendChild(t)
+      caja.appendChild(h)
     }
   }
 
@@ -665,8 +668,9 @@ svg{display:block;max-width:100%}
 .columna{fill:var(--s1)}
 .columna.sobre{opacity:.75}
 .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-#listas{columns:320px;column-gap:16px}
-#listas .tarjeta{break-inside:avoid;margin-bottom:16px;container-type:inline-size}
+#listas{columns:320px;column-gap:16px;margin-bottom:-16px}
+.hueco{break-inside:avoid;padding-bottom:16px}
+#listas .tarjeta{container-type:inline-size}
 @container (max-width:380px){.medidores li{grid-template-columns:1fr auto;row-gap:3px}.medidores .barra{grid-column:1/-1;grid-row:2}}
 .medidores{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .medidores li{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:10px;align-items:center;padding:3px 4px;border-radius:6px}
