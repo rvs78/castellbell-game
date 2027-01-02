@@ -24,6 +24,21 @@ const { apunta } = await import('../api/_lib/cuenta.js'),
 
 // azar con semilla: el ejemplo sale igual cada vez
 let semilla = 20270102
+/** Nombres inventados. */
+const NOMBRES = [
+  'Senglar',
+  'La Fura',
+  'Pere Botero',
+  'Nuvolet',
+  'Xiruca',
+  'Trabucaire 7',
+  'Mig-dia',
+  'Puça',
+  'Estel·la',
+  'Bolet',
+  'Gat Negre',
+  'Pa amb oli',
+]
 const azar = () => ((semilla = (semilla * 1664525 + 1013904223) >>> 0), semilla / 2 ** 32),
   /** Elige con pesos. @param {[string, number][]} l */
   elige = l => {
@@ -184,14 +199,28 @@ for (let d = DIAS - 1; d >= 0; d--) {
         ['US', 1],
         ['MX', 1],
       ])
-    await almacen(apunta({ s, d: dis, t: 0, e: e.filter(x => azar() < 0.97) }, { ms, pais, huella }))
+    const n = azar() < 0.45 ? NOMBRES[Math.floor(azar() * azar() * NOMBRES.length)] : ''
+    await almacen(apunta({ s, d: dis, t: 0, e: e.filter(x => azar() < 0.97), ...(n ? { n } : {}) }, { ms, pais, huella }))
     // minutos de juego, en latidos
     for (let k = Math.floor(azar() * azar() * 40); k > 0; k--)
-      await almacen([['HINCRBY', `est:d:${new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })}`, 'seg', 45]])
+      await almacen(apunta({ s, d: dis, t: 45, e: [], ...(n ? { n } : {}) }, { ms, pais, huella }))
   }
 }
 // unos cuantos jugando ahora mismo
-for (let i = 0; i < 4; i++) await almacen([['ZADD', 'est:ahora', Math.round(ahora / 1000) + 3600, `ahora${i}`]])
+for (let i = 0; i < 4; i++)
+  await almacen([
+    ['ZADD', 'est:ahora', Math.round(ahora / 1000) + 3600, `ahora${i}`],
+    ...(i < 2
+      ? [
+          [
+            'HSET',
+            `est:j:${new Date(ahora).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })}`,
+            `u|${NOMBRES[i]}`,
+            Math.round(ahora / 1000) + 3600,
+          ],
+        ]
+      : []),
+  ])
 
 createServer(async (req, res) => {
   const u = new URL(req.url ?? '/', base),

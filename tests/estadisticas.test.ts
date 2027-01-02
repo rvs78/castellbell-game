@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { campo, limpia, MAXIMO, SUCESOS, valido, type Par } from '../api/_lib/listas.js'
+import { campo, LARGO, limpia, MAXIMO, nombre, SUCESOS, valido, type Par } from '../api/_lib/listas.js'
 // @ts-expect-error servidor en JavaScript, sin tipos
-import { AHORA, apunta, directo, fechas, huella, lee, momento } from '../api/_lib/cuenta.js'
+import { AHORA, apunta, DIAS_NOMBRE, directo, fechas, huella, lee, momento } from '../api/_lib/cuenta.js'
 // @ts-expect-error servidor en JavaScript, sin tipos
 import { paso } from '../api/_lib/acceso.js'
 // @ts-expect-error servidor en JavaScript, sin tipos
@@ -16,9 +16,10 @@ import puerta from '../api/admin.js'
 import { falso } from '../tools/almacen-falso.mjs'
 import { MISSIONS } from '../src/places/content'
 import encargos from '../src/places/datos/encargos.json'
-import { aparato, minijuego, navegador, procedencia, tarjeta, tramo } from '../src/ui/estadisticas'
+import { aparato, firma, minijuego, navegador, procedencia, tarjeta, tramo } from '../src/ui/estadisticas'
 import { CREDITS } from '../src/places/content'
 import sobre from '../src/ui/sobre.ts?raw'
+import creador from '../src/player/creator.ts?raw'
 
 const S = '0123456789abcdef',
   envio = (e: [string, string][], mas: object = {}) => ({ s: S, d: 'movil', t: 0, e, ...mas }),
@@ -140,7 +141,7 @@ describe('recuento por días', () => {
     expect(ayer.u).toBe(1)
     expect(p.dias[0]).toEqual({ f: '2026-12-27', u: 0, c: {} })
     expect(p.ahora).toBe(2)
-    expect(await directo(almacen, T + 61_000)).toEqual({ ahora: 2, ultimos: p.ultimos, generado: T + 61_000 })
+    expect(await directo(almacen, T + 61_000)).toEqual({ ahora: 2, ultimos: p.ultimos, hoy: [], generado: T + 61_000 })
     expect((await directo(almacen, T + 30_000 + AHORA * 1000)).ahora).toBe(1)
     expect(p.ultimos[0]).toMatchObject({ e: 'partida:nueva', d: 'movil', p: 'ES' })
     expect((await lee(almacen, T + 60_000 + AHORA * 1000 + 1000, 1)).ahora).toBe(0)
@@ -153,6 +154,65 @@ describe('recuento por días', () => {
     expect(h).not.toBe(await huella('203.0.113.78', NAVEGADOR, '2027-01-02', 'secreto'))
     expect(h).not.toBe(await huella(IP, NAVEGADOR, '2027-01-02', 'otro secreto'))
     expect(h).not.toContain('203')
+  })
+})
+
+describe('nombre de quien juega', () => {
+  it('queda en letras y cifras, y no deja pasar correos, enlaces ni teléfonos', () => {
+    for (const [a, b] of [
+      ['  Senglar  7 ', 'Senglar 7'],
+      ['Estel·la', 'Estel·la'],
+      ["L'Avi", "L'Avi"],
+      ['Núria 🐗', 'Núria'],
+      ['"Pep"&', 'Pep'],
+      ['un nombre larguísimo', 'un nombre larg'],
+    ])
+      expect(nombre(a)).toBe(b)
+    for (const x of ['a@b.cat', 'web.com', 'http://x', '600 123 456', '12345678Z', '<b>x</b>', '🐗', '', '   ', null, 7, 'a'.repeat(61)])
+      expect(nombre(x)).toBe('')
+    expect([...nombre('ñ'.repeat(40))]).toHaveLength(LARGO)
+  })
+  it('solo firma quien ha escrito su nombre y no se ha negado', () => {
+    expect(firma({ name: 'Senglar', apodo: true })).toBe('Senglar')
+    expect(firma({ name: 'Senglar', apodo: false })).toBe('')
+    expect(firma({ name: 'Senglar' })).toBe('')
+    expect(firma({ name: 'a@b.cat', apodo: true })).toBe('')
+  })
+  it('el servidor lo limpia otra vez, y sin nombre no apunta nada por persona', () => {
+    expect(limpia(envio([], { n: ' Senglar ' }))!.n).toBe('Senglar')
+    expect(limpia(envio([], { n: '<img src=x>' }))).not.toHaveProperty('n')
+    expect(JSON.stringify(apunta(envio([['partida', 'nueva']]), { ms: T, pais: 'ES', huella: 'h' }))).not.toContain('est:j:')
+  })
+  it('caduca a los treinta días y no se cruza con el país, el aparato ni la huella', () => {
+    const o = apunta(envio([['partida', 'nueva']], { n: 'Senglar', t: 45 }), { ms: T, pais: 'ES', huella: 'h1' }) as (string | number)[][]
+    expect(DIAS_NOMBRE).toBe(30)
+    expect(o.filter(x => JSON.stringify(x).includes('Senglar'))).toEqual([
+      ['HSET', 'est:j:2027-01-02', 'u|Senglar', T / 1000],
+      ['HINCRBY', 'est:j:2027-01-02', 's|Senglar', 45],
+      ['HINCRBY', 'est:j:2027-01-02', 'v|Senglar', 1],
+    ])
+    expect(o).toContainEqual(['EXPIRE', 'est:j:2027-01-02', 30 * 86400])
+    // un latido suelto, como el primero después de medianoche, también pone fecha de borrado
+    expect(apunta(envio([], { n: 'Senglar', t: 45 }), { ms: T, pais: '', huella: 'h' })).toContainEqual([
+      'EXPIRE',
+      'est:j:2027-01-02',
+      30 * 86400,
+    ])
+  })
+  it('junta los días de cada nombre y el directo dice quién hay hoy', async () => {
+    const { almacen } = falso(),
+      juega = (n: string, ms: number, e: [string, string][] = [['partida', 'continuar']]) =>
+        almacen(apunta(envio(e, { n, t: 60 }), { ms, pais: 'ES', huella: n }))
+    await juega('Bolet', T - 40 * 864e5)
+    await juega('Bolet', T - 864e5)
+    await juega('Bolet', T)
+    await juega('Bolet', T + 45_000, [])
+    await juega('Nuvolet', T - 2 * 864e5)
+    const bolet = { n: 'Bolet', v: 2, s: 180, d: 2, u: T / 1000 + 45 }
+    expect((await lee(almacen, T + 60_000, 7)).jugadores).toEqual([bolet, { n: 'Nuvolet', v: 1, s: 60, d: 1, u: T / 1000 - 172_800 }])
+    expect((await lee(almacen, T + 60_000, 90)).jugadores[0]).toEqual(bolet)
+    expect((await lee(almacen, T + 60_000, 90)).dias).toHaveLength(90)
+    expect((await directo(almacen, T + 60_000)).hoy).toEqual([{ ...bolet, v: 1, s: 120, d: 1 }])
   })
 })
 
@@ -293,7 +353,13 @@ describe('servidor', () => {
 
 describe('aviso a quien juega', () => {
   it('«Sobre el juego» dice que se cuentan las visitas y cómo', () => {
-    expect(sobre).toMatch(/cuenta las visitas de forma anónima/)
+    expect(sobre).toMatch(/cuenta las visitas/)
+    // mientras se envíe el nombre, el juego no puede llamarse anónimo y ha de decir cuánto se guarda
+    expect(sobre).not.toMatch(/anónim/)
+    expect(sobre).toMatch(/Si escribes un nombre, el autor lo ve/)
+    expect(sobre).toContain(`a los ${DIAS_NOMBRE} días`)
+    expect(creador).toContain(`durante ${DIAS_NOMBRE} días`)
+    expect(creador).toMatch(/aria-describedby="avisoNombre"/)
     expect(sobre).toMatch(/sin cookies/)
     expect(CREDITS.length).toBeGreaterThan(0)
   })

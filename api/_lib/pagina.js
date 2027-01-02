@@ -465,10 +465,65 @@ export function guion() {
     c.appendChild(cifra('Encargos completados ' + en, n0(encargos)))
   }
 
+  /** @param {number} t Segundos. */
+  const hace = t => {
+    const s = Math.max(0, Date.now() / 1000 - t)
+    return s < 90
+      ? 'hace ' + Math.round(s) + ' s'
+      : s < 5400
+        ? 'hace ' + Math.round(s / 60) + ' min'
+        : s < 129600
+          ? 'hace ' + Math.round(s / 3600) + ' h'
+          : 'hace ' + Math.round(s / 86400) + ' días'
+  }
+
+  /**
+   * Quién ha jugado, por nombre. Lo que no lleva nombre va junto en la última fila.
+   * @param {Panel} d
+   */
+  function jugadores(d) {
+    const t = $('#jugadores'),
+      tr = el('tr'),
+      dias = d.dias.slice(-30),
+      l = d.jugadores
+    let v = 0,
+      s = 0
+    for (const x of dias) {
+      v += (x.c['partida:nueva'] || 0) + (x.c['partida:continuar'] || 0)
+      s += x.c.seg || 0
+    }
+    for (const j of l) {
+      v -= j.v
+      s -= j.s
+    }
+    /**
+     * @param {string[]} celdas
+     * @param {string} [clase]
+     */
+    function fila(celdas, clase) {
+      const f = el('tr', clase)
+      for (const c of celdas) f.appendChild(el('td', '', c))
+      t.appendChild(f)
+      return f
+    }
+    $('#notaJugadores').textContent =
+      (plazo === 1 ? 'Hoy' : 'Últimos ' + Math.min(30, plazo) + ' días') +
+      '. Es el nombre que escribe cada persona: dos con el mismo nombre salen juntas. Se borra a los 30 días.'
+    t.textContent = ''
+    for (const c of ['Nombre', 'Última vez', 'Visitas', 'Días', 'Minutos']) tr.appendChild(el('th', '', c))
+    t.appendChild(tr)
+    for (const j of l.slice(0, 200)) {
+      const ya = Date.now() / 1000 - j.u < 90,
+        f = fila([j.n, ya ? 'Jugando ahora' : hace(j.u), n0(j.v), n0(j.d), n0(j.s / 60)])
+      if (ya) /** @type {Element} */ (f.children[1]).className = 'ya'
+    }
+    if (!l.length) fila(['Nadie ha dado su nombre todavía', '', '', '', ''], 'resto')
+    if (v > 0 || s > 59) fila(['Sin nombre', '', n0(Math.max(0, v)), '', n0(Math.max(0, s) / 60)], 'resto')
+  }
+
   /** @param {Panel} d */
   function ultimos(d) {
-    const ol = $('#ultimos'),
-      ahora = Date.now() / 1000
+    const ol = $('#ultimos')
     ol.textContent = ''
     if (!d.ultimos.length)
       ol.appendChild(
@@ -492,18 +547,9 @@ export function guion() {
                     : familia === 'fallo'
                       ? 'Fallo de dibujo: ' + nombre(familia, v).toLowerCase()
                       : nombre(familia, v),
-        s = Math.max(0, ahora - u.t),
-        hace =
-          s < 90
-            ? 'hace ' + Math.round(s) + ' s'
-            : s < 5400
-              ? 'hace ' + Math.round(s / 60) + ' min'
-              : s < 129600
-                ? 'hace ' + Math.round(s / 3600) + ' h'
-                : 'hace ' + Math.round(s / 86400) + ' días',
         li = el('li')
       li.appendChild(el('span', 'que', que))
-      li.appendChild(el('span', 'nota', [nombre('dis', u.d), u.p ? nombre('pais', u.p) : '', hace].filter(Boolean).join(', ')))
+      li.appendChild(el('span', 'nota', [nombre('dis', u.d), u.p ? nombre('pais', u.p) : '', hace(u.t)].filter(Boolean).join(', ')))
       ol.appendChild(li)
     }
   }
@@ -555,6 +601,7 @@ export function guion() {
       r => 'Encargo número ' + r,
     )
     listas(d)
+    jugadores(d)
     ultimos(d)
     tabla(d)
   }
@@ -580,7 +627,15 @@ export function guion() {
         datos.ahora = x.ahora
         datos.ultimos = x.ultimos
         datos.generado = x.generado
+        // del directo solo se toma quién da señal: las sumas del periodo llegan con la carga completa
+        for (const j of x.hoy) {
+          const ya = datos.jugadores.find(o => o.n === j.n)
+          if (ya) ya.u = j.u
+          else datos.jugadores.push(j)
+        }
+        datos.jugadores.sort((a, b) => b.u - a.u)
         cifras(datos)
+        jugadores(datos)
         ultimos(datos)
       }
       estado.textContent = 'Actualizado a las ' + new Date(x.generado).toLocaleTimeString('es-ES')
@@ -689,12 +744,18 @@ table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:ta
 th,td{padding:6px 10px;text-align:right;border-top:1px solid var(--rejilla);white-space:nowrap}
 th{color:var(--tinta2);font-weight:600;border-top:0}
 th:first-child,td:first-child{text-align:left}
+main>*{min-width:0}
+#tJugadores .desliza{max-height:420px}
+#jugadores td:first-child{font-weight:600;font-size:14px}
+#jugadores th:nth-child(2),#jugadores td:nth-child(2){text-align:left}
+#jugadores .ya::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bien);margin-right:6px}
+#jugadores .resto td{color:var(--tinta2);font-weight:400}
 #pista{position:fixed;z-index:9;pointer-events:none;background:var(--sup);border:1px solid var(--borde);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.18);max-width:240px}
 #pista p{margin:0}
 #pista .cuando{color:var(--tinta2);margin-bottom:2px}
 .espera .tarjeta,.espera #cifras{opacity:.55}
 footer{color:var(--tinta2);font-size:13px;max-width:72ch}
-@media (max-width:520px){.ahora{grid-column:1/-1;grid-row:auto}.numero{font-size:24px}}
+@media (max-width:520px){#jugadores th,#jugadores td{padding:6px 5px}.ahora{grid-column:1/-1;grid-row:auto}.numero{font-size:24px}}
 `
 
 /**
@@ -723,6 +784,11 @@ export const pagina = (aviso = '') => `<!doctype html>
 <button type="button" data-d="90" aria-pressed="false">90 días</button>
 </div>
 <div id="cifras"></div>
+<section class="tarjeta" id="tJugadores">
+<h2>Jugadores</h2>
+<p class="nota" id="notaJugadores"></p>
+<div class="desliza"><table id="jugadores"></table></div>
+</section>
 <section class="tarjeta" id="tDias">
 <h2>Visitas por día</h2>
 <div class="leyenda"><span><i style="background:var(--s1)"></i>Visitas</span><span><i style="background:var(--s2)"></i>Visitantes distintos, aproximados</span></div>
@@ -735,7 +801,7 @@ export const pagina = (aviso = '') => `<!doctype html>
 <div id="listas"></div>
 <section class="tarjeta"><h2>Lo último</h2><ol id="ultimos"></ol></section>
 <details class="tarjeta"><summary>Ver los datos por día en una tabla</summary><div class="desliza"><table id="tabla"></table></div></details>
-<footer>Solo se guardan totales por día. No hay fichas por persona, ni cookies, ni direcciones IP: los visitantes distintos se cuentan con una huella que cambia cada día y no se puede invertir.</footer>
+<footer>Se guardan totales por día y, durante 30 días, los nombres que escriben los jugadores con sus visitas y su tiempo; el juego se lo dice. No hay cookies ni direcciones IP: los visitantes distintos se cuentan con una huella que cambia cada día y no se puede invertir.</footer>
 </main>
 <div id="pista" role="tooltip" hidden></div>
 <script>var __name=function(f){return f};(${guion.toString()})()</script>

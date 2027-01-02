@@ -6,7 +6,8 @@ import type { UI } from './ui'
 
 const BUZON = 'El buzón «Escribir al autor» envía tu mensaje por correo a través de Web3Forms; el juego no guarda nada.'
 /** Aviso del recuento de uso (src/ui/estadisticas.ts). */
-const CUENTA = 'El juego cuenta las visitas de forma anónima, sin cookies y sin guardar direcciones IP, para saber cuánto se juega.'
+const CUENTA =
+  'El juego cuenta las visitas, sin cookies y sin guardar direcciones IP. Si escribes un nombre, el autor lo ve con tus visitas y tu tiempo de juego; se borra a los 30 días. Para que no se envíe, déjalo vacío.'
 
 export async function sobre(ui: UI): Promise<void> {
   for (;;) {

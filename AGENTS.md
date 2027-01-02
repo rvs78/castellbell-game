@@ -1,6 +1,6 @@
 # Instrucciones para agentes
 
-Juego 3D de mundo abierto para el navegador del móvil, ambientado en Castellbell i el Vilar. Three.js, TypeScript y Vite. Usan servidor solo el chat, opcional (`servidor/chat`), y el recuento anónimo de uso con su panel privado (`api/`, funciones de Vercel). **Cada subida a `main` se publica al momento** en https://castellbell.vercel.app/, la dirección oficial, y en https://rvs78.github.io/castellbell-game/, la anterior, que sigue abierta para la mudanza.
+Juego 3D de mundo abierto para el navegador del móvil, ambientado en Castellbell i el Vilar. Three.js, TypeScript y Vite. Usan servidor solo el chat, opcional (`servidor/chat`), y el recuento de uso con su panel privado (`api/`, funciones de Vercel). **Cada subida a `main` se publica al momento** en https://castellbell.vercel.app/, la dirección oficial, y en https://rvs78.github.io/castellbell-game/, la anterior, que sigue abierta para la mudanza.
 
 Para trabajo de Three.js consulta las guías locales en `agentes/skills/threejs-<tema>/SKILL.md` según corresponda (fundamentals, geometry, materials, textures, lighting, shaders, animation, physics, interaction, loaders, asset-pipeline, postprocessing, audio, performance). Son referencias técnicas. Prevalecen las reglas del proyecto. No ejecutes ejemplos de instalación ni cambies la versión del motor por una guía.
 
@@ -24,5 +24,5 @@ Lo imprescindible:
 - Ni claves, ni correos, ni datos personales en el repositorio: es público.
 - El final lo ha decidido el autor: diez encargos completos, y un final secreto con la armadura. No lo cambies.
 - El chat puede reunir a menores: sin historial, sin mensajes privados, apagado hasta que cada persona lo activa. No aflojes sus reglas.
-- El recuento de uso es anónimo y así debe seguir: solo totales por día y valores de la lista cerrada de `api/_lib/listas.js`. Ni cookies, ni identificadores guardados en el aparato, ni direcciones IP, ni texto libre, ni nada por persona. La contraseña del panel vive en Vercel, nunca en el repositorio.
+- El recuento de uso guarda totales por día con valores de la lista cerrada de `api/_lib/listas.js`. Lo único por persona es el nombre que escribe cada jugador, con sus visitas y su tiempo: **siempre con aviso donde se escribe**, solo si no se ha negado, durante 30 días y sin cruzarlo con el país, el aparato ni nada más. Si cambia lo que se guarda, cambian a la vez los avisos (`AVISO_NOMBRE` en `src/player/creator.ts` y `src/ui/sobre.ts`). Ni cookies, ni identificadores guardados en el aparato, ni direcciones IP, ni otro texto libre. La contraseña del panel vive en Vercel, nunca en el repositorio.
 - No gastes dinero en servicios de pago sin permiso expreso del autor.

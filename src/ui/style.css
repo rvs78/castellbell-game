@@ -1293,6 +1293,12 @@ button {
   color: var(--blue);
   margin-bottom: 10px;
 }
+.nota-nombre {
+  flex: none;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.25;
+}
 .panel .body {
   flex: 1;
   min-height: 0;

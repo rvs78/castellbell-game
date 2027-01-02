@@ -145,6 +145,10 @@ export function home(
     }
   })
 }
+/** Lo que se dice bajo el campo del nombre. Si cambia lo que se guarda (api/_lib/cuenta.js), cambia también esto. */
+export const AVISO_NOMBRE = 'El autor del juego verá este nombre y cuánto juegas durante 30 días. Usa un apodo o déjalo vacío.'
+/** Nombres que pone el juego: no los ha escrito nadie. */
+export const deSerie = (n: string) => n === 'Forastero' || HEROES.some(h => h[0] === n) || [...NOMBRES.f, ...NOMBRES.m].includes(n)
 const NOMBRES = {
   f: ['Montse', 'Aina', 'Laia', 'Mercè', 'Núria', 'Carla', 'Marta', 'Rosa'],
   m: ['Jordi', 'Paco', 'Sergi', 'Marc', 'Pau', 'Quim', 'Andreu'],
@@ -220,12 +224,13 @@ export function maker(
       tab = start ? 'cabeza' : 'quien',
       turn = 0,
       propio = !!start,
+      escrito = false,
       todas = false
     const inicial = structuredClone(k)
     const s = el(
       'div',
       'screen',
-      `<div class="giro" aria-label="Arrastra para girar el personaje"><div class="vistas" role="group" aria-label="Vista previa"><button data-turn="0">Frente</button><button data-turn="1">Perfil</button><button data-turn="2">Espalda</button></div></div><div class="panel"><h2>¿Quién eres?</h2><input type="text" maxlength="14" aria-label="Nombre" autocomplete="off"><div class="tabs" role="tablist"></div><div class="body"></div><button class="big">${start ? 'Guardar cambios' : 'Salir a la calle'}</button></div>`,
+      `<div class="giro" aria-label="Arrastra para girar el personaje"><div class="vistas" role="group" aria-label="Vista previa"><button data-turn="0">Frente</button><button data-turn="1">Perfil</button><button data-turn="2">Espalda</button></div></div><div class="panel"><h2>¿Quién eres?</h2><input type="text" maxlength="14" aria-label="Nombre" aria-describedby="avisoNombre" autocomplete="off"><small id="avisoNombre" class="nota-nombre">${AVISO_NOMBRE}</small><div class="tabs" role="tablist"></div><div class="body"></div><button class="big">${start ? 'Guardar cambios' : 'Salir a la calle'}</button></div>`,
     )
     s.id = 'maker'
     $('#screens').append(s)
@@ -236,7 +241,7 @@ export function maker(
     name.value = k.name
     name.oninput = () => {
       k.name = name.value
-      propio = true
+      propio = escrito = true
     }
     const T: Record<string, string> = { quien: 'Personaje', cabeza: 'Cabeza', cuerpo: 'Cuerpo', ropa: 'Ropa', extra: 'Extras' },
       view = () => show(k, turn, tab === 'cabeza' || tab === 'extra' ? 'cara' : 'cuerpo')
@@ -346,7 +351,10 @@ export function maker(
         return
       }
       if (b.classList.contains('big')) {
-        k.name = name.value.trim() || 'Forastero'
+        const suyo = name.value.trim()
+        k.name = suyo || 'Forastero'
+        // solo viaja lo que se ha escrito aquí, con el aviso delante; sin tocar el nombre, queda lo que ya se decidió
+        k.apodo = escrito && suyo !== start?.name ? !!suyo : start ? start.apodo : false
         void aguarda(b, todos ?? Promise.resolve()).then(() => {
           s.remove()
           res(k)

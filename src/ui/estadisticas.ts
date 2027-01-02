@@ -1,9 +1,10 @@
 /**
- * Recuento anónimo de uso. El juego avisa de lo que pasa (una visita, una partida, un encargo) con valores de una
- * lista cerrada, y el servidor solo guarda totales por día. No hay cookies ni nada guardado en el dispositivo:
+ * Recuento de uso. El juego avisa de lo que pasa (una visita, una partida, un encargo) con valores de una
+ * lista cerrada, y el servidor guarda totales por día. Aparte va el nombre,
+ * solo si lo ha escrito quien juega y sabe que se envía (`firma`): se borra a los treinta días. No hay cookies ni nada guardado en el dispositivo:
  * la señal de la pestaña vive en memoria y sirve para saber cuánta gente juega ahora. Si el envío falla, no pasa nada.
  */
-import { valido, type Aparato, type Envio, type Par, type Suceso } from '../../api/_lib/listas.js'
+import { nombre, valido, type Aparato, type Envio, type Par, type Suceso } from '../../api/_lib/listas.js'
 import { idioma } from '../places/traduccion'
 import { antigua, NOMBRE, SITIO } from './sitio'
 
@@ -85,6 +86,7 @@ export const minijuego = (nombre: string): string =>
 
 let cola: Par[] = [],
   senal = '',
+  quien = '',
   visto = 0,
   ultimo = 0,
   cita = 0
@@ -105,6 +107,7 @@ function envia(alSalir = false) {
       d: aparato(matchMedia('(pointer:coarse)').matches, Math.min(screen.width, screen.height)),
       t: segundos(ahora),
       e: cola,
+      ...(quien ? { n: quien } : {}),
     }
   if (!x.e.length && !x.t) return
   cola = []
@@ -130,6 +133,14 @@ export function cuenta(t: Suceso, v: string | number = '') {
   if (!senal || !valido(t, String(v))) return
   cola.push([t, String(v)])
   if (!cita) cita = window.setTimeout(envia, Math.max(1500, PAUSA - (Date.now() - ultimo)))
+}
+
+/** Si se está contando. En desarrollo y en las pruebas, no. */
+export const cuentaYa = () => !!senal
+
+/** Nombre con el que se firman los envíos: solo el que ha escrito quien juega, sabiendo que se envía. */
+export function firma(l: { name: string; apodo?: boolean }): string {
+  return (quien = l.apodo === true ? nombre(l.name) : '')
 }
 
 /** Empieza a contar: una visita, con el aparato y de dónde llega. Se llama una vez, al abrir el juego. */

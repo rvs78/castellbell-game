@@ -1,4 +1,7 @@
-/** Del envío a las órdenes del almacén, y de vuelta para el panel. Solo totales por día: nada por persona. */
+/**
+ * Del envío a las órdenes del almacén, y de vuelta para el panel. Son totales por día; lo único por persona es la tabla
+ * de jugadores: el nombre que cada cual ha escrito, con sus visitas y su tiempo. Caduca sola y no se cruza con nada más.
+ */
 import { campo } from './listas.js'
 
 /** @typedef {import('./almacen.js').Orden} Orden */
@@ -6,12 +9,15 @@ import { campo } from './listas.js'
 /** @typedef {import('./listas.js').Envio} Envio */
 /** @typedef {{ f: string, u: number, c: Record<string, number> }} Dia Fecha, visitantes distintos aproximados y totales por campo. */
 /** @typedef {{ t: number, e: string, d: string, p: string }} Noticia */
-/** @typedef {{ ahora: number, ultimos: Noticia[], dias: Dia[], generado: number }} Panel */
+/** @typedef {{ n: string, v: number, s: number, d: number, u: number }} Jugador Nombre, visitas, segundos, días distintos y última señal. */
+/** @typedef {{ ahora: number, ultimos: Noticia[], dias: Dia[], jugadores: Jugador[], generado: number }} Panel */
 /** @typedef {{ ms: number, pais: string, huella: string }} Contexto `pais`: dos letras, de la cabecera de Vercel; vacío si no la hay. */
 
 const P = 'est:'
 /** Los totales se guardan algo más de un año. */
 const VIDA = 400 * 86400
+/** Los nombres se borran solos a los treinta días: es lo que se dice a quien juega. */
+export const DIAS_NOMBRE = 30
 /** Sin señal en este tiempo, la pestaña ya no cuenta como «ahora». */
 export const AHORA = 90
 /** Sucesos que salen en la lista de lo último. */
@@ -70,6 +76,14 @@ export function apunta(x, c) {
     if (NOTICIA.has(p[0]) && noticias.length < 3)
       noticias.push(JSON.stringify({ t: Math.round(c.ms / 1000), e: campo(p), d: x.d, p: c.pais }))
   }
+  if (x.n) {
+    const j = `${P}j:${dia}`
+    o.push(['HSET', j, `u|${x.n}`, Math.round(c.ms / 1000)])
+    if (x.t) o.push(['HINCRBY', j, `s|${x.n}`, x.t])
+    if (x.e.some(p => p[0] === 'partida')) o.push(['HINCRBY', j, `v|${x.n}`, 1])
+    // en cada envío, para que ninguna tabla se quede sin fecha de borrado
+    o.push(['EXPIRE', j, DIAS_NOMBRE * 86400])
+  }
   if (noticias.length) o.push(['LPUSH', `${P}ult`, ...noticias], ['LTRIM', `${P}ult`, 0, ULTIMOS - 1])
   return o
 }
@@ -103,17 +117,41 @@ const noticias = l =>
   })
 
 /**
- * Lo que cambia de un momento a otro: quién juega ahora y lo último. Son dos órdenes, para que tener el panel abierto gaste poco cupo.
+ * Junta las tablas de jugadores de varios días, con quien ha jugado más tarde arriba.
+ * @param {unknown[]} l
+ * @returns {Jugador[]}
+ */
+function jugadores(l) {
+  /** @type {Map<string, Jugador>} */ const m = new Map()
+  for (const x of l) {
+    /** @type {Set<string>} */ const hoy = new Set()
+    for (const [k, v] of Object.entries(tabla(x))) {
+      const n = k.slice(2),
+        j = m.get(n) ?? { n, v: 0, s: 0, d: 0, u: 0 }
+      m.set(n, j)
+      if (k[0] === 'u') j.u = Math.max(j.u, v)
+      else if (k[0] === 'v') j.v += v
+      else if (k[0] === 's') j.s += v
+      if (!hoy.has(n)) j.d++
+      hoy.add(n)
+    }
+  }
+  return [...m.values()].sort((a, b) => b.u - a.u)
+}
+
+/**
+ * Lo que cambia de un momento a otro: quién juega ahora, lo último y los nombres de hoy. Son tres órdenes, para que tener el panel abierto gaste poco cupo.
  * @param {Almacen} almacen
  * @param {number} ms
- * @returns {Promise<Pick<Panel, 'ahora' | 'ultimos' | 'generado'>>}
+ * @returns {Promise<Pick<Panel, 'ahora' | 'ultimos' | 'generado'> & { hoy: Jugador[] }>}
  */
 export async function directo(almacen, ms) {
   const r = await almacen([
     ['ZCOUNT', `${P}ahora`, Math.round(ms / 1000) - AHORA + 1, '+inf'],
     ['LRANGE', `${P}ult`, 0, ULTIMOS - 1],
+    ['HGETALL', `${P}j:${momento(ms).dia}`],
   ])
-  return { ahora: Number(r[0]) || 0, ultimos: noticias(r[1]), generado: ms }
+  return { ahora: Number(r[0]) || 0, ultimos: noticias(r[1]), hoy: jugadores([r[2]]), generado: ms }
 }
 
 /**
@@ -125,6 +163,7 @@ export async function directo(almacen, ms) {
  */
 export async function lee(almacen, ms, n) {
   const f = fechas(ms, n),
+    con = f.slice(-DIAS_NOMBRE),
     r = await almacen([
       ['ZREMRANGEBYSCORE', `${P}ahora`, 0, Math.round(ms / 1000) - AHORA],
       ['ZCARD', `${P}ahora`],
@@ -133,11 +172,13 @@ export async function lee(almacen, ms, n) {
         ['HGETALL', `${P}d:${x}`],
         ['PFCOUNT', `${P}u:${x}`],
       ]),
+      ...con.map(x => ['HGETALL', `${P}j:${x}`]),
     ])
   return {
     ahora: Number(r[1]) || 0,
     ultimos: noticias(r[2]),
     dias: f.map((x, i) => ({ f: x, u: Number(r[4 + i * 2]) || 0, c: tabla(r[3 + i * 2]) })),
+    jugadores: jugadores(r.slice(3 + f.length * 2)),
     generado: ms,
   }
 }

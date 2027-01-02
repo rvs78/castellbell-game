@@ -1,4 +1,4 @@
-// Recuento anónimo con el servidor simulado: qué sale del juego, cuándo, y que no deja nada guardado en el aparato.
+// Recuento de uso con el servidor simulado: qué sale del juego, cuándo, y que no deja nada guardado en el aparato.
 import { comprueba, start } from './lib.mjs'
 export default async p => {
   const { ok, fin } = comprueba()

@@ -75,5 +75,7 @@
   "sobre": { "que": "Sobre el juego desde la portada y el menú: créditos con versión y novedades", "esperado": "todo true; tres capturas", "vertical": true },
   "buzon": { "que": "Buzón para escribir al autor con el servicio simulado: avisos, validación, fallo, envío, campos que viajan, tope, casilla oculta y horizontal", "esperado": "todo true; cuatro capturas", "vertical": true },
   "presenta": { "que": "Presentación de la portada en ordenador y tableta: encuadre, planos a su tiempo con dibujo lento, calidad que baja sola y aviso sin gráficos 3D", "esperado": "todo true; dos capturas" },
-  "estadisticas": { "que": "Recuento anónimo con el servidor simulado: apagado en desarrollo, qué sucesos salen y cuándo, latidos, servidor caído y nada guardado en el aparato", "esperado": "todo true; una captura" }
+  "estadisticas": { "que": "Recuento de uso con el servidor simulado: apagado en desarrollo, qué sucesos salen y cuándo, latidos, servidor caído y nada guardado en el aparato", "esperado": "todo true; una captura" },
+  "nombre": { "que": "Nombre de quien juega en el recuento: aviso bajo el campo, en horizontal y en vertical, y solo viaja el escrito", "esperado": "todo true; dos capturas" },
+  "nombreviejo": { "que": "Partidas de antes del aviso: preguntan una vez si se envía el nombre y respetan el no", "esperado": "todo true; una captura" }
 }

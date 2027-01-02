@@ -10,10 +10,10 @@ import { State, type Save } from './systems/state'
 import { importa } from './systems/traspaso'
 import { eligeIdioma } from './places/traduccion'
 import { llegada } from './ui/sitio'
-import { cuenta, empieza } from './ui/estadisticas'
+import { cuenta, cuentaYa, empieza, firma } from './ui/estadisticas'
 import { almacen, vigila } from './systems/partida'
 import { UI, $ } from './ui/ui'
-import { home, maker } from './player/creator'
+import { AVISO_NOMBRE, deSerie, home, maker } from './player/creator'
 import { adelanta, loadPeople } from './player/people'
 import { Intro } from './audio/intro'
 
@@ -65,10 +65,26 @@ async function boot() {
   }
   const sigue = await home(ui, saved, gente, llega)
   if (sigue) {
+    const l = sigue.look
+    // las partidas de antes del aviso: se pregunta una vez, y cerrar la ficha es que no
+    if (l.apodo === undefined && cuentaYa())
+      l.apodo =
+        !deSerie(l.name) &&
+        (await ui.card(
+          `Juegas como ${l.name}`,
+          `${AVISO_NOMBRE.replace(/ Usa.*/, '')} Puedes cambiarlo en el menú, en «Cambiar de aspecto».`,
+          [{ t: 'De acuerdo', main: true }],
+          {
+            close: 'No enviarlo',
+          },
+        )) === 0
+    firma(l)
     intro.cierra()
     game.begin(sigue, false)
+    game.save()
   } else {
     const look = await maker((l, t, p) => game.showcase(l, t, p), undefined, gente.todos)
+    firma(look)
     intro.cierra()
     game.begin(newSave(look), true)
   }

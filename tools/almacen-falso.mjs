@@ -19,6 +19,7 @@ export function falso() {
         h.set(String(f), (h.get(String(f)) ?? 0) + Number(n))
         return h.get(String(f))
       },
+      HSET: (k, f, v) => (de(k, () => new Map()).set(String(f), Number(v)), 1),
       HGETALL: k => [...de(k, () => new Map())].flatMap(([f, v]) => [f, String(v)]),
       PFADD: (k, x) => (de(k, () => new Set()).add(String(x)), 1),
       PFCOUNT: k => de(k, () => new Set()).size,

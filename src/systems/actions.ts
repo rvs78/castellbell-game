@@ -14,6 +14,7 @@ import { arsenalMenu, atiende, mochila } from './necesidades'
 import { COMIDA, descansa } from './vital'
 import { dibujo } from '../ui/dibujos'
 import { sobre } from '../ui/sobre'
+import { firma } from '../ui/estadisticas'
 import type { Game } from '../game'
 import { Room } from '../places/interior'
 import { SQUARES, Seat, pistaCerca } from '../places/exterior'
@@ -1536,6 +1537,7 @@ export class Actions {
         ;[g.x, g.y, g.z, g.yaw] = p
         ;(g as unknown as { homeCam: unknown }).homeCam = cam
         s.d.look = l
+        firma(l)
         g.me.setLook(l)
         g.mode = 'walk'
         h.hidden = false

@@ -5,6 +5,7 @@ import type { Apoyo } from '../vehicles/bikes'
 
 export interface Look {
   name: string
+  /** El nombre lo ha escrito quien juega, sabiendo que lo verá el autor. `false`: no se envía. Sin valor: falta preguntarlo. */ apodo?: boolean
   body: number
   height: number
   skin: string

@@ -26,7 +26,7 @@ El trabajo pendiente, las guías paso a paso y las normas para personas y agente
 
 ## Estadísticas
 
-El juego cuenta las visitas de forma anónima: solo totales por día, sin cookies y sin guardar direcciones IP. Lo explica la ficha «Sobre el juego». El autor los ve en un panel privado, con usuario y contraseña. Detalle en [`agentes/flujos/publicar.md`](agentes/flujos/publicar.md); `npm run panel` lo enseña en local con datos de ejemplo.
+El juego cuenta las visitas en totales por día, sin cookies y sin guardar direcciones IP. Si alguien escribe un nombre para su personaje, el autor lo ve con sus visitas y su tiempo de juego durante 30 días; se avisa al escribirlo y basta con dejarlo vacío para que no se envíe. Lo explica la ficha «Sobre el juego». El autor los ve en un panel privado, con usuario y contraseña. Detalle en [`agentes/flujos/publicar.md`](agentes/flujos/publicar.md); `npm run panel` lo enseña en local con datos de ejemplo.
 
 ## Chat
 
@@ -65,7 +65,7 @@ Con `?debug` en la dirección aparecen los fotogramas por segundo, los triángul
 - `src/world/scenes.ts`: rutinas de los vecinos con su horario y parque infantil.
 - `src/world/surround.ts`: Montserrat, vallas del límite y contenedores (posiciones en `CONTAINERS`).
 - `src/world/surface.ts`, `detail.ts` y `post.ts`: materiales, detalle cercano y efectos de imagen.
-- `api/`: funciones de Vercel del recuento anónimo y del panel privado; `src/ui/estadisticas.ts`, lo que envía el juego.
+- `api/`: funciones de Vercel del recuento de uso y del panel privado; `src/ui/estadisticas.ts`, lo que envía el juego.
 - `agentes/`: tareas, coordinación, arquitectura, decisiones, recomendaciones y guías.
 - `tools/pruebas/`: guiones que juegan de verdad y hacen capturas.
 - `specs/`: constitución, especificación, plan y tareas.

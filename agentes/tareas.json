@@ -2536,6 +2536,38 @@
    "dependeDe": [
     "PUB-01"
    ]
+  },
+  {
+   "id": "PUB-03",
+   "titulo": "Nombre de los jugadores en el panel",
+   "estado": "hecha",
+   "zona": "base",
+   "prioridad": "alta",
+   "que": "El autor quiere ver en el panel el nombre que escribe cada jugador y su historial de 30 días: última vez, visitas, días y minutos. Se avisa a quien juega donde escribe el nombre, y una sola vez a las partidas de antes, que pueden negarse. Los nombres de serie no se envían.",
+   "aceptacion": [
+    "El panel lista los jugadores por nombre en el periodo elegido y marca quién juega ahora",
+    "Bajo el campo del nombre se dice quién lo ve y cuánto tiempo",
+    "Una partida de antes lo pregunta una vez, y cerrar la ficha equivale a no enviarlo",
+    "Las tablas de nombres caducan solas a los 30 días y no llevan país, aparato ni huella",
+    "No pasan correos, enlaces ni teléfonos"
+   ],
+   "archivos": [
+    "api/_lib/listas.js",
+    "api/_lib/cuenta.js",
+    "api/_lib/pagina.js",
+    "src/ui/estadisticas.ts",
+    "src/player/creator.ts",
+    "src/main.ts",
+    "src/ui/sobre.ts"
+   ],
+   "pruebas": [
+    "nombre",
+    "nombreviejo",
+    "estadisticas"
+   ],
+   "dependeDe": [
+    "PUB-02"
+   ]
   }
  ]
 }

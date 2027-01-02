@@ -93,6 +93,7 @@ export async function importa(texto: string): Promise<Save | null> {
     for (const k of ['real', 'ropa']) if (!GENTE.test(String(l[k]))) delete l[k]
     if (l.peinado && l.peinado !== 'calvo' && l.peinado !== 'rapado' && !GENTE.test(String(l.peinado))) delete l.peinado
     l.name = String(l.name ?? '').slice(0, 24)
+    if (typeof l.apodo !== 'boolean') delete l.apodo
     const base = newSave(l as unknown as Save['look']),
       d: Record<string, unknown> = { ...base },
       molde: Record<string, unknown> = { ...base, ...OTROS }

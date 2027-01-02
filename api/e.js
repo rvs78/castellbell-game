@@ -1,4 +1,4 @@
-/** Recogida de sucesos anónimos del juego. Apunta totales por día; no guarda direcciones ni nada por persona. */
+/** Recogida de sucesos del juego. Apunta totales por día y, si el jugador lo sabe, su nombre con visitas y tiempo; no guarda direcciones. */
 import { almacen, configurado, secreto } from './_lib/almacen.js'
 import { apunta, huella, momento } from './_lib/cuenta.js'
 import { direccion } from './_lib/acceso.js'
